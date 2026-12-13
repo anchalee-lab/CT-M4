@@ -23,6 +23,7 @@
 const SPREADSHEET_ID = "1bYYmXNz4Mn5BhfSIo0EFx9XRYD3XH2Iotoa5lRW66BY";
 const SUMMARY_SHEET_NAME = "Student_Summary";
 const LOG_SHEET_NAME = "Quiz_Logs";
+const ROSTER_SHEET_NAME = "Students_Roster";
 
 const SUMMARY_HEADERS = [
   "รหัสนักเรียน",
@@ -191,14 +192,68 @@ function doPost(e) {
 }
 
 /**
- * ตรวจสอบสถานะการเชื่อมต่อ (GET)
+ * ตรวจสอบสถานะการเชื่อมต่อ และตรวจสอบบัญชีอีเมลนักเรียนจากแท็บ Students_Roster (GET)
+ * ตัวอย่าง: ?action=verifyEmail&email=53746@hatyaiwit.ac.th&studentId=53746
  */
-function doGet() {
-  return jsonResponse_({
-    ok: true,
-    service: "Computing Science M.4 Learning Records API",
-    spreadsheetId: SPREADSHEET_ID
-  });
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) ? e.parameter : {};
+    if (params.action === "verifyEmail") {
+      const email = String(params.email || "").trim().toLowerCase();
+      const studentId = String(params.studentId || "").trim();
+
+      if (!email) {
+        return jsonResponse_({ ok: true, found: false, reason: "empty_email" });
+      }
+
+      const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+      const rosterSheet = ss.getSheetByName(ROSTER_SHEET_NAME);
+      if (!rosterSheet) {
+        return jsonResponse_({ ok: false, error: "Students_Roster sheet not found" });
+      }
+
+      const values = rosterSheet.getDataRange().getValues();
+      // Expected columns: student_id(0), room(1), no(2), prefix(3), first_name(4), last_name(5), email(6), active(7)
+      for (let i = 1; i < values.length; i++) {
+        const row = values[i];
+        const rowId = String(row[0] || "").trim();
+        const rowEmail = String(row[6] || "").trim().toLowerCase();
+        const rowActive = String(row[7] || "TRUE").trim().toUpperCase();
+
+        if (rowEmail && rowEmail === email && rowActive !== "FALSE") {
+          if (studentId && rowId !== studentId) {
+            return jsonResponse_({ ok: true, found: false, reason: "id_mismatch" });
+          }
+          const prefix = String(row[3] || "").trim();
+          const first = String(row[4] || "").trim();
+          const last = String(row[5] || "").trim();
+          const fullName = (prefix + first + (last ? " " + last : "")).trim();
+
+          return jsonResponse_({
+            ok: true,
+            found: true,
+            student: {
+              id: rowId,
+              name: fullName,
+              room: String(row[1] || "-").trim(),
+              no: String(row[2] || "").trim(),
+              email: rowEmail
+            }
+          });
+        }
+      }
+
+      return jsonResponse_({ ok: true, found: false, reason: "not_in_roster" });
+    }
+
+    return jsonResponse_({
+      ok: true,
+      service: "Computing Science M.4 Learning Records & Student Auth API",
+      spreadsheetId: SPREADSHEET_ID
+    });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err) });
+  }
 }
 
 function jsonResponse_(obj) {

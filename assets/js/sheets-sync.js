@@ -71,12 +71,46 @@
     }
   }
 
+  /**
+   * ตรวจสอบบัญชี Gmail ว่าอยู่ในรายชื่อนักเรียน (Students_Roster) หรือไม่
+   * @param {string} email
+   * @param {string} [studentId]
+   * @returns {Promise<{ok: boolean, found?: boolean, student?: object, reason?: string}>}
+   */
+  async function verifyStudentByEmail(email, studentId) {
+    const cleanEmail = (email || "").trim().toLowerCase();
+    const cleanId = (studentId || "").trim();
+    if (!cleanEmail) return { ok: false, reason: "empty_email" };
+
+    const url = getWebAppUrl();
+    if (!url || !url.startsWith("https://script.google.com/")) {
+      return { ok: false, reason: "not_configured" };
+    }
+
+    const query =
+      url +
+      (url.includes("?") ? "&" : "?") +
+      "action=verifyEmail&email=" +
+      encodeURIComponent(cleanEmail) +
+      (cleanId ? "&studentId=" + encodeURIComponent(cleanId) : "");
+
+    try {
+      const resp = await fetch(query, { method: "GET" });
+      if (!resp.ok) return { ok: false, reason: "http_error" };
+      const data = await resp.json();
+      return data;
+    } catch (err) {
+      return { ok: false, reason: "network_error", error: String(err) };
+    }
+  }
+
   window.SheetsSync = {
     SPREADSHEET_ID,
     SHEET_URL: `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/edit`,
     getWebAppUrl,
     setWebAppUrl,
     isConfigured,
-    syncActiveStudent
+    syncActiveStudent,
+    verifyStudentByEmail
   };
 })();

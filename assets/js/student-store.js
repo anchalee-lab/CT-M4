@@ -51,12 +51,13 @@
     }
   }
 
-  function createEmptyStudent(id, name, room) {
+  function createEmptyStudent(id, name, room, email) {
     const ts = nowISO();
     return {
       id: id,
       name: name || (id === GUEST_ID ? "ผู้เรียนทั่วไป (Guest)" : id),
       room: room || "-",
+      email: email || "",
       createdAt: ts,
       updatedAt: ts,
       checklist: {},
@@ -97,19 +98,21 @@
     return map[id];
   }
 
-  function registerOrLogin(rawId, rawName, rawRoom) {
+  function registerOrLogin(rawId, rawName, rawRoom, rawEmail) {
     const id = (rawId || "").trim();
     const name = (rawName || "").trim();
     const room = (rawRoom || "").trim() || "-";
+    const email = (rawEmail || "").trim().toLowerCase();
     if (!id || !name) return null;
 
     const map = getAllMap();
     if (map[id]) {
       map[id].name = name;
       map[id].room = room;
+      if (email) map[id].email = email;
       map[id].updatedAt = nowISO();
     } else {
-      map[id] = createEmptyStudent(id, name, room);
+      map[id] = createEmptyStudent(id, name, room, email);
     }
     saveAllMap(map);
     return setActiveStudent(id);

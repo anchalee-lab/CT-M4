@@ -347,8 +347,11 @@
           <span class="student-meta-pill score-pill">${isTh ? "คะแนนสะสม" : "Score"}: ${sum.totalScore}/${sum.maxScore} (${sum.pct}%)</span>
         </div>
         <div class="student-bar-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-open-student-modal">
-            ${st.id === "guest" ? (isTh ? "ลงชื่อผู้เรียน" : "Sign In Student") : (isTh ? "เปลี่ยนผู้เรียน / โปรไฟล์" : "Switch Student")}
+          <a href="login.html" class="btn btn-primary btn-sm">
+            ${st.id === "guest" ? (isTh ? "เข้าสู่ระบบ (Gmail)" : "Student Login (Gmail)") : (isTh ? "บัญชีผู้เรียน" : "Account")}
+          </a>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-open-student-modal">
+            ${isTh ? "โปรไฟล์ / ตั้งค่า" : "Profile / Setup"}
           </button>
           <button type="button" class="btn btn-outline btn-sm" id="btn-bar-sync-sheet">
             ${isTh ? "ส่งขึ้น Google Sheet" : "Sync to Sheet"}
