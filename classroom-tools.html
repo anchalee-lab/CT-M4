@@ -223,6 +223,18 @@
   </section>
 
   <main id="main-content" class="container section">
+    <div id="teacher-access-gate" class="lesson-block" style="display:none; text-align:center; padding:2.5rem 1.5rem;">
+      <h2 style="justify-content:center; border:none; margin-bottom:0.5rem;">🔒 สงวนสิทธิ์เฉพาะครูผู้สอนและผู้ดูแลระบบ (Teacher / Admin)</h2>
+      <p style="max-width:520px; margin:0 auto 1.25rem;">
+        หน้าเครื่องมือห้องเรียน (นาฬิกาจับเวลา, วงล้อสุ่มชื่อ, ปากกาเน้นข้อความ และจัดการรายชื่อ) เปิดให้ใช้งานเฉพาะบัญชีครูผู้สอนและ Admin เท่านั้น
+      </p>
+      <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+        <a href="login.html#teacher" class="btn btn-primary">เข้าสู่ระบบครูผู้สอน / Admin →</a>
+        <a href="index.html" class="btn btn-outline">← กลับหน้าหลักบทเรียน</a>
+      </div>
+    </div>
+
+    <div id="teacher-tools-container">
     <div class="tools-tabs" role="tablist">
       <button type="button" class="tool-tab-btn active" data-tab="timer">⏱ นาฬิกาจับเวลา</button>
       <button type="button" class="tool-tab-btn" data-tab="wheel">🎡 วงล้อสุ่มชื่อ</button>
@@ -430,6 +442,7 @@
         </div>
       </div>
     </section>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -1002,6 +1015,15 @@
       });
 
       document.addEventListener("DOMContentLoaded", () => {
+        const sess = window.SheetsSync && window.SheetsSync.getTeacherSession();
+        const isAllowed = Boolean(sess && (sess.role === "teacher" || sess.role === "admin"));
+        const gate = document.getElementById("teacher-access-gate");
+        const wrap = document.getElementById("teacher-tools-container");
+        if (!isAllowed) {
+          if (gate) gate.style.display = "block";
+          if (wrap) wrap.style.display = "none";
+          return;
+        }
         drawWheel();
         loadRoomsList();
         renderAdminPanel();
@@ -1009,6 +1031,10 @@
         if (["timer", "wheel", "pen", "admin"].includes(hash)) {
           activateTab(hash);
         }
+        window.addEventListener("hashchange", () => {
+          const h = (window.location.hash || "").replace("#", "");
+          if (["timer", "wheel", "pen", "admin"].includes(h)) activateTab(h);
+        });
       });
     })();
   </script>

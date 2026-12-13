@@ -50,23 +50,185 @@
   }
 
   /* ------------------------------------------------------------------------
-     Mobile Navigation
+     Unified Left Sidebar Navigation (Hierarchical with Submenus)
      ------------------------------------------------------------------------ */
-  function initMobileNav() {
-    const toggle = document.getElementById("mobile-menu-btn");
-    const links = document.getElementById("nav-links");
-    if (!toggle || !links) return;
+  let leftSidebarEl = null;
+  let leftBackdropEl = null;
 
-    toggle.addEventListener("click", () => {
-      const isOpen = links.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  function getCurrentFileName() {
+    const p = (window.location.pathname || "").split("/").pop();
+    return p || "index.html";
+  }
+
+  function closeLeftSidebar() {
+    if (leftSidebarEl) leftSidebarEl.classList.remove("open");
+    if (leftBackdropEl) leftBackdropEl.classList.remove("open");
+    const toggle = document.getElementById("mobile-menu-btn");
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+  }
+
+  function renderLeftSidebar() {
+    const isTh = currentLang === "th";
+    const curFile = getCurrentFileName();
+    const curHash = window.location.hash || "";
+    const teacherSess = window.SheetsSync && window.SheetsSync.getTeacherSession();
+    const isTeacherOrAdmin = Boolean(teacherSess && (teacherSess.role === "teacher" || teacherSess.role === "admin"));
+    const isAdmin = Boolean(teacherSess && teacherSess.role === "admin");
+
+    if (!leftSidebarEl) {
+      document.body.classList.add("has-left-sidebar");
+      leftSidebarEl = document.createElement("aside");
+      leftSidebarEl.className = "left-sidebar";
+      leftSidebarEl.id = "ct-left-sidebar";
+      leftSidebarEl.setAttribute("aria-label", "Main Sidebar Navigation");
+      document.body.appendChild(leftSidebarEl);
+
+      leftBackdropEl = document.createElement("div");
+      leftBackdropEl.className = "left-sidebar-backdrop";
+      leftBackdropEl.addEventListener("click", closeLeftSidebar);
+      document.body.appendChild(leftBackdropEl);
+    }
+
+    const menuGroups = [
+      {
+        label: isTh ? "หน่วยที่ 1 แนวคิดเชิงคำนวณ" : "Unit 1: Computational Thinking",
+        href: "unit1-computational-thinking.html",
+        icon: "📘",
+        children: [
+          { href: "unit1-1-meaning.html", label: isTh ? "1.1 ความหมายและความสำคัญ" : "1.1 Meaning & Importance" },
+          { href: "unit1-2-four-pillars.html", label: isTh ? "1.2 4 องค์ประกอบหลัก" : "1.2 The 4 Core Pillars" },
+          { href: "unit1-3-abstraction.html", label: isTh ? "1.3 การคิดเชิงนามธรรม" : "1.3 Abstraction" },
+          { href: "unit1-4-case-study.html", label: isTh ? "1.4 กรณีศึกษาและการแตกปัญหา" : "1.4 Case Study" }
+        ]
+      },
+      {
+        label: isTh ? "หน่วยที่ 2 อัลกอริทึม" : "Unit 2: Algorithms",
+        href: "unit2-algorithms.html",
+        icon: "📗",
+        children: [
+          { href: "unit2-1-problem-solving-ipo.html", label: isTh ? "2.1 กระบวนการแก้ปัญหา & IPO" : "2.1 4-Step Process & IPO" },
+          { href: "unit2-2-pseudocode.html", label: isTh ? "2.2 รหัสลำลอง (Pseudocode)" : "2.2 Pseudocode" },
+          { href: "unit2-3-flowchart.html", label: isTh ? "2.3 ผังงาน (Flowchart)" : "2.3 Flowcharts" },
+          { href: "unit2-4-searching-sorting.html", label: isTh ? "2.4 การค้นหาและจัดเรียงข้อมูล" : "2.4 Searching & Sorting" }
+        ]
+      },
+      {
+        label: isTh ? "หน่วยที่ 3 พัฒนาโครงงาน" : "Unit 3: Project Development",
+        href: "unit3-project-development.html",
+        icon: "📙",
+        children: [
+          { href: "unit3-1-problem-scope.html", label: isTh ? "3.1 ปัญหา วัตถุประสงค์ & ขอบเขต" : "3.1 Problem & Scope" },
+          { href: "unit3-2-integration.html", label: isTh ? "3.2 การบูรณาการข้ามวิชา" : "3.2 Integration" },
+          { href: "unit3-3-planning-execution.html", label: isTh ? "3.3 การวางแผนและดำเนินงาน" : "3.3 Planning & Execution" },
+          { href: "unit3-4-testing-report.html", label: isTh ? "3.4 การทดสอบ & รายงาน 5 บท" : "3.4 Testing & 5-Ch Report" }
+        ]
+      }
+    ];
+
+    if (isTeacherOrAdmin) {
+      const toolChildren = [
+        { href: "classroom-tools.html#timer", label: isTh ? "⏱ นาฬิกาจับเวลา" : "⏱ Timer & Stopwatch" },
+        { href: "classroom-tools.html#wheel", label: isTh ? "🎡 วงล้อสุ่มชื่อ" : "🎡 Random Wheel" },
+        { href: "classroom-tools.html#pen", label: isTh ? "✏️ ปากกา & เน้นข้อความ" : "✏️ Pen & Highlighter" }
+      ];
+      if (isAdmin) {
+        toolChildren.push({ href: "classroom-tools.html#admin", label: isTh ? "🔐 จัดการครู & นักเรียน" : "🔐 Admin Manager" });
+      }
+      menuGroups.push({
+        label: isTh ? "เครื่องมือห้องเรียน (ครู)" : "Classroom Tools (Teacher)",
+        href: "classroom-tools.html",
+        icon: "🧰",
+        children: toolChildren
+      });
+    }
+
+    const chevronSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+
+    const groupsHtml = menuGroups
+      .map((g, idx) => {
+        const isParentActive = curFile === g.href;
+        const hasActiveChild = g.children.some((c) => {
+          const [cFile, cHash] = c.href.split("#");
+          return curFile === cFile && (!cHash || curHash === "#" + cHash);
+        });
+        const expanded = isParentActive || hasActiveChild;
+
+        return `
+          <li class="sidebar-group ${expanded ? "expanded" : ""}" data-group-idx="${idx}">
+            <div class="sidebar-group-row">
+              <a href="${g.href}" class="sidebar-link ${isParentActive ? "active" : ""}">
+                <span aria-hidden="true">${g.icon}</span>
+                <span>${g.label}</span>
+              </a>
+              <button type="button" class="sidebar-toggle-sub" aria-label="Toggle submenu" aria-expanded="${expanded ? "true" : "false"}">${chevronSvg}</button>
+            </div>
+            <ul class="sidebar-sublist">
+              ${g.children
+                .map((c) => {
+                  const [cFile, cHash] = c.href.split("#");
+                  const isAct = curFile === cFile && (!cHash || curHash === "#" + cHash);
+                  return `<li><a href="${c.href}" class="sidebar-sublink ${isAct ? "active" : ""}">${c.label}</a></li>`;
+                })
+                .join("")}
+            </ul>
+          </li>
+        `;
+      })
+      .join("");
+
+    leftSidebarEl.innerHTML = `
+      <div class="sidebar-section-label">${isTh ? "เมนูหลักบทเรียน" : "Course Menu"}</div>
+      <ul class="sidebar-nav">
+        <li>
+          <a href="index.html" class="sidebar-link ${curFile === "index.html" ? "active" : ""}">
+            <span aria-hidden="true">🏠</span>
+            <span>${isTh ? "หน้าหลักรายวิชา" : "Course Home"}</span>
+          </a>
+        </li>
+        ${groupsHtml}
+      </ul>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-label">${isTh ? "บัญชีผู้ใช้งาน" : "Account"}</div>
+      <ul class="sidebar-nav">
+        <li>
+          <a href="login.html" class="sidebar-link ${curFile === "login.html" ? "active" : ""}">
+            <span aria-hidden="true">🔐</span>
+            <span>${
+              isTeacherOrAdmin
+                ? isTh
+                  ? `ครู/Admin: ${teacherSess.name}`
+                  : `Staff: ${teacherSess.name}`
+                : isTh
+                ? "เข้าสู่ระบบ (นักเรียน / ครู)"
+                : "Sign In (Student / Teacher)"
+            }</span>
+          </a>
+        </li>
+      </ul>
+    `;
+
+    leftSidebarEl.querySelectorAll(".sidebar-toggle-sub").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const li = btn.closest(".sidebar-group");
+        const isOpen = li.classList.toggle("expanded");
+        btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
     });
 
-    links.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => {
-        links.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-      });
+    leftSidebarEl.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", closeLeftSidebar);
+    });
+  }
+
+  function initMobileNav() {
+    const toggle = document.getElementById("mobile-menu-btn");
+    if (!toggle) return;
+
+    toggle.addEventListener("click", () => {
+      if (!leftSidebarEl) return;
+      const isOpen = leftSidebarEl.classList.toggle("open");
+      if (leftBackdropEl) leftBackdropEl.classList.toggle("open", isOpen);
+      toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
     });
   }
 
@@ -116,6 +278,7 @@
       btn.setAttribute("aria-pressed", isActive ? "true" : "false");
     });
 
+    renderLeftSidebar();
     renderStudentBar();
     renderChecklist();
     renderInlineChecklistQuiz();
@@ -1062,6 +1225,7 @@
   });
 
   window.addEventListener("ct:studentchange", () => {
+    renderLeftSidebar();
     renderStudentBar();
     renderChecklist();
     renderInlineChecklistQuiz();

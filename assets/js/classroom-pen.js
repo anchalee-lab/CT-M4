@@ -227,15 +227,21 @@
     }
   }
 
+  function isTeacherOrAdmin() {
+    const sess = window.SheetsSync && window.SheetsSync.getTeacherSession();
+    return Boolean(sess && (sess.role === "teacher" || sess.role === "admin"));
+  }
+
   function injectNavbarPenButton() {
+    if (!isTeacherOrAdmin()) return;
     const controls = document.querySelector(".nav-controls");
     if (!controls || document.getElementById("pen-toggle")) return;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = "pen-toggle";
     btn.className = "icon-btn";
-    btn.setAttribute("aria-label", "เปิด/ปิด ปากกาและเน้นข้อความบนหน้าจอ");
-    btn.setAttribute("title", "ปากกา & เน้นข้อความบนหน้าจอ");
+    btn.setAttribute("aria-label", "เปิด/ปิด ปากกาและเน้นข้อความบนหน้าจอ (สำหรับครู)");
+    btn.setAttribute("title", "ปากกา & เน้นข้อความบนหน้าจอ (สำหรับครู)");
     btn.setAttribute("aria-pressed", "false");
     btn.innerHTML =
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
@@ -244,8 +250,8 @@
   }
 
   window.ClassroomPen = {
-    toggle: () => setActive(!active),
-    open: () => setActive(true),
+    toggle: () => { if (isTeacherOrAdmin()) setActive(!active); },
+    open: () => { if (isTeacherOrAdmin()) setActive(true); },
     close: () => setActive(false)
   };
 
