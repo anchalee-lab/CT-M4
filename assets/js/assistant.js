@@ -524,12 +524,28 @@
       chatHistory[0].text = ui.greeting;
     }
 
+    const botMascotSvg = `
+      <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <line x1="18" y1="4" x2="18" y2="9" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="18" cy="3.5" r="2.2" fill="#38bdf8"/>
+        <rect x="6" y="9" width="24" height="19" rx="6" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="2"/>
+        <rect x="10" y="13.5" width="16" height="8" rx="3.5" fill="#0f172a"/>
+        <circle cx="14.5" cy="17.5" r="1.8" fill="#38bdf8"/>
+        <circle cx="21.5" cy="17.5" r="1.8" fill="#38bdf8"/>
+        <path d="M14.5 24.5C15.6 25.6 20.4 25.6 21.5 24.5" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="3" y="15" width="3" height="6" rx="1.5" fill="#7dd3fc"/>
+        <rect x="30" y="15" width="3" height="6" rx="1.5" fill="#7dd3fc"/>
+      </svg>`;
+
     chatRoot.innerHTML = `
       <div class="chatbot-panel ${chatOpen ? "open" : ""}" role="dialog" aria-label="${ui.title}">
         <div class="chatbot-header">
-          <div>
-            <div class="chatbot-header-title">${ui.title}</div>
-            <div class="chatbot-header-sub">${ui.sub}</div>
+          <div class="chatbot-header-brand">
+            <span class="chatbot-header-avatar">${botMascotSvg}</span>
+            <div>
+              <div class="chatbot-header-title">${ui.title}</div>
+              <div class="chatbot-header-sub">${ui.sub}</div>
+            </div>
           </div>
           <button type="button" class="chatbot-close" aria-label="${ui.closeAria}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -544,10 +560,8 @@
           <button type="submit" class="chatbot-send">${ui.send}</button>
         </form>
       </div>
-      <button type="button" class="chatbot-fab" aria-label="${ui.openAria}" aria-expanded="${chatOpen ? "true" : "false"}">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-        </svg>
+      <button type="button" class="chatbot-fab" aria-label="${ui.openAria}" title="${ui.title}" aria-expanded="${chatOpen ? "true" : "false"}">
+        ${botMascotSvg}
       </button>
     `;
 
