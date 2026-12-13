@@ -186,6 +186,12 @@
           </a>
         </li>
         ${groupsHtml}
+        <li>
+          <a href="tutor.html" class="sidebar-link ${curFile === "tutor.html" ? "active" : ""}">
+            <span aria-hidden="true">🎓</span>
+            <span>${isTh ? "Tutor (ผู้ช่วย AI)" : "AI Tutor"}</span>
+          </a>
+        </li>
       </ul>
       <div class="sidebar-divider"></div>
       <div class="sidebar-section-label">${isTh ? "บัญชีผู้ใช้งาน" : "Account"}</div>

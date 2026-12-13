@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutor ผู้ช่วยการเรียนรู้ AI | วิทยาการคำนวณ ม.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .tutor-shell {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .tutor-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 540px;
+    }
+    .tutor-topbar {
+      padding: 0.9rem 1.25rem;
+      background: var(--bg-tint);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .tutor-model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-full);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--brand-primary);
+    }
+    .tutor-messages {
+      flex: 1;
+      padding: 1.25rem;
+      overflow-y: auto;
+      max-height: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      background: var(--bg-page);
+    }
+    .tutor-msg {
+      max-width: 85%;
+      padding: 0.85rem 1.1rem;
+      border-radius: 16px;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tutor-msg.model {
+      align-self: flex-start;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+    }
+    .tutor-msg.user {
+      align-self: flex-end;
+      background: var(--brand-primary);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    [data-theme="dark"] .tutor-msg.user {
+      color: #0b1120;
+      font-weight: 500;
+    }
+    .tutor-msg.error {
+      align-self: center;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      max-width: 95%;
+      font-size: 0.9rem;
+    }
+    .tutor-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.75rem 1.15rem;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+    }
+    .tutor-form {
+      display: flex;
+      gap: 0.6rem;
+      padding: 0.9rem 1.15rem;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+    }
+    .tutor-input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.72rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+    }
+    .tutor-input:focus {
+      outline: 2px solid var(--brand-primary);
+      border-color: var(--brand-primary);
+    }
+    .tutor-settings {
+      margin-top: 1.25rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+    .tutor-settings summary {
+      cursor: pointer;
+      font-family: var(--font-heading);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">CS</span>
+        <span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
+        </span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
+        </ul>
+      </nav>
+      <div class="nav-controls">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง" aria-pressed="false"></button>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="unit-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html" data-i18n="unit.breadcrumbHome">หน้าหลัก</a>
+        <span>/</span>
+        <span>Tutor (ผู้ช่วย AI)</span>
+      </div>
+      <span class="hero-badge">🎓 Google Gemini AI Tutor • Free Model</span>
+      <h1>Tutor ผู้ช่วยการเรียนรู้อัจฉริยะ</h1>
+      <p>ถาม–ตอบได้ทั้งเนื้อหารายวิชาวิทยาการคำนวณ ม.4 และความรู้ทั่วไปทุกเรื่องที่สร้างสรรค์ ถูกกฎหมาย และมีจริยธรรม</p>
+    </div>
+  </section>
+
+  <main id="main-content" class="container section">
+    <div class="tutor-shell">
+      <div class="tutor-box">
+        <div class="tutor-topbar">
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <span class="tutor-model-pill">✨ Model: gemini-3.5-flash-lite</span>
+            <span id="tutor-mode-badge" class="student-meta-pill">โหมด: Apps Script Proxy (ปลอดภัย)</span>
+          </div>
+          <button type="button" id="tutor-clear-btn" class="btn btn-outline btn-sm">เริ่มบทสนทนาใหม่</button>
+        </div>
+
+        <div id="tutor-messages" class="tutor-messages" aria-live="polite"></div>
+
+        <div class="tutor-prompts">
+          <button type="button" class="chat-chip tutor-chip">ช่วยอธิบาย Binary Search แบบเข้าใจง่าย</button>
+          <button type="button" class="chat-chip tutor-chip">ช่วยคิดไอเดียโครงงาน ม.4 บูรณาการวิทยาศาสตร์</button>
+          <button type="button" class="chat-chip tutor-chip">ความต่างระหว่าง Selection Sort กับ Insertion Sort</button>
+          <button type="button" class="chat-chip tutor-chip">แนะนำเทคนิคการอ่านหนังสือเตรียมสอบ ม.4</button>
+        </div>
+
+        <form id="tutor-form" class="tutor-form" autocomplete="off">
+          <input id="tutor-input" type="text" class="tutor-input" placeholder="พิมพ์คำถามที่อยากให้ Tutor ช่วยอธิบาย..." required>
+          <button type="submit" id="tutor-send-btn" class="btn btn-primary">ส่งคำถาม</button>
+        </form>
+      </div>
+
+      <details class="tutor-settings">
+        <summary>⚙️ ตั้งค่าการเชื่อมต่อ Gemini API Key (สำหรับครูผู้สอน / ทดสอบบนเครื่องนี้)</summary>
+        <p style="margin:0.65rem 0 0.5rem;">
+          <strong>วิธีที่ปลอดภัยที่สุด (แนะนำ):</strong> เก็บ API Key ไว้ใน <strong>Google Apps Script → Project Settings → Script Properties</strong> ชื่อ <code>GEMINI_API_KEY</code> (ไม่เปิดเผย Key ในโค้ดสาธารณะบน GitHub) นักเรียนทุกคนจะใช้งานได้ทันที<br>
+          <strong>หรือทดสอบเฉพาะเครื่องนี้:</strong> วาง Google API Key ด้านล่าง (เก็บเฉพาะในเบราว์เซอร์ของคุณเท่านั้น)
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+          <input id="tutor-local-key" type="password" style="flex:1 1 260px; padding:0.48rem 0.75rem; border-radius:8px; border:1px solid var(--border-strong); background:var(--bg-page); color:var(--text-primary); font-size:0.88rem;" placeholder="วาง Google Gemini API Key (เฉพาะทดสอบบนเครื่องนี้)">
+          <button type="button" id="btn-save-tutor-key" class="btn btn-primary btn-sm">บันทึก Key บนเครื่องนี้</button>
+          <button type="button" id="btn-clear-tutor-key" class="btn btn-outline btn-sm">ล้าง Key (ใช้ Apps Script Proxy)</button>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
+        <a href="login.html">เข้าสู่ระบบ</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/student-store.js"></script>
+  <script src="assets/js/sheets-sync.js"></script>
+  <script src="assets/js/checklist-quizzes.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/assistant.js"></script>
+  <script src="assets/js/classroom-pen.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const LOCAL_KEY_STORAGE = "ct_m4_gemini_local_key";
+      const MODEL = "gemini-3.5-flash-lite";
+      const SYSTEM_INSTRUCTION =
+        "คุณคือ 'AI Tutor' ครูผู้ช่วยอัจฉริยะประจำรายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (มาตรฐาน ว 4.2 ม.4/1 สสวท.) " +
+        "คุณสามารถตอบคำถามได้ทั้งเนื้อหาในรายวิชานี้ (แนวคิดเชิงคำนวณ, อัลกอริทึม, ผังงาน, รหัสลำลอง, การค้นหาและจัดเรียงข้อมูล, การพัฒนาโครงงาน) " +
+        "และตอบคำถามความรู้ทั่วไปได้ทุกเรื่องอย่างถูกต้อง กระชับ เข้าใจง่าย และเป็นมิตรกับนักเรียน ม.4 " +
+        "กฎเหล็กด้านจริยธรรมและกฎหมาย: ห้ามตอบหรือสนับสนุนเนื้อหาที่ผิดกฎหมาย ผิดจริยธรรม ความรุนแรง การทำร้ายตนเอง การแฮ็ก/เจาะระบบ การกลั่นแกล้ง เนื้อหาลามกอนาจาร หรือการทุจริตข้อสอบ " +
+        "หากพบคำถามที่ไม่เหมาะสม ให้ปฏิเสธอย่างสุภาพและแนะนำแนวทางที่สร้างสรรค์แทน ตอบเป็นภาษาไทยเป็นหลัก (หรือภาษาอังกฤษหากผู้เรียนถามเป็นภาษาอังกฤษ)";
+
+      const messagesEl = document.getElementById("tutor-messages");
+      const formEl = document.getElementById("tutor-form");
+      const inputEl = document.getElementById("tutor-input");
+      const sendBtn = document.getElementById("tutor-send-btn");
+      const clearBtn = document.getElementById("tutor-clear-btn");
+      const modeBadge = document.getElementById("tutor-mode-badge");
+      const localKeyInput = document.getElementById("tutor-local-key");
+
+      let history = [];
+
+      function getLocalKey() {
+        return (localStorage.getItem(LOCAL_KEY_STORAGE) || "").trim();
+      }
+
+      function updateModeBadge() {
+        const hasLocal = Boolean(getLocalKey());
+        modeBadge.textContent = hasLocal
+          ? "โหมด: Direct Key (เฉพาะเครื่องนี้)"
+          : "โหมด: Apps Script Proxy (ปลอดภัย)";
+      }
+
+      function appendBubble(role, text) {
+        const div = document.createElement("div");
+        div.className = "tutor-msg " + role;
+        div.textContent = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
+      }
+
+      function resetChat() {
+        history = [];
+        messagesEl.innerHTML = "";
+        appendBubble(
+          "model",
+          "สวัสดีครับ! ผมคือ AI Tutor (Gemini 3.5 Flash Lite) ยินดีช่วยอธิบายบทเรียนวิทยาการคำนวณ ม.4 หรือตอบคำถามความรู้ทั่วไปทุกเรื่องที่สร้างสรรค์และมีประโยชน์ครับ อยากถามเรื่องอะไรพิมพ์มาได้เลย!"
+        );
+      }
+
+      async function askViaDirectKey(apiKey, userText) {
+        const contents = history.slice(-10).map((m) => ({
+          role: m.role === "model" ? "model" : "user",
+          parts: [{ text: m.text }]
+        }));
+        contents.push({ role: "user", parts: [{ text: userText }] });
+
+        const url =
+          "https://generativelanguage.googleapis.com/v1beta/models/" +
+          MODEL +
+          ":generateContent?key=" +
+          encodeURIComponent(apiKey);
+
+        const r = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+            contents: contents,
+            generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+          })
+        });
+        const data = await r.json();
+        if (!r.ok) {
+          throw new Error((data.error && data.error.message) || ("HTTP " + r.status));
+        }
+        return (
+          data.candidates &&
+          data.candidates[0] &&
+          data.candidates[0].content &&
+          data.candidates[0].content.parts &&
+          data.candidates[0].content.parts[0]
+            ? data.candidates[0].content.parts[0].text
+            : "ขออภัย ไม่ได้รับคำตอบจากโมเดล"
+        );
+      }
+
+      async function askViaAppsScript(userText) {
+        const url = window.SheetsSync && window.SheetsSync.getWebAppUrl();
+        if (!url) throw new Error("ยังไม่ได้ตั้งค่า Google Apps Script Web App URL");
+
+        const r = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "tutorChat",
+            message: userText,
+            history: history.slice(-10)
+          })
+        });
+        const data = await r.json();
+        if (!data.ok) {
+          if (data.error === "missing_gemini_key") {
+            throw new Error(
+              "ยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Apps Script Properties (หรือวาง Key ในกล่องตั้งค่าด้านล่างเพื่อทดสอบบนเครื่องนี้ได้ทันที)"
+            );
+          }
+          throw new Error(data.error || "Apps Script error");
+        }
+        return data.reply || "ขออภัย ไม่ได้รับคำตอบจากโมเดล";
+      }
+
+      async function sendQuestion(text) {
+        const clean = (text || "").trim();
+        if (!clean) return;
+
+        appendBubble("user", clean);
+        const loadingBubble = appendBubble("model", "กำลังคิดคำตอบ...");
+        sendBtn.disabled = true;
+        inputEl.disabled = true;
+
+        try {
+          const localKey = getLocalKey();
+          const reply = localKey
+            ? await askViaDirectKey(localKey, clean)
+            : await askViaAppsScript(clean);
+
+          loadingBubble.textContent = reply;
+          history.push({ role: "user", text: clean });
+          history.push({ role: "model", text: reply });
+
+          if (window.CT_TTS && window.CT_TTS.isEnabled()) {
+            window.CT_TTS.speak(reply);
+          }
+        } catch (err) {
+          loadingBubble.className = "tutor-msg error";
+          loadingBubble.textContent = "ไม่สามารถติดต่อ AI Tutor ได้: " + (err && err.message ? err.message : String(err));
+        } finally {
+          sendBtn.disabled = false;
+          inputEl.disabled = false;
+          inputEl.focus();
+        }
+      }
+
+      formEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = inputEl.value;
+        inputEl.value = "";
+        sendQuestion(q);
+      });
+
+      document.querySelectorAll(".tutor-chip").forEach((chip) => {
+        chip.addEventListener("click", () => sendQuestion(chip.textContent));
+      });
+
+      clearBtn.addEventListener("click", resetChat);
+
+      document.getElementById("btn-save-tutor-key").addEventListener("click", () => {
+        const val = localKeyInput.value.trim();
+        if (!val) return;
+        localStorage.setItem(LOCAL_KEY_STORAGE, val);
+        updateModeBadge();
+        alert("บันทึก API Key บนเครื่องนี้เรียบร้อยแล้ว สามารถถาม-ตอบกับ Tutor ได้ทันที!");
+      });
+
+      document.getElementById("btn-clear-tutor-key").addEventListener("click", () => {
+        localStorage.removeItem(LOCAL_KEY_STORAGE);
+        localKeyInput.value = "";
+        updateModeBadge();
+        alert("ล้าง Key บนเครื่องแล้ว ระบบจะเรียกผ่าน Apps Script Proxy");
+      });
+
+      document.addEventListener("DOMContentLoaded", () => {
+        localKeyInput.value = getLocalKey();
+        updateModeBadge();
+        resetChat();
+      });
+    })();
+  </script>
+</body>
+</html>

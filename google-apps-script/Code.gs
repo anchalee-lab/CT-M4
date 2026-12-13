@@ -27,6 +27,14 @@ const SUMMARY_SHEET_NAME = "Student_Summary";
 const LOG_SHEET_NAME = "Quiz_Logs";
 const ROSTER_SHEET_NAME = "Students_Roster";
 const TEACHERS_SHEET_NAME = "Teachers";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+
+const TUTOR_SYSTEM_PROMPT =
+  "คุณคือ 'AI Tutor' ครูผู้ช่วยอัจฉริยะประจำรายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (มาตรฐาน ว 4.2 ม.4/1 สสวท.) " +
+  "คุณสามารถตอบคำถามได้ทั้งเนื้อหาในรายวิชานี้ (แนวคิดเชิงคำนวณ, อัลกอริทึม, ผังงาน, รหัสลำลอง, การค้นหาและจัดเรียงข้อมูล, การพัฒนาโครงงาน) " +
+  "และตอบคำถามความรู้ทั่วไปได้ทุกเรื่องอย่างถูกต้อง กระชับ เข้าใจง่าย และเป็นมิตรกับนักเรียน ม.4 " +
+  "กฎเหล็กด้านจริยธรรมและกฎหมาย: ห้ามตอบหรือสนับสนุนเนื้อหาที่ผิดกฎหมาย ผิดจริยธรรม ความรุนแรง การทำร้ายตนเอง การแฮ็ก/เจาะระบบ การกลั่นแกล้ง เนื้อหาลามกอนาจาร หรือการทุจริตข้อสอบ " +
+  "หากพบคำถามที่ไม่เหมาะสม ให้ปฏิเสธอย่างสุภาพและแนะนำแนวทางที่สร้างสรรค์แทน ตอบเป็นภาษาไทยเป็นหลัก (หรือภาษาอังกฤษหากผู้เรียนถามเป็นภาษาอังกฤษ)";
 
 const SUMMARY_HEADERS = [
   "รหัสนักเรียน", "ชื่อ-สกุล", "ห้องเรียน",
@@ -114,6 +122,56 @@ function doPost(e) {
     lock.waitLock(15000);
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
     const payload = JSON.parse(raw);
+
+    // 0) AI Tutor Chat via Gemini API (stores GEMINI_API_KEY safely in Script Properties)
+    if (payload.action === "tutorChat") {
+      const apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+      if (!apiKey) {
+        return jsonResponse_({ ok: false, error: "missing_gemini_key" });
+      }
+      const history = Array.isArray(payload.history) ? payload.history.slice(-10) : [];
+      const userMsg = String(payload.message || "").trim();
+      if (!userMsg) return jsonResponse_({ ok: false, error: "empty_message" });
+
+      const contents = history.map((m) => ({
+        role: m.role === "model" ? "model" : "user",
+        parts: [{ text: String(m.text || "") }]
+      }));
+      contents.push({ role: "user", parts: [{ text: userMsg }] });
+
+      const endpoint =
+        "https://generativelanguage.googleapis.com/v1beta/models/" +
+        GEMINI_MODEL +
+        ":generateContent?key=" +
+        encodeURIComponent(apiKey);
+
+      const resp = UrlFetchApp.fetch(endpoint, {
+        method: "post",
+        contentType: "application/json",
+        muteHttpExceptions: true,
+        payload: JSON.stringify({
+          systemInstruction: { parts: [{ text: TUTOR_SYSTEM_PROMPT }] },
+          contents: contents,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+        })
+      });
+
+      const code = resp.getResponseCode();
+      const data = JSON.parse(resp.getContentText() || "{}");
+      if (code !== 200) {
+        return jsonResponse_({ ok: false, error: (data.error && data.error.message) || ("HTTP " + code) });
+      }
+      const reply =
+        data.candidates &&
+        data.candidates[0] &&
+        data.candidates[0].content &&
+        data.candidates[0].content.parts &&
+        data.candidates[0].content.parts[0]
+          ? data.candidates[0].content.parts[0].text
+          : "";
+      return jsonResponse_({ ok: true, reply: reply, model: GEMINI_MODEL });
+    }
+
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
     // 1) Admin Action: Add Teacher
