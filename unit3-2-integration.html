@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>เธเธ—เธ—เธตเน 3.2 เธเธฒเธฃเธเธนเธฃเธ“เธฒเธเธฒเธฃเนเธเธฃเธเธเธฒเธเธเนเธฒเธกเธงเธดเธเธฒเนเธฅเธฐเธเธตเธงเธดเธ•เธเธฃเธดเธ | เธงเธดเธ—เธขเธฒเธเธฒเธฃเธเธณเธเธงเธ“ เธก.4</title>
+  <title>บทที่ 3.2 การบูรณาการโครงงานข้ามวิชาและชีวิตจริง | วิทยาการคำนวณ ม.4</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,16 +17,16 @@
       <a href="index.html" class="brand">
         <span class="brand-icon" aria-hidden="true">CS</span>
         <span>
-          <span data-i18n="brand.title">เธงเธดเธ—เธขเธฒเธเธฒเธฃเธเธณเธเธงเธ“ เธก.4</span>
-          <span class="brand-sub" data-i18n="brand.sub">เธกเธฒเธ•เธฃเธเธฒเธ เธง 4.2 เธก.4/1</span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
         </span>
       </a>
       <nav aria-label="Primary Navigation">
         <ul id="nav-links" class="nav-links">
-          <li><a href="index.html" data-i18n="nav.home">เธซเธเนเธฒเธซเธฅเธฑเธ</a></li>
-          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">เธซเธเนเธงเธขเธ—เธตเน 1 เนเธเธงเธเธดเธ”เน€เธเธดเธเธเธณเธเธงเธ“</a></li>
-          <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">เธซเธเนเธงเธขเธ—เธตเน 2 เธญเธฑเธฅเธเธญเธฃเธดเธ—เธถเธก</a></li>
-          <li><a href="unit3-project-development.html" class="active" data-i18n="nav.unit3">เธซเธเนเธงเธขเธ—เธตเน 3 เธเธฑเธ’เธเธฒเนเธเธฃเธเธเธฒเธ</a></li>
+          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
+          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
+          <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
+          <li><a href="unit3-project-development.html" class="active" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
         </ul>
       </nav>
       <div class="nav-controls">
@@ -34,9 +34,9 @@
           <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เน€เธเธดเธ”/เธเธดเธ” เธฃเธฐเธเธเธญเนเธฒเธเธญเธญเธเน€เธชเธตเธขเธ" aria-pressed="false"></button>
-        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="เธชเธฅเธฑเธเนเธซเธกเธ”เธชเธงเนเธฒเธ/เธกเธทเธ”" aria-pressed="false"></button>
-        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เน€เธกเธเธนเธเธณเธ—เธฒเธ" aria-expanded="false" aria-controls="nav-links">
+        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง" aria-pressed="false"></button>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
       </div>
@@ -46,59 +46,59 @@
   <section class="unit-hero">
     <div class="container">
       <div class="breadcrumb">
-        <a href="index.html" data-i18n="unit.breadcrumbHome">เธซเธเนเธฒเธซเธฅเธฑเธ</a>
+        <a href="index.html" data-i18n="unit.breadcrumbHome">หน้าหลัก</a>
         <span>/</span>
-        <a href="unit3-project-development.html" data-i18n="nav.unit3">เธซเธเนเธงเธขเธ—เธตเน 3 เธเธฑเธ’เธเธฒเนเธเธฃเธเธเธฒเธ</a>
+        <a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a>
         <span>/</span>
-        <span>เธเธ—เธ—เธตเน 3.2</span>
+        <span>บทที่ 3.2</span>
       </div>
-      <span class="hero-badge">เธซเธเนเธงเธขเธ—เธตเน 3 โ€ข เธเธ—เน€เธฃเธตเธขเธเธขเนเธญเธขเธ—เธตเน 3.2</span>
-      <h1 data-i18n="u3.s2Title">เนเธเธงเธ—เธฒเธเธเธฒเธฃเธเธนเธฃเธ“เธฒเธเธฒเธฃเนเธเธฃเธเธเธฒเธเธเธฑเธเธฃเธฒเธขเธงเธดเธเธฒเธญเธทเนเธ (เธง 4.2 เธก.4/1)</h1>
-      <p>เน€เธเธทเนเธญเธกเนเธขเธเธงเธดเธ—เธขเธฒเธเธฒเธฃเธเธณเธเธงเธ“เธเธฑเธเธงเธดเธ—เธขเธฒเธจเธฒเธชเธ•เธฃเน เธเธ“เธดเธ•เธจเธฒเธชเธ•เธฃเน เธชเธธเธเธจเธถเธเธฉเธฒ เนเธฅเธฐเธชเธฑเธเธเธกเธจเธถเธเธฉเธฒเน€เธเธทเนเธญเนเธเนเธเธฑเธเธซเธฒเธเธฃเธดเธเธญเธขเนเธฒเธเธชเธฃเนเธฒเธเธชเธฃเธฃเธเน</p>
+      <span class="hero-badge">หน่วยที่ 3 • บทเรียนย่อยที่ 3.2</span>
+      <h1 data-i18n="u3.s2Title">แนวทางการบูรณาการโครงงานกับรายวิชาอื่น (ว 4.2 ม.4/1)</h1>
+      <p>เชื่อมโยงวิทยาการคำนวณกับวิทยาศาสตร์ คณิตศาสตร์ สุขศึกษา และสังคมศึกษาเพื่อแก้ปัญหาจริงอย่างสร้างสรรค์</p>
     </div>
   </section>
 
   <main id="main-content" class="container unit-layout">
     <aside class="toc-sidebar" aria-label="Unit 3 Navigation">
-      <div class="toc-title">เธเธ—เน€เธฃเธตเธขเธเนเธเธซเธเนเธงเธขเธ—เธตเน 3</div>
+      <div class="toc-title">บทเรียนในหน่วยที่ 3</div>
       <ul class="toc-list">
-        <li><a href="unit3-project-development.html">โ เธ เธฒเธเธฃเธงเธกเธซเธเนเธงเธขเธ—เธตเน 3</a></li>
-        <li><a href="unit3-1-problem-scope.html">3.1 เธเธฑเธเธซเธฒ เธงเธฑเธ•เธ–เธธเธเธฃเธฐเธชเธเธเน &amp; เธเธญเธเน€เธเธ•</a></li>
-        <li><a href="unit3-2-integration.html" style="font-weight:600; color:var(--brand-primary);">3.2 เธเธฒเธฃเธเธนเธฃเธ“เธฒเธเธฒเธฃเธเนเธฒเธกเธงเธดเธเธฒ</a></li>
-        <li><a href="unit3-3-planning-execution.html">3.3 เธเธฒเธฃเธงเธฒเธเนเธเธเนเธฅเธฐเธ”เธณเน€เธเธดเธเธเธฒเธ</a></li>
-        <li><a href="unit3-4-testing-report.html">3.4 เธเธฒเธฃเธ—เธ”เธชเธญเธ &amp; เธฃเธฒเธขเธเธฒเธ 5 เธเธ—</a></li>
-        <li><a href="#subtopic-quiz">เนเธเธเธ—เธ”เธชเธญเธเน€เธเนเธเธฅเธดเธชเธ•เนเธ—เนเธฒเธขเธเธ—</a></li>
+        <li><a href="unit3-project-development.html">← ภาพรวมหน่วยที่ 3</a></li>
+        <li><a href="unit3-1-problem-scope.html">3.1 ปัญหา วัตถุประสงค์ &amp; ขอบเขต</a></li>
+        <li><a href="unit3-2-integration.html" style="font-weight:600; color:var(--brand-primary);">3.2 การบูรณาการข้ามวิชา</a></li>
+        <li><a href="unit3-3-planning-execution.html">3.3 การวางแผนและดำเนินงาน</a></li>
+        <li><a href="unit3-4-testing-report.html">3.4 การทดสอบ &amp; รายงาน 5 บท</a></li>
+        <li><a href="#subtopic-quiz">แบบทดสอบเช็กลิสต์ท้ายบท</a></li>
       </ul>
     </aside>
 
     <div class="unit-content">
       <section class="lesson-block">
-        <h2><span class="num-pill">3.2</span><span data-i18n="u3.s2Title">เนเธเธงเธ—เธฒเธเธเธฒเธฃเธเธนเธฃเธ“เธฒเธเธฒเธฃเนเธเธฃเธเธเธฒเธเธเธฑเธเธฃเธฒเธขเธงเธดเธเธฒเธญเธทเนเธ (เธง 4.2 เธก.4/1)</span></h2>
-        <p data-i18n="u3.s2Intro">เนเธเธฃเธเธเธฒเธเธงเธดเธ—เธขเธฒเธเธฒเธฃเธเธณเธเธงเธ“เธ—เธตเนเธ”เธตเธเธงเธฃเน€เธเธทเนเธญเธกเนเธขเธเธเธฑเธเธเธตเธงเธดเธ•เธเธฃเธดเธเนเธฅเธฐเธเธนเธฃเธ“เธฒเธเธฒเธฃเธเธฑเธเธจเธฒเธชเธ•เธฃเนเธญเธทเนเธ เธ•เธฑเธงเธญเธขเนเธฒเธเน€เธเนเธ:</p>
+        <h2><span class="num-pill">3.2</span><span data-i18n="u3.s2Title">แนวทางการบูรณาการโครงงานกับรายวิชาอื่น (ว 4.2 ม.4/1)</span></h2>
+        <p data-i18n="u3.s2Intro">โครงงานวิทยาการคำนวณที่ดีควรเชื่อมโยงกับชีวิตจริงและบูรณาการกับศาสตร์อื่น ตัวอย่างเช่น:</p>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th style="width: 24%;" data-i18n="u3.intTh1">เธเธฅเธธเนเธกเธชเธฒเธฃเธฐเธ—เธตเนเธเธนเธฃเธ“เธฒเธเธฒเธฃ</th>
-                <th style="width: 34%;" data-i18n="u3.intTh2">เธ•เธฑเธงเธญเธขเนเธฒเธเธซเธฑเธงเธเนเธญเนเธเธฃเธเธเธฒเธ</th>
-                <th data-i18n="u3.intTh3">เธเธฒเธฃเธเธฃเธฐเธขเธธเธเธ•เนเนเธเนเนเธเธงเธเธดเธ”เน€เธเธดเธเธเธณเธเธงเธ“</th>
+                <th style="width: 24%;" data-i18n="u3.intTh1">กลุ่มสาระที่บูรณาการ</th>
+                <th style="width: 34%;" data-i18n="u3.intTh2">ตัวอย่างหัวข้อโครงงาน</th>
+                <th data-i18n="u3.intTh3">การประยุกต์ใช้แนวคิดเชิงคำนวณ</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong data-i18n="u3.int1S">เธงเธดเธ—เธขเธฒเธจเธฒเธชเธ•เธฃเน / เน€เธเธฉเธ•เธฃ</strong></td>
-                <td data-i18n="u3.int1P">เธฃเธฐเธเธเธฃเธ”เธเนเธณเนเธเธฅเธเธเธฑเธเธญเธฑเธ•เนเธเธกเธฑเธ•เธดเธ”เนเธงเธขเนเธกเนเธเธฃเธเธญเธเนเธ—เธฃเธฅเน€เธฅเธญเธฃเน</td>
-                <td data-i18n="u3.int1C">เธเธณเธซเธเธ”เน€เธเธทเนเธญเธเนเธเธญเธฑเธฅเธเธญเธฃเธดเธ—เธถเธกเธเธฒเธเธเนเธฒเธเธงเธฒเธกเธเธทเนเธเนเธเธ”เธดเธ (Input โ’ Process โ’ Output)</td>
+                <td><strong data-i18n="u3.int1S">วิทยาศาสตร์ / เกษตร</strong></td>
+                <td data-i18n="u3.int1P">ระบบรดน้ำแปลงผักอัตโนมัติด้วยไมโครคอนโทรลเลอร์</td>
+                <td data-i18n="u3.int1C">กำหนดเงื่อนไขอัลกอริทึมจากค่าความชื้นในดิน (Input → Process → Output)</td>
               </tr>
               <tr>
-                <td><strong data-i18n="u3.int2S">เธเธ“เธดเธ•เธจเธฒเธชเธ•เธฃเน / เน€เธจเธฃเธฉเธเธจเธฒเธชเธ•เธฃเน</strong></td>
-                <td data-i18n="u3.int2P">เน€เธงเนเธเนเธญเธเธเนเธงเธขเธงเธฒเธเนเธเธเธญเธญเธกเน€เธเธดเธเนเธฅเธฐเธเธณเธเธงเธ“เธ”เธญเธเน€เธเธตเนเธขเธ—เธเธ•เนเธ</td>
-                <td data-i18n="u3.int2C">เธเธฑเธ”เธเธฃเธญเธเธ•เธฑเธงเนเธเธฃเธชเธณเธเธฑเธ (Abstraction) เนเธฅเธฐเธญเธญเธเนเธเธเธเธฑเนเธเธ•เธญเธเธเธฒเธฃเธเธณเธเธงเธ“</td>
+                <td><strong data-i18n="u3.int2S">คณิตศาสตร์ / เศรษฐศาสตร์</strong></td>
+                <td data-i18n="u3.int2P">เว็บแอปช่วยวางแผนออมเงินและคำนวณดอกเบี้ยทบต้น</td>
+                <td data-i18n="u3.int2C">คัดกรองตัวแปรสำคัญ (Abstraction) และออกแบบขั้นตอนการคำนวณ</td>
               </tr>
               <tr>
-                <td><strong data-i18n="u3.int3S">เธชเธธเธเธจเธถเธเธฉเธฒ / เธชเธฑเธเธเธกเธจเธถเธเธฉเธฒ</strong></td>
-                <td data-i18n="u3.int3P">เธฃเธฐเธเธเธเธฑเธ”เนเธขเธเธเธขเธฐเนเธฅเธฐเน€เธเนเธเธชเธ–เธดเธ•เธดเธฅเธ”เธเธขเธฐเธเธฅเธฒเธชเธ•เธดเธเนเธเนเธฃเธเน€เธฃเธตเธขเธ</td>
-                <td data-i18n="u3.int3C">เนเธเนเธเธเธฑเธเธซเธฒเธขเนเธญเธขเนเธฅเธฐเธงเธดเน€เธเธฃเธฒเธฐเธซเนเธฃเธนเธเนเธเธเธเธฃเธดเธกเธฒเธ“เธเธขเธฐเธฃเธฒเธขเธชเธฑเธเธ”เธฒเธซเน (Pattern Recognition)</td>
+                <td><strong data-i18n="u3.int3S">สุขศึกษา / สังคมศึกษา</strong></td>
+                <td data-i18n="u3.int3P">ระบบคัดแยกขยะและเก็บสถิติลดขยะพลาสติกในโรงเรียน</td>
+                <td data-i18n="u3.int3C">แบ่งปัญหาย่อยและวิเคราะห์รูปแบบปริมาณขยะรายสัปดาห์ (Pattern Recognition)</td>
               </tr>
             </tbody>
           </table>
@@ -111,18 +111,18 @@
       </section>
 
       <nav class="unit-pager" aria-label="Lesson Pagination">
-        <a href="unit3-1-problem-scope.html" class="btn btn-outline">โ เธเธ—เธ—เธตเน 3.1 เธเธฑเธเธซเธฒเนเธฅเธฐเธเธญเธเน€เธเธ•</a>
-        <a href="unit3-3-planning-execution.html" class="btn btn-primary">เธเธ—เธ–เธฑเธ”เนเธ: 3.3 เธเธฒเธฃเธงเธฒเธเนเธเธเนเธฅเธฐเธ”เธณเน€เธเธดเธเธเธฒเธ โ’</a>
+        <a href="unit3-1-problem-scope.html" class="btn btn-outline">← บทที่ 3.1 ปัญหาและขอบเขต</a>
+        <a href="unit3-3-planning-execution.html" class="btn btn-primary">บทถัดไป: 3.3 การวางแผนและดำเนินงาน →</a>
       </nav>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div data-i18n="footer.course">เธฃเธฒเธขเธงเธดเธเธฒเธงเธดเธ—เธขเธฒเธเธฒเธฃเธเธณเธเธงเธ“ เธฃเธฐเธ”เธฑเธเธเธฑเนเธเธกเธฑเธเธขเธกเธจเธถเธเธฉเธฒเธเธตเธ—เธตเน 4 (เธญเนเธฒเธเธญเธดเธเธซเธฅเธฑเธเธชเธนเธ•เธฃเนเธเธเธเธฅเธฒเธเธฏ เธชเธชเธงเธ—. เธกเธฒเธ•เธฃเธเธฒเธ เธง 4.2 เธก.4/1)</div>
+      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
       <div class="footer-links">
-        <a href="index.html" data-i18n="nav.home">เธซเธเนเธฒเธซเธฅเธฑเธ</a>
-        <a href="unit3-project-development.html" data-i18n="nav.unit3">เธซเธเนเธงเธขเธ—เธตเน 3</a>
+        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
+        <a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3</a>
       </div>
     </div>
   </footer>

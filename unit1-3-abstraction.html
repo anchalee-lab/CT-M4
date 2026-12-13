@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>เธเธ—เธ—เธตเน 1.3 เธเธฒเธฃเธเธดเธ”เน€เธเธดเธเธเธฒเธกเธเธฃเธฃเธกเนเธฅเธฐเธเธฒเธฃเธเธฃเธฐเธขเธธเธเธ•เนเนเธเน | เธงเธดเธ—เธขเธฒเธเธฒเธฃเธเธณเธเธงเธ“ เธก.4</title>
+  <title>บทที่ 1.3 การคิดเชิงนามธรรมและการประยุกต์ใช้ | วิทยาการคำนวณ ม.4</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,16 +17,16 @@
       <a href="index.html" class="brand">
         <span class="brand-icon" aria-hidden="true">CS</span>
         <span>
-          <span data-i18n="brand.title">เธงเธดเธ—เธขเธฒเธเธฒเธฃเธเธณเธเธงเธ“ เธก.4</span>
-          <span class="brand-sub" data-i18n="brand.sub">เธกเธฒเธ•เธฃเธเธฒเธ เธง 4.2 เธก.4/1</span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
         </span>
       </a>
       <nav aria-label="Primary Navigation">
         <ul id="nav-links" class="nav-links">
-          <li><a href="index.html" data-i18n="nav.home">เธซเธเนเธฒเธซเธฅเธฑเธ</a></li>
-          <li><a href="unit1-computational-thinking.html" class="active" data-i18n="nav.unit1">เธซเธเนเธงเธขเธ—เธตเน 1 เนเธเธงเธเธดเธ”เน€เธเธดเธเธเธณเธเธงเธ“</a></li>
-          <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">เธซเธเนเธงเธขเธ—เธตเน 2 เธญเธฑเธฅเธเธญเธฃเธดเธ—เธถเธก</a></li>
-          <li><a href="unit3-project-development.html" data-i18n="nav.unit3">เธซเธเนเธงเธขเธ—เธตเน 3 เธเธฑเธ’เธเธฒเนเธเธฃเธเธเธฒเธ</a></li>
+          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
+          <li><a href="unit1-computational-thinking.html" class="active" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
+          <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
+          <li><a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
         </ul>
       </nav>
       <div class="nav-controls">
@@ -34,9 +34,9 @@
           <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เน€เธเธดเธ”/เธเธดเธ” เธฃเธฐเธเธเธญเนเธฒเธเธญเธญเธเน€เธชเธตเธขเธ" aria-pressed="false"></button>
-        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="เธชเธฅเธฑเธเนเธซเธกเธ”เธชเธงเนเธฒเธ/เธกเธทเธ”" aria-pressed="false"></button>
-        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เน€เธกเธเธนเธเธณเธ—เธฒเธ" aria-expanded="false" aria-controls="nav-links">
+        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง" aria-pressed="false"></button>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
       </div>
@@ -46,67 +46,67 @@
   <section class="unit-hero">
     <div class="container">
       <div class="breadcrumb">
-        <a href="index.html" data-i18n="unit.breadcrumbHome">เธซเธเนเธฒเธซเธฅเธฑเธ</a>
+        <a href="index.html" data-i18n="unit.breadcrumbHome">หน้าหลัก</a>
         <span>/</span>
-        <a href="unit1-computational-thinking.html" data-i18n="nav.unit1">เธซเธเนเธงเธขเธ—เธตเน 1 เนเธเธงเธเธดเธ”เน€เธเธดเธเธเธณเธเธงเธ“</a>
+        <a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a>
         <span>/</span>
-        <span>เธเธ—เธ—เธตเน 1.3</span>
+        <span>บทที่ 1.3</span>
       </div>
-      <span class="hero-badge">เธซเธเนเธงเธขเธ—เธตเน 1 โ€ข เธเธ—เน€เธฃเธตเธขเธเธขเนเธญเธขเธ—เธตเน 1.3</span>
-      <h1>เธเธฒเธฃเธเธดเธ”เน€เธเธดเธเธเธฒเธกเธเธฃเธฃเธก (Abstraction) เนเธเธเธตเธงเธดเธ•เธเธฃเธฐเธเธณเธงเธฑเธ</h1>
-      <p>เธเธถเธเธเธฑเธ”เธเธฃเธญเธเธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”เธ—เธตเนเธเธณเน€เธเนเธเนเธฅเธฐเธ•เธฑเธ”เธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”เธเธฅเธตเธเธขเนเธญเธขเธญเธญเธ เน€เธเธทเนเธญเธชเธฃเนเธฒเธเนเธเธเธเธณเธฅเธญเธเธเธฑเธเธซเธฒเธ—เธตเนเน€เธฃเธตเธขเธเธเนเธฒเธขเนเธ•เนเธ–เธนเธเธ•เนเธญเธเนเธกเนเธเธขเธณ</p>
+      <span class="hero-badge">หน่วยที่ 1 • บทเรียนย่อยที่ 1.3</span>
+      <h1>การคิดเชิงนามธรรม (Abstraction) ในชีวิตประจำวัน</h1>
+      <p>ฝึกคัดกรองรายละเอียดที่จำเป็นและตัดรายละเอียดปลีกย่อยออก เพื่อสร้างแบบจำลองปัญหาที่เรียบง่ายแต่ถูกต้องแม่นยำ</p>
     </div>
   </section>
 
   <main id="main-content" class="container unit-layout">
     <aside class="toc-sidebar" aria-label="Unit 1 Navigation">
-      <div class="toc-title">เธเธ—เน€เธฃเธตเธขเธเนเธเธซเธเนเธงเธขเธ—เธตเน 1</div>
+      <div class="toc-title">บทเรียนในหน่วยที่ 1</div>
       <ul class="toc-list">
-        <li><a href="unit1-computational-thinking.html">โ เธ เธฒเธเธฃเธงเธกเธซเธเนเธงเธขเธ—เธตเน 1</a></li>
-        <li><a href="unit1-1-meaning.html">1.1 เธเธงเธฒเธกเธซเธกเธฒเธขเนเธฅเธฐเธเธงเธฒเธกเธชเธณเธเธฑเธ</a></li>
-        <li><a href="unit1-2-four-pillars.html">1.2 4 เธญเธเธเนเธเธฃเธฐเธเธญเธเธซเธฅเธฑเธ</a></li>
-        <li><a href="unit1-3-abstraction.html" style="font-weight:600; color:var(--brand-primary);">1.3 เธเธฒเธฃเธเธดเธ”เน€เธเธดเธเธเธฒเธกเธเธฃเธฃเธก</a></li>
-        <li><a href="unit1-4-case-study.html">1.4 เธเธฃเธ“เธตเธจเธถเธเธฉเธฒเนเธฅเธฐเธเธฒเธฃเนเธ•เธเธเธฑเธเธซเธฒ</a></li>
-        <li><a href="#subtopic-quiz">เนเธเธเธ—เธ”เธชเธญเธเน€เธเนเธเธฅเธดเธชเธ•เนเธ—เนเธฒเธขเธเธ—</a></li>
+        <li><a href="unit1-computational-thinking.html">← ภาพรวมหน่วยที่ 1</a></li>
+        <li><a href="unit1-1-meaning.html">1.1 ความหมายและความสำคัญ</a></li>
+        <li><a href="unit1-2-four-pillars.html">1.2 4 องค์ประกอบหลัก</a></li>
+        <li><a href="unit1-3-abstraction.html" style="font-weight:600; color:var(--brand-primary);">1.3 การคิดเชิงนามธรรม</a></li>
+        <li><a href="unit1-4-case-study.html">1.4 กรณีศึกษาและการแตกปัญหา</a></li>
+        <li><a href="#subtopic-quiz">แบบทดสอบเช็กลิสต์ท้ายบท</a></li>
       </ul>
     </aside>
 
     <div class="unit-content">
       <section class="lesson-block">
-        <h2><span class="num-pill">1.3</span><span>เธซเธฅเธฑเธเธเธฒเธฃเธเธฑเธ”เธเธฃเธญเธเธชเธฒเธฃเธฐเธชเธณเธเธฑเธ (Abstraction)</span></h2>
-        <p><strong>เธเธฒเธฃเธเธดเธ”เน€เธเธดเธเธเธฒเธกเธเธฃเธฃเธก (Abstraction)</strong> เธเธทเธญเธเธฒเธฃเธกเธญเธเธเนเธฒเธกเธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”เธเธฅเธตเธเธขเนเธญเธขเธ—เธตเนเนเธกเนเธชเนเธเธเธฅเธ•เนเธญเธเธฒเธฃเนเธเนเธเธฑเธเธซเธฒ เน€เธเธทเนเธญเนเธเธเธฑเธชเน€เธเธเธฒเธฐเธเนเธญเธกเธนเธฅเธซเธฃเธทเธญเธ•เธฑเธงเนเธเธฃเธซเธฅเธฑเธเธ—เธตเนเธเธณเน€เธเนเธเน€เธ—เนเธฒเธเธฑเนเธ เนเธ•เนเธ•เนเธญเธเธฃเธฐเธงเธฑเธเนเธกเนเธ•เธฑเธ”เธเนเธญเธกเธนเธฅเธชเธณเธเธฑเธเธญเธญเธเธเธเนเธเธเธเธณเธฅเธญเธเธเธดเธ”เธเธฅเธฒเธ”</p>
+        <h2><span class="num-pill">1.3</span><span>หลักการคัดกรองสาระสำคัญ (Abstraction)</span></h2>
+        <p><strong>การคิดเชิงนามธรรม (Abstraction)</strong> คือการมองข้ามรายละเอียดปลีกย่อยที่ไม่ส่งผลต่อการแก้ปัญหา เพื่อโฟกัสเฉพาะข้อมูลหรือตัวแปรหลักที่จำเป็นเท่านั้น แต่ต้องระวังไม่ตัดข้อมูลสำคัญออกจนแบบจำลองผิดพลาด</p>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>เธชเธ–เธฒเธเธเธฒเธฃเธ“เนเธเธฃเธดเธ</th>
-                <th>เธเนเธญเธกเธนเธฅเธชเธณเธเธฑเธเธ—เธตเนเธ•เนเธญเธเธเธเนเธงเน</th>
-                <th>เธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”เธ—เธตเนเธเธงเธฃเธ•เธฑเธ”เธญเธญเธ</th>
+                <th>สถานการณ์จริง</th>
+                <th>ข้อมูลสำคัญที่ต้องคงไว้</th>
+                <th>รายละเอียดที่ควรตัดออก</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>เนเธเธเธ—เธตเนเธฃเธ–เนเธเธเนเธฒ / เนเธเธเธเธฑเธเธซเธเธตเนเธ</strong></td>
-                <td>เธเธทเนเธญเธชเธ–เธฒเธเธต เธเธธเธ”เน€เธเธทเนเธญเธกเธ•เนเธญ เธ—เธฒเธเน€เธ”เธดเธ เนเธฅเธฐเธ—เธฒเธเธญเธญเธเธเธธเธเน€เธเธดเธ</td>
-                <td>เธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”เธ•เธถเธเธฃเธญเธเธเนเธฒเธ เน€เธเธญเธฃเนเธเธดเน€เธเธญเธฃเน เธซเธฃเธทเธญเธชเธตเธเธเธฑเธ</td>
+                <td><strong>แผนที่รถไฟฟ้า / แผนผังหนีไฟ</strong></td>
+                <td>ชื่อสถานี จุดเชื่อมต่อ ทางเดิน และทางออกฉุกเฉิน</td>
+                <td>รายละเอียดตึกรอบข้าง เฟอร์นิเจอร์ หรือสีผนัง</td>
               </tr>
               <tr>
-                <td><strong>เธเธณเธเธงเธ“เธเนเธฒเนเธ”เธขเธชเธฒเธฃเธ•เธฒเธกเธฃเธฐเธขเธฐเธ—เธฒเธ</strong></td>
-                <td>เธเธธเธ”เธเธถเนเธเธฃเธ– เธเธธเธ”เธฅเธเธฃเธ– เนเธฅเธฐเธญเธฑเธ•เธฃเธฒเธเนเธฒเนเธ”เธขเธชเธฒเธฃ</td>
-                <td>เธชเธตเธฃเธ– เธเธทเนเธญเธเธเธเธฑเธ เธซเธฃเธทเธญเน€เธเธฅเธเธ—เธตเนเน€เธเธดเธ”เธเธเธฃเธ–</td>
+                <td><strong>คำนวณค่าโดยสารตามระยะทาง</strong></td>
+                <td>จุดขึ้นรถ จุดลงรถ และอัตราค่าโดยสาร</td>
+                <td>สีรถ ชื่อคนขับ หรือเพลงที่เปิดบนรถ</td>
               </tr>
               <tr>
-                <td><strong>เธเธณเธเธงเธ“เธเธทเนเธเธ—เธตเนเธชเธเธฒเธกเธซเธเนเธฒเน€เธเธทเนเธญเธชเธฑเนเธเธเธทเนเธญ</strong></td>
-                <td>เธเธงเธฒเธกเธเธงเนเธฒเธ เธเธงเธฒเธกเธขเธฒเธง เนเธฅเธฐเธฃเธฒเธเธฒเธซเธเนเธฒเธ•เนเธญเธ•เธฒเธฃเธฒเธเน€เธกเธ•เธฃ</td>
-                <td>เธเธทเนเธญเธ—เธตเธกเธ—เธตเนเธเธเธฐเธเธตเธเนเธญเธ เธซเธฃเธทเธญเธเธณเธเธงเธเธเธนเนเธเธกเธเธเธญเธฑเธ’เธเธฑเธเธ—เธฃเน</td>
+                <td><strong>คำนวณพื้นที่สนามหญ้าเพื่อสั่งซื้อ</strong></td>
+                <td>ความกว้าง ความยาว และราคาหญ้าต่อตารางเมตร</td>
+                <td>ชื่อทีมที่ชนะปีก่อน หรือจำนวนผู้ชมบนอัฒจันทร์</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <div class="callout">
-          <strong>เธเนเธญเธเธงเธฃเธฃเธฐเธงเธฑเธ:</strong> เธซเธฒเธเนเธเน Abstraction <em>เธกเธฒเธเน€เธเธดเธเนเธ</em> เธเธเธ•เธฑเธ”เธ•เธฑเธงเนเธเธฃเธชเธณเธเธฑเธเธญเธญเธ (เน€เธเนเธ เธฅเธทเธกเธเธงเธฒเธกเธเธงเนเธฒเธเธเธญเธเธชเธเธฒเธก) เนเธเธเธเธณเธฅเธญเธเธเธฐเนเธกเนเธชเธกเธเธนเธฃเธ“เนเนเธฅเธฐเธเธณเธเธงเธ“เธเธดเธ”เธเธฅเธฒเธ”เธ—เธฑเธเธ—เธต
+          <strong>ข้อควรระวัง:</strong> หากใช้ Abstraction <em>มากเกินไป</em> จนตัดตัวแปรสำคัญออก (เช่น ลืมความกว้างของสนาม) แบบจำลองจะไม่สมบูรณ์และคำนวณผิดพลาดทันที
         </div>
       </section>
 
@@ -116,18 +116,18 @@
       </section>
 
       <nav class="unit-pager" aria-label="Lesson Pagination">
-        <a href="unit1-2-four-pillars.html" class="btn btn-outline">โ เธเธ—เธ—เธตเน 1.2 4 เธญเธเธเนเธเธฃเธฐเธเธญเธ</a>
-        <a href="unit1-4-case-study.html" class="btn btn-primary">เธเธ—เธ–เธฑเธ”เนเธ: 1.4 เธเธฃเธ“เธตเธจเธถเธเธฉเธฒ โ’</a>
+        <a href="unit1-2-four-pillars.html" class="btn btn-outline">← บทที่ 1.2 4 องค์ประกอบ</a>
+        <a href="unit1-4-case-study.html" class="btn btn-primary">บทถัดไป: 1.4 กรณีศึกษา →</a>
       </nav>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div data-i18n="footer.course">เธฃเธฒเธขเธงเธดเธเธฒเธงเธดเธ—เธขเธฒเธเธฒเธฃเธเธณเธเธงเธ“ เธฃเธฐเธ”เธฑเธเธเธฑเนเธเธกเธฑเธเธขเธกเธจเธถเธเธฉเธฒเธเธตเธ—เธตเน 4 (เธญเนเธฒเธเธญเธดเธเธซเธฅเธฑเธเธชเธนเธ•เธฃเนเธเธเธเธฅเธฒเธเธฏ เธชเธชเธงเธ—. เธกเธฒเธ•เธฃเธเธฒเธ เธง 4.2 เธก.4/1)</div>
+      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
       <div class="footer-links">
-        <a href="index.html" data-i18n="nav.home">เธซเธเนเธฒเธซเธฅเธฑเธ</a>
-        <a href="unit1-computational-thinking.html" data-i18n="nav.unit1">เธซเธเนเธงเธขเธ—เธตเน 1</a>
+        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
+        <a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1</a>
       </div>
     </div>
   </footer>
