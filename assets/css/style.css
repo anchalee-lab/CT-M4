@@ -667,6 +667,40 @@ code {
   background: var(--bg-surface);
 }
 
+/* Thai Audio Narration Card */
+.audio-narration-card {
+  background: var(--bg-tint);
+  border: 1px solid var(--bg-tint-strong);
+  border-left: 5px solid var(--brand-sky);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.audio-narration-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--brand-primary);
+  font-size: 0.98rem;
+}
+
+.audio-narration-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.audio-narration-card audio {
+  width: 100%;
+  height: 42px;
+  border-radius: var(--radius-sm);
+}
+
 .unit-card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-lg);

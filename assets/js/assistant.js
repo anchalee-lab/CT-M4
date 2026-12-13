@@ -73,6 +73,11 @@
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
+    const pageAudio = document.getElementById("page-audio");
+    if (pageAudio && !pageAudio.paused) {
+      pageAudio.pause();
+      pageAudio.currentTime = 0;
+    }
     clearHighlight();
     updatePauseBtnLabel();
   }
@@ -113,6 +118,17 @@
   }
 
   function readMainPage() {
+    const pageAudio = document.getElementById("page-audio");
+    // Prefer the pre-recorded natural Thai MP3 narration when in Thai mode (or when OS lacks a Thai TTS voice)
+    if (pageAudio && (getLang() === "th" || !pickVoice("th"))) {
+      stopSpeech();
+      pageAudio.playbackRate = ttsState.rate;
+      pageAudio.currentTime = 0;
+      pageAudio.play().catch(() => {});
+      updatePauseBtnLabel();
+      return;
+    }
+
     const main = document.getElementById("main-content");
     if (!main) return;
     const blocks = main.querySelectorAll("h1, h2, h3, p, li, td, figcaption");
@@ -132,8 +148,10 @@
     const pauseBtn = ttsState.toolbarEl.querySelector("[data-tts-action='pause']");
     if (!pauseBtn) return;
     const L = TTS_LABELS[getLang()];
-    const paused = "speechSynthesis" in window && window.speechSynthesis.paused;
-    pauseBtn.textContent = paused ? L.resume : L.pause;
+    const pageAudio = document.getElementById("page-audio");
+    const audioPaused = pageAudio && pageAudio.currentTime > 0 && pageAudio.paused && !pageAudio.ended;
+    const synthPaused = "speechSynthesis" in window && window.speechSynthesis.paused;
+    pauseBtn.textContent = audioPaused || synthPaused ? L.resume : L.pause;
   }
 
   function updateNavbarTTSButton() {
@@ -172,6 +190,16 @@
 
     ttsState.toolbarEl.querySelector("[data-tts-action='read']").addEventListener("click", readMainPage);
     ttsState.toolbarEl.querySelector("[data-tts-action='pause']").addEventListener("click", () => {
+      const pageAudio = document.getElementById("page-audio");
+      if (pageAudio && pageAudio.currentTime > 0 && !pageAudio.ended) {
+        if (pageAudio.paused) {
+          pageAudio.play().catch(() => {});
+        } else {
+          pageAudio.pause();
+        }
+        updatePauseBtnLabel();
+        return;
+      }
       if (!("speechSynthesis" in window)) return;
       if (window.speechSynthesis.paused) {
         window.speechSynthesis.resume();
@@ -186,6 +214,8 @@
       const next = speeds[(speeds.indexOf(ttsState.rate) + 1) % speeds.length];
       ttsState.rate = next;
       localStorage.setItem(STORAGE.ttsRate, String(next));
+      const pageAudio = document.getElementById("page-audio");
+      if (pageAudio) pageAudio.playbackRate = next;
       renderTTSToolbar();
     });
     ttsState.toolbarEl.querySelector("[data-tts-action='off']").addEventListener("click", () => {
