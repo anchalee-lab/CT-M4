@@ -9,7 +9,8 @@
 | รายการ | ลิงก์ / ค่าปัจจุบัน |
 | :--- | :--- |
 | **เว็บไซต์ออนไลน์ (GitHub Pages)** | https://anchalee-lab.github.io/CT-M4/ |
-| **หน้าเข้าสู่ระบบผู้เรียน (Gmail Login)** | https://anchalee-lab.github.io/CT-M4/login.html |
+| **หน้าเข้าสู่ระบบผู้เรียน & ครู/Admin** | https://anchalee-lab.github.io/CT-M4/login.html |
+| **หน้าเครื่องมือห้องเรียน & แผง Admin** | https://anchalee-lab.github.io/CT-M4/classroom-tools.html |
 | **GitHub Repository** | https://github.com/anchalee-lab/CT-M4 |
 | **Google Sheet บันทึกผลการเรียน** | https://docs.google.com/spreadsheets/d/1bYYmXNz4Mn5BhfSIo0EFx9XRYD3XH2Iotoa5lRW66BY/edit |
 | **Google Apps Script Web App URL** | `https://script.google.com/macros/s/AKfycbyCTCpQj0n1tx2XL3uwzfAhsFX290eLC3Zir3vpf83VEZQV6Lpm_vsZlnwoMFFDwLkH/exec` *(สถานะ: ทดสอบผ่าน 100% — `application/json`)* |
@@ -19,9 +20,10 @@
 
 ## 2. โครงสร้างไฟล์ทั้งหมดในโปรเจกต์
 
-### หน้าเว็บไซต์หลักและระบบผู้เรียน (2 ไฟล์)
+### หน้าเว็บไซต์หลัก ระบบผู้เรียน และเครื่องมือห้องเรียน (3 ไฟล์)
 - `index.html` — หน้าหลักรายวิชา, ตัวชี้วัด ว 4.2 ม.4/1, การ์ดสรุป 3 หน่วย, เสียงบรรยายภาษาไทย, ตารางสรุปคะแนนรายบุคคล และ QR Code
-- `login.html` — หน้าเข้าสู่ระบบผู้เรียนด้วยบัญชี Gmail โรงเรียน + รหัสนักเรียน 5 หลัก (ตรวจสอบกับแท็บ `Students_Roster` ใน Google Sheet)
+- `login.html` — หน้าเข้าสู่ระบบ 2 บทบาท: (1) **นักเรียน** ตรวจสอบ Gmail + รหัสนักเรียนกับแท็บ `Students_Roster` (2) **ครูผู้สอน / Admin** ตรวจสอบ Email + PIN กับแท็บ `Teachers`
+- `classroom-tools.html` — ศูนย์รวมเครื่องมือห้องเรียน 4 แท็บ: **นาฬิกาจับเวลาไปข้างหน้า/นับถอยหลัง**, **วงล้อสุ่มชื่อนักเรียนตามห้องหรือกรอกเอง**, **กระดานปากกาและเน้นข้อความ**, และ **แผง Admin เพิ่มครูผู้สอนและนักเรียนรายบุคคล**
 
 ### หน่วยการเรียนรู้และเนื้อหาย่อย (15 ไฟล์)
 | หน่วย (หน้าศูนย์รวมหน่วย + Quiz 5 ข้อ) | ไฟล์เนื้อหาย่อย (ฝังแบบประเมินความรู้ 5 ข้อท้ายบท) |
@@ -38,6 +40,7 @@
 - `assets/js/sheets-sync.js` — ระบบส่งคะแนนและตรวจสอบบัญชี Gmail กับ Google Apps Script Web App
 - `assets/js/main.js` — ตัวควบคุมหลัก (ธีม, ภาษา, แถบโปรไฟล์ผู้เรียน, แบบประเมินท้ายบท, แบบทดสอบท้ายหน่วย, ตารางคะแนน)
 - `assets/js/assistant.js` — แชตบอตถาม–ตอบแบบออฟไลน์ (มาสคอตหุ่นยนต์ AI ตอบเฉพาะเนื้อหาในเว็บ) + ระบบเปิด/ปิดอ่านออกเสียง (TTS & MP3)
+- `assets/js/classroom-pen.js` — ปุ่มปากกา & ปากกาเน้นข้อความบนแถบเมนูด้านบนทุกหน้า (วาด/ไฮไลต์ทับเนื้อหาบทเรียนได้ทันที)
 - `assets/images/` — ภาพประกอบ 4 ภาพ (`hero-computing.jpg`, `unit1–3`) และ QR Code (`ct-m4-qrcode.png`, `.svg`)
 - `assets/audio/` — ไฟล์เสียงบรรยายภาษาไทย MP3 4 ไฟล์ (`home-th.mp3`, `unit1-th.mp3`, `unit2-th.mp3`, `unit3-th.mp3`)
 - `google-apps-script/Code.gs` — โค้ด Google Apps Script สำหรับรับคะแนน (`doPost`) และตรวจสอบบัญชี Gmail นักเรียน (`doGet?action=verifyEmail`)
@@ -50,7 +53,8 @@
 | :--- | :---: | :--- |
 | **`Student_Summary`** | 23 คอลัมน์ | สรุปคะแนนรายบุคคลของนักเรียนทั้ง 224 คน (ห้อง `4/12`–`4/17`) อัปเดตทับแถวเดิมอัตโนมัติตามรหัสนักเรียน คะแนนเต็ม 75 คะแนน (แบบประเมินรายบท 60 + ท้ายหน่วย 15) |
 | **`Quiz_Logs`** | 9 คอลัมน์ | บันทึกประวัติการทำแบบทดสอบทุกครั้งเรียงตามวันเวลา (`Asia/Bangkok`) |
-| **`Students_Roster`** | 8 คอลัมน์ | ตารางอ้างอิงรายชื่อนักเรียน 224 คน (`student_id`, `room`, `no`, `prefix`, `first_name`, `last_name`, `email`, `active`) ใช้ยืนยันตัวตนในหน้า `login.html` |
+| **`Students_Roster`** | 8 คอลัมน์ | ตารางอ้างอิงรายชื่อนักเรียน 224 คน (`student_id`, `room`, `no`, `prefix`, `first_name`, `last_name`, `email`, `active`) ใช้ยืนยันตัวตนและดึงรายชื่อลงวงล้อสุ่ม |
+| **`Teachers`** | 6 คอลัมน์ | รายชื่อครูผู้สอนและผู้ดูแลระบบ (`teacher_id`, `name`, `email`, `role`, `pin`, `active`) บัญชีเริ่มต้นคือ `admin@hatyaiwit.ac.th` PIN `1234` *(แนะนำให้เปลี่ยนอีเมลและ PIN ใน Sheet ทันที)* |
 
 ---
 
@@ -84,4 +88,5 @@
 | 2026-12-13 | `794012d` | ฝัง Google Apps Script Web App URL ลงใน `assets/js/sheets-sync.js` |
 | 2026-12-13 | `5ee949a` | สร้างไฟล์คู่มือการใช้งานและบันทึกการเปลี่ยนแปลง `MANUAL.md` |
 | 2026-12-13 | `400e562` | อัปเดต Google Apps Script Web App URL เป็นลิงก์บัญชี `@gmail.com` (`AKfycby...`) ใน `assets/js/sheets-sync.js` |
-| 2026-12-13 | *(ล่าสุด)* | ทดสอบยิง API จริงผ่านครบทั้ง 4 กรณี (Status, นักเรียน `59000` ผ่าน, รหัสไม่ตรงปฏิเสธ, อีเมลนอกรายชื่อปฏิเสธ) |
+| 2026-12-13 | `1454f96` | ทดสอบยิง API จริงผ่านครบทั้ง 4 กรณี (Status, นักเรียน `59000` ผ่าน, รหัสไม่ตรงปฏิเสธ, อีเมลนอกรายชื่อปฏิเสธ) |
+| 2026-12-13 | *(ล่าสุด)* | เพิ่มระบบ Login ครูผู้สอน/Admin + แท็บ `Teachers` ใน Sheet + แผง Admin เพิ่มครู/นักเรียนรายบุคคล + เมนู **เครื่องมือห้องเรียน** (`classroom-tools.html`: จับเวลาไปข้างหน้า/นับถอยหลัง, วงล้อสุ่มชื่อตามห้อง/กรอกเอง, กระดานปากกา & `classroom-pen.js` วาดเน้นข้อความทับทุกหน้า) |

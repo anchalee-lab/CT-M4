@@ -103,6 +103,91 @@
     }
   }
 
+  /**
+   * ตรวจสอบสิทธิ์ครูผู้สอน / Admin จากแท็บ Teachers
+   */
+  async function verifyTeacher(email, pin) {
+    const url = getWebAppUrl();
+    if (!url || !url.startsWith("https://script.google.com/")) {
+      return { ok: false, reason: "not_configured" };
+    }
+    const query =
+      url +
+      (url.includes("?") ? "&" : "?") +
+      "action=verifyTeacher&email=" +
+      encodeURIComponent((email || "").trim().toLowerCase()) +
+      "&pin=" +
+      encodeURIComponent((pin || "").trim());
+    try {
+      const resp = await fetch(query, { method: "GET" });
+      if (!resp.ok) return { ok: false, reason: "http_error" };
+      return await resp.json();
+    } catch (err) {
+      return { ok: false, reason: "network_error", error: String(err) };
+    }
+  }
+
+  async function getRooms() {
+    const url = getWebAppUrl();
+    if (!url || !url.startsWith("https://script.google.com/")) return { ok: false, rooms: [] };
+    try {
+      const resp = await fetch(url + (url.includes("?") ? "&" : "?") + "action=getRooms");
+      return await resp.json();
+    } catch (_) {
+      return { ok: false, rooms: [] };
+    }
+  }
+
+  async function getRosterByRoom(room) {
+    const url = getWebAppUrl();
+    if (!url || !url.startsWith("https://script.google.com/")) return { ok: false, students: [] };
+    try {
+      const resp = await fetch(
+        url + (url.includes("?") ? "&" : "?") + "action=getRoster&room=" + encodeURIComponent(room || "")
+      );
+      return await resp.json();
+    } catch (_) {
+      return { ok: false, students: [] };
+    }
+  }
+
+  async function adminPostAction(payload) {
+    const url = getWebAppUrl();
+    if (!url || !url.startsWith("https://script.google.com/")) {
+      return { ok: false, reason: "not_configured" };
+    }
+    try {
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, reason: "network_error", error: String(err) };
+    }
+  }
+
+  const TEACHER_SESSION_KEY = "ct_m4_teacher_session";
+
+  function getTeacherSession() {
+    try {
+      const raw = localStorage.getItem(TEACHER_SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function setTeacherSession(teacherObj) {
+    if (teacherObj) {
+      localStorage.setItem(TEACHER_SESSION_KEY, JSON.stringify(teacherObj));
+    } else {
+      localStorage.removeItem(TEACHER_SESSION_KEY);
+    }
+  }
+
   window.SheetsSync = {
     SPREADSHEET_ID,
     SHEET_URL: `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/edit`,
@@ -110,6 +195,12 @@
     setWebAppUrl,
     isConfigured,
     syncActiveStudent,
-    verifyStudentByEmail
+    verifyStudentByEmail,
+    verifyTeacher,
+    getRooms,
+    getRosterByRoom,
+    adminPostAction,
+    getTeacherSession,
+    setTeacherSession
   };
 })();

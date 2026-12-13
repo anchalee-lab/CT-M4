@@ -119,6 +119,33 @@
       font-weight: 600;
       color: var(--text-secondary);
     }
+    .login-role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+    .role-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-heading);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .role-tab-btn.active {
+      background: var(--brand-primary);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .role-tab-btn.active { color: #0b1120; }
   </style>
 </head>
 <body>
@@ -139,6 +166,7 @@
           <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
           <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
           <li><a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
+          <li><a href="classroom-tools.html">เครื่องมือห้องเรียน</a></li>
         </ul>
       </nav>
       <div class="nav-controls">
@@ -164,6 +192,11 @@
       </div>
 
       <div class="login-card-body">
+        <div class="login-role-tabs" role="tablist">
+          <button type="button" class="role-tab-btn active" id="tab-role-student">👨‍🎓 นักเรียน (Student)</button>
+          <button type="button" class="role-tab-btn" id="tab-role-teacher">👩‍🏫 ครูผู้สอน / Admin</button>
+        </div>
+
         <div id="current-session-box" class="current-session-box" style="display:none;"></div>
 
         <form id="gmail-login-form" autocomplete="on">
@@ -181,6 +214,23 @@
 
           <button type="submit" id="btn-verify-login" class="btn btn-primary" style="width:100%;">
             ตรวจสอบสิทธิ์และเข้าสู่ระบบ
+          </button>
+        </form>
+
+        <form id="teacher-login-form" style="display:none;" autocomplete="on">
+          <div class="login-field">
+            <label for="teacher-email">อีเมลครูผู้สอน / Admin *</label>
+            <input id="teacher-email" type="email" required placeholder="เช่น admin@hatyaiwit.ac.th">
+            <span class="login-hint">ตรวจสอบสิทธิ์จากแท็บ Teachers ใน Google Sheet</span>
+          </div>
+
+          <div class="login-field">
+            <label for="teacher-pin">รหัส PIN ครูผู้สอน *</label>
+            <input id="teacher-pin" type="password" required placeholder="กรอกรหัส PIN">
+          </div>
+
+          <button type="submit" id="btn-verify-teacher" class="btn btn-primary" style="width:100%;">
+            เข้าสู่ระบบครูผู้สอน / Admin
           </button>
         </form>
 
@@ -220,18 +270,69 @@
   <script src="assets/js/checklist-quizzes.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/assistant.js"></script>
+  <script src="assets/js/classroom-pen.js"></script>
   <script>
     (function () {
       "use strict";
       document.addEventListener("DOMContentLoaded", () => {
         const form = document.getElementById("gmail-login-form");
+        const teacherForm = document.getElementById("teacher-login-form");
+        const tabStudent = document.getElementById("tab-role-student");
+        const tabTeacher = document.getElementById("tab-role-teacher");
         const emailInput = document.getElementById("login-email");
         const idInput = document.getElementById("login-student-id");
         const submitBtn = document.getElementById("btn-verify-login");
+        const teacherEmailInput = document.getElementById("teacher-email");
+        const teacherPinInput = document.getElementById("teacher-pin");
+        const teacherSubmitBtn = document.getElementById("btn-verify-teacher");
         const statusBox = document.getElementById("login-status");
         const sessionBox = document.getElementById("current-session-box");
         const setupInput = document.getElementById("setup-webapp-url");
         const saveUrlBtn = document.getElementById("btn-save-url");
+
+        function switchRoleTab(role) {
+          const isTeacher = role === "teacher";
+          tabStudent.classList.toggle("active", !isTeacher);
+          tabTeacher.classList.toggle("active", isTeacher);
+          form.style.display = isTeacher ? "none" : "block";
+          teacherForm.style.display = isTeacher ? "block" : "none";
+          statusBox.className = "login-status";
+        }
+
+        tabStudent.addEventListener("click", () => switchRoleTab("student"));
+        tabTeacher.addEventListener("click", () => switchRoleTab("teacher"));
+        if (window.location.hash === "#teacher") switchRoleTab("teacher");
+
+        teacherForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const email = teacherEmailInput.value.trim().toLowerCase();
+          const pin = teacherPinInput.value.trim();
+          if (!email || !pin) return;
+
+          teacherSubmitBtn.disabled = true;
+          teacherSubmitBtn.textContent = "กำลังตรวจสอบสิทธิ์ครูผู้สอน...";
+
+          const res = await window.SheetsSync.verifyTeacher(email, pin);
+
+          teacherSubmitBtn.disabled = false;
+          teacherSubmitBtn.textContent = "เข้าสู่ระบบครูผู้สอน / Admin";
+
+          if (res.ok && res.found && res.teacher) {
+            const t = res.teacher;
+            window.SheetsSync.setTeacherSession({ ...t, pin });
+            showStatus(
+              "ok",
+              `<strong>เข้าสู่ระบบครูสำเร็จ!</strong> ยินดีต้อนรับ <strong>${t.name}</strong> (สิทธิ์: ${t.role.toUpperCase()})<br>กำลังพาไปยังหน้าเครื่องมือห้องเรียน...`
+            );
+            setTimeout(() => {
+              window.location.href = t.role === "admin" ? "classroom-tools.html#admin" : "classroom-tools.html";
+            }, 1100);
+          } else if (res.ok && !res.found) {
+            showStatus("err", "<strong>อีเมลหรือรหัส PIN ไม่ถูกต้อง</strong> หรือไม่มีชื่ออยู่ในแท็บ <code>Teachers</code>");
+          } else {
+            showStatus("err", "ไม่สามารถเชื่อมต่อ Apps Script ได้ กรุณาอัปเดตและ Deploy <code>Code.gs</code> เวอร์ชันล่าสุดก่อนครับ");
+          }
+        });
 
         function showStatus(type, html) {
           statusBox.className = "login-status show " + type;
