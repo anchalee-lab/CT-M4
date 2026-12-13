@@ -28,6 +28,11 @@ const LOG_SHEET_NAME = "Quiz_Logs";
 const ROSTER_SHEET_NAME = "Students_Roster";
 const TEACHERS_SHEET_NAME = "Teachers";
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const ALLOWED_TUTOR_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-flash-latest",
+  "gemini-3.1-flash-lite"
+];
 
 const TUTOR_SYSTEM_PROMPT =
   "คุณคือ 'AI Tutor' ครูผู้ช่วยอัจฉริยะประจำรายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (มาตรฐาน ว 4.2 ม.4/1 สสวท.) " +
@@ -139,9 +144,12 @@ function doPost(e) {
       }));
       contents.push({ role: "user", parts: [{ text: userMsg }] });
 
+      const requestedModel = String(payload.model || "").trim();
+      const activeModel = ALLOWED_TUTOR_MODELS.indexOf(requestedModel) !== -1 ? requestedModel : GEMINI_MODEL;
+
       const endpoint =
         "https://generativelanguage.googleapis.com/v1beta/models/" +
-        GEMINI_MODEL +
+        activeModel +
         ":generateContent?key=" +
         encodeURIComponent(apiKey);
 
@@ -169,7 +177,7 @@ function doPost(e) {
         data.candidates[0].content.parts[0]
           ? data.candidates[0].content.parts[0].text
           : "";
-      return jsonResponse_({ ok: true, reply: reply, model: GEMINI_MODEL });
+      return jsonResponse_({ ok: true, reply: reply, model: activeModel });
     }
 
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
