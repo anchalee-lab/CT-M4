@@ -205,6 +205,15 @@
           </a>
         </li>
       </ul>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-qr-card">
+        <div class="sidebar-qr-title">${isTh ? "สแกน QR เข้าห้องเรียน" : "Scan QR to Join"}</div>
+        <img src="assets/images/ct-m4-qrcode.png" alt="QR Code เว็บไซต์วิทยาการคำนวณ ม.4" class="sidebar-qr-img" loading="lazy">
+        <div class="sidebar-qr-actions">
+          <a href="assets/images/ct-m4-qrcode.png" download="CT-M4-QRCode.png" class="btn btn-primary btn-sm">PNG</a>
+          <a href="assets/images/ct-m4-qrcode.svg" download="CT-M4-QRCode.svg" class="btn btn-outline btn-sm">SVG</a>
+        </div>
+      </div>
     `;
 
     leftSidebarEl.querySelectorAll(".sidebar-toggle-sub").forEach((btn) => {

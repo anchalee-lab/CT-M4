@@ -2140,6 +2140,45 @@ tr:last-child td { border-bottom: none; }
   margin: 0.65rem 0.35rem;
 }
 
+.sidebar-qr-card {
+  margin: 0.35rem 0.2rem 0;
+  padding: 0.85rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  border: 1px solid var(--border-color);
+  text-align: center;
+}
+
+.sidebar-qr-title {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--brand-primary);
+  margin-bottom: 0.55rem;
+}
+
+.sidebar-qr-img {
+  width: 132px;
+  height: 132px;
+  margin: 0 auto 0.65rem;
+  display: block;
+  background: #ffffff;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+}
+
+.sidebar-qr-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.sidebar-qr-actions .btn-sm {
+  padding: 0.28rem 0.7rem;
+  font-size: 0.76rem;
+}
+
 /* Desktop layout: permanent left sidebar + remove redundant inner TOC sidebar */
 @media (min-width: 981px) {
   body.has-left-sidebar {
