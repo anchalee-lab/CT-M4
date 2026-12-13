@@ -562,7 +562,7 @@
         <div class="ct-modal">
           <div class="ct-modal-header">
             <div>
-              <h3>${isTh ? "แบบประเมินความรู้ประจำหัวข้อ (5 ข้อ)" : "Topic Knowledge Assessment (5 Questions)"}</h3>
+              <h3>${isTh ? "ประเมินความเข้าใจ (5 ข้อ)" : "Check Your Understanding (5 Questions)"}</h3>
               <p>${itemTitle} • <strong>${behaviorLabel}</strong></p>
             </div>
             <button type="button" class="chatbot-close" id="ct-modal-close" aria-label="Close">✕</button>
@@ -756,7 +756,7 @@
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.65rem; margin-bottom:0.6rem;">
         <h2 style="border:none; padding:0; margin:0;">
           <span class="num-pill">✓</span>
-          <span>${isTh ? "แบบประเมินความรู้ท้ายบท (5 ข้อ)" : "Lesson Knowledge Assessment (5 Questions)"}</span>
+          <span>${isTh ? "ประเมินความเข้าใจ (5 ข้อ)" : "Check Your Understanding (5 Questions)"}</span>
         </h2>
         <div class="checklist-tags" style="margin:0;">
           <span class="bloom-tag">${behaviorLabel}</span>
