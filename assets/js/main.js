@@ -146,6 +146,9 @@
     renderChecklist();
     renderQuiz();
     renderHomeProgress();
+
+    // Notify companion modules (Chatbot & Read-Aloud TTS)
+    window.dispatchEvent(new CustomEvent("ct:langchange", { detail: { lang } }));
   }
 
   function initLanguageSwitcher() {

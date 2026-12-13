@@ -18,6 +18,7 @@ window.SITE_I18N = {
     "nav.unit2": "หน่วยที่ 2 อัลกอริทึม",
     "nav.unit3": "หน่วยที่ 3 พัฒนาโครงงาน",
     "nav.toggleTheme": "สลับโหมดสว่าง/มืด",
+    "nav.toggleTTS": "เปิด/ปิด ระบบอ่านออกเสียง (สำหรับผู้บกพร่องทางการเห็น)",
     "nav.menu": "เมนูนำทาง",
 
     "footer.course": "รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)",
@@ -252,6 +253,7 @@ window.SITE_I18N = {
     "nav.unit2": "Unit 2: Algorithms",
     "nav.unit3": "Unit 3: Projects",
     "nav.toggleTheme": "Toggle Light/Dark Mode",
+    "nav.toggleTTS": "Toggle Read-Aloud Accessibility Mode",
     "nav.menu": "Navigation Menu",
 
     "footer.course": "Computing Science — Grade 10 (Mathayom 4), aligned with IPST Thailand Core Curriculum Standard SC 4.2 G.10/1",
