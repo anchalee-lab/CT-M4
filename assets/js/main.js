@@ -396,7 +396,7 @@
         <div class="ct-modal">
           <div class="ct-modal-header">
             <div>
-              <h3>${isTh ? "แบบทดสอบวัดพฤติกรรมประจำรายการ (5 ข้อ)" : "Behavioral Mastery Quiz (5 Questions)"}</h3>
+              <h3>${isTh ? "แบบประเมินความรู้ประจำหัวข้อ (5 ข้อ)" : "Topic Knowledge Assessment (5 Questions)"}</h3>
               <p>${itemTitle} • <strong>${behaviorLabel}</strong></p>
             </div>
             <button type="button" class="chatbot-close" id="ct-modal-close" aria-label="Close">✕</button>
@@ -590,14 +590,14 @@
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.65rem; margin-bottom:0.6rem;">
         <h2 style="border:none; padding:0; margin:0;">
           <span class="num-pill">✓</span>
-          <span>${isTh ? "แบบทดสอบเช็กลิสต์วัดพฤติกรรม (5 ข้อ)" : "Behavioral Checklist Quiz (5 Questions)"}</span>
+          <span>${isTh ? "แบบประเมินความรู้ท้ายบท (5 ข้อ)" : "Lesson Knowledge Assessment (5 Questions)"}</span>
         </h2>
         <div class="checklist-tags" style="margin:0;">
           <span class="bloom-tag">${behaviorLabel}</span>
           ${statusBadge}
         </div>
       </div>
-      ${objectiveText ? `<p style="margin-bottom:1rem;"><strong>${isTh ? "พฤติกรรมที่วัด:" : "Learning Objective:"}</strong> ${objectiveText} (${isTh ? "เกณฑ์ผ่าน 4/5 ขึ้นไป" : "Pass ≥ 4/5"})</p>` : ""}
+      ${objectiveText ? `<p style="margin-bottom:1rem;"><strong>${isTh ? "จุดประสงค์การเรียนรู้:" : "Learning Objective:"}</strong> ${objectiveText} (${isTh ? "เกณฑ์ผ่าน 4/5 ขึ้นไป" : "Pass ≥ 4/5"})</p>` : ""}
       <div class="inline-quiz-list"></div>
       <div class="quiz-result-banner inline-quiz-banner" role="status" aria-live="polite"></div>
       <div class="quiz-actions">
@@ -992,8 +992,8 @@
         <h2>${isTh ? "ตารางสรุปผลการเรียนรู้รายบุคคล" : "Student Progress & Scoreboard"}</h2>
         <p>${
           isTh
-            ? "บันทึกคะแนนแบบทดสอบวัดพฤติกรรมทั้ง 12 รายการ (60 ข้อ) และแบบทดสอบท้ายหน่วย 3 หน่วย (15 ข้อ) รวม 75 คะแนน แยกตามรหัสนักเรียน พร้อมส่งออกไฟล์ CSV เปิดใน Excel / Google Sheets ได้ทันที"
-            : "Tracks all 12 behavioral checklist quizzes (60 Qs) and 3 unit quizzes (15 Qs) = 75 total points per Student ID, with Excel-ready CSV export."
+            ? "บันทึกคะแนนแบบประเมินความรู้รายบททั้ง 12 หัวข้อ (60 ข้อ) และแบบทดสอบท้ายหน่วย 3 หน่วย (15 ข้อ) รวม 75 คะแนน แยกตามรหัสนักเรียน พร้อมส่งออกไฟล์ CSV เปิดใน Excel / Google Sheets ได้ทันที"
+            : "Tracks all 12 topic knowledge assessments (60 Qs) and 3 unit quizzes (15 Qs) = 75 total points per Student ID, with Excel-ready CSV export."
         }</p>
       </div>
 
