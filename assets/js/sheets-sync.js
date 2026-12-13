@@ -9,9 +9,8 @@
   const SPREADSHEET_ID = "1bYYmXNz4Mn5BhfSIo0EFx9XRYD3XH2Iotoa5lRW66BY";
   const STORAGE_URL_KEY = "ct_m4_sheets_webapp_url";
 
-  // วาง URL ของ Google Apps Script Web App ที่ Deploy แล้ว (ลงท้ายด้วย /exec) ที่นี่
-  // เพื่อให้นักเรียนทุกคนส่งคะแนนเข้า Google Sheet อัตโนมัติโดยไม่ต้องตั้งค่าเอง
-  const DEFAULT_WEB_APP_URL = "";
+  // URL ของ Google Apps Script Web App ที่ Deploy แล้ว (ลงท้ายด้วย /exec)
+  const DEFAULT_WEB_APP_URL = "https://script.google.com/a/macros/hatyaiwit.ac.th/s/AKfycbwIRP0zSt_axB5-0lG-tcmL6aIrl3ccDT103iEn3ZEJ2TNT5zoax33mOyr34FT0LeUV6Q/exec";
 
   function getWebAppUrl() {
     const saved = (localStorage.getItem(STORAGE_URL_KEY) || "").trim();
