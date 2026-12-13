@@ -213,6 +213,25 @@
 
           <h4>${isTh ? "สลับผู้เรียนที่บันทึกไว้ในเครื่องนี้" : "Switch Saved Student Profiles on This Device"} (${students.length})</h4>
           <div id="saved-students-list"></div>
+
+          ${
+            window.SheetsSync
+              ? `
+            <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--border-color);">
+              <h4>${isTh ? "การเชื่อมต่อ Google Sheets (บันทึกข้อมูลออนไลน์)" : "Google Sheets Cloud Sync"}</h4>
+              <p style="font-size:0.84rem; margin-bottom:0.65rem;">
+                Sheet ID: <code>${window.SheetsSync.SPREADSHEET_ID}</code> •
+                <a href="${window.SheetsSync.SHEET_URL}" target="_blank" rel="noopener">${isTh ? "เปิด Google Sheet ↗" : "Open Google Sheet ↗"}</a>
+              </p>
+              <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                <input id="sheets-webapp-url" type="url" style="flex:1 1 260px; padding:0.45rem 0.7rem; border-radius:8px; border:1px solid var(--border-strong); background:var(--bg-page); color:var(--text-primary); font-size:0.85rem;"
+                  placeholder="https://script.google.com/macros/s/.../exec" value="${window.SheetsSync.getWebAppUrl()}">
+                <button type="button" id="btn-save-sheets-url" class="btn btn-outline btn-sm">${isTh ? "บันทึก Web App URL" : "Save URL"}</button>
+                <button type="button" id="btn-sync-sheet-now" class="btn btn-primary btn-sm">${isTh ? "ส่งข้อมูลขึ้น Sheet ทันที" : "Sync Now"}</button>
+              </div>
+            </div>`
+              : ""
+          }
         </div>
       </div>
     `;
@@ -257,6 +276,29 @@
     backdrop.querySelector("#btn-export-my-csv").addEventListener("click", () => window.StudentStore.exportCSV(false));
     backdrop.querySelector("#btn-export-all-csv").addEventListener("click", () => window.StudentStore.exportCSV(true));
     backdrop.querySelector("#btn-backup-json").addEventListener("click", () => window.StudentStore.exportJSONBackup());
+    const saveUrlBtn = backdrop.querySelector("#btn-save-sheets-url");
+    if (saveUrlBtn && window.SheetsSync) {
+      saveUrlBtn.addEventListener("click", () => {
+        const val = backdrop.querySelector("#sheets-webapp-url").value;
+        window.SheetsSync.setWebAppUrl(val);
+        alert(isTh ? "บันทึก URL การเชื่อมต่อ Google Sheets แล้ว" : "Google Sheets Web App URL saved.");
+      });
+    }
+    const syncNowBtn = backdrop.querySelector("#btn-sync-sheet-now");
+    if (syncNowBtn && window.SheetsSync) {
+      syncNowBtn.addEventListener("click", async () => {
+        const res = await window.SheetsSync.syncActiveStudent({ type: "ManualSync", targetId: "summary", score: 0, total: 0, passed: true });
+        if (res.ok) {
+          alert(isTh ? "ส่งข้อมูลผู้เรียนขึ้น Google Sheet เรียบร้อยแล้ว!" : "Student record synced to Google Sheet!");
+        } else if (res.reason === "guest") {
+          alert(isTh ? "กรุณากรอกรหัสนักเรียนและชื่อ-สกุลก่อนส่งข้อมูลขึ้น Google Sheet" : "Please sign in with Student ID and Name first.");
+        } else if (res.reason === "not_configured") {
+          alert(isTh ? "กรุณาวาง URL ของ Google Apps Script Web App (/exec) แล้วกดบันทึกก่อนครับ" : "Please configure the Google Apps Script Web App URL first.");
+        } else {
+          alert(isTh ? "ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ ข้อมูลยังถูกเก็บไว้ในเครื่องอย่างปลอดภัย" : "Offline: data remains safely stored locally.");
+        }
+      });
+    }
     backdrop.querySelector("#input-import-json").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -308,6 +350,9 @@
           <button type="button" class="btn btn-primary btn-sm" id="btn-open-student-modal">
             ${st.id === "guest" ? (isTh ? "ลงชื่อผู้เรียน" : "Sign In Student") : (isTh ? "เปลี่ยนผู้เรียน / โปรไฟล์" : "Switch Student")}
           </button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-bar-sync-sheet">
+            ${isTh ? "ส่งขึ้น Google Sheet" : "Sync to Sheet"}
+          </button>
           <button type="button" class="btn btn-outline btn-sm" id="btn-quick-export-csv">
             ${isTh ? "ส่งออกผล (CSV)" : "Export CSV"}
           </button>
@@ -316,6 +361,15 @@
     `;
 
     studentBarEl.querySelector("#btn-open-student-modal").addEventListener("click", openStudentModal);
+    studentBarEl.querySelector("#btn-bar-sync-sheet").addEventListener("click", async () => {
+      if (!window.SheetsSync) return;
+      const res = await window.SheetsSync.syncActiveStudent({ type: "ManualSync", targetId: "summary", score: 0, total: 0, passed: true });
+      if (res.ok) {
+        alert(isTh ? "ส่งข้อมูลขึ้น Google Sheet เรียบร้อยแล้ว!" : "Synced to Google Sheet!");
+      } else {
+        openStudentModal();
+      }
+    });
     studentBarEl.querySelector("#btn-quick-export-csv").addEventListener("click", () => {
       window.StudentStore.exportCSV(false);
     });

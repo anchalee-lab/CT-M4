@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>บทที่ 2.2 รหัสลำลอง (Pseudocode) และเงื่อนไข IF-ELSE | วิทยาการคำนวณ ม.4</title>
+  <title>เธเธ—เธ—เธตเน 2.2 เธฃเธซเธฑเธชเธฅเธณเธฅเธญเธ (Pseudocode) เนเธฅเธฐเน€เธเธทเนเธญเธเนเธ IF-ELSE | เธงเธดเธ—เธขเธฒเธเธฒเธฃเธเธณเธเธงเธ“ เธก.4</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,16 +17,16 @@
       <a href="index.html" class="brand">
         <span class="brand-icon" aria-hidden="true">CS</span>
         <span>
-          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
-          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
+          <span data-i18n="brand.title">เธงเธดเธ—เธขเธฒเธเธฒเธฃเธเธณเธเธงเธ“ เธก.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">เธกเธฒเธ•เธฃเธเธฒเธ เธง 4.2 เธก.4/1</span>
         </span>
       </a>
       <nav aria-label="Primary Navigation">
         <ul id="nav-links" class="nav-links">
-          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
-          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
-          <li><a href="unit2-algorithms.html" class="active" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
-          <li><a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
+          <li><a href="index.html" data-i18n="nav.home">เธซเธเนเธฒเธซเธฅเธฑเธ</a></li>
+          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">เธซเธเนเธงเธขเธ—เธตเน 1 เนเธเธงเธเธดเธ”เน€เธเธดเธเธเธณเธเธงเธ“</a></li>
+          <li><a href="unit2-algorithms.html" class="active" data-i18n="nav.unit2">เธซเธเนเธงเธขเธ—เธตเน 2 เธญเธฑเธฅเธเธญเธฃเธดเธ—เธถเธก</a></li>
+          <li><a href="unit3-project-development.html" data-i18n="nav.unit3">เธซเธเนเธงเธขเธ—เธตเน 3 เธเธฑเธ’เธเธฒเนเธเธฃเธเธเธฒเธ</a></li>
         </ul>
       </nav>
       <div class="nav-controls">
@@ -34,9 +34,9 @@
           <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง" aria-pressed="false"></button>
-        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
-        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
+        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เน€เธเธดเธ”/เธเธดเธ” เธฃเธฐเธเธเธญเนเธฒเธเธญเธญเธเน€เธชเธตเธขเธ" aria-pressed="false"></button>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="เธชเธฅเธฑเธเนเธซเธกเธ”เธชเธงเนเธฒเธ/เธกเธทเธ”" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เน€เธกเธเธนเธเธณเธ—เธฒเธ" aria-expanded="false" aria-controls="nav-links">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
       </div>
@@ -46,37 +46,37 @@
   <section class="unit-hero">
     <div class="container">
       <div class="breadcrumb">
-        <a href="index.html" data-i18n="unit.breadcrumbHome">หน้าหลัก</a>
+        <a href="index.html" data-i18n="unit.breadcrumbHome">เธซเธเนเธฒเธซเธฅเธฑเธ</a>
         <span>/</span>
-        <a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a>
+        <a href="unit2-algorithms.html" data-i18n="nav.unit2">เธซเธเนเธงเธขเธ—เธตเน 2 เธญเธฑเธฅเธเธญเธฃเธดเธ—เธถเธก</a>
         <span>/</span>
-        <span>บทที่ 2.2</span>
+        <span>เธเธ—เธ—เธตเน 2.2</span>
       </div>
-      <span class="hero-badge">หน่วยที่ 2 • บทเรียนย่อยที่ 2.2</span>
-      <h1>การเขียนรหัสลำลอง (Pseudocode) และเงื่อนไข IF-ELSE</h1>
-      <p>ถ่ายทอดตรรกะอัลกอริทึมด้วยข้อความโครงสร้างชัดเจนก่อนลงมือเขียนโปรแกรมจริง พร้อมฝึกไล่ตรวจสอบเงื่อนไขรอยต่อ</p>
+      <span class="hero-badge">เธซเธเนเธงเธขเธ—เธตเน 2 โ€ข เธเธ—เน€เธฃเธตเธขเธเธขเนเธญเธขเธ—เธตเน 2.2</span>
+      <h1>เธเธฒเธฃเน€เธเธตเธขเธเธฃเธซเธฑเธชเธฅเธณเธฅเธญเธ (Pseudocode) เนเธฅเธฐเน€เธเธทเนเธญเธเนเธ IF-ELSE</h1>
+      <p>เธ–เนเธฒเธขเธ—เธญเธ”เธ•เธฃเธฃเธเธฐเธญเธฑเธฅเธเธญเธฃเธดเธ—เธถเธกเธ”เนเธงเธขเธเนเธญเธเธงเธฒเธกเนเธเธฃเธเธชเธฃเนเธฒเธเธเธฑเธ”เน€เธเธเธเนเธญเธเธฅเธเธกเธทเธญเน€เธเธตเธขเธเนเธเธฃเนเธเธฃเธกเธเธฃเธดเธ เธเธฃเนเธญเธกเธเธถเธเนเธฅเนเธ•เธฃเธงเธเธชเธญเธเน€เธเธทเนเธญเธเนเธเธฃเธญเธขเธ•เนเธญ</p>
     </div>
   </section>
 
   <main id="main-content" class="container unit-layout">
     <aside class="toc-sidebar" aria-label="Unit 2 Navigation">
-      <div class="toc-title">บทเรียนในหน่วยที่ 2</div>
+      <div class="toc-title">เธเธ—เน€เธฃเธตเธขเธเนเธเธซเธเนเธงเธขเธ—เธตเน 2</div>
       <ul class="toc-list">
-        <li><a href="unit2-algorithms.html">← ภาพรวมหน่วยที่ 2</a></li>
-        <li><a href="unit2-1-problem-solving-ipo.html">2.1 กระบวนการแก้ปัญหา &amp; IPO</a></li>
-        <li><a href="unit2-2-pseudocode.html" style="font-weight:600; color:var(--brand-primary);">2.2 รหัสลำลอง (Pseudocode)</a></li>
-        <li><a href="unit2-3-flowchart.html">2.3 ผังงาน (Flowchart)</a></li>
-        <li><a href="unit2-4-searching-sorting.html">2.4 การค้นหาและจัดเรียงข้อมูล</a></li>
-        <li><a href="#subtopic-quiz">แบบทดสอบเช็กลิสต์ท้ายบท</a></li>
+        <li><a href="unit2-algorithms.html">โ เธ เธฒเธเธฃเธงเธกเธซเธเนเธงเธขเธ—เธตเน 2</a></li>
+        <li><a href="unit2-1-problem-solving-ipo.html">2.1 เธเธฃเธฐเธเธงเธเธเธฒเธฃเนเธเนเธเธฑเธเธซเธฒ &amp; IPO</a></li>
+        <li><a href="unit2-2-pseudocode.html" style="font-weight:600; color:var(--brand-primary);">2.2 เธฃเธซเธฑเธชเธฅเธณเธฅเธญเธ (Pseudocode)</a></li>
+        <li><a href="unit2-3-flowchart.html">2.3 เธเธฑเธเธเธฒเธ (Flowchart)</a></li>
+        <li><a href="unit2-4-searching-sorting.html">2.4 เธเธฒเธฃเธเนเธเธซเธฒเนเธฅเธฐเธเธฑเธ”เน€เธฃเธตเธขเธเธเนเธญเธกเธนเธฅ</a></li>
+        <li><a href="#subtopic-quiz">เนเธเธเธ—เธ”เธชเธญเธเน€เธเนเธเธฅเธดเธชเธ•เนเธ—เนเธฒเธขเธเธ—</a></li>
       </ul>
     </aside>
 
     <div class="unit-content">
       <section class="lesson-block">
-        <h2><span class="num-pill">2.2</span><span>โครงสร้างรหัสลำลอง (Pseudocode)</span></h2>
-        <p><strong>รหัสลำลอง (Pseudocode)</strong> คือการอธิบายลำดับขั้นตอนอัลกอริทึมด้วยข้อความที่มีโครงสร้างคล้ายโค้ดโปรแกรม ช่วยให้โฟกัสที่ตรรกะโดยยังไม่ติดไวยากรณ์ของภาษาใดภาษาหนึ่ง</p>
+        <h2><span class="num-pill">2.2</span><span>เนเธเธฃเธเธชเธฃเนเธฒเธเธฃเธซเธฑเธชเธฅเธณเธฅเธญเธ (Pseudocode)</span></h2>
+        <p><strong>เธฃเธซเธฑเธชเธฅเธณเธฅเธญเธ (Pseudocode)</strong> เธเธทเธญเธเธฒเธฃเธญเธเธดเธเธฒเธขเธฅเธณเธ”เธฑเธเธเธฑเนเธเธ•เธญเธเธญเธฑเธฅเธเธญเธฃเธดเธ—เธถเธกเธ”เนเธงเธขเธเนเธญเธเธงเธฒเธกเธ—เธตเนเธกเธตเนเธเธฃเธเธชเธฃเนเธฒเธเธเธฅเนเธฒเธขเนเธเนเธ”เนเธเธฃเนเธเธฃเธก เธเนเธงเธขเนเธซเนเนเธเธเธฑเธชเธ—เธตเนเธ•เธฃเธฃเธเธฐเนเธ”เธขเธขเธฑเธเนเธกเนเธ•เธดเธ”เนเธงเธขเธฒเธเธฃเธ“เนเธเธญเธเธ เธฒเธฉเธฒเนเธ”เธ เธฒเธฉเธฒเธซเธเธถเนเธ</p>
 
-        <h3 data-i18n="u2.exTitle">ตัวอย่าง: ตรวจสอบผลการสอบ (เกณฑ์ผ่าน 50 คะแนน)</h3>
+        <h3 data-i18n="u2.exTitle">เธ•เธฑเธงเธญเธขเนเธฒเธ: เธ•เธฃเธงเธเธชเธญเธเธเธฅเธเธฒเธฃเธชเธญเธ (เน€เธเธ“เธ‘เนเธเนเธฒเธ 50 เธเธฐเนเธเธ)</h3>
         <pre class="code-block"><code><span class="kw">START</span>
   <span class="kw">INPUT</span> score
   <span class="kw">IF</span> score &gt;= 50 <span class="kw">THEN</span>
@@ -87,7 +87,7 @@
 <span class="kw">END</span></code></pre>
 
         <div class="callout">
-          <strong>จุดสำคัญที่ต้องระวัง:</strong> เครื่องหมาย <code>&gt;=</code> (มากกว่าหรือเท่ากับ) กับ <code>&gt;</code> (มากกว่าเท่านั้น) ให้ผลต่างกันเมื่อ <code>score = 50</code> และต้องปิดเงื่อนไขด้วย <code>END IF</code> เสมอเพื่อให้ขอบเขตการทำงานชัดเจน
+          <strong>เธเธธเธ”เธชเธณเธเธฑเธเธ—เธตเนเธ•เนเธญเธเธฃเธฐเธงเธฑเธ:</strong> เน€เธเธฃเธทเนเธญเธเธซเธกเธฒเธข <code>&gt;=</code> (เธกเธฒเธเธเธงเนเธฒเธซเธฃเธทเธญเน€เธ—เนเธฒเธเธฑเธ) เธเธฑเธ <code>&gt;</code> (เธกเธฒเธเธเธงเนเธฒเน€เธ—เนเธฒเธเธฑเนเธ) เนเธซเนเธเธฅเธ•เนเธฒเธเธเธฑเธเน€เธกเธทเนเธญ <code>score = 50</code> เนเธฅเธฐเธ•เนเธญเธเธเธดเธ”เน€เธเธทเนเธญเธเนเธเธ”เนเธงเธข <code>END IF</code> เน€เธชเธกเธญเน€เธเธทเนเธญเนเธซเนเธเธญเธเน€เธเธ•เธเธฒเธฃเธ—เธณเธเธฒเธเธเธฑเธ”เน€เธเธ
         </div>
       </section>
 
@@ -97,24 +97,25 @@
       </section>
 
       <nav class="unit-pager" aria-label="Lesson Pagination">
-        <a href="unit2-1-problem-solving-ipo.html" class="btn btn-outline">← บทที่ 2.1 กระบวนการ &amp; IPO</a>
-        <a href="unit2-3-flowchart.html" class="btn btn-primary">บทถัดไป: 2.3 ผังงาน (Flowchart) →</a>
+        <a href="unit2-1-problem-solving-ipo.html" class="btn btn-outline">โ เธเธ—เธ—เธตเน 2.1 เธเธฃเธฐเธเธงเธเธเธฒเธฃ &amp; IPO</a>
+        <a href="unit2-3-flowchart.html" class="btn btn-primary">เธเธ—เธ–เธฑเธ”เนเธ: 2.3 เธเธฑเธเธเธฒเธ (Flowchart) โ’</a>
       </nav>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
+      <div data-i18n="footer.course">เธฃเธฒเธขเธงเธดเธเธฒเธงเธดเธ—เธขเธฒเธเธฒเธฃเธเธณเธเธงเธ“ เธฃเธฐเธ”เธฑเธเธเธฑเนเธเธกเธฑเธเธขเธกเธจเธถเธเธฉเธฒเธเธตเธ—เธตเน 4 (เธญเนเธฒเธเธญเธดเธเธซเธฅเธฑเธเธชเธนเธ•เธฃเนเธเธเธเธฅเธฒเธเธฏ เธชเธชเธงเธ—. เธกเธฒเธ•เธฃเธเธฒเธ เธง 4.2 เธก.4/1)</div>
       <div class="footer-links">
-        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
-        <a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2</a>
+        <a href="index.html" data-i18n="nav.home">เธซเธเนเธฒเธซเธฅเธฑเธ</a>
+        <a href="unit2-algorithms.html" data-i18n="nav.unit2">เธซเธเนเธงเธขเธ—เธตเน 2</a>
       </div>
     </div>
   </footer>
 
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/student-store.js"></script>
+  <script src="assets/js/sheets-sync.js"></script>
   <script src="assets/js/checklist-quizzes.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/assistant.js"></script>

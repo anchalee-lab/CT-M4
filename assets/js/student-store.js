@@ -140,6 +140,15 @@
     map[st.id] = st;
     saveAllMap(map);
     window.dispatchEvent(new CustomEvent("ct:studentchange", { detail: { student: st } }));
+    if (window.SheetsSync && st.id !== GUEST_ID) {
+      window.SheetsSync.syncActiveStudent({
+        type: "Checklist",
+        targetId: itemId,
+        score: score,
+        total: total,
+        passed: passed
+      });
+    }
     return st.checklist[itemId];
   }
 
@@ -173,6 +182,15 @@
     map[st.id] = st;
     saveAllMap(map);
     window.dispatchEvent(new CustomEvent("ct:studentchange", { detail: { student: st } }));
+    if (window.SheetsSync && st.id !== GUEST_ID) {
+      window.SheetsSync.syncActiveStudent({
+        type: "UnitQuiz",
+        targetId: unitId,
+        score: score,
+        total: total,
+        passed: passed
+      });
+    }
     return st.unitQuiz[unitId];
   }
 
