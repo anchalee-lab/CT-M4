@@ -12,7 +12,7 @@
 | **หน้าเข้าสู่ระบบผู้เรียน (Gmail Login)** | https://anchalee-lab.github.io/CT-M4/login.html |
 | **GitHub Repository** | https://github.com/anchalee-lab/CT-M4 |
 | **Google Sheet บันทึกผลการเรียน** | https://docs.google.com/spreadsheets/d/1bYYmXNz4Mn5BhfSIo0EFx9XRYD3XH2Iotoa5lRW66BY/edit |
-| **Google Apps Script Web App URL** | `https://script.google.com/macros/s/AKfycbyCTCpQj0n1tx2XL3uwzfAhsFX290eLC3Zir3vpf83VEZQV6Lpm_vsZlnwoMFFDwLkH/exec` *(ต้องตั้งสิทธิ์การเข้าถึงเป็น "ทุกคน / Anyone")* |
+| **Google Apps Script Web App URL** | `https://script.google.com/macros/s/AKfycbyCTCpQj0n1tx2XL3uwzfAhsFX290eLC3Zir3vpf83VEZQV6Lpm_vsZlnwoMFFDwLkH/exec` *(สถานะ: ทดสอบผ่าน 100% — `application/json`)* |
 | **QR Code สำหรับแจกนักเรียน** | `assets/images/ct-m4-qrcode.png` (600×600 px) และ `assets/images/ct-m4-qrcode.svg` |
 
 ---
@@ -83,4 +83,5 @@
 | 2026-12-13 | `648ce0a` | สร้างหน้าเข้าสู่ระบบผู้เรียน `login.html` ตรวจสอบบัญชี Gmail กับแท็บ `Students_Roster` ผ่าน `Code.gs` |
 | 2026-12-13 | `794012d` | ฝัง Google Apps Script Web App URL ลงใน `assets/js/sheets-sync.js` |
 | 2026-12-13 | `5ee949a` | สร้างไฟล์คู่มือการใช้งานและบันทึกการเปลี่ยนแปลง `MANUAL.md` |
-| 2026-12-13 | *(ล่าสุด)* | อัปเดต Google Apps Script Web App URL เป็นลิงก์บัญชี `@gmail.com` (`AKfycby...`) ใน `assets/js/sheets-sync.js` |
+| 2026-12-13 | `400e562` | อัปเดต Google Apps Script Web App URL เป็นลิงก์บัญชี `@gmail.com` (`AKfycby...`) ใน `assets/js/sheets-sync.js` |
+| 2026-12-13 | *(ล่าสุด)* | ทดสอบยิง API จริงผ่านครบทั้ง 4 กรณี (Status, นักเรียน `59000` ผ่าน, รหัสไม่ตรงปฏิเสธ, อีเมลนอกรายชื่อปฏิเสธ) |
