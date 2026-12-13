@@ -1,6 +1,7 @@
 /* ==========================================================================
    Computing Science M.4 — Core Interactive Controller
-   Features: Theme Toggle, TH/EN i18n, Mobile Nav, Checklists, Quizzes, Progress
+   Features: Theme Toggle, TH/EN i18n, Mobile Nav, Individual Student Profiles,
+   Behaviorally-Aligned Checklist Quizzes (60 Qs), Unit Quizzes, & CSV Reports
    ========================================================================== */
 
 (function () {
@@ -8,34 +9,12 @@
 
   const STORAGE_KEYS = {
     theme: "ct_m4_theme",
-    lang: "ct_m4_lang",
-    checklist: "ct_m4_checklist",
-    quiz: "ct_m4_quiz"
+    lang: "ct_m4_lang"
   };
 
   let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || "th";
   if (!window.SITE_I18N || !window.SITE_I18N[currentLang]) {
     currentLang = "th";
-  }
-
-  /* ------------------------------------------------------------------------
-     Storage Helpers
-     ------------------------------------------------------------------------ */
-  function readJSON(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (_) {
-      return fallback;
-    }
-  }
-
-  function writeJSON(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch (_) {
-      // Ignore storage quota errors
-    }
   }
 
   /* ------------------------------------------------------------------------
@@ -105,27 +84,23 @@
     localStorage.setItem(STORAGE_KEYS.lang, lang);
     document.documentElement.setAttribute("lang", lang);
 
-    // Update page title
     const pageTitleKey = document.body.getAttribute("data-title-i18n");
     if (pageTitleKey) {
       document.title = t(pageTitleKey);
     }
 
-    // Plain text replacements
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       const val = t(key);
       if (val !== key) el.textContent = val;
     });
 
-    // HTML replacements (for <strong> / <em>)
     document.querySelectorAll("[data-i18n-html]").forEach((el) => {
       const key = el.getAttribute("data-i18n-html");
       const val = t(key);
       if (val !== key) el.innerHTML = val;
     });
 
-    // aria-label / title replacements
     document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
       const key = el.getAttribute("data-i18n-aria");
       const val = t(key);
@@ -135,19 +110,18 @@
       }
     });
 
-    // Update switcher button state
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       const isActive = btn.getAttribute("data-lang") === lang;
       btn.classList.toggle("active", isActive);
       btn.setAttribute("aria-pressed", isActive ? "true" : "false");
     });
 
-    // Re-render dynamic interactive widgets in the chosen language
+    renderStudentBar();
     renderChecklist();
     renderQuiz();
     renderHomeProgress();
+    renderLearningRecordsSection();
 
-    // Notify companion modules (Chatbot & Read-Aloud TTS)
     window.dispatchEvent(new CustomEvent("ct:langchange", { detail: { lang } }));
   }
 
@@ -163,63 +137,412 @@
   }
 
   /* ------------------------------------------------------------------------
-     Interactive Checklist (Per Unit)
+     Student Profile Bar & Login/Switch Modal
+     ------------------------------------------------------------------------ */
+  let studentBarEl = null;
+  let modalBackdrop = null;
+
+  function ensureModal() {
+    if (modalBackdrop) return modalBackdrop;
+    modalBackdrop = document.createElement("div");
+    modalBackdrop.className = "ct-modal-backdrop";
+    modalBackdrop.setAttribute("role", "dialog");
+    modalBackdrop.setAttribute("aria-modal", "true");
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    document.body.appendChild(modalBackdrop);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) {
+        closeModal();
+      }
+    });
+    return modalBackdrop;
+  }
+
+  function closeModal() {
+    if (!modalBackdrop) return;
+    modalBackdrop.classList.remove("open");
+    modalBackdrop.innerHTML = "";
+  }
+
+  function openStudentModal() {
+    if (!window.StudentStore) return;
+    const backdrop = ensureModal();
+    const isTh = currentLang === "th";
+    const active = window.StudentStore.getActiveStudent();
+    const students = window.StudentStore.listStudents(true);
+
+    backdrop.innerHTML = `
+      <div class="ct-modal">
+        <div class="ct-modal-header">
+          <div>
+            <h3>${isTh ? "ระบบลงชื่อเข้าเรียนและบันทึกผลรายบุคคล" : "Student Profile & Learning Records"}</h3>
+            <p>${isTh ? "กรอกรหัสนักเรียนและชื่อ-สกุล เพื่อเก็บคะแนนแบบทดสอบแยกตามบุคคลอัตโนมัติ" : "Enter your Student ID and Name to track your individual scores and progress."}</p>
+          </div>
+          <button type="button" class="chatbot-close" id="ct-modal-close" aria-label="Close">✕</button>
+        </div>
+        <div class="ct-modal-body">
+          <form id="student-login-form">
+            <div class="ct-form-grid">
+              <div class="ct-field">
+                <label for="st-id">${isTh ? "รหัสนักเรียน *" : "Student ID *"}</label>
+                <input id="st-id" type="text" required placeholder="${isTh ? "เช่น 67001" : "e.g. 67001"}" value="${active.id !== "guest" ? active.id : ""}">
+              </div>
+              <div class="ct-field">
+                <label for="st-name">${isTh ? "ชื่อ-สกุล *" : "Full Name *"}</label>
+                <input id="st-name" type="text" required placeholder="${isTh ? "เช่น นายสมชาย ใจดี" : "e.g. Somchai Jaidee"}" value="${active.id !== "guest" ? active.name : ""}">
+              </div>
+              <div class="ct-field">
+                <label for="st-room">${isTh ? "ห้องเรียน" : "Class / Room"}</label>
+                <input id="st-room" type="text" placeholder="${isTh ? "เช่น ม.4/1" : "e.g. M.4/1"}" value="${active.id !== "guest" && active.room !== "-" ? active.room : ""}">
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1.35rem;">
+              <button type="submit" class="btn btn-primary btn-sm">${isTh ? "บันทึก / เข้าสู่ระบบผู้เรียน" : "Save & Sign In"}</button>
+              <button type="button" id="btn-export-my-csv" class="btn btn-outline btn-sm">${isTh ? "ส่งออกผลของฉัน (CSV)" : "Export My CSV"}</button>
+              <button type="button" id="btn-export-all-csv" class="btn btn-outline btn-sm">${isTh ? "ส่งออกทุกคนในเครื่อง (CSV)" : "Export All CSV"}</button>
+              <button type="button" id="btn-backup-json" class="btn btn-outline btn-sm">${isTh ? "สำรองข้อมูล (JSON)" : "Backup JSON"}</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                ${isTh ? "นำเข้าข้อมูล (JSON)" : "Import JSON"}
+                <input type="file" id="input-import-json" accept=".json" style="display:none;">
+              </label>
+            </div>
+          </form>
+
+          <h4>${isTh ? "สลับผู้เรียนที่บันทึกไว้ในเครื่องนี้" : "Switch Saved Student Profiles on This Device"} (${students.length})</h4>
+          <div id="saved-students-list"></div>
+        </div>
+      </div>
+    `;
+
+    const listEl = backdrop.querySelector("#saved-students-list");
+    students.forEach((st) => {
+      const sum = window.StudentStore.computeSummary(st);
+      const row = document.createElement("div");
+      row.className = "student-list-item" + (st.id === active.id ? " active" : "");
+      row.innerHTML = `
+        <div>
+          <strong>${st.name}</strong> <span class="student-meta-pill">${st.id}</span> <span class="student-meta-pill">${st.room}</span>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">
+            ${isTh ? "คะแนนรวม" : "Total"}: ${sum.totalScore}/${sum.maxScore} (${sum.pct}%) • ${isTh ? "อัปเดต" : "Updated"}: ${window.StudentStore.formatDateTH(st.updatedAt)}
+          </div>
+        </div>
+        <button type="button" class="btn ${st.id === active.id ? "btn-primary" : "btn-outline"} btn-sm" data-switch-id="${st.id}">
+          ${st.id === active.id ? (isTh ? "กำลังใช้งาน" : "Active") : (isTh ? "เลือกผู้เรียนนี้" : "Switch")}
+        </button>
+      `;
+      listEl.appendChild(row);
+    });
+
+    backdrop.querySelector("#ct-modal-close").addEventListener("click", closeModal);
+    backdrop.querySelector("#student-login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = backdrop.querySelector("#st-id").value;
+      const name = backdrop.querySelector("#st-name").value;
+      const room = backdrop.querySelector("#st-room").value;
+      if (window.StudentStore.registerOrLogin(id, name, room)) {
+        closeModal();
+      }
+    });
+
+    backdrop.querySelectorAll("[data-switch-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        window.StudentStore.setActiveStudent(btn.getAttribute("data-switch-id"));
+        closeModal();
+      });
+    });
+
+    backdrop.querySelector("#btn-export-my-csv").addEventListener("click", () => window.StudentStore.exportCSV(false));
+    backdrop.querySelector("#btn-export-all-csv").addEventListener("click", () => window.StudentStore.exportCSV(true));
+    backdrop.querySelector("#btn-backup-json").addEventListener("click", () => window.StudentStore.exportJSONBackup());
+    backdrop.querySelector("#input-import-json").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const ok = window.StudentStore.importJSONBackup(String(reader.result || ""));
+        alert(
+          ok
+            ? isTh
+              ? "นำเข้าข้อมูลการเรียนเรียบร้อยแล้ว"
+              : "Learning records imported successfully."
+            : isTh
+            ? "ไฟล์ JSON ไม่ถูกต้อง"
+            : "Invalid JSON backup file."
+        );
+        if (ok) openStudentModal();
+      };
+      reader.readAsText(file);
+    });
+
+    backdrop.classList.add("open");
+  }
+
+  function renderStudentBar() {
+    if (!window.StudentStore) return;
+    if (!studentBarEl) {
+      const header = document.querySelector(".site-header");
+      if (!header) return;
+      studentBarEl = document.createElement("div");
+      studentBarEl.className = "student-bar";
+      header.insertAdjacentElement("afterend", studentBarEl);
+    }
+
+    const isTh = currentLang === "th";
+    const st = window.StudentStore.getActiveStudent();
+    const sum = window.StudentStore.computeSummary(st);
+    const initial = (st.name || "S").trim().charAt(0).toUpperCase();
+
+    studentBarEl.innerHTML = `
+      <div class="container student-bar-inner">
+        <div class="student-identity">
+          <span class="student-avatar" aria-hidden="true">${initial}</span>
+          <strong>${st.name}</strong>
+          <span class="student-meta-pill">${isTh ? "รหัส" : "ID"}: ${st.id}</span>
+          ${st.room && st.room !== "-" ? `<span class="student-meta-pill">${st.room}</span>` : ""}
+          <span class="student-meta-pill score-pill">${isTh ? "คะแนนสะสม" : "Score"}: ${sum.totalScore}/${sum.maxScore} (${sum.pct}%)</span>
+        </div>
+        <div class="student-bar-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-open-student-modal">
+            ${st.id === "guest" ? (isTh ? "ลงชื่อผู้เรียน" : "Sign In Student") : (isTh ? "เปลี่ยนผู้เรียน / โปรไฟล์" : "Switch Student")}
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-quick-export-csv">
+            ${isTh ? "ส่งออกผล (CSV)" : "Export CSV"}
+          </button>
+        </div>
+      </div>
+    `;
+
+    studentBarEl.querySelector("#btn-open-student-modal").addEventListener("click", openStudentModal);
+    studentBarEl.querySelector("#btn-quick-export-csv").addEventListener("click", () => {
+      window.StudentStore.exportCSV(false);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Behaviorally-Aligned Checklist Quiz Modal (5 Questions per Item)
+     ------------------------------------------------------------------------ */
+  function openChecklistQuizModal(item) {
+    if (!window.CHECKLIST_QUIZZES || !window.CHECKLIST_QUIZZES[item.id]) return;
+    const quizDef = window.CHECKLIST_QUIZZES[item.id];
+    const questions = quizDef.questions;
+    const backdrop = ensureModal();
+    const isTh = currentLang === "th";
+
+    let selected = {};
+    let graded = false;
+
+    function renderModalContent() {
+      const behaviorLabel = quizDef.behavior[currentLang] || quizDef.behavior.th;
+      const itemTitle = item[currentLang] || item.th;
+
+      backdrop.innerHTML = `
+        <div class="ct-modal">
+          <div class="ct-modal-header">
+            <div>
+              <h3>${isTh ? "แบบทดสอบวัดพฤติกรรมประจำรายการ (5 ข้อ)" : "Behavioral Mastery Quiz (5 Questions)"}</h3>
+              <p>${itemTitle} • <strong>${behaviorLabel}</strong></p>
+            </div>
+            <button type="button" class="chatbot-close" id="ct-modal-close" aria-label="Close">✕</button>
+          </div>
+          <div class="ct-modal-body">
+            <div id="modal-quiz-list"></div>
+            <div id="modal-quiz-banner" class="quiz-result-banner" role="status" aria-live="polite"></div>
+            <div class="quiz-actions">
+              ${!graded ? `<button type="button" class="btn btn-primary" id="modal-quiz-submit">${isTh ? "ตรวจคำตอบและบันทึกผล" : "Check & Save Score"}</button>` : ""}
+              ${graded ? `<button type="button" class="btn btn-outline" id="modal-quiz-retry">${isTh ? "ทำแบบทดสอบใหม่" : "Try Again"}</button>` : ""}
+              ${graded ? `<button type="button" class="btn btn-primary" id="modal-quiz-done">${isTh ? "เสร็จสิ้น" : "Done"}</button>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const listEl = backdrop.querySelector("#modal-quiz-list");
+      questions.forEach((qObj, idx) => {
+        const card = document.createElement("div");
+        card.className = "quiz-question";
+
+        const qTitle = document.createElement("div");
+        qTitle.className = "quiz-q-title";
+        qTitle.textContent = qObj.q[currentLang] || qObj.q.th;
+        card.appendChild(qTitle);
+
+        const optWrap = document.createElement("div");
+        optWrap.className = "quiz-options";
+        const opts = qObj.options[currentLang] || qObj.options.th;
+        const chosen = selected[idx];
+
+        opts.forEach((optTxt, oIdx) => {
+          const lbl = document.createElement("label");
+          lbl.className = "quiz-option";
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `mq-${idx}`;
+          radio.checked = chosen === oIdx;
+          radio.disabled = graded;
+
+          if (graded) {
+            if (oIdx === qObj.answer) lbl.classList.add("is-correct");
+            else if (chosen === oIdx && chosen !== qObj.answer) lbl.classList.add("is-wrong");
+          }
+
+          radio.addEventListener("change", () => {
+            selected[idx] = oIdx;
+          });
+
+          const span = document.createElement("span");
+          span.textContent = optTxt;
+          lbl.appendChild(radio);
+          lbl.appendChild(span);
+          optWrap.appendChild(lbl);
+        });
+        card.appendChild(optWrap);
+
+        if (graded) {
+          const isOk = chosen === qObj.answer;
+          const exp = document.createElement("div");
+          exp.className = "quiz-explanation show " + (isOk ? "correct" : "wrong");
+          const prefix = isOk
+            ? isTh ? "ถูกต้อง! " : "Correct! "
+            : isTh ? "ยังไม่ถูกต้อง — " : "Not quite — ";
+          exp.textContent = prefix + (qObj.explain[currentLang] || qObj.explain.th);
+          card.appendChild(exp);
+        }
+
+        listEl.appendChild(card);
+      });
+
+      const banner = backdrop.querySelector("#modal-quiz-banner");
+      if (graded) {
+        let score = 0;
+        questions.forEach((qObj, idx) => {
+          if (selected[idx] === qObj.answer) score++;
+        });
+        const pass = score >= 4;
+        banner.className = "quiz-result-banner show " + (pass ? "pass" : "review");
+        banner.textContent = isTh
+          ? pass
+            ? `ผ่านเกณฑ์! คุณได้คะแนน ${score} / ${questions.length} — บันทึกสถานะผ่านในเช็กลิสต์เรียบร้อยแล้ว`
+            : `ได้คะแนน ${score} / ${questions.length} (ต้องได้ตั้งแต่ 4/5 ขึ้นไปจึงจะผ่านเกณฑ์) แนะนำให้ทบทวนคำอธิบายแล้วลองใหม่ครับ`
+          : pass
+          ? `Passed! You scored ${score} / ${questions.length} — Checklist item marked as mastered.`
+          : `You scored ${score} / ${questions.length} (need ≥ 4/5 to pass). Review the explanations and try again.`;
+      }
+
+      backdrop.querySelector("#ct-modal-close").addEventListener("click", closeModal);
+
+      const submitBtn = backdrop.querySelector("#modal-quiz-submit");
+      if (submitBtn) {
+        submitBtn.addEventListener("click", () => {
+          const unanswered = questions.filter((_, idx) => selected[idx] === undefined).length;
+          if (unanswered > 0) {
+            banner.className = "quiz-result-banner show review";
+            banner.textContent = isTh
+              ? `กรุณาตอบให้ครบทุกข้อก่อนตรวจคำตอบ (เหลืออีก ${unanswered} ข้อ)`
+              : `Please answer all questions first (${unanswered} remaining).`;
+            return;
+          }
+          graded = true;
+          let score = 0;
+          questions.forEach((qObj, idx) => {
+            if (selected[idx] === qObj.answer) score++;
+          });
+          if (window.StudentStore) {
+            window.StudentStore.recordChecklistQuiz(item.id, score, questions.length);
+          }
+          renderModalContent();
+        });
+      }
+
+      const retryBtn = backdrop.querySelector("#modal-quiz-retry");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => {
+          selected = {};
+          graded = false;
+          renderModalContent();
+        });
+      }
+
+      const doneBtn = backdrop.querySelector("#modal-quiz-done");
+      if (doneBtn) {
+        doneBtn.addEventListener("click", closeModal);
+      }
+    }
+
+    renderModalContent();
+    backdrop.classList.add("open");
+  }
+
+  /* ------------------------------------------------------------------------
+     Interactive Behavioral Checklist (Per Unit)
      ------------------------------------------------------------------------ */
   function renderChecklist() {
     const container = document.getElementById("unit-checklist");
-    if (!container || !window.UNIT_CHECKLISTS) return;
+    if (!container || !window.UNIT_CHECKLISTS || !window.StudentStore) return;
 
     const unitId = container.getAttribute("data-unit");
     const items = window.UNIT_CHECKLISTS[unitId];
     if (!items) return;
 
-    const saved = readJSON(STORAGE_KEYS.checklist, {});
-
+    const st = window.StudentStore.getActiveStudent();
     const listEl = container.querySelector(".checklist-items");
     const progressText = container.querySelector(".checklist-progress-text");
     const progressFill = container.querySelector(".checklist-progress-fill");
     const resetBtn = container.querySelector(".checklist-reset-btn");
+    const isTh = currentLang === "th";
 
-    function updateProgressBar() {
-      const done = items.filter((item) => Boolean(saved[item.id])).length;
-      const pct = Math.round((done / items.length) * 100);
-      if (progressText) {
-        progressText.textContent =
-          currentLang === "th"
-            ? `เสร็จแล้ว ${done} / ${items.length} ข้อ (${pct}%)`
-            : `Completed ${done} / ${items.length} (${pct}%)`;
-      }
-      if (progressFill) {
-        progressFill.style.width = `${pct}%`;
-      }
+    const done = items.filter((item) => st.checklist[item.id] && st.checklist[item.id].passed).length;
+    const pct = Math.round((done / items.length) * 100);
+
+    if (progressText) {
+      progressText.textContent = isTh
+        ? `ผ่านเกณฑ์แล้ว ${done} / ${items.length} รายการ (${pct}%)`
+        : `Mastered ${done} / ${items.length} items (${pct}%)`;
+    }
+    if (progressFill) {
+      progressFill.style.width = `${pct}%`;
     }
 
     if (listEl) {
       listEl.innerHTML = "";
       items.forEach((item) => {
-        const isChecked = Boolean(saved[item.id]);
+        const rec = st.checklist[item.id];
+        const passed = Boolean(rec && rec.passed);
+        const quizDef = window.CHECKLIST_QUIZZES && window.CHECKLIST_QUIZZES[item.id];
+        const behaviorText = quizDef ? quizDef.behavior[currentLang] || quizDef.behavior.th : "";
+
         const li = document.createElement("li");
-        li.className = "checklist-item" + (isChecked ? " checked" : "");
+        li.className = "checklist-card-item" + (passed ? " passed" : "");
 
-        const label = document.createElement("label");
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = isChecked;
-        checkbox.id = item.id;
+        const scoreLabel = rec
+          ? isTh
+            ? `คะแนนสูงสุด ${rec.score}/${rec.total} ${passed ? "• ผ่านเกณฑ์" : "• ยังไม่ผ่าน"}`
+            : `Best ${rec.score}/${rec.total} ${passed ? "• Passed" : "• Retry"}`
+          : isTh
+          ? "ยังไม่ทดสอบ (0/5)"
+          : "Not tested (0/5)";
 
-        const span = document.createElement("span");
-        span.textContent = item[currentLang] || item.th;
+        li.innerHTML = `
+          <div class="checklist-card-main">
+            <span class="checklist-status-icon" aria-hidden="true">${passed ? "✓" : "○"}</span>
+            <div>
+              <div>${item[currentLang] || item.th}</div>
+              <div class="checklist-tags">
+                ${behaviorText ? `<span class="bloom-tag">${behaviorText}</span>` : ""}
+                <span class="score-tag ${passed ? "passed" : ""}">${scoreLabel}</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn ${passed ? "btn-outline" : "btn-primary"} btn-sm">
+            ${rec ? (isTh ? "ทำแบบทดสอบอีกครั้ง" : "Retake Quiz (5 Qs)") : (isTh ? "ทำแบบทดสอบ (5 ข้อ)" : "Take Quiz (5 Qs)")}
+          </button>
+        `;
 
-        checkbox.addEventListener("change", () => {
-          saved[item.id] = checkbox.checked;
-          writeJSON(STORAGE_KEYS.checklist, saved);
-          li.classList.toggle("checked", checkbox.checked);
-          updateProgressBar();
+        li.querySelector("button").addEventListener("click", () => {
+          openChecklistQuizModal(item);
         });
 
-        label.appendChild(checkbox);
-        label.appendChild(span);
-        li.appendChild(label);
         listEl.appendChild(li);
       });
     }
@@ -227,20 +550,21 @@
     if (resetBtn && !resetBtn.dataset.bound) {
       resetBtn.dataset.bound = "true";
       resetBtn.addEventListener("click", () => {
-        const currentSaved = readJSON(STORAGE_KEYS.checklist, {});
-        items.forEach((item) => {
-          delete currentSaved[item.id];
-        });
-        writeJSON(STORAGE_KEYS.checklist, currentSaved);
-        renderChecklist();
+        if (
+          confirm(
+            currentLang === "th"
+              ? "ต้องการรีเซ็ตคะแนนเช็กลิสต์ของหน่วยนี้สำหรับผู้เรียนปัจจุบันใช่หรือไม่?"
+              : "Reset this unit's checklist scores for the current student?"
+          )
+        ) {
+          window.StudentStore.resetUnitChecklist(unitId);
+        }
       });
     }
-
-    updateProgressBar();
   }
 
   /* ------------------------------------------------------------------------
-     Interactive Quiz (Per Unit)
+     Interactive Unit Summary Quiz (5 Questions per Unit)
      ------------------------------------------------------------------------ */
   let quizSelectedAnswers = {};
   let quizGraded = false;
@@ -261,7 +585,7 @@
     if (!listEl) return;
     listEl.innerHTML = "";
 
-    questions.forEach((item, qIndex) => {
+    questions.forEach((item) => {
       const card = document.createElement("div");
       card.className = "quiz-question";
 
@@ -288,11 +612,8 @@
         radio.disabled = quizGraded;
 
         if (quizGraded) {
-          if (oIndex === item.answer) {
-            label.classList.add("is-correct");
-          } else if (chosen === oIndex && chosen !== item.answer) {
-            label.classList.add("is-wrong");
-          }
+          if (oIndex === item.answer) label.classList.add("is-correct");
+          else if (chosen === oIndex && chosen !== item.answer) label.classList.add("is-wrong");
         }
 
         radio.addEventListener("change", () => {
@@ -315,12 +636,8 @@
         const isCorrect = chosen === item.answer;
         explain.classList.add("show", isCorrect ? "correct" : "wrong");
         const prefix = isCorrect
-          ? currentLang === "th"
-            ? "ถูกต้อง! "
-            : "Correct! "
-          : currentLang === "th"
-          ? "ยังไม่ถูกต้อง — "
-          : "Not quite — ";
+          ? currentLang === "th" ? "ถูกต้อง! " : "Correct! "
+          : currentLang === "th" ? "ยังไม่ถูกต้อง — " : "Not quite — ";
         explain.textContent = prefix + (item.explain[currentLang] || item.explain.th);
       }
       card.appendChild(explain);
@@ -338,10 +655,10 @@
         resultBanner.textContent =
           currentLang === "th"
             ? pass
-              ? `ยอดเยี่ยม! คุณได้คะแนน ${score} / ${questions.length} (ผ่านเกณฑ์ 80%)`
+              ? `ยอดเยี่ยม! คุณได้คะแนน ${score} / ${questions.length} (ผ่านเกณฑ์ 80% — บันทึกลงโปรไฟล์แล้ว)`
               : `คุณได้คะแนน ${score} / ${questions.length} — แนะนำให้ทบทวนคำอธิบายด้านบนแล้วลองทำใหม่อีกครั้ง`
             : pass
-            ? `Great job! You scored ${score} / ${questions.length} (Passed ≥ 80%)`
+            ? `Great job! You scored ${score} / ${questions.length} (Passed ≥ 80% — Saved to profile)`
             : `You scored ${score} / ${questions.length} — Review the explanations above and try again.`;
       } else {
         resultBanner.className = "quiz-result-banner";
@@ -370,13 +687,9 @@
             if (quizSelectedAnswers[q.id] === q.answer) score++;
           });
 
-          const savedScores = readJSON(STORAGE_KEYS.quiz, {});
-          savedScores[unitId] = {
-            score: score,
-            total: questions.length,
-            passed: score >= 4
-          };
-          writeJSON(STORAGE_KEYS.quiz, savedScores);
+          if (window.StudentStore) {
+            window.StudentStore.recordUnitQuiz(unitId, score, questions.length);
+          }
           renderQuiz();
         });
       }
@@ -396,29 +709,20 @@
   }
 
   /* ------------------------------------------------------------------------
-     Homepage Overall Progress Dashboard
+     Homepage Overall Progress & Student Learning Record Dashboard
      ------------------------------------------------------------------------ */
   function renderHomeProgress() {
     const overallFill = document.getElementById("overall-progress-fill");
     const overallPctEl = document.getElementById("overall-progress-pct");
-    if (!overallFill || !window.UNIT_CHECKLISTS) return;
+    if (!overallFill || !window.UNIT_CHECKLISTS || !window.StudentStore) return;
 
-    const savedChecklist = readJSON(STORAGE_KEYS.checklist, {});
-    const savedQuiz = readJSON(STORAGE_KEYS.quiz, {});
+    const st = window.StudentStore.getActiveStudent();
+    const sum = window.StudentStore.computeSummary(st);
 
-    const unitIds = ["unit1", "unit2", "unit3"];
-    let totalChecks = 0;
-    let doneChecks = 0;
-    let quizzesPassed = 0;
-
-    unitIds.forEach((uid) => {
+    ["unit1", "unit2", "unit3"].forEach((uid) => {
       const items = window.UNIT_CHECKLISTS[uid] || [];
-      totalChecks += items.length;
-      const unitDone = items.filter((item) => Boolean(savedChecklist[item.id])).length;
-      doneChecks += unitDone;
-
-      const qData = savedQuiz[uid];
-      if (qData && qData.passed) quizzesPassed++;
+      const unitDone = items.filter((item) => st.checklist[item.id] && st.checklist[item.id].passed).length;
+      const qData = st.unitQuiz[uid];
 
       const miniCheck = document.getElementById(`${uid}-mini-check`);
       const miniQuiz = document.getElementById(`${uid}-mini-quiz`);
@@ -432,26 +736,99 @@
       }
     });
 
-    const totalMilestones = totalChecks + unitIds.length;
-    const completedMilestones = doneChecks + quizzesPassed;
-    const pct = totalMilestones > 0 ? Math.round((completedMilestones / totalMilestones) * 100) : 0;
-
-    overallFill.style.width = `${pct}%`;
-    if (overallPctEl) overallPctEl.textContent = `${pct}%`;
+    overallFill.style.width = `${sum.pct}%`;
+    if (overallPctEl) overallPctEl.textContent = `${sum.pct}%`;
 
     const statCheck = document.getElementById("stat-checklist");
     const statQuiz = document.getElementById("stat-quiz");
-    if (statCheck) statCheck.textContent = `${doneChecks}/${totalChecks}`;
-    if (statQuiz) statQuiz.textContent = `${quizzesPassed}/${unitIds.length}`;
+    if (statCheck) statCheck.textContent = `${sum.passedChecks}/${sum.totalChecks}`;
+    if (statQuiz) statQuiz.textContent = `${sum.passedQuizzes}/${sum.totalQuizzes}`;
+  }
+
+  function renderLearningRecordsSection() {
+    const host = document.getElementById("learning-records-content");
+    if (!host || !window.StudentStore) return;
+
+    const isTh = currentLang === "th";
+    const active = window.StudentStore.getActiveStudent();
+    const students = window.StudentStore.listStudents(true);
+
+    host.innerHTML = `
+      <div class="section-header">
+        <span class="section-eyebrow">${isTh ? "ระบบเก็บข้อมูลการเรียนรายบุคคล" : "Individual Learning Records"}</span>
+        <h2>${isTh ? "ตารางสรุปผลการเรียนรู้รายบุคคล" : "Student Progress & Scoreboard"}</h2>
+        <p>${
+          isTh
+            ? "บันทึกคะแนนแบบทดสอบวัดพฤติกรรมทั้ง 12 รายการ (60 ข้อ) และแบบทดสอบท้ายหน่วย 3 หน่วย (15 ข้อ) รวม 75 คะแนน แยกตามรหัสนักเรียน พร้อมส่งออกไฟล์ CSV เปิดใน Excel / Google Sheets ได้ทันที"
+            : "Tracks all 12 behavioral checklist quizzes (60 Qs) and 3 unit quizzes (15 Qs) = 75 total points per Student ID, with Excel-ready CSV export."
+        }</p>
+      </div>
+
+      <div class="record-actions-bar">
+        <button type="button" class="btn btn-primary btn-sm" id="rec-login-btn">${isTh ? "ลงชื่อ / เปลี่ยนผู้เรียน" : "Sign In / Switch Student"}</button>
+        <button type="button" class="btn btn-outline btn-sm" id="rec-export-me">${isTh ? "ส่งออกผลของฉัน (CSV)" : "Export My Report (CSV)"}</button>
+        <button type="button" class="btn btn-outline btn-sm" id="rec-export-all">${isTh ? "ส่งออกผลนักเรียนทุกคนในเครื่อง (CSV)" : "Export All Students (CSV)"}</button>
+        <button type="button" class="btn btn-outline btn-sm" id="rec-backup-json">${isTh ? "สำรองข้อมูล (JSON)" : "Backup JSON"}</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>${isTh ? "รหัสนักเรียน" : "Student ID"}</th>
+              <th>${isTh ? "ชื่อ-สกุล" : "Full Name"}</th>
+              <th>${isTh ? "ห้อง" : "Room"}</th>
+              <th>${isTh ? "เช็กลิสต์ผ่าน" : "Checklists"}</th>
+              <th>${isTh ? "Quiz ท้ายหน่วย" : "Unit Quizzes"}</th>
+              <th>${isTh ? "คะแนนรวม (75)" : "Total (75)"}</th>
+              <th>${isTh ? "ความคืบหน้า" : "Progress"}</th>
+              <th>${isTh ? "อัปเดตล่าสุด" : "Last Updated"}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${students
+              .map((st) => {
+                const s = window.StudentStore.computeSummary(st);
+                const isAct = st.id === active.id;
+                return `
+                  <tr style="${isAct ? "background: var(--bg-tint);" : ""}">
+                    <td><strong>${st.id}</strong></td>
+                    <td>${st.name} ${isAct ? `<span class="bloom-tag">${isTh ? "กำลังใช้งาน" : "Active"}</span>` : ""}</td>
+                    <td>${st.room}</td>
+                    <td>${s.passedChecks} / ${s.totalChecks}</td>
+                    <td>${s.passedQuizzes} / ${s.totalQuizzes}</td>
+                    <td><strong>${s.totalScore} / ${s.maxScore}</strong></td>
+                    <td>${s.pct}%</td>
+                    <td>${window.StudentStore.formatDateTH(st.updatedAt)}</td>
+                  </tr>
+                `;
+              })
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    host.querySelector("#rec-login-btn").addEventListener("click", openStudentModal);
+    host.querySelector("#rec-export-me").addEventListener("click", () => window.StudentStore.exportCSV(false));
+    host.querySelector("#rec-export-all").addEventListener("click", () => window.StudentStore.exportCSV(true));
+    host.querySelector("#rec-backup-json").addEventListener("click", () => window.StudentStore.exportJSONBackup());
   }
 
   /* ------------------------------------------------------------------------
-     Boot
+     Boot & Events
      ------------------------------------------------------------------------ */
   document.addEventListener("DOMContentLoaded", () => {
     initTheme();
     initMobileNav();
     initLanguageSwitcher();
     applyLanguage(currentLang);
+  });
+
+  window.addEventListener("ct:studentchange", () => {
+    renderStudentBar();
+    renderChecklist();
+    renderHomeProgress();
+    renderLearningRecordsSection();
   });
 })();

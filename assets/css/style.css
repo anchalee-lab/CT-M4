@@ -1572,3 +1572,269 @@ tr:last-child td { border-bottom: none; }
   }
 }
 
+/* ==========================================================================
+   Individual Student Profile Bar, Behavioral Checklist Cards & Modals
+   ========================================================================== */
+.student-bar {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.6rem 0;
+  font-size: 0.88rem;
+}
+
+.student-bar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.student-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--text-primary);
+}
+
+.student-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  background: var(--bg-tint);
+  color: var(--brand-primary);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.student-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.student-meta-pill.score-pill {
+  background: var(--bg-tint);
+  color: var(--brand-primary);
+}
+
+.student-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.btn-sm {
+  padding: 0.36rem 0.78rem;
+  font-size: 0.82rem;
+}
+
+/* Upgraded Behavioral Checklist Item */
+.checklist-card-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  transition: all var(--transition);
+}
+
+.checklist-card-item.passed {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.checklist-card-main {
+  flex: 1 1 280px;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.checklist-status-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.checklist-card-item.passed .checklist-status-icon {
+  background: var(--success-text);
+  border-color: var(--success-text);
+  color: #ffffff;
+}
+
+.checklist-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.bloom-tag {
+  display: inline-block;
+  padding: 0.12rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-tint);
+  color: var(--brand-primary);
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.score-tag {
+  display: inline-block;
+  padding: 0.12rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.score-tag.passed {
+  background: var(--bg-surface);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
+}
+
+/* Accessible Modal */
+.ct-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.ct-modal-backdrop.open {
+  display: flex;
+}
+
+.ct-modal {
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ct-modal-header {
+  padding: 1.1rem 1.4rem;
+  background: var(--brand-gradient);
+  color: #ffffff;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ct-modal-header h3 {
+  color: #ffffff;
+  margin: 0 0 0.2rem;
+  font-size: 1.1rem;
+}
+
+.ct-modal-header p {
+  color: rgba(255, 255, 255, 0.88);
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.ct-modal-body {
+  padding: 1.35rem 1.4rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.ct-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 640px) {
+  .ct-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ct-field label {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  color: var(--text-primary);
+}
+
+.ct-field input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+}
+
+.student-list-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  margin-bottom: 0.5rem;
+}
+
+.student-list-item.active {
+  border-color: var(--brand-primary);
+  background: var(--bg-tint);
+}
+
+.record-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+
