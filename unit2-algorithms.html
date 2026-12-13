@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หน่วยที่ 2: อัลกอริทึมและการแก้ปัญหา | วิทยาการคำนวณ ม.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-title-i18n="meta.unit2Title">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">CS</span>
+        <span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
+          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
+          <li><a href="unit2-algorithms.html" class="active" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
+          <li><a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="unit-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html" data-i18n="unit.breadcrumbHome">หน้าหลัก</a>
+        <span>/</span>
+        <span data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</span>
+      </div>
+      <span class="hero-badge" data-i18n="u2.heroBadge">หน่วยการเรียนรู้ที่ 2 • วิทยาการคำนวณ ม.4</span>
+      <h1 data-i18n="u2.heroTitle">อัลกอริทึมและการแก้ปัญหา (Algorithms &amp; Problem Solving)</h1>
+      <p data-i18n="u2.heroDesc">ถ่ายทอดแนวคิดการแก้ปัญหาให้เป็นขั้นตอนที่ชัดเจนด้วยรหัสลำลองและผังงาน พร้อมเข้าใจพื้นฐานอัลกอริทึมการค้นหาและการจัดเรียงข้อมูล</p>
+    </div>
+  </section>
+
+  <main id="main-content" class="container unit-layout">
+    <aside class="toc-sidebar" aria-label="Table of Contents">
+      <div class="toc-title" data-i18n="unit.tocTitle">สารบัญบทเรียน</div>
+      <ul class="toc-list">
+        <li><a href="#ipo" data-i18n="u2.toc1">1. กระบวนการแก้ปัญหา &amp; IPO</a></li>
+        <li><a href="#flowchart" data-i18n="u2.toc2">2. รหัสลำลองและผังงาน</a></li>
+        <li><a href="#search-sort" data-i18n="u2.toc3">3. การค้นหาและจัดเรียงข้อมูล</a></li>
+        <li><a href="#checklist" data-i18n="u2.toc4">4. Checklist การเรียนรู้</a></li>
+        <li><a href="#quiz" data-i18n="u2.toc5">5. แบบทดสอบท้ายหน่วย</a></li>
+      </ul>
+    </aside>
+
+    <div class="unit-content">
+      <figure class="lesson-figure">
+        <img src="assets/images/unit2-algorithms.jpg" alt="Algorithms, Flowcharts, Searching and Sorting Illustration" loading="eager">
+        <figcaption data-i18n="u2.figCaption">ภาพประกอบ: การถ่ายทอดอัลกอริทึมด้วยผังงานมาตรฐาน ร่วมกับการจัดเรียงและการค้นหาข้อมูลอย่างมีประสิทธิภาพ</figcaption>
+      </figure>
+
+      <!-- Section 1: Problem Solving & IPO -->
+      <section id="ipo" class="lesson-block">
+        <h2><span class="num-pill">1</span><span data-i18n="u2.s1Title">กระบวนการแก้ปัญหา 4 ขั้นตอน และโมเดล IPO</span></h2>
+        <p data-i18n-html="u2.s1P1">
+          การแก้ปัญหาด้วยคอมพิวเตอร์อย่างมีประสิทธิภาพควรดำเนินตาม 4 ขั้นตอนหลัก ได้แก่ <strong>(1) วิเคราะห์และกำหนดรายละเอียดของปัญหา</strong> → <strong>(2) วางแผนการแก้ปัญหา</strong> → <strong>(3) ดำเนินการแก้ปัญหา</strong> → <strong>(4) ตรวจสอบและประเมินผล</strong>
+        </p>
+
+        <div class="card-grid-3" style="margin-top: 1.15rem;">
+          <div class="pillar-card">
+            <h3 data-i18n="u2.ipo1T">Input (ข้อมูลเข้า)</h3>
+            <p style="margin:0;" data-i18n="u2.ipo1D">ข้อมูลที่ต้องรับเข้าสู่ระบบเพื่อนำไปประมวลผล เช่น คะแนนสอบของนักเรียน หรือความกว้างและความยาวของสี่เหลี่ยม</p>
+          </div>
+          <div class="pillar-card">
+            <h3 data-i18n="u2.ipo2T">Process (การประมวลผล)</h3>
+            <p style="margin:0;" data-i18n="u2.ipo2D">ขั้นตอนการคำนวณ เปรียบเทียบเงื่อนไข หรือจัดการข้อมูลตามอัลกอริทึมที่ออกแบบไว้</p>
+          </div>
+          <div class="pillar-card">
+            <h3 data-i18n="u2.ipo3T">Output (ข้อมูลออก)</h3>
+            <p style="margin:0;" data-i18n="u2.ipo3D">ผลลัพธ์ที่ได้จากการประมวลผลและแสดงให้ผู้ใช้ทราบ เช่น ผลการเรียน (ผ่าน/ไม่ผ่าน) หรือพื้นที่สี่เหลี่ยม</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Pseudocode & Flowchart -->
+      <section id="flowchart" class="lesson-block">
+        <h2><span class="num-pill">2</span><span data-i18n="u2.s2Title">การถ่ายทอดความคิด: รหัสลำลอง (Pseudocode) และผังงาน (Flowchart)</span></h2>
+        <p data-i18n-html="u2.s2P1">
+          ก่อนลงมือเขียนโปรแกรมจริง นักพัฒนาจะถ่ายทอดอัลกอริทึมผ่าน <strong>รหัสลำลอง</strong> (ข้อความภาษาเขียนที่มีโครงสร้างคล้ายโค้ด) หรือ <strong>ผังงาน</strong> (แผนภาพสัญลักษณ์มาตรฐาน ANSI)
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 110px;" data-i18n="u2.symTh1">สัญลักษณ์</th>
+                <th style="width: 30%;" data-i18n="u2.symTh2">ชื่อเรียก</th>
+                <th data-i18n="u2.symTh3">ความหมายและการใช้งาน</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <svg width="76" height="32" viewBox="0 0 76 32" aria-hidden="true">
+                    <rect x="4" y="4" width="68" height="24" rx="12" fill="none" stroke="currentColor" stroke-width="2"></rect>
+                  </svg>
+                </td>
+                <td><strong data-i18n="u2.sym1N">จุดเริ่มต้น / สิ้นสุด (Terminator)</strong></td>
+                <td data-i18n="u2.sym1D">ระบุจุดเริ่มต้น (Start) และจุดสิ้นสุด (End) ของการทำงาน</td>
+              </tr>
+              <tr>
+                <td>
+                  <svg width="76" height="32" viewBox="0 0 76 32" aria-hidden="true">
+                    <polygon points="14,4 72,4 62,28 4,28" fill="none" stroke="currentColor" stroke-width="2"></polygon>
+                  </svg>
+                </td>
+                <td><strong data-i18n="u2.sym2N">การรับเข้า / แสดงผล (Input / Output)</strong></td>
+                <td data-i18n="u2.sym2D">รับข้อมูลเข้าหรือแสดงผลลัพธ์โดยไม่ระบุอุปกรณ์เฉพาะเจาะจง</td>
+              </tr>
+              <tr>
+                <td>
+                  <svg width="76" height="32" viewBox="0 0 76 32" aria-hidden="true">
+                    <rect x="6" y="4" width="64" height="24" fill="none" stroke="currentColor" stroke-width="2"></rect>
+                  </svg>
+                </td>
+                <td><strong data-i18n="u2.sym3N">การประมวลผล (Process)</strong></td>
+                <td data-i18n="u2.sym3D">กำหนดค่า คำนวณ หรือปฏิบัติงานตามคำสั่ง</td>
+              </tr>
+              <tr>
+                <td>
+                  <svg width="76" height="38" viewBox="0 0 76 38" aria-hidden="true">
+                    <polygon points="38,3 72,19 38,35 4,19" fill="none" stroke="currentColor" stroke-width="2"></polygon>
+                  </svg>
+                </td>
+                <td><strong data-i18n="u2.sym4N">การตัดสินใจ (Decision)</strong></td>
+                <td data-i18n="u2.sym4D">ตรวจสอบเงื่อนไขที่มีทางเลือก จริง (True) หรือ เท็จ (False)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top: 1.5rem;" data-i18n="u2.exTitle">ตัวอย่างเปรียบเทียบ: ตรวจสอบผลการสอบ (เกณฑ์ผ่าน 50 คะแนน)</h3>
+        <div class="card-grid-2">
+          <div>
+            <h4 data-i18n="u2.pseudoLabel">รหัสลำลอง (Pseudocode)</h4>
+            <pre class="code-block"><code><span class="kw">START</span>
+  <span class="kw">INPUT</span> score
+  <span class="kw">IF</span> score &gt;= 50 <span class="kw">THEN</span>
+    <span class="kw">OUTPUT</span> "PASS"
+  <span class="kw">ELSE</span>
+    <span class="kw">OUTPUT</span> "FAIL"
+  <span class="kw">END IF</span>
+<span class="kw">END</span></code></pre>
+          </div>
+          <div>
+            <h4 data-i18n="u2.flowLabel">ผังงาน (Flowchart)</h4>
+            <div class="diagram-box">
+              <svg width="280" height="280" viewBox="0 0 280 280" role="img" aria-label="Flowchart for exam pass check">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"></path>
+                  </marker>
+                </defs>
+                <!-- Start -->
+                <rect x="95" y="8" width="90" height="30" rx="15" fill="none" stroke="currentColor" stroke-width="2"></rect>
+                <text x="140" y="28" text-anchor="middle" fill="currentColor" font-size="12" font-family="Prompt, sans-serif">START</text>
+                <line x1="140" y1="38" x2="140" y2="58" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)"></line>
+
+                <!-- Input -->
+                <polygon points="88,60 202,60 192,90 78,90" fill="none" stroke="currentColor" stroke-width="2"></polygon>
+                <text x="140" y="79" text-anchor="middle" fill="currentColor" font-size="12" font-family="Prompt, sans-serif">INPUT score</text>
+                <line x1="140" y1="90" x2="140" y2="110" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)"></line>
+
+                <!-- Decision -->
+                <polygon points="140,112 204,142 140,172 76,142" fill="none" stroke="#0284c7" stroke-width="2"></polygon>
+                <text x="140" y="146" text-anchor="middle" fill="currentColor" font-size="12" font-family="Prompt, sans-serif">score &gt;= 50?</text>
+
+                <!-- True branch -->
+                <line x1="76" y1="142" x2="48" y2="142" stroke="currentColor" stroke-width="1.8"></line>
+                <line x1="48" y1="142" x2="48" y2="184" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)"></line>
+                <text x="56" y="135" fill="#15803d" font-size="11" font-weight="600">True</text>
+                <polygon points="14,186 92,186 84,214 6,214" fill="none" stroke="#15803d" stroke-width="2"></polygon>
+                <text x="49" y="204" text-anchor="middle" fill="currentColor" font-size="11">PASS</text>
+
+                <!-- False branch -->
+                <line x1="204" y1="142" x2="232" y2="142" stroke="currentColor" stroke-width="1.8"></line>
+                <line x1="232" y1="142" x2="232" y2="184" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)"></line>
+                <text x="206" y="135" fill="#b91c1c" font-size="11" font-weight="600">False</text>
+                <polygon points="196,186 274,186 266,214 188,214" fill="none" stroke="#b91c1c" stroke-width="2"></polygon>
+                <text x="231" y="204" text-anchor="middle" fill="currentColor" font-size="11">FAIL</text>
+
+                <!-- Merge to End -->
+                <line x1="48" y1="214" x2="48" y2="255" stroke="currentColor" stroke-width="1.8"></line>
+                <line x1="48" y1="255" x2="93" y2="255" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)"></line>
+                <line x1="232" y1="214" x2="232" y2="255" stroke="currentColor" stroke-width="1.8"></line>
+                <line x1="232" y1="255" x2="187" y2="255" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)"></line>
+
+                <!-- End -->
+                <rect x="95" y="240" width="90" height="30" rx="15" fill="none" stroke="currentColor" stroke-width="2"></rect>
+                <text x="140" y="260" text-anchor="middle" fill="currentColor" font-size="12" font-family="Prompt, sans-serif">END</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Searching & Sorting -->
+      <section id="search-sort" class="lesson-block">
+        <h2><span class="num-pill">3</span><span data-i18n="u2.s3Title">อัลกอริทึมพื้นฐาน: การค้นหาและการจัดเรียงข้อมูล</span></h2>
+        <div class="card-grid-2">
+          <div class="pillar-card">
+            <h3 data-i18n="u2.searchTitle">การค้นหาข้อมูล (Searching)</h3>
+            <p data-i18n-html="u2.search1"><strong>การค้นหาแบบเชิงเส้น (Linear Search):</strong> ตรวจสอบข้อมูลทีละตัวตั้งแต่ตัวแรกไปจนถึงตัวสุดท้าย ใช้ได้กับข้อมูลทั้งที่เรียงและไม่เรียงลำดับ</p>
+            <p style="margin:0;" data-i18n-html="u2.search2"><strong>การค้นหาแบบทวิภาค (Binary Search):</strong> เปรียบเทียบกับค่าตรงกลางแล้วตัดครึ่งข้อมูลที่ไม่เกี่ยวข้องออกทีละครึ่ง ทำงานเร็วกว่ามาก <em>แต่ข้อมูลต้องเรียงลำดับแล้วเท่านั้น</em></p>
+          </div>
+          <div class="pillar-card">
+            <h3 data-i18n="u2.sortTitle">การจัดเรียงข้อมูล (Sorting)</h3>
+            <p data-i18n-html="u2.sort1"><strong>การจัดเรียงแบบเลือก (Selection Sort):</strong> ค้นหาค่าน้อยที่สุดในส่วนที่ยังไม่เรียง แล้วนำมาสลับวางไว้ตำแหน่งหน้าสุดทีละรอบ</p>
+            <p style="margin:0;" data-i18n-html="u2.sort2"><strong>การจัดเรียงแบบแทรก (Insertion Sort):</strong> หยิบข้อมูลทีละตัวไปแทรกในตำแหน่งที่ถูกต้องของกลุ่มข้อมูลที่เรียงลำดับแล้ว คล้ายการจัดเรียงไพ่ในมือ</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Checklist -->
+      <section id="checklist" class="lesson-block">
+        <div id="unit-checklist" data-unit="unit2">
+          <div class="checklist-header">
+            <div>
+              <h2 style="border:none; padding:0; margin-bottom:0.25rem;"><span class="num-pill">4</span><span data-i18n="unit.checklistTitle">Checklist ติดตามการเรียนรู้</span></h2>
+              <p style="margin:0;" data-i18n="unit.checklistDesc">ทำเครื่องหมายเมื่อทบทวนและฝึกปฏิบัติครบแต่ละหัวข้อ (บันทึกอัตโนมัติในเบราว์เซอร์)</p>
+            </div>
+            <button type="button" class="btn btn-outline checklist-reset-btn" data-i18n="unit.checklistReset">รีเซ็ต Checklist</button>
+          </div>
+          <div class="progress-row">
+            <span class="checklist-progress-text">เสร็จแล้ว 0 / 4 ข้อ (0%)</span>
+          </div>
+          <div class="progress-track surface-track">
+            <div class="progress-fill checklist-progress-fill"></div>
+          </div>
+          <ul class="checklist-items"></ul>
+        </div>
+      </section>
+
+      <!-- Section 5: Quiz -->
+      <section id="quiz" class="lesson-block">
+        <div id="unit-quiz" data-unit="unit2">
+          <h2><span class="num-pill">5</span><span data-i18n="unit.quizTitle">แบบทดสอบย่อยท้ายหน่วย (5 ข้อ)</span></h2>
+          <p data-i18n="unit.quizDesc">เลือกคำตอบที่ถูกต้องที่สุด แล้วกดปุ่มตรวจคำตอบเพื่อดูคะแนนและคำอธิบายทันที</p>
+          <div class="quiz-list"></div>
+          <div class="quiz-result-banner" role="status" aria-live="polite"></div>
+          <div class="quiz-actions">
+            <button type="button" class="btn btn-primary quiz-submit-btn" data-i18n="unit.quizSubmit">ตรวจคำตอบ</button>
+            <button type="button" class="btn btn-outline quiz-retry-btn" style="display:none;" data-i18n="unit.quizRetry">ทำแบบทดสอบใหม่</button>
+          </div>
+        </div>
+      </section>
+
+      <nav class="unit-pager" aria-label="Unit Pagination">
+        <a href="unit1-computational-thinking.html" class="btn btn-outline" data-i18n="unit.prevUnit1">← หน่วยที่ 1 แนวคิดเชิงคำนวณ</a>
+        <a href="unit3-project-development.html" class="btn btn-primary" data-i18n="unit.nextUnit3">ถัดไป: หน่วยที่ 3 พัฒนาโครงงาน →</a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
+        <a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a>
+        <a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

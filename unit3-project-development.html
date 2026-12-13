@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หน่วยที่ 3: การพัฒนาโครงงาน | วิทยาการคำนวณ ม.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-title-i18n="meta.unit3Title">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">CS</span>
+        <span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
+          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
+          <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
+          <li><a href="unit3-project-development.html" class="active" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="unit-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html" data-i18n="unit.breadcrumbHome">หน้าหลัก</a>
+        <span>/</span>
+        <span data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</span>
+      </div>
+      <span class="hero-badge" data-i18n="u3.heroBadge">หน่วยการเรียนรู้ที่ 3 • วิทยาการคำนวณ ม.4</span>
+      <h1 data-i18n="u3.heroTitle">การพัฒนาโครงงาน (Project Development)</h1>
+      <p data-i18n="u3.heroDesc">ประยุกต์ใช้แนวคิดเชิงคำนวณและอัลกอริทึมในการพัฒนาโครงงานบูรณาการกับวิชาอื่นอย่างสร้างสรรค์ ครบวงจรตั้งแต่คิดโจทย์จนถึงนำเสนอผลงาน</p>
+    </div>
+  </section>
+
+  <main id="main-content" class="container unit-layout">
+    <aside class="toc-sidebar" aria-label="Table of Contents">
+      <div class="toc-title" data-i18n="unit.tocTitle">สารบัญบทเรียน</div>
+      <ul class="toc-list">
+        <li><a href="#lifecycle" data-i18n="u3.toc1">1. วงจรการพัฒนาโครงงาน</a></li>
+        <li><a href="#integration" data-i18n="u3.toc2">2. การบูรณาการข้ามวิชา</a></li>
+        <li><a href="#report" data-i18n="u3.toc3">3. โครงสร้างรายงานโครงงาน</a></li>
+        <li><a href="#checklist" data-i18n="u3.toc4">4. Checklist เตรียมส่งโครงงาน</a></li>
+        <li><a href="#quiz" data-i18n="u3.toc5">5. แบบทดสอบท้ายหน่วย</a></li>
+      </ul>
+    </aside>
+
+    <div class="unit-content">
+      <figure class="lesson-figure">
+        <img src="assets/images/unit3-project-development.jpg" alt="STEM Project Development and IoT Integration Illustration" loading="eager">
+        <figcaption data-i18n="u3.figCaption">ภาพประกอบ: ตัวอย่างโครงงานบูรณาการวิทยาการคำนวณกับวิทยาศาสตร์และระบบสมองกลฝังตัวเพื่อแก้ปัญหาในชีวิตจริง</figcaption>
+      </figure>
+
+      <!-- Section 1: 5 Stages -->
+      <section id="lifecycle" class="lesson-block">
+        <h2><span class="num-pill">1</span><span data-i18n="u3.s1Title">5 ขั้นตอนการพัฒนาโครงงานอย่างเป็นระบบ</span></h2>
+        <p data-i18n="u3.s1P1">การพัฒนาโครงงานคอมพิวเตอร์และเทคโนโลยีที่มีคุณภาพต้องวางแผนอย่างเป็นระบบตามลำดับขั้นตอน ดังนี้:</p>
+
+        <div class="diagram-box" style="margin-bottom: 1.25rem;">
+          <svg width="720" height="92" viewBox="0 0 720 92" role="img" aria-label="5-stage Project Development Lifecycle">
+            <defs>
+              <marker id="p-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"></path>
+              </marker>
+            </defs>
+            <g font-family="Prompt, sans-serif" font-size="12" text-anchor="middle">
+              <rect x="6" y="18" width="122" height="54" rx="10" fill="none" stroke="#1d4ed8" stroke-width="2"></rect>
+              <text x="67" y="42" fill="currentColor" font-weight="600">1. Define</text>
+              <text x="67" y="60" fill="currentColor" font-size="11">กำหนดปัญหา</text>
+              <line x1="128" y1="45" x2="148" y2="45" stroke="#0284c7" stroke-width="2" marker-end="url(#p-arrow)"></line>
+
+              <rect x="152" y="18" width="122" height="54" rx="10" fill="none" stroke="#1d4ed8" stroke-width="2"></rect>
+              <text x="213" y="42" fill="currentColor" font-weight="600">2. Plan</text>
+              <text x="213" y="60" fill="currentColor" font-size="11">ออกแบบ/วางแผน</text>
+              <line x1="274" y1="45" x2="294" y2="45" stroke="#0284c7" stroke-width="2" marker-end="url(#p-arrow)"></line>
+
+              <rect x="298" y="18" width="122" height="54" rx="10" fill="none" stroke="#1d4ed8" stroke-width="2"></rect>
+              <text x="359" y="42" fill="currentColor" font-weight="600">3. Build</text>
+              <text x="359" y="60" fill="currentColor" font-size="11">พัฒนาโครงงาน</text>
+              <line x1="420" y1="45" x2="440" y2="45" stroke="#0284c7" stroke-width="2" marker-end="url(#p-arrow)"></line>
+
+              <rect x="444" y="18" width="122" height="54" rx="10" fill="none" stroke="#1d4ed8" stroke-width="2"></rect>
+              <text x="505" y="42" fill="currentColor" font-weight="600">4. Test</text>
+              <text x="505" y="60" fill="currentColor" font-size="11">ทดสอบ/ปรับปรุง</text>
+              <line x1="566" y1="45" x2="586" y2="45" stroke="#0284c7" stroke-width="2" marker-end="url(#p-arrow)"></line>
+
+              <rect x="590" y="18" width="124" height="54" rx="10" fill="none" stroke="#0284c7" stroke-width="2"></rect>
+              <text x="652" y="42" fill="currentColor" font-weight="600">5. Present</text>
+              <text x="652" y="60" fill="currentColor" font-size="11">รายงาน/นำเสนอ</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="card-grid-2">
+          <div class="pillar-card">
+            <h3 data-i18n="u3.st1T">1. กำหนดปัญหาและศึกษาความเป็นไปได้</h3>
+            <p style="margin:0;" data-i18n="u3.st1D">สำรวจปัญหาใกล้ตัวในโรงเรียนหรือชุมชน วิเคราะห์สาเหตุ และประเมินความคุ้มค่า เวลา ทรัพยากร และทักษะที่มี</p>
+          </div>
+          <div class="pillar-card">
+            <h3 data-i18n="u3.st2T">2. ออกแบบและวางแผนโครงงาน</h3>
+            <p style="margin:0;" data-i18n="u3.st2D">ตั้งชื่อโครงงาน กำหนดวัตถุประสงค์ที่วัดผลได้ กำหนดขอบเขต ออกแบบอัลกอริทึม/ระบบ และทำตารางแผนงาน (Timeline)</p>
+          </div>
+          <div class="pillar-card">
+            <h3 data-i18n="u3.st3T">3. ดำเนินงานและพัฒนาโครงงาน</h3>
+            <p style="margin:0;" data-i18n="u3.st3D">ลงมือสร้างชิ้นงานหรือพัฒนาโปรแกรมตามแบบที่วางไว้ พร้อมบันทึกปัญหาและแนวทางแก้ไขระหว่างทำอย่างสม่ำเสมอ</p>
+          </div>
+          <div class="pillar-card">
+            <h3 data-i18n="u3.st4T">4. ทดสอบ ปรับปรุง และประเมินผล</h3>
+            <p style="margin:0;" data-i18n="u3.st4D">ทดสอบด้วยข้อมูลจริงและกรณีขอบเขต (Edge Cases) ตรวจสอบความถูกต้องและประสิทธิภาพ แล้วปรับปรุงจนได้ตามวัตถุประสงค์</p>
+          </div>
+        </div>
+        <div class="pillar-card" style="margin-top: 1.35rem;">
+          <h3 data-i18n="u3.st5T">5. เขียนรายงานและนำเสนอโครงงาน</h3>
+          <p style="margin:0;" data-i18n="u3.st5D">จัดทำเอกสารรายงาน 5 บท หรือโปสเตอร์สรุปผล และเตรียมการสาธิตชิ้นงานให้น่าสนใจ ชัดเจน และตอบคำถามได้</p>
+        </div>
+      </section>
+
+      <!-- Section 2: Cross-Disciplinary Integration -->
+      <section id="integration" class="lesson-block">
+        <h2><span class="num-pill">2</span><span data-i18n="u3.s2Title">แนวทางการบูรณาการโครงงานกับรายวิชาอื่น (ว 4.2 ม.4/1)</span></h2>
+        <p data-i18n="u3.s2Intro">โครงงานวิทยาการคำนวณที่ดีควรเชื่อมโยงกับชีวิตจริงและบูรณาการกับศาสตร์อื่น ตัวอย่างเช่น:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 24%;" data-i18n="u3.intTh1">กลุ่มสาระที่บูรณาการ</th>
+                <th style="width: 34%;" data-i18n="u3.intTh2">ตัวอย่างหัวข้อโครงงาน</th>
+                <th data-i18n="u3.intTh3">การประยุกต์ใช้แนวคิดเชิงคำนวณ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong data-i18n="u3.int1S">วิทยาศาสตร์ / เกษตร</strong></td>
+                <td data-i18n="u3.int1P">ระบบรดน้ำแปลงผักอัตโนมัติด้วยไมโครคอนโทรลเลอร์</td>
+                <td data-i18n="u3.int1C">กำหนดเงื่อนไขอัลกอริทึมจากค่าความชื้นในดิน (Input → Process → Output)</td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="u3.int2S">คณิตศาสตร์ / เศรษฐศาสตร์</strong></td>
+                <td data-i18n="u3.int2P">เว็บแอปช่วยวางแผนออมเงินและคำนวณดอกเบี้ยทบต้น</td>
+                <td data-i18n="u3.int2C">คัดกรองตัวแปรสำคัญ (Abstraction) และออกแบบขั้นตอนการคำนวณ</td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="u3.int3S">สุขศึกษา / สังคมศึกษา</strong></td>
+                <td data-i18n="u3.int3P">ระบบคัดแยกขยะและเก็บสถิติลดขยะพลาสติกในโรงเรียน</td>
+                <td data-i18n="u3.int3C">แบ่งปัญหาย่อยและวิเคราะห์รูปแบบปริมาณขยะรายสัปดาห์ (Pattern Recognition)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 3: 5-Chapter Report -->
+      <section id="report" class="lesson-block">
+        <h2><span class="num-pill">3</span><span data-i18n="u3.s3Title">โครงสร้างรายงานโครงงานมาตรฐาน (5 บท)</span></h2>
+        <ul>
+          <li data-i18n-html="u3.ch1"><strong>บทที่ 1 บทนำ:</strong> ที่มาและความสำคัญ วัตถุประสงค์ ขอบเขตการศึกษา และประโยชน์ที่คาดว่าจะได้รับ</li>
+          <li data-i18n-html="u3.ch2"><strong>บทที่ 2 เอกสารและงานวิจัยที่เกี่ยวข้อง:</strong> ทฤษฎี เทคโนโลยี เครื่องมือ และโครงงานอ้างอิงที่เกี่ยวข้อง</li>
+          <li data-i18n-html="u3.ch3"><strong>บทที่ 3 วิธีดำเนินงานโครงงาน:</strong> วัสดุอุปกรณ์ ขั้นตอนการออกแบบ อัลกอริทึม/ผังงาน และวิธีทดสอบ</li>
+          <li data-i18n-html="u3.ch4"><strong>บทที่ 4 ผลการดำเนินงาน:</strong> ผลการทดสอบชิ้นงาน ตาราง/กราฟสรุปข้อมูล และผลการประเมินความพึงพอใจ</li>
+          <li data-i18n-html="u3.ch5"><strong>บทที่ 5 สรุปผล อภิปรายผล และข้อเสนอแนะ:</strong> สรุปตามวัตถุประสงค์ ปัญหาที่พบ และแนวทางพัฒนาต่อในอนาคต</li>
+        </ul>
+      </section>
+
+      <!-- Section 4: Checklist -->
+      <section id="checklist" class="lesson-block">
+        <div id="unit-checklist" data-unit="unit3">
+          <div class="checklist-header">
+            <div>
+              <h2 style="border:none; padding:0; margin-bottom:0.25rem;"><span class="num-pill">4</span><span data-i18n="unit.checklistTitle">Checklist ติดตามการเรียนรู้</span></h2>
+              <p style="margin:0;" data-i18n="unit.checklistDesc">ทำเครื่องหมายเมื่อทบทวนและฝึกปฏิบัติครบแต่ละหัวข้อ (บันทึกอัตโนมัติในเบราว์เซอร์)</p>
+            </div>
+            <button type="button" class="btn btn-outline checklist-reset-btn" data-i18n="unit.checklistReset">รีเซ็ต Checklist</button>
+          </div>
+          <div class="progress-row">
+            <span class="checklist-progress-text">เสร็จแล้ว 0 / 4 ข้อ (0%)</span>
+          </div>
+          <div class="progress-track surface-track">
+            <div class="progress-fill checklist-progress-fill"></div>
+          </div>
+          <ul class="checklist-items"></ul>
+        </div>
+      </section>
+
+      <!-- Section 5: Quiz -->
+      <section id="quiz" class="lesson-block">
+        <div id="unit-quiz" data-unit="unit3">
+          <h2><span class="num-pill">5</span><span data-i18n="unit.quizTitle">แบบทดสอบย่อยท้ายหน่วย (5 ข้อ)</span></h2>
+          <p data-i18n="unit.quizDesc">เลือกคำตอบที่ถูกต้องที่สุด แล้วกดปุ่มตรวจคำตอบเพื่อดูคะแนนและคำอธิบายทันที</p>
+          <div class="quiz-list"></div>
+          <div class="quiz-result-banner" role="status" aria-live="polite"></div>
+          <div class="quiz-actions">
+            <button type="button" class="btn btn-primary quiz-submit-btn" data-i18n="unit.quizSubmit">ตรวจคำตอบ</button>
+            <button type="button" class="btn btn-outline quiz-retry-btn" style="display:none;" data-i18n="unit.quizRetry">ทำแบบทดสอบใหม่</button>
+          </div>
+        </div>
+      </section>
+
+      <nav class="unit-pager" aria-label="Unit Pagination">
+        <a href="unit2-algorithms.html" class="btn btn-outline" data-i18n="unit.prevUnit2">← หน่วยที่ 2 อัลกอริทึม</a>
+        <a href="index.html" class="btn btn-primary" data-i18n="unit.backHome">กลับสู่หน้าหลักรายวิชา →</a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
+        <a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a>
+        <a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

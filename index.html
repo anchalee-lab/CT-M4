@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>วิทยาการคำนวณ ม.4 | Computing Science</title>
+  <meta name="description" content="เว็บไซต์สื่อการเรียนรู้รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 มาตรฐาน ว 4.2 ม.4/1 ครบทั้ง 3 หน่วยการเรียนรู้">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-title-i18n="meta.siteTitle">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">CS</span>
+        <span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="index.html" class="active" data-i18n="nav.home">หน้าหลัก</a></li>
+          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
+          <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
+          <li><a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <span class="hero-badge" data-i18n="home.badge">รายวิชาพื้นฐานวิทยาศาสตร์และเทคโนโลยี • ม.4</span>
+          <h1 data-i18n="home.heroTitle">วิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4</h1>
+          <p class="hero-desc" data-i18n="home.heroDesc">
+            เรียนรู้กระบวนการคิดอย่างเป็นระบบตั้งแต่แนวคิดเชิงคำนวณ การออกแบบอัลกอริทึม ไปจนถึงการพัฒนาโครงงานบูรณาการเพื่อแก้ปัญหาในชีวิตจริงอย่างสร้างสรรค์
+          </p>
+          <div class="hero-actions">
+            <a href="unit1-computational-thinking.html" class="btn btn-white" data-i18n="home.ctaStart">เริ่มเรียนหน่วยที่ 1</a>
+            <a href="#units" class="btn btn-ghost-white" data-i18n="home.ctaUnits">ดูโครงสร้างหน่วยการเรียนรู้</a>
+          </div>
+        </div>
+
+        <div class="hero-side">
+          <div class="hero-visual">
+            <img src="assets/images/hero-computing.jpg" alt="Computing Science M.4 — Computational Thinking, Flowcharts, and Smart Projects" loading="eager">
+          </div>
+
+          <aside class="hero-progress-card" aria-label="Learning Progress Summary">
+          <h3 data-i18n="home.progressTitle">ความก้าวหน้าการเรียนของคุณ</h3>
+          <p data-i18n="home.progressSub">บันทึกอัตโนมัติในเบราว์เซอร์จาก Checklist และแบบทดสอบท้ายหน่วย</p>
+
+          <div class="progress-row">
+            <span data-i18n="home.progressLabel">ความคืบหน้ารวม</span>
+            <strong id="overall-progress-pct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="overall-progress-fill" class="progress-fill"></div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-pill">
+              <strong id="stat-checklist">0/12</strong>
+              <span data-i18n="home.statChecklist">Checklist ที่ทำแล้ว</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="stat-quiz">0/3</strong>
+              <span data-i18n="home.statQuiz">แบบทดสอบที่ผ่าน</span>
+            </div>
+            <div class="stat-pill">
+              <strong>3</strong>
+              <span data-i18n="home.statUnits">หน่วยการเรียนรู้</span>
+            </div>
+          </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curriculum Standard -->
+    <section class="section" style="padding-bottom: 1.5rem;">
+      <div class="container">
+        <div class="standard-box">
+          <h3 data-i18n="home.stdTitle">ตัวชี้วัดปลายทาง — มาตรฐาน ว 4.2 ม.4/1</h3>
+          <p data-i18n="home.stdDesc">
+            ประยุกต์ใช้แนวคิดเชิงคำนวณในการพัฒนาโครงงานที่มีการบูรณาการกับวิชาอื่นอย่างสร้างสรรค์ และเชื่อมโยงกับชีวิตจริง
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Learning Units -->
+    <section id="units" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="home.unitsEyebrow">โครงสร้างรายวิชา</span>
+          <h2 data-i18n="home.unitsTitle">3 หน่วยการเรียนรู้หลัก</h2>
+          <p data-i18n="home.unitsDesc">
+            ออกแบบเนื้อหาเรียงลำดับจากพื้นฐานสู่การลงมือสร้างชิ้นงานจริง พร้อมตัวอย่างประกอบ Checklist และแบบทดสอบประเมินตนเองทุกหน่วย
+          </p>
+        </div>
+
+        <div class="card-grid-3">
+          <!-- Unit 1 -->
+          <article class="card unit-card">
+            <div class="unit-thumb">
+              <img src="assets/images/unit1-computational-thinking.jpg" alt="Unit 1: Computational Thinking" loading="lazy">
+            </div>
+            <span class="unit-badge" data-i18n="home.u1Badge">หน่วยการเรียนรู้ที่ 1</span>
+            <h3 data-i18n="home.u1Title">แนวคิดเชิงคำนวณ (Computational Thinking)</h3>
+            <p data-i18n="home.u1Desc">
+              ฝึกทักษะการวิเคราะห์และจัดโครงสร้างปัญหาอย่างเป็นระบบด้วย 4 องค์ประกอบหลัก เพื่อเตรียมพร้อมก่อนออกแบบวิธีแก้ปัญหา
+            </p>
+            <ul class="unit-topics">
+              <li data-i18n="home.u1T1">การแบ่งปัญหาใหญ่เป็นปัญหาย่อย (Decomposition)</li>
+              <li data-i18n="home.u1T2">การพิจารณารูปแบบ (Pattern Recognition)</li>
+              <li data-i18n="home.u1T3">การคิดเชิงนามธรรม (Abstraction)</li>
+              <li data-i18n="home.u1T4">การออกแบบอัลกอริทึม (Algorithm Design)</li>
+            </ul>
+            <div class="unit-card-footer">
+              <div class="unit-mini-status">
+                <span id="unit1-mini-check">Checklist: 0/4</span>
+                <span id="unit1-mini-quiz">คะแนน Quiz: ยังไม่ทำ</span>
+              </div>
+              <a href="unit1-computational-thinking.html" class="btn btn-primary" data-i18n="home.u1Btn">เข้าสู่บทเรียนหน่วยที่ 1</a>
+            </div>
+          </article>
+
+          <!-- Unit 2 -->
+          <article class="card unit-card">
+            <div class="unit-thumb">
+              <img src="assets/images/unit2-algorithms.jpg" alt="Unit 2: Algorithms and Problem Solving" loading="lazy">
+            </div>
+            <span class="unit-badge" data-i18n="home.u2Badge">หน่วยการเรียนรู้ที่ 2</span>
+            <h3 data-i18n="home.u2Title">อัลกอริทึมและการแก้ปัญหา (Algorithms &amp; Problem Solving)</h3>
+            <p data-i18n="home.u2Desc">
+              เรียนรู้ขั้นตอนการแก้ปัญหาด้วยคอมพิวเตอร์ การถ่ายทอดความคิดด้วยรหัสลำลองและผังงาน รวมถึงการจัดเรียงและค้นหาข้อมูล
+            </p>
+            <ul class="unit-topics">
+              <li data-i18n="home.u2T1">กระบวนการแก้ปัญหา 4 ขั้นตอน &amp; โมเดล IPO</li>
+              <li data-i18n="home.u2T2">รหัสลำลอง (Pseudocode) และผังงาน (Flowchart)</li>
+              <li data-i18n="home.u2T3">การค้นหาข้อมูล (Linear &amp; Binary Search)</li>
+              <li data-i18n="home.u2T4">การจัดเรียงข้อมูล (Selection &amp; Insertion Sort)</li>
+            </ul>
+            <div class="unit-card-footer">
+              <div class="unit-mini-status">
+                <span id="unit2-mini-check">Checklist: 0/4</span>
+                <span id="unit2-mini-quiz">คะแนน Quiz: ยังไม่ทำ</span>
+              </div>
+              <a href="unit2-algorithms.html" class="btn btn-primary" data-i18n="home.u2Btn">เข้าสู่บทเรียนหน่วยที่ 2</a>
+            </div>
+          </article>
+
+          <!-- Unit 3 -->
+          <article class="card unit-card">
+            <div class="unit-thumb">
+              <img src="assets/images/unit3-project-development.jpg" alt="Unit 3: Project Development" loading="lazy">
+            </div>
+            <span class="unit-badge" data-i18n="home.u3Badge">หน่วยการเรียนรู้ที่ 3</span>
+            <h3 data-i18n="home.u3Title">การพัฒนาโครงงาน (Project Development)</h3>
+            <p data-i18n="home.u3Desc">
+              นำแนวคิดเชิงคำนวณและอัลกอริทึมมาประยุกต์สร้างโครงงานบูรณาการ ตั้งแต่การกำหนดปัญหา วางแผน พัฒนา ทดสอบ จนถึงนำเสนอ
+            </p>
+            <ul class="unit-topics">
+              <li data-i18n="home.u3T1">การกำหนดปัญหาและศึกษาความเป็นไปได้</li>
+              <li data-i18n="home.u3T2">การออกแบบ วางแผน และกำหนดขอบเขตโครงงาน</li>
+              <li data-i18n="home.u3T3">การพัฒนา ทดสอบ ปรับปรุง และบูรณาการข้ามวิชา</li>
+              <li data-i18n="home.u3T4">การเขียนรายงานและการนำเสนอโครงงาน</li>
+            </ul>
+            <div class="unit-card-footer">
+              <div class="unit-mini-status">
+                <span id="unit3-mini-check">Checklist: 0/4</span>
+                <span id="unit3-mini-quiz">คะแนน Quiz: ยังไม่ทำ</span>
+              </div>
+              <a href="unit3-project-development.html" class="btn btn-primary" data-i18n="home.u3Btn">เข้าสู่บทเรียนหน่วยที่ 3</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Learning Roadmap -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="home.roadmapEyebrow">เส้นทางการเรียนรู้</span>
+          <h2 data-i18n="home.roadmapTitle">เชื่อมโยงความรู้สู่การสร้างโครงงานจริง</h2>
+        </div>
+
+        <div class="roadmap">
+          <div class="roadmap-step">
+            <div class="step-num">1</div>
+            <h3 data-i18n="home.rm1Title">คิดเป็นระบบ</h3>
+            <p data-i18n="home.rm1Desc">แยกแยะองค์ประกอบของปัญหา หารูปแบบ และคัดกรองสาระสำคัญด้วยแนวคิดเชิงคำนวณ</p>
+          </div>
+          <div class="roadmap-step">
+            <div class="step-num">2</div>
+            <h3 data-i18n="home.rm2Title">ออกแบบขั้นตอนชัดเจน</h3>
+            <p data-i18n="home.rm2Desc">แปลงแนวคิดเป็นรหัสลำลอง ผังงาน และเลือกใช้อัลกอริทึมที่เหมาะสมกับข้อมูล</p>
+          </div>
+          <div class="roadmap-step">
+            <div class="step-num">3</div>
+            <h3 data-i18n="home.rm3Title">ลงมือสร้างโครงงาน</h3>
+            <p data-i18n="home.rm3Desc">พัฒนาชิ้นงานหรือระบบที่บูรณาการกับวิชาอื่น ทดสอบจริง และนำเสนออย่างมืออาชีพ</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
+        <small data-i18n="footer.teacher">สื่อการเรียนรู้ดิจิทัลสำหรับนักเรียนระดับมัธยมศึกษาตอนปลาย</small>
+      </div>
+      <div class="footer-links">
+        <a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a>
+        <a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a>
+        <a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
