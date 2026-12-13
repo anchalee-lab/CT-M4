@@ -118,6 +118,7 @@
 
     renderStudentBar();
     renderChecklist();
+    renderInlineChecklistQuiz();
     renderQuiz();
     renderHomeProgress();
     renderLearningRecordsSection();
@@ -475,7 +476,188 @@
   }
 
   /* ------------------------------------------------------------------------
-     Interactive Behavioral Checklist (Per Unit)
+     Subtopic File Map (12 Dedicated Subtopic HTML Pages)
+     ------------------------------------------------------------------------ */
+  const SUBTOPIC_URLS = {
+    "u1-c1": "unit1-1-meaning.html",
+    "u1-c2": "unit1-2-four-pillars.html",
+    "u1-c3": "unit1-3-abstraction.html",
+    "u1-c4": "unit1-4-case-study.html",
+    "u2-c1": "unit2-1-problem-solving-ipo.html",
+    "u2-c2": "unit2-2-pseudocode.html",
+    "u2-c3": "unit2-3-flowchart.html",
+    "u2-c4": "unit2-4-searching-sorting.html",
+    "u3-c1": "unit3-1-problem-scope.html",
+    "u3-c2": "unit3-2-integration.html",
+    "u3-c3": "unit3-3-planning-execution.html",
+    "u3-c4": "unit3-4-testing-report.html"
+  };
+
+  /* ------------------------------------------------------------------------
+     Inline Behavioral Checklist Quiz (Embedded at Bottom of Each Subtopic Page)
+     ------------------------------------------------------------------------ */
+  let inlineQuizState = { id: null, selected: {}, graded: false };
+
+  function renderInlineChecklistQuiz() {
+    const container = document.getElementById("inline-checklist-quiz");
+    if (!container || !window.CHECKLIST_QUIZZES || !window.StudentStore) return;
+
+    const itemId = container.getAttribute("data-checklist-id");
+    const quizDef = window.CHECKLIST_QUIZZES[itemId];
+    if (!quizDef) return;
+
+    if (inlineQuizState.id !== itemId) {
+      inlineQuizState = { id: itemId, selected: {}, graded: false };
+    }
+
+    const isTh = currentLang === "th";
+    const questions = quizDef.questions;
+    const behaviorLabel = quizDef.behavior[currentLang] || quizDef.behavior.th;
+    const st = window.StudentStore.getActiveStudent();
+    const savedRec = st.checklist && st.checklist[itemId];
+
+    // Find checklist item objective text
+    let objectiveText = "";
+    if (window.UNIT_CHECKLISTS) {
+      Object.values(window.UNIT_CHECKLISTS).forEach((arr) => {
+        arr.forEach((it) => {
+          if (it.id === itemId) objectiveText = it[currentLang] || it.th;
+        });
+      });
+    }
+
+    const statusBadge = savedRec
+      ? savedRec.passed
+        ? `<span class="score-tag passed">${isTh ? `ผ่านเกณฑ์แล้ว (${savedRec.score}/${savedRec.total})` : `Mastered (${savedRec.score}/${savedRec.total})`}</span>`
+        : `<span class="score-tag">${isTh ? `คะแนนสูงสุด ${savedRec.score}/${savedRec.total}` : `Best ${savedRec.score}/${savedRec.total}`}</span>`
+      : `<span class="score-tag">${isTh ? "ยังไม่ทดสอบ" : "Not tested yet"}</span>`;
+
+    container.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.65rem; margin-bottom:0.6rem;">
+        <h2 style="border:none; padding:0; margin:0;">
+          <span class="num-pill">✓</span>
+          <span>${isTh ? "แบบทดสอบเช็กลิสต์วัดพฤติกรรม (5 ข้อ)" : "Behavioral Checklist Quiz (5 Questions)"}</span>
+        </h2>
+        <div class="checklist-tags" style="margin:0;">
+          <span class="bloom-tag">${behaviorLabel}</span>
+          ${statusBadge}
+        </div>
+      </div>
+      ${objectiveText ? `<p style="margin-bottom:1rem;"><strong>${isTh ? "พฤติกรรมที่วัด:" : "Learning Objective:"}</strong> ${objectiveText} (${isTh ? "เกณฑ์ผ่าน 4/5 ขึ้นไป" : "Pass ≥ 4/5"})</p>` : ""}
+      <div class="inline-quiz-list"></div>
+      <div class="quiz-result-banner inline-quiz-banner" role="status" aria-live="polite"></div>
+      <div class="quiz-actions">
+        ${!inlineQuizState.graded ? `<button type="button" class="btn btn-primary inline-quiz-submit">${isTh ? "ตรวจคำตอบและบันทึกคะแนน" : "Check & Save Score"}</button>` : ""}
+        ${inlineQuizState.graded ? `<button type="button" class="btn btn-outline inline-quiz-retry">${isTh ? "ทำแบบทดสอบใหม่" : "Try Again"}</button>` : ""}
+      </div>
+    `;
+
+    const listEl = container.querySelector(".inline-quiz-list");
+    questions.forEach((qObj, idx) => {
+      const card = document.createElement("div");
+      card.className = "quiz-question";
+
+      const qTitle = document.createElement("div");
+      qTitle.className = "quiz-q-title";
+      qTitle.textContent = qObj.q[currentLang] || qObj.q.th;
+      card.appendChild(qTitle);
+
+      const optWrap = document.createElement("div");
+      optWrap.className = "quiz-options";
+      const opts = qObj.options[currentLang] || qObj.options.th;
+      const chosen = inlineQuizState.selected[idx];
+
+      opts.forEach((optTxt, oIdx) => {
+        const lbl = document.createElement("label");
+        lbl.className = "quiz-option";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = `iq-${idx}`;
+        radio.checked = chosen === oIdx;
+        radio.disabled = inlineQuizState.graded;
+
+        if (inlineQuizState.graded) {
+          if (oIdx === qObj.answer) lbl.classList.add("is-correct");
+          else if (chosen === oIdx && chosen !== qObj.answer) lbl.classList.add("is-wrong");
+        }
+
+        radio.addEventListener("change", () => {
+          inlineQuizState.selected[idx] = oIdx;
+        });
+
+        const span = document.createElement("span");
+        span.textContent = optTxt;
+        lbl.appendChild(radio);
+        lbl.appendChild(span);
+        optWrap.appendChild(lbl);
+      });
+
+      card.appendChild(optWrap);
+
+      if (inlineQuizState.graded) {
+        const isOk = chosen === qObj.answer;
+        const exp = document.createElement("div");
+        exp.className = "quiz-explanation show " + (isOk ? "correct" : "wrong");
+        const prefix = isOk
+          ? isTh ? "ถูกต้อง! " : "Correct! "
+          : isTh ? "ยังไม่ถูกต้อง — " : "Not quite — ";
+        exp.textContent = prefix + (qObj.explain[currentLang] || qObj.explain.th);
+        card.appendChild(exp);
+      }
+
+      listEl.appendChild(card);
+    });
+
+    const banner = container.querySelector(".inline-quiz-banner");
+    if (inlineQuizState.graded && banner) {
+      let score = 0;
+      questions.forEach((qObj, idx) => {
+        if (inlineQuizState.selected[idx] === qObj.answer) score++;
+      });
+      const pass = score >= 4;
+      banner.className = "quiz-result-banner show " + (pass ? "pass" : "review");
+      banner.textContent = isTh
+        ? pass
+          ? `ยอดเยี่ยม! คุณได้คะแนน ${score} / ${questions.length} — ผ่านเกณฑ์และบันทึกผลลงโปรไฟล์ผู้เรียนแล้ว`
+          : `ได้คะแนน ${score} / ${questions.length} (เกณฑ์ผ่าน 4/5 ขึ้นไป) ทบทวนคำอธิบายแล้วลองทำใหม่อีกครั้งครับ`
+        : pass
+        ? `Passed! You scored ${score} / ${questions.length} — Saved to your student record.`
+        : `You scored ${score} / ${questions.length} (need ≥ 4/5). Review the explanations and try again.`;
+    }
+
+    const submitBtn = container.querySelector(".inline-quiz-submit");
+    if (submitBtn) {
+      submitBtn.addEventListener("click", () => {
+        const unanswered = questions.filter((_, idx) => inlineQuizState.selected[idx] === undefined).length;
+        if (unanswered > 0 && banner) {
+          banner.className = "quiz-result-banner show review";
+          banner.textContent = isTh
+            ? `กรุณาเลือกคำตอบให้ครบทุกข้อก่อนตรวจคำตอบ (เหลืออีก ${unanswered} ข้อ)`
+            : `Please answer all questions first (${unanswered} remaining).`;
+          return;
+        }
+        inlineQuizState.graded = true;
+        let score = 0;
+        questions.forEach((qObj, idx) => {
+          if (inlineQuizState.selected[idx] === qObj.answer) score++;
+        });
+        window.StudentStore.recordChecklistQuiz(itemId, score, questions.length);
+        renderInlineChecklistQuiz();
+      });
+    }
+
+    const retryBtn = container.querySelector(".inline-quiz-retry");
+    if (retryBtn) {
+      retryBtn.addEventListener("click", () => {
+        inlineQuizState.selected = {};
+        inlineQuizState.graded = false;
+        renderInlineChecklistQuiz();
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Interactive Behavioral Checklist Hub (Links to Each Subtopic Page)
      ------------------------------------------------------------------------ */
   function renderChecklist() {
     const container = document.getElementById("unit-checklist");
@@ -523,6 +705,7 @@
           ? "ยังไม่ทดสอบ (0/5)"
           : "Not tested (0/5)";
 
+        const subUrl = SUBTOPIC_URLS[item.id];
         li.innerHTML = `
           <div class="checklist-card-main">
             <span class="checklist-status-icon" aria-hidden="true">${passed ? "✓" : "○"}</span>
@@ -534,14 +717,10 @@
               </div>
             </div>
           </div>
-          <button type="button" class="btn ${passed ? "btn-outline" : "btn-primary"} btn-sm">
-            ${rec ? (isTh ? "ทำแบบทดสอบอีกครั้ง" : "Retake Quiz (5 Qs)") : (isTh ? "ทำแบบทดสอบ (5 ข้อ)" : "Take Quiz (5 Qs)")}
-          </button>
+          <a href="${subUrl || "#"}" class="btn ${passed ? "btn-outline" : "btn-primary"} btn-sm">
+            ${isTh ? "เข้าเรียน & ทำแบบทดสอบ →" : "Study & Quiz (5 Qs) →"}
+          </a>
         `;
-
-        li.querySelector("button").addEventListener("click", () => {
-          openChecklistQuizModal(item);
-        });
 
         listEl.appendChild(li);
       });
@@ -828,6 +1007,7 @@
   window.addEventListener("ct:studentchange", () => {
     renderStudentBar();
     renderChecklist();
+    renderInlineChecklistQuiz();
     renderHomeProgress();
     renderLearningRecordsSection();
   });

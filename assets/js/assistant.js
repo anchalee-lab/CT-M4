@@ -343,79 +343,79 @@
       keywords: ["แนวคิดเชิงคำนวณ", "computational thinking", "4 องค์ประกอบ", "องค์ประกอบ", "pillars", "ct คือ"],
       th: "แนวคิดเชิงคำนวณ (Computational Thinking) คือกระบวนการวิเคราะห์ปัญหาเพื่อให้ได้วิธีแก้ปัญหาอย่างเป็นขั้นตอน (ไม่ใช่การคิดให้เหมือนคอมพิวเตอร์ และใช้ได้กับทุกวิชา) มี 4 องค์ประกอบหลักคือ: 1. Decomposition (แบ่งปัญหาย่อย) 2. Pattern Recognition (พิจารณารูปแบบ) 3. Abstraction (คิดเชิงนามธรรม) 4. Algorithm Design (ออกแบบอัลกอริทึม)",
       en: "Computational Thinking is a structured process of analyzing problems to form step-by-step solutions applicable to all subjects. Its 4 core pillars are: (1) Decomposition, (2) Pattern Recognition, (3) Abstraction, and (4) Algorithm Design.",
-      link: { href: "unit1-computational-thinking.html#pillars", th: "อ่านหน่วยที่ 1: 4 องค์ประกอบ →", en: "Read Unit 1: 4 Pillars →" }
+      link: { href: "unit1-2-four-pillars.html", th: "อ่านบทที่ 1.2: 4 องค์ประกอบ →", en: "Read Lesson 1.2: 4 Pillars →" }
     },
     {
       keywords: ["decomposition", "แบ่งปัญหา", "ปัญหาย่อย", "แตกปัญหา"],
       th: "การแบ่งปัญหาใหญ่เป็นปัญหาย่อย (Decomposition) คือการแตกปัญหาซับซ้อนออกเป็นส่วนย่อยๆ ที่จัดการได้ง่ายขึ้น เช่น การจัดงานกีฬาสีโดยแบ่งเป็นฝ่ายสถานที่ ฝ่ายลงทะเบียน ฝ่ายแข่งขัน และฝ่ายปฐมพยาบาล",
       en: "Decomposition breaks a large, complex problem into smaller, manageable sub-problems—for example, splitting a school sports day into venue, registration, competition, and first-aid teams.",
-      link: { href: "unit1-computational-thinking.html#pillars", th: "ดูตัวอย่างในหน่วยที่ 1 →", en: "See Unit 1 examples →" }
+      link: { href: "unit1-2-four-pillars.html", th: "ดูตัวอย่างในบทที่ 1.2 →", en: "See Lesson 1.2 examples →" }
     },
     {
       keywords: ["pattern", "รูปแบบ", "พิจารณารูปแบบ", "ความเหมือน", "ซ้ำ"],
       th: "การพิจารณารูปแบบ (Pattern Recognition) คือการสังเกตหาความเหมือนหรือแนวโน้มที่เกิดซ้ำๆ เพื่อนำวิธีแก้ปัญหาเดิมมาปรับใช้ได้ เช่น สังเกตว่าโรงอาหารคนแน่นช่วง 11:50–12:20 น. ทุกวัน หรือวันจันทร์และวันฝนตกรถติดเพิ่ม 15–20 นาที",
       en: "Pattern Recognition identifies recurring similarities or trends so solutions can be reused—for example, noticing cafeteria peaks at 11:50–12:20 daily or extra traffic delays on Mondays and rainy days.",
-      link: { href: "unit1-computational-thinking.html#pillars", th: "ดูรายละเอียดในหน่วยที่ 1 →", en: "See Unit 1 details →" }
+      link: { href: "unit1-3-abstraction.html", th: "อ่านบทที่ 1.3: การคิดเชิงนามธรรม →", en: "Read Lesson 1.3: Abstraction →" }
     },
     {
       keywords: ["abstraction", "นามธรรม", "คิดเชิงนามธรรม", "คัดกรอง", "สาระสำคัญ"],
       th: "การคิดเชิงนามธรรม (Abstraction) คือการคัดเลือกเฉพาะรายละเอียดที่จำเป็นต่อการแก้ปัญหา และตัดรายละเอียดที่ไม่เกี่ยวข้องออก เช่น แผนที่รถไฟฟ้าแสดงเฉพาะชื่อสถานีและจุดเชื่อมต่อโดยไม่แสดงตึกรอบข้าง",
       en: "Abstraction focuses only on essential details needed to solve a problem while removing irrelevant information—like a transit map showing only stations and transfer lines.",
-      link: { href: "unit1-computational-thinking.html#pillars", th: "ดูรายละเอียดในหน่วยที่ 1 →", en: "See Unit 1 details →" }
+      link: { href: "unit1-3-abstraction.html", th: "อ่านบทที่ 1.3: การคิดเชิงนามธรรม →", en: "Read Lesson 1.3: Abstraction →" }
     },
     {
       keywords: ["กรณีศึกษา", "เดินทาง", "ไปโรงเรียน", "case study", "commute"],
       th: "ในกรณีศึกษาการวางแผนเดินทางไปโรงเรียน: แบ่งเวลาเป็นช่วงย่อย (Decomposition) → สังเกตว่าวันจันทร์/ฝนตกรถติดเพิ่ม 15–20 นาที (Pattern Recognition) → สนใจเฉพาะเส้นทางและเวลา (Abstraction) → ตั้งเงื่อนไขเวลาออกจากบ้าน 06:30 น. หรือ 06:50 น. (Algorithm Design)",
       en: "In the school commute case study: split travel segments (Decomposition), note Monday/rainy delays (Pattern Recognition), focus only on route & time (Abstraction), and set departure time rules 06:30 vs 06:50 (Algorithm Design).",
-      link: { href: "unit1-computational-thinking.html#case-study", th: "ดูตารางกรณีศึกษา →", en: "View case study table →" }
+      link: { href: "unit1-4-case-study.html", th: "อ่านบทที่ 1.4: กรณีศึกษา →", en: "Read Lesson 1.4: Case Study →" }
     },
     {
       keywords: ["ipo", "input", "process", "output", "ข้อมูลเข้า", "ประมวลผล", "ข้อมูลออก", "4 ขั้นตอน", "กระบวนการแก้ปัญหา"],
       th: "กระบวนการแก้ปัญหา 4 ขั้นตอน ได้แก่ (1) วิเคราะห์และกำหนดรายละเอียด (2) วางแผน (3) ดำเนินการ (4) ตรวจสอบและประเมินผล ส่วนโมเดล IPO ประกอบด้วย Input (ข้อมูลเข้า) → Process (การประมวลผล/คำนวณ) → Output (ผลลัพธ์ที่แสดง)",
       en: "The 4-step problem-solving process is: (1) Problem Analysis, (2) Planning, (3) Implementation, and (4) Testing & Evaluation. The IPO model maps Input (raw data) → Process (computation/logic) → Output (final result).",
-      link: { href: "unit2-algorithms.html#ipo", th: "อ่านหน่วยที่ 2: IPO →", en: "Read Unit 2: IPO Model →" }
+      link: { href: "unit2-1-problem-solving-ipo.html", th: "อ่านบทที่ 2.1: IPO →", en: "Read Lesson 2.1: IPO Model →" }
     },
     {
       keywords: ["pseudocode", "รหัสลำลอง", "อัลกอริทึม", "อัลกอริธึม", "algorithm"],
       th: "อัลกอริทึม (สะกดมาตรฐาน สสวท. ใช้ ท ทหาร) คือลำดับขั้นตอนการแก้ปัญหาที่ชัดเจนไม่กำกวม สามารถถ่ายทอดเป็นรหัสลำลอง (Pseudocode) เช่น START, INPUT, IF-ELSE, OUTPUT, END หรือถ่ายทอดเป็นผังงาน (Flowchart)",
       en: "An Algorithm is a clear, unambiguous sequence of steps. It can be expressed using Pseudocode (structured plain text like START, INPUT, IF-ELSE, OUTPUT, END) or visual Flowcharts.",
-      link: { href: "unit2-algorithms.html#flowchart", th: "ดูตัวอย่าง Pseudocode ในหน่วยที่ 2 →", en: "See Pseudocode in Unit 2 →" }
+      link: { href: "unit2-2-pseudocode.html", th: "อ่านบทที่ 2.2: รหัสลำลอง →", en: "Read Lesson 2.2: Pseudocode →" }
     },
     {
       keywords: ["flowchart", "ผังงาน", "สัญลักษณ์", "diamond", "ข้าวหลามตัด", "terminator", "decision"],
       th: "สัญลักษณ์ผังงาน (Flowchart) มาตรฐานที่เรียนในหน่วยที่ 2 มี 4 แบบหลัก: 1. แคปซูล/วงรี (Terminator) = เริ่มต้น/สิ้นสุด 2. สี่เหลี่ยมด้านขนาน (Input/Output) = รับเข้า/แสดงผล 3. สี่เหลี่ยมผืนผ้า (Process) = คำนวณ/ประมวลผล 4. สี่เหลี่ยมข้าวหลามตัด (Decision) = ตรวจสอบเงื่อนไข จริง/เท็จ",
       en: "The 4 core ANSI Flowchart symbols in Unit 2 are: (1) Terminator (oval) = Start/End, (2) Parallelogram = Input/Output, (3) Rectangle = Process/Calculation, and (4) Diamond = Decision (True/False branch).",
-      link: { href: "unit2-algorithms.html#flowchart", th: "ดูตารางสัญลักษณ์ผังงาน →", en: "View Flowchart symbols table →" }
+      link: { href: "unit2-3-flowchart.html", th: "อ่านบทที่ 2.3: ผังงาน →", en: "Read Lesson 2.3: Flowcharts →" }
     },
     {
       keywords: ["binary search", "linear search", "ค้นหา", "ทวิภาค", "เชิงเส้น", "searching"],
       th: "การค้นหาข้อมูลในหน่วยที่ 2 มี 2 แบบ: Linear Search (ค้นหาทีละตัว ใช้ได้ทั้งข้อมูลเรียงและไม่เรียง) และ Binary Search (เทียบค่าตรงกลางแล้วตัดครึ่งข้อมูล เร็วกว่ามาก แต่ข้อมูลต้องเรียงลำดับแล้วเท่านั้น!)",
       en: "Unit 2 covers two searching algorithms: Linear Search (checks item by item; works on unsorted or sorted data) and Binary Search (checks the midpoint and halves the search space each step; much faster, but requires sorted data).",
-      link: { href: "unit2-algorithms.html#search-sort", th: "อ่านเรื่อง Searching ในหน่วยที่ 2 →", en: "Read Searching in Unit 2 →" }
+      link: { href: "unit2-4-searching-sorting.html", th: "อ่านบทที่ 2.4: Searching & Sorting →", en: "Read Lesson 2.4: Searching & Sorting →" }
     },
     {
       keywords: ["sort", "sorting", "จัดเรียง", "selection sort", "insertion sort", "แบบเลือก", "แบบแทรก", "เรียงไพ่"],
       th: "การจัดเรียงข้อมูลในหน่วยที่ 2 มี 2 แบบ: Selection Sort (หาค่าน้อยสุดในส่วนที่ยังไม่เรียงมาสลับไว้ด้านหน้าทีละรอบ) และ Insertion Sort (หยิบข้อมูลทีละตัวไปแทรกในตำแหน่งที่ถูกต้องของกลุ่มที่เรียงแล้ว คล้ายการจัดเรียงไพ่ในมือ)",
       en: "Unit 2 covers two sorting algorithms: Selection Sort (repeatedly selects the smallest unsorted item and swaps it to the front) and Insertion Sort (inserts each item into its right place in the sorted part—like sorting playing cards).",
-      link: { href: "unit2-algorithms.html#search-sort", th: "อ่านเรื่อง Sorting ในหน่วยที่ 2 →", en: "Read Sorting in Unit 2 →" }
+      link: { href: "unit2-4-searching-sorting.html", th: "อ่านบทที่ 2.4: การจัดเรียงข้อมูล →", en: "Read Lesson 2.4: Sorting →" }
     },
     {
       keywords: ["โครงงาน", "5 ขั้นตอน", "พัฒนาโครงงาน", "วงจร", "project", "lifecycle", "ความเป็นไปได้", "ขอบเขต", "วัตถุประสงค์"],
       th: "การพัฒนาโครงงานมี 5 ขั้นตอน: 1. กำหนดปัญหาและศึกษาความเป็นไปได้ 2. ออกแบบและวางแผน (ตั้งวัตถุประสงค์ที่วัดผลได้และขอบเขต) 3. ดำเนินงานและพัฒนา 4. ทดสอบ ปรับปรุง และประเมินผล 5. เขียนรายงาน 5 บทและนำเสนอ",
       en: "Project Development follows 5 stages: (1) Problem Definition & Feasibility, (2) Design & Planning (measurable objectives & scope), (3) Implementation, (4) Testing & Refinement, and (5) 5-Chapter Report & Presentation.",
-      link: { href: "unit3-project-development.html#lifecycle", th: "อ่านหน่วยที่ 3: 5 ขั้นตอนโครงงาน →", en: "Read Unit 3: 5 Stages →" }
+      link: { href: "unit3-1-problem-scope.html", th: "อ่านบทที่ 3.1: ปัญหาและขอบเขต →", en: "Read Lesson 3.1: Problem & Scope →" }
     },
     {
       keywords: ["บูรณาการ", "วิชาอื่น", "ตัวอย่างโครงงาน", "รดน้ำ", "ไมโครคอนโทรลเลอร์", "ออมเงิน", "ขยะ", "integration", "cross-subject", "iot"],
       th: "ตัวอย่างโครงงานบูรณาการบนเว็บไซต์นี้: (1) วิทยาศาสตร์/เกษตร: ระบบรดน้ำแปลงผักอัตโนมัติด้วยไมโครคอนโทรลเลอร์ (2) คณิตศาสตร์/เศรษฐศาสตร์: เว็บแอปวางแผนออมเงินและดอกเบี้ยทบต้น (3) สุขศึกษา/สังคม: ระบบคัดแยกขยะและเก็บสถิติลดขยะพลาสติก",
       en: "Sample cross-subject projects on this site: (1) Science/Agriculture: Automated microcontroller plant watering system, (2) Math/Economics: Savings & compound interest web app, (3) Health/Social Studies: School waste sorting & plastic tracker.",
-      link: { href: "unit3-project-development.html#integration", th: "ดูตารางบูรณาการในหน่วยที่ 3 →", en: "View integration table in Unit 3 →" }
+      link: { href: "unit3-2-integration.html", th: "อ่านบทที่ 3.2: การบูรณาการข้ามวิชา →", en: "Read Lesson 3.2: Integration →" }
     },
     {
       keywords: ["รายงาน", "5 บท", "บทที่", "report", "chapter"],
       th: "โครงสร้างรายงานโครงงาน 5 บท: บทที่ 1 บทนำ (ที่มา วัตถุประสงค์ ขอบเขต) • บทที่ 2 เอกสารและงานวิจัยที่เกี่ยวข้อง • บทที่ 3 วิธีดำเนินงาน (อุปกรณ์ อัลกอริทึม/ผังงาน การทดสอบ) • บทที่ 4 ผลการดำเนินงาน • บทที่ 5 สรุปผล อภิปรายผล และข้อเสนอแนะ",
       en: "Standard 5-Chapter Report: Ch.1 Introduction (rationale, objectives, scope) • Ch.2 Related Theory & Literature • Ch.3 Methodology (tools, flowcharts, testing) • Ch.4 Results • Ch.5 Conclusion & Recommendations.",
-      link: { href: "unit3-project-development.html#report", th: "อ่านรายละเอียดรายงาน 5 บท →", en: "Read 5-Chapter Report guide →" }
+      link: { href: "unit3-4-testing-report.html", th: "อ่านบทที่ 3.4: รายงาน 5 บท →", en: "Read Lesson 3.4: 5-Chapter Report →" }
     },
     {
       keywords: ["quiz", "แบบทดสอบ", "checklist", "คะแนน", "อ่านออกเสียง", "dark mode", "โหมดมืด", "เปลี่ยนภาษา"],

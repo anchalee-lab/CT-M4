@@ -21,7 +21,6 @@
           <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
         </span>
       </a>
-
       <nav aria-label="Primary Navigation">
         <ul id="nav-links" class="nav-links">
           <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
@@ -30,20 +29,15 @@
           <li><a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
         </ul>
       </nav>
-
       <div class="nav-controls">
         <div class="lang-switcher" role="group" aria-label="Language Switcher">
           <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง (สำหรับผู้บกพร่องทางการเห็น)" aria-pressed="false"></button>
+        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง" aria-pressed="false"></button>
         <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
         <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
       </div>
     </div>
@@ -63,19 +57,18 @@
   </section>
 
   <main id="main-content" class="container unit-layout">
-    <!-- Sidebar TOC -->
-    <aside class="toc-sidebar" aria-label="Table of Contents">
+    <aside class="toc-sidebar" aria-label="Unit 1 Subtopics">
       <div class="toc-title" data-i18n="unit.tocTitle">สารบัญบทเรียน</div>
       <ul class="toc-list">
-        <li><a href="#meaning" data-i18n="u1.toc1">1. ความหมายและความสำคัญ</a></li>
-        <li><a href="#pillars" data-i18n="u1.toc2">2. 4 องค์ประกอบหลัก</a></li>
-        <li><a href="#case-study" data-i18n="u1.toc3">3. ตัวอย่างการประยุกต์ใช้</a></li>
-        <li><a href="#checklist" data-i18n="u1.toc4">4. Checklist การเรียนรู้</a></li>
-        <li><a href="#quiz" data-i18n="u1.toc5">5. แบบทดสอบท้ายหน่วย</a></li>
+        <li><a href="unit1-computational-thinking.html" style="font-weight:600; color:var(--brand-primary);">ภาพรวมหน่วยที่ 1</a></li>
+        <li><a href="unit1-1-meaning.html">1.1 ความหมายและความสำคัญ</a></li>
+        <li><a href="unit1-2-four-pillars.html">1.2 4 องค์ประกอบหลัก</a></li>
+        <li><a href="unit1-3-abstraction.html">1.3 การคิดเชิงนามธรรม</a></li>
+        <li><a href="unit1-4-case-study.html">1.4 กรณีศึกษาและการแตกปัญหา</a></li>
+        <li><a href="#quiz" data-i18n="u1.toc5">แบบทดสอบสรุปท้ายหน่วย</a></li>
       </ul>
     </aside>
 
-    <!-- Main Lesson Content -->
     <div class="unit-content">
       <figure class="lesson-figure">
         <img src="assets/images/unit1-computational-thinking.jpg" alt="Computational Thinking 4 Pillars Illustration" loading="eager">
@@ -93,116 +86,27 @@
         </audio>
       </div>
 
-      <!-- Section 1 -->
-      <section id="meaning" class="lesson-block">
-        <h2><span class="num-pill">1</span><span data-i18n="u1.s1Title">ความหมายและความสำคัญของแนวคิดเชิงคำนวณ</span></h2>
-        <p data-i18n-html="u1.s1P1">
-          <strong>แนวคิดเชิงคำนวณ (Computational Thinking)</strong> คือ กระบวนการวิเคราะห์ปัญหาเพื่อให้ได้แนวทางการหาคำตอบอย่างเป็นขั้นตอนที่สามารถนำไปปฏิบัติได้จริง ทั้งโดยมนุษย์หรือคอมพิวเตอร์อย่างมีประสิทธิภาพ
-        </p>
-        <div class="callout" data-i18n-html="u1.s1Callout">
-          <strong>ข้อควรเข้าใจที่ถูกต้อง:</strong> แนวคิดเชิงคำนวณ <em>ไม่ใช่</em> การคิดให้เหมือนคอมพิวเตอร์ และไม่ได้จำกัดอยู่แค่การเขียนโปรแกรม แต่เป็นทักษะการคิดแก้ปัญหาที่นำไปประยุกต์ใช้ได้กับทุกวิชาและชีวิตประจำวัน
-        </div>
-      </section>
-
-      <!-- Section 2: 4 Pillars -->
-      <section id="pillars" class="lesson-block">
-        <h2><span class="num-pill">2</span><span data-i18n="u1.s2Title">4 องค์ประกอบหลักของแนวคิดเชิงคำนวณ</span></h2>
-        <div class="card-grid-2">
-          <div class="pillar-card">
-            <div class="pillar-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
-            </div>
-            <h3 data-i18n="u1.p1Title">1. การแบ่งปัญหาใหญ่เป็นปัญหาย่อย (Decomposition)</h3>
-            <p data-i18n="u1.p1Desc">การแตกปัญหาที่มีความซับซ้อนออกเป็นส่วนย่อยๆ ที่มีขนาดเล็กลงและจัดการได้ง่ายขึ้น เพื่อให้วิเคราะห์และแก้ไขทีละส่วนได้อย่างตรงจุด</p>
-            <p data-i18n-html="u1.p1Ex"><strong>ตัวอย่าง:</strong> การจัดงานกีฬาสี แบ่งเป็นฝ่ายสถานที่ ฝ่ายลงทะเบียน ฝ่ายแข่งขัน และฝ่ายปฐมพยาบาล</p>
-          </div>
-
-          <div class="pillar-card">
-            <div class="pillar-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="18" r="3"></circle><line x1="9" y1="6" x2="15" y2="6"></line><line x1="6" y1="9" x2="6" y2="15"></line><line x1="9" y1="18" x2="15" y2="18"></line></svg>
-            </div>
-            <h3 data-i18n="u1.p2Title">2. การพิจารณารูปแบบ (Pattern Recognition)</h3>
-            <p data-i18n="u1.p2Desc">การสังเกตและวิเคราะห์หาความเหมือน ความคล้ายคลึง หรือแนวโน้มที่เกิดขึ้นซ้ำๆ ในปัญหาย่อย เพื่อนำวิธีแก้ปัญหาเดิมมาปรับใช้ซ้ำได้</p>
-            <p data-i18n-html="u1.p2Ex"><strong>ตัวอย่าง:</strong> การสังเกตว่ารายการอาหารในโรงอาหารมียอดสั่งสูงช่วง 11:50–12:20 น. ทุกวัน จึงจัดคิวล่วงหน้าได้</p>
-          </div>
-
-          <div class="pillar-card">
-            <div class="pillar-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-            </div>
-            <h3 data-i18n="u1.p3Title">3. การคิดเชิงนามธรรม (Abstraction)</h3>
-            <p data-i18n="u1.p3Desc">การคัดเลือกเฉพาะรายละเอียดที่จำเป็นต่อการแก้ปัญหา และตัดรายละเอียดปลีกย่อยที่ไม่เกี่ยวข้องออกไป เพื่อให้เห็นภาพรวมของปัญหาได้ชัดเจนที่สุด</p>
-            <p data-i18n-html="u1.p3Ex"><strong>ตัวอย่าง:</strong> แผนที่รถไฟฟ้าแสดงเฉพาะชื่อสถานีและจุดเชื่อมต่อ โดยตัดรายละเอียดตึกหรือถนนรอบข้างออก</p>
-          </div>
-
-          <div class="pillar-card">
-            <div class="pillar-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-            </div>
-            <h3 data-i18n="u1.p4Title">4. การออกแบบอัลกอริทึม (Algorithm Design)</h3>
-            <p data-i18n="u1.p4Desc">การกำหนดลำดับขั้นตอนการแก้ปัญหาอย่างชัดเจน ไม่กำกวม และสามารถทำตามทีละขั้นจนได้ผลลัพธ์ที่ถูกต้อง</p>
-            <p data-i18n-html="u1.p4Ex"><strong>ตัวอย่าง:</strong> ขั้นตอนการคำนวณเกรดเฉลี่ยสะสม (GPAX) ตั้งแต่รับหน่วยกิต คูณระดับคะแนน แล้วหารด้วยหน่วยกิตรวม</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 3: Case Study -->
-      <section id="case-study" class="lesson-block">
-        <h2><span class="num-pill">3</span><span data-i18n="u1.s3Title">กรณีศึกษา: การวางแผนเดินทางไปโรงเรียนให้ทันเวลา</span></h2>
-        <p data-i18n="u1.s3Intro">ลองดูตัวอย่างการประยุกต์ใช้ทั้ง 4 องค์ประกอบร่วมกันกับปัญหาจริงในชีวิตประจำวัน:</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 30%;" data-i18n="u1.thComp">องค์ประกอบ</th>
-                <th data-i18n="u1.thApply">การประยุกต์ใช้กับโจทย์การเดินทางไปโรงเรียน</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong data-i18n="u1.r1C">Decomposition (แบ่งปัญหาย่อย)</strong></td>
-                <td data-i18n="u1.r1A">แยกเวลาออกเป็นช่วงย่อย: เวลาเตรียมตัวที่บ้าน + เวลาเดินไปป้ายรถ + เวลารอรถ + เวลาเดินทางบนถนน</td>
-              </tr>
-              <tr>
-                <td><strong data-i18n="u1.r2C">Pattern Recognition (หารูปแบบ)</strong></td>
-                <td data-i18n="u1.r2A">สังเกตว่าวันจันทร์และวันฝนตกรถจะติดมากกว่าปกติประมาณ 15–20 นาที</td>
-              </tr>
-              <tr>
-                <td><strong data-i18n="u1.r3C">Abstraction (คัดกรองสาระสำคัญ)</strong></td>
-                <td data-i18n="u1.r3A">สนใจเฉพาะเส้นทาง ระยะทาง และเวลาเดินทาง ตัดรายละเอียดสีรถหรือร้านค้าระหว่างทางออก</td>
-              </tr>
-              <tr>
-                <td><strong data-i18n="u1.r4C">Algorithm Design (ออกแบบขั้นตอน)</strong></td>
-                <td data-i18n="u1.r4A">กำหนดเงื่อนไข: ถ้าวันจันทร์หรือฝนตก ให้ออกจากบ้าน 06:30 น. มิฉะนั้นออกจากบ้าน 06:50 น.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Section 4: Checklist -->
+      <!-- Subtopic Checklist Hub (Links to 4 Dedicated Subtopic Pages) -->
       <section id="checklist" class="lesson-block">
         <div id="unit-checklist" data-unit="unit1">
           <div class="checklist-header">
             <div>
-              <h2 style="border:none; padding:0; margin-bottom:0.25rem;"><span class="num-pill">4</span><span data-i18n="unit.checklistTitle">Checklist ติดตามการเรียนรู้</span></h2>
-              <p style="margin:0;" data-i18n="unit.checklistDesc">ทำเครื่องหมายเมื่อทบทวนและฝึกปฏิบัติครบแต่ละหัวข้อ (บันทึกอัตโนมัติในเบราว์เซอร์)</p>
+              <h2 style="border:none; padding:0; margin-bottom:0.25rem;"><span class="num-pill">4</span><span>บทเรียนย่อย &amp; เช็กลิสต์วัดพฤติกรรม (4 บท)</span></h2>
+              <p style="margin:0;" data-i18n="unit.checklistDesc">เลือกเข้าเรียนแต่ละบทเรียนย่อยและทำแบบทดสอบวัดพฤติกรรมท้ายบท (บทละ 5 ข้อ • ผ่านเกณฑ์ 4/5 ขึ้นไป)</p>
             </div>
             <button type="button" class="btn btn-outline checklist-reset-btn" data-i18n="unit.checklistReset">รีเซ็ต Checklist</button>
           </div>
-
           <div class="progress-row">
-            <span class="checklist-progress-text">เสร็จแล้ว 0 / 4 ข้อ (0%)</span>
+            <span class="checklist-progress-text">ผ่านเกณฑ์แล้ว 0 / 4 รายการ (0%)</span>
           </div>
           <div class="progress-track surface-track">
             <div class="progress-fill checklist-progress-fill"></div>
           </div>
-
           <ul class="checklist-items"></ul>
         </div>
       </section>
 
-      <!-- Section 5: Quiz -->
+      <!-- Unit Summary Quiz -->
       <section id="quiz" class="lesson-block">
         <div id="unit-quiz" data-unit="unit1">
           <h2><span class="num-pill">5</span><span data-i18n="unit.quizTitle">แบบทดสอบย่อยท้ายหน่วย (5 ข้อ)</span></h2>
@@ -216,10 +120,9 @@
         </div>
       </section>
 
-      <!-- Unit Pager -->
       <nav class="unit-pager" aria-label="Unit Pagination">
         <a href="index.html" class="btn btn-outline" data-i18n="unit.prevHome">← กลับหน้าหลัก</a>
-        <a href="unit2-algorithms.html" class="btn btn-primary" data-i18n="unit.nextUnit2">ถัดไป: หน่วยที่ 2 อัลกอริทึม →</a>
+        <a href="unit1-1-meaning.html" class="btn btn-primary">เริ่มเรียนบทที่ 1.1 →</a>
       </nav>
     </div>
   </main>
