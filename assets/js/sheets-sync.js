@@ -10,7 +10,7 @@
   const STORAGE_URL_KEY = "ct_m4_sheets_webapp_url";
 
   // URL ของ Google Apps Script Web App ที่ Deploy แล้ว (ลงท้ายด้วย /exec)
-  const DEFAULT_WEB_APP_URL = "https://script.google.com/a/macros/hatyaiwit.ac.th/s/AKfycbwIRP0zSt_axB5-0lG-tcmL6aIrl3ccDT103iEn3ZEJ2TNT5zoax33mOyr34FT0LeUV6Q/exec";
+  const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyCTCpQj0n1tx2XL3uwzfAhsFX290eLC3Zir3vpf83VEZQV6Lpm_vsZlnwoMFFDwLkH/exec";
 
   function getWebAppUrl() {
     const saved = (localStorage.getItem(STORAGE_URL_KEY) || "").trim();
