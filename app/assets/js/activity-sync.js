@@ -31,7 +31,7 @@
     const id = (function () { try { return localStorage.getItem(ACTIVE_KEY); } catch (e) { return null; } })();
     if (!id || id === "guest") return null;
     const st = (readJSON(STUDENTS_KEY, {}) || {})[id];
-    if (!st) return null;
+    if (!st || !st.email) return null; // ต้องยืนยันกับรายชื่อในชีตผ่านหน้า login แล้วเท่านั้น
     return { id: String(st.id), name: st.name || "", room: st.room && st.room !== "-" ? st.room : "", no: st.no ? String(st.no) : "", email: st.email || "" };
   }
 

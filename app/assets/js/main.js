@@ -101,7 +101,8 @@
           { href: "unit1-4-abstraction.html", label: isTh ? "1.4 การคิดเชิงนามธรรม" : "1.4 Abstraction" },
           { href: "unit1-5-pattern-recognition.html", label: isTh ? "1.5 การหารูปแบบ" : "1.5 Pattern Recognition" },
           { href: "unit1-6-algorithm.html", label: isTh ? "1.6 อัลกอริทึม" : "1.6 Algorithm" },
-          { href: "unit1-7-case-study.html", label: isTh ? "1.7 กรณีศึกษา (อินโฟกราฟิก)" : "1.7 Case Studies" }
+          { href: "unit1-7-case-study.html", label: isTh ? "1.7 กรณีศึกษา (อินโฟกราฟิก)" : "1.7 Case Studies" },
+          { href: "unit1-8-unit-test.html", label: isTh ? "1.8 แบบทดสอบท้ายหน่วยที่ 1 (10 ข้อ)" : "1.8 Unit 1 Test (10 Qs)" }
         ]
       },
       {
@@ -511,10 +512,18 @@
     return t && (t.role === "teacher" || t.role === "admin") ? t : null;
   }
 
+  // นักเรียนถือว่าเข้าสู่ระบบแล้ว เมื่อยืนยันอีเมลกับแท็บรายชื่อนักเรียนผ่านหน้า login แล้วเท่านั้น
+  // (มีอีเมลจากชีต) ชื่อที่แสดงทุกจุดจึงเป็นชื่อจากชีต ไม่ใช่ชื่อที่พิมพ์เอง
   function isStudentLoggedIn() {
     if (!window.StudentStore) return false;
     const st = window.StudentStore.getActiveStudent();
-    return Boolean(st && st.id !== window.StudentStore.GUEST_ID);
+    return Boolean(st && st.id !== window.StudentStore.GUEST_ID && st.email);
+  }
+
+  function displayName() {
+    if (isStudentLoggedIn()) return window.StudentStore.getActiveStudent().name;
+    const t = getTeacher();
+    return t ? t.name : "";
   }
 
   function isLoggedIn() {
@@ -807,8 +816,8 @@
         banner.className = "quiz-result-banner show " + (pass ? "pass" : "review");
         banner.textContent = isTh
           ? pass
-            ? `ผ่านเกณฑ์! คุณได้คะแนน ${score} / ${questions.length} — บันทึกสถานะผ่านในเช็กลิสต์เรียบร้อยแล้ว`
-            : `ได้คะแนน ${score} / ${questions.length} (ต้องได้ตั้งแต่ 4/5 ขึ้นไปจึงจะผ่านเกณฑ์) แนะนำให้ทบทวนคำอธิบายแล้วลองใหม่ครับ`
+            ? `ผ่านเกณฑ์! ${displayName() || "คุณ"} ได้คะแนน ${score} / ${questions.length} — บันทึกสถานะผ่านในเช็กลิสต์เรียบร้อยแล้ว`
+            : `${displayName() || "คุณ"} ได้คะแนน ${score} / ${questions.length} (ต้องได้ตั้งแต่ 4/5 ขึ้นไปจึงจะผ่านเกณฑ์) แนะนำให้ทบทวนคำอธิบายแล้วลองใหม่ครับ`
           : pass
           ? `Passed! You scored ${score} / ${questions.length} — Checklist item marked as mastered.`
           : `You scored ${score} / ${questions.length} (need ≥ 4/5 to pass). Review the explanations and try again.`;
@@ -1014,8 +1023,8 @@
       banner.className = "quiz-result-banner show " + (pass ? "pass" : "review");
       banner.textContent = isTh
         ? pass
-          ? `ยอดเยี่ยม! คุณได้คะแนน ${score} / ${questions.length} — ผ่านเกณฑ์และบันทึกผลลงโปรไฟล์ผู้เรียนแล้ว`
-          : `ได้คะแนน ${score} / ${questions.length} (เกณฑ์ผ่าน 4/5 ขึ้นไป) ทบทวนคำอธิบายแล้วลองทำใหม่อีกครั้งครับ`
+          ? `ยอดเยี่ยม! ${displayName() || "คุณ"} ได้คะแนน ${score} / ${questions.length} — ผ่านเกณฑ์และบันทึกคะแนนแล้ว`
+          : `${displayName() || "คุณ"} ได้คะแนน ${score} / ${questions.length} (เกณฑ์ผ่าน 4/5 ขึ้นไป) ทบทวนคำอธิบายแล้วลองทำใหม่อีกครั้งครับ`
         : pass
         ? `Passed! You scored ${score} / ${questions.length} — Saved to your student record.`
         : `You scored ${score} / ${questions.length} (need ≥ 4/5). Review the explanations and try again.`;
@@ -1240,8 +1249,8 @@
         resultBanner.textContent =
           currentLang === "th"
             ? pass
-              ? `ยอดเยี่ยม! คุณได้คะแนน ${score} / ${questions.length} (ผ่านเกณฑ์ 80% — บันทึกลงโปรไฟล์แล้ว)`
-              : `คุณได้คะแนน ${score} / ${questions.length} — แนะนำให้ทบทวนคำอธิบายด้านบนแล้วลองทำใหม่อีกครั้ง`
+              ? `ยอดเยี่ยม! ${displayName() || "คุณ"} ได้คะแนน ${score} / ${questions.length} (ผ่านเกณฑ์ 80% — บันทึกคะแนนและส่งให้ครูแล้ว)`
+              : `${displayName() || "คุณ"} ได้คะแนน ${score} / ${questions.length} (เกณฑ์ผ่าน ${Math.ceil(questions.length * 0.8)}/${questions.length} บันทึกคะแนนแล้ว) — แนะนำให้ทบทวนคำอธิบายด้านบนแล้วลองทำใหม่อีกครั้ง`
             : pass
             ? `Great job! You scored ${score} / ${questions.length} (Passed ≥ 80% — Saved to profile)`
             : `You scored ${score} / ${questions.length} — Review the explanations above and try again.`;
@@ -1303,6 +1312,10 @@
 
     const st = window.StudentStore.getActiveStudent();
     const sum = window.StudentStore.computeSummary(st);
+    const titleEl = document.querySelector('[data-i18n="home.progressTitle"]');
+    if (titleEl && isStudentLoggedIn()) {
+      titleEl.textContent = currentLang === "th" ? `ความก้าวหน้าการเรียนของ ${st.name}` : `${st.name}'s Learning Progress`;
+    }
 
     ["unit1", "unit2", "unit3"].forEach((uid) => {
       const items = window.UNIT_CHECKLISTS[uid] || [];
@@ -1354,8 +1367,8 @@
         <h2>${isTh ? "ตารางสรุปผลการเรียนรู้รายบุคคล" : "Student Progress & Scoreboard"}</h2>
         <p>${
           isTh
-            ? "บันทึกคะแนนแบบประเมินความรู้รายบท 14 หัวข้อ (70 ข้อ) และแบบทดสอบท้ายหน่วย 3 หน่วย (15 ข้อ) รวม 85 คะแนน ระบบส่งคะแนนขึ้น Google Sheet ของครูให้อัตโนมัติทุกครั้งที่ทำแบบประเมิน"
-            : "Tracks 14 topic assessments (70 Qs) and 3 unit quizzes (15 Qs) = 85 points. Scores are sent to the teacher's Google Sheet automatically after every quiz."
+            ? "บันทึกคะแนนแบบประเมินความรู้รายบท 14 หัวข้อ (70 ข้อ) และแบบทดสอบท้ายหน่วย 3 หน่วย (20 ข้อ) รวม 90 คะแนน ระบบส่งคะแนนขึ้น Google Sheet ของครูให้อัตโนมัติทุกครั้งที่ทำแบบประเมิน"
+            : "Tracks 14 topic assessments (70 Qs) and 3 unit quizzes (20 Qs) = 90 points. Scores are sent to the teacher's Google Sheet automatically after every quiz."
         }</p>
       </div>
 

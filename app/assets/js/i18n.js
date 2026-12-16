@@ -696,6 +696,137 @@ window.UNIT_QUIZZES = {
         en: "Computational thinking is a universal problem-solving skill applicable to every subject and daily life."
       }
     }
+,
+    {
+      "id": "u1-q6",
+      "q": {
+        "th": "6. ระบบแจ้งเตือนถังขยะเต็มใช้เซนเซอร์อัลตราโซนิกวัดระยะจากฝาถังถึงผิวขยะ ถ้าระยะน้อยกว่า 10 cm ให้ไฟแดงติด ข้อใดคือ Input ของระบบนี้?",
+        "en": "6. A full-bin alarm uses an ultrasonic sensor to measure the distance to the rubbish; if under 10 cm a red LED lights. What is the input?"
+      },
+      "options": {
+        "th": [
+          "ไฟ LED สีแดง",
+          "ระยะที่วัดได้จากเซนเซอร์อัลตราโซนิก",
+          "การเปรียบเทียบกับค่า 10 cm",
+          "เสียงเตือนจาก Buzzer"
+        ],
+        "en": [
+          "The red LED",
+          "The distance measured by the ultrasonic sensor",
+          "Comparing with 10 cm",
+          "The buzzer sound"
+        ]
+      },
+      "answer": 1,
+      "explain": {
+        "th": "Input คือข้อมูลที่ระบบรับเข้ามา ในที่นี้คือระยะที่เซนเซอร์วัดได้ ส่วนการเปรียบเทียบคือ Process และไฟหรือเสียงคือ Output",
+        "en": "The input is the measured distance; comparing is the process, and the LED or buzzer is the output."
+      }
+    },
+    {
+      "id": "u1-q7",
+      "q": {
+        "th": "7. ข้อมูลระดับน้ำที่ลานจอดรถ: 0, 2, 6, 11, 17 cm ทุก 15 นาทีขณะฝนตกหนัก ข้อสรุปใดเป็นการหารูปแบบที่สมเหตุสมผลที่สุด?",
+        "en": "7. Water level every 15 minutes in heavy rain: 0, 2, 6, 11, 17 cm. Which conclusion is the most reasonable pattern?"
+      },
+      "options": {
+        "th": [
+          "ระดับน้ำคงที่ตลอดเวลา",
+          "ระดับน้ำลดลงเรื่อยๆ",
+          "ระดับน้ำสูงขึ้นเรื่อยๆ และเร็วขึ้นเมื่อฝนตกนานขึ้น",
+          "ระดับน้ำไม่มีความสัมพันธ์กับเวลา"
+        ],
+        "en": [
+          "The level is constant",
+          "The level keeps falling",
+          "The level keeps rising, faster as the rain goes on",
+          "The level is unrelated to time"
+        ]
+      },
+      "answer": 2,
+      "explain": {
+        "th": "ค่าเพิ่มขึ้นทุกครั้งและส่วนต่างกว้างขึ้น (2, 4, 5, 6) แสดงแนวโน้มน้ำขึ้นเร็วขึ้นเมื่อฝนตกต่อเนื่อง",
+        "en": "The values rise each time with growing gaps (2, 4, 5, 6), so water rises faster as rain continues."
+      }
+    },
+    {
+      "id": "u1-q8",
+      "q": {
+        "th": "8. ระบบรดน้ำแปลงผักอัตโนมัติ ข้อมูลใด 'ควรตัดออก' ตามหลักการคิดเชิงนามธรรม?",
+        "en": "8. For an automatic vegetable-watering system, which data should be dropped (abstraction)?"
+      },
+      "options": {
+        "th": [
+          "ค่าความชื้นในดิน",
+          "ระดับความชื้นที่ถือว่าดินแห้ง",
+          "เวลาเปิดปั๊มน้ำ",
+          "ชื่อสมาชิกชมรมที่ปลูกผัก"
+        ],
+        "en": [
+          "Soil moisture",
+          "The moisture level that counts as dry",
+          "Pump run time",
+          "Names of the club members"
+        ]
+      },
+      "answer": 3,
+      "explain": {
+        "th": "ชื่อสมาชิกชมรมไม่มีผลต่อการตัดสินใจรดน้ำ ส่วนข้ออื่นเป็นข้อมูลจำเป็นของระบบ",
+        "en": "Club members' names do not affect the watering decision; the others are essential."
+      }
+    },
+    {
+      "id": "u1-q9",
+      "q": {
+        "th": "9. ข้อใดเรียงขั้นตอนการทำงานของระบบไฟส่องสว่างอัตโนมัติได้ถูกต้อง?",
+        "en": "9. Which order is correct for an automatic lighting system?"
+      },
+      "options": {
+        "th": [
+          "อ่านค่าแสงจาก LDR → เปรียบเทียบกับค่าเกณฑ์ → เปิดหรือปิด LED → วนกลับไปอ่านใหม่",
+          "เปิด LED → อ่านค่าแสง → จบการทำงาน",
+          "เปรียบเทียบกับค่าเกณฑ์ → อ่านค่าแสง → เปิด LED",
+          "ปิด LED → เปิด LED → ปิด LED"
+        ],
+        "en": [
+          "Read LDR → compare with threshold → switch LED → loop back",
+          "LED on → read light → stop",
+          "Compare with threshold → read light → LED on",
+          "LED off → on → off"
+        ]
+      },
+      "answer": 0,
+      "explain": {
+        "th": "ต้องรับข้อมูลก่อน จึงตัดสินใจ แล้วสั่งงาน และวนซ้ำเพื่อตรวจค่าแสงตลอดเวลา",
+        "en": "Input first, then decide, then act, and repeat to keep checking the light."
+      }
+    },
+    {
+      "id": "u1-q10",
+      "q": {
+        "th": "10. นักเรียนต้องการทำโครงงาน 'ระบบเตือนลืมปิดพัดลมห้องเรียนหลังเลิกเรียน' ข้อใดใช้ 4 องค์ประกอบของแนวคิดเชิงคำนวณได้ครบและถูกต้อง?",
+        "en": "10. A project: 'remind us to switch off classroom fans after school'. Which option applies all 4 pillars correctly?"
+      },
+      "options": {
+        "th": [
+          "ซื้อพัดลมใหม่ที่ปิดเองได้ แล้วติดตั้งทุกห้อง",
+          "ย่อยเป็น ตรวจคน/ตรวจเวลา/สั่งเตือน → ใช้เฉพาะเวลาและสถานะพัดลม → สังเกตว่าลืมปิดบ่อยวันศุกร์ → ถ้าเลย 16:30 และพัดลมยังเปิด ให้เตือน",
+          "ให้หัวหน้าห้องจำให้ได้ทุกวัน",
+          "เขียนโค้ดทันทีโดยไม่ต้องวิเคราะห์ปัญหา"
+        ],
+        "en": [
+          "Buy self-switching fans for every room",
+          "Split into detect people/time/alert → keep only time and fan state → notice it is often forgotten on Fridays → if after 16:30 and fan on, alert",
+          "Ask the class leader to remember",
+          "Start coding without analysis"
+        ]
+      },
+      "answer": 1,
+      "explain": {
+        "th": "ข้อนี้มีครบ: ย่อยปัญหา, คัดเฉพาะข้อมูลสำคัญ, หารูปแบบจากพฤติกรรมที่เกิดซ้ำ และเขียนอัลกอริทึมแบบมีเงื่อนไขที่ชัดเจน",
+        "en": "It has decomposition, abstraction, a repeated pattern and a clear conditional algorithm."
+      }
+    }
   ],
 
   unit2: [

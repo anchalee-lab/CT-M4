@@ -223,7 +223,7 @@
         }
       });
 
-      unitMaxSum += 5;
+      unitMaxSum += ((window.UNIT_QUIZZES && window.UNIT_QUIZZES[uid]) || []).length || 5;
       const uq = st.unitQuiz && st.unitQuiz[uid];
       if (uq) {
         unitScoreSum += uq.score || 0;
@@ -301,11 +301,11 @@
 
   const CSV_HEADERS = [
     "รหัสนักเรียน", "ชื่อ-สกุล", "ห้องเรียน",
-    "Checklist ผ่าน", "Quiz ท้ายหน่วยผ่าน", "คะแนนรวม (85)", "ความคืบหน้า",
+    "Checklist ผ่าน", "Quiz ท้ายหน่วยผ่าน", "คะแนนรวม (90)", "ความคืบหน้า",
     "1.1 (U1-C1)", "1.2 (U1-C2)", "1.3 แยกส่วน (U1-C5)", "1.4 นามธรรม (U1-C3)", "1.5 รูปแบบ (U1-C6)", "1.6 อัลกอริทึม (U1-C7)", "1.7 กรณีศึกษา (U1-C4)",
     "U2-C1", "U2-C2", "U2-C3",
     "U3-C1", "U3-C2", "U3-C3", "U3-C4",
-    "Quiz หน่วย 1", "Quiz หน่วย 2", "Quiz หน่วย 3",
+    "Quiz หน่วย 1 (บท 1.8 • 10 ข้อ)", "Quiz หน่วย 2", "Quiz หน่วย 3",
     "อัปเดตล่าสุด"
   ];
 

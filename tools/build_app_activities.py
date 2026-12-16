@@ -109,7 +109,7 @@ async function actCheckLock(){
 }
 function actLockPanel(){
   nav.innerHTML="";
-  const here = location.pathname.replace(/\/index\.html$/,"/").split("/").filter(Boolean).slice(-2).join("/") + "/";
+  const here = location.pathname.replace(/\\/index\\.html$/,"/").split("/").filter(Boolean).slice(-2).join("/") + "/";
   const t = ACT_LOCK==="nologin" ? `<b>กรุณาเข้าสู่ระบบก่อนทำกิจกรรม</b><br>กิจกรรมนี้บันทึกคำตอบและคะแนนของนักเรียนแต่ละคน จึงต้องเข้าสู่ระบบด้วย Gmail และรหัสนักเรียนก่อน<br><a class="btn" href="../../login.html?next=${encodeURIComponent(here)}">เข้าสู่ระบบ</a>`
     : ACT_LOCK==="check" ? "กำลังตรวจสอบว่าส่งงานครั้งที่ 1 แล้วหรือยัง..."
     : ACT_LOCK==="login" ? `กิจกรรมนี้ต้องส่งงาน <b>${ACT_REQ.replace("#"," ครั้งที่ ")}</b> ก่อน กรุณา <a href="../../login.html?next=${encodeURIComponent(here)}">เข้าสู่ระบบ</a> เพื่อให้ระบบตรวจสอบ แล้วกลับมาที่หน้านี้`

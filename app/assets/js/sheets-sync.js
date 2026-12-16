@@ -40,7 +40,8 @@
   async function syncActiveStudent(eventInfo) {
     if (!window.StudentStore) return { ok: false, reason: "no_store" };
     const st = window.StudentStore.getActiveStudent();
-    if (!st || st.id === window.StudentStore.GUEST_ID) {
+    // ส่งเฉพาะนักเรียนที่ยืนยันอีเมลกับรายชื่อในชีตแล้ว (ชื่อจึงตรงกับชีตเสมอ)
+    if (!st || st.id === window.StudentStore.GUEST_ID || !st.email) {
       return { ok: false, reason: "guest" };
     }
 

@@ -26,6 +26,7 @@ TOC = [
     ("unit1-5-pattern-recognition.html", "1.5 การหารูปแบบ"),
     ("unit1-6-algorithm.html", "1.6 อัลกอริทึม"),
     ("unit1-7-case-study.html", "1.7 กรณีศึกษา (อินโฟกราฟิก)"),
+    ("unit1-8-unit-test.html", "1.8 แบบทดสอบท้ายหน่วยที่ 1"),
 ]
 
 ICON = {
@@ -47,10 +48,8 @@ def toc_html(active):
     for href, label in TOC:
         style = ' style="font-weight:600; color:var(--brand-primary);"' if href == active else ""
         items.append(f'        <li><a href="{href}"{style}>{label}</a></li>')
-    if active not in ("unit1-computational-thinking.html",):
+    if active not in ("unit1-computational-thinking.html", "unit1-8-unit-test.html"):
         items.append('        <li><a href="#subtopic-quiz">ประเมินความเข้าใจ</a></li>')
-    else:
-        items.append('        <li><a href="#quiz" data-i18n="u1.toc5">แบบทดสอบสรุปท้ายหน่วย</a></li>')
     return '<ul class="toc-list">\n' + "\n".join(items) + "\n      </ul>"
 
 
@@ -476,6 +475,32 @@ CASE = '''      <section class="lesson-block">
 '''
 
 
+TEST = '''      <section class="lesson-block">
+        <h2><span class="num-pill">1.8</span><span>แบบทดสอบท้ายหน่วยที่ 1 แนวคิดเชิงคำนวณ</span></h2>
+        <div class="ig-steps-wrap">
+          <ol class="ig-steps">
+            <li><b>10 ข้อ 10 คะแนน</b>ครอบคลุมบท 1.1–1.7</li>
+            <li><b>เกณฑ์ผ่าน 8/10</b>ทำซ้ำได้ ระบบเก็บคะแนนสูงสุด</li>
+            <li><b>บันทึกคะแนนอัตโนมัติ</b>ส่งขึ้น Google Sheet ของครูทันทีที่กดตรวจคำตอบ</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="quiz" class="lesson-block">
+        <div id="unit-quiz" data-unit="unit1">
+          <h2><span class="num-pill">✓</span><span>แบบทดสอบท้ายหน่วยที่ 1 (10 ข้อ)</span></h2>
+          <p>เลือกคำตอบที่ถูกต้องที่สุดให้ครบทุกข้อ แล้วกดปุ่มตรวจคำตอบเพื่อดูคะแนนและคำอธิบายทันที</p>
+          <div class="quiz-list"></div>
+          <div class="quiz-result-banner" role="status" aria-live="polite"></div>
+          <div class="quiz-actions">
+            <button type="button" class="btn btn-primary quiz-submit-btn">ตรวจคำตอบและบันทึกคะแนน</button>
+            <button type="button" class="btn btn-outline quiz-retry-btn" style="display:none;">ทำแบบทดสอบใหม่</button>
+          </div>
+        </div>
+      </section>
+'''
+
+
 def redirect(old, new, label):
     html = f'''<!DOCTYPE html>
 <html lang="th">
@@ -533,7 +558,25 @@ if __name__ == "__main__":
          "อินโฟกราฟิก 4 กรณี วิเคราะห์ด้วย 4 องค์ประกอบของแนวคิดเชิงคำนวณ พร้อมแนวทางต่อยอดเป็นโครงงานระบบสมองกลฝังตัว",
          "บทที่ 1.7", CASE, "u1-c4",
          ("unit1-6-algorithm.html", "← บทที่ 1.6 อัลกอริทึม"),
-         ("unit1-computational-thinking.html#quiz", "ไปทำแบบทดสอบสรุปท้ายหน่วยที่ 1 →"))
+         ("unit1-8-unit-test.html", "บทถัดไป: 1.8 แบบทดสอบท้ายหน่วยที่ 1 →"))
+    page("unit1-8-unit-test.html", "บทที่ 1.8 แบบทดสอบท้ายหน่วยที่ 1", "หน่วยที่ 1 • บทที่ 1.8",
+         "แบบทดสอบท้ายหน่วยที่ 1",
+         "วัดความเข้าใจแนวคิดเชิงคำนวณทั้งหน่วย 10 ข้อ ระบบบันทึกคะแนนและส่งให้ครูอัตโนมัติ",
+         "บทที่ 1.8", TEST, None,
+         ("unit1-7-case-study.html", "← บทที่ 1.7 กรณีศึกษา"),
+         ("unit2-algorithms.html", "ไปหน่วยที่ 2 อัลกอริทึม →"))
+    # หน้าภาพรวมหน่วย: ย้ายแบบทดสอบท้ายหน่วยไปบท 1.8
+    p = os.path.join(ROOT, "unit1-computational-thinking.html")
+    s = open(p, encoding="utf8").read()
+    s = re.sub(r'      <!-- Unit Summary Quiz -->\n      <section id="quiz" class="lesson-block">.*?\n      </section>\n',
+               '''      <!-- Unit Summary Quiz → บท 1.8 -->
+      <section id="quiz" class="lesson-block">
+        <h2><span class="num-pill">5</span><span>แบบทดสอบท้ายหน่วยที่ 1 (10 ข้อ)</span></h2>
+        <p>แบบทดสอบท้ายหน่วยย้ายไปอยู่ที่บท 1.8 แล้ว ทำได้หลังเรียนครบบท 1.1–1.7 ระบบบันทึกคะแนนให้อัตโนมัติ</p>
+        <a href="unit1-8-unit-test.html" class="btn btn-primary">ไปทำแบบทดสอบท้ายหน่วย (บท 1.8) →</a>
+      </section>
+''', s, count=1, flags=re.S)
+    open(p, "w", encoding="utf8").write(s)
     redirect("unit1-3-abstraction.html", "unit1-4-abstraction.html", "1.4 การคิดเชิงนามธรรม")
     redirect("unit1-4-case-study.html", "unit1-7-case-study.html", "1.7 กรณีศึกษา")
     for f in ("unit1-computational-thinking.html", "unit1-1-meaning.html", "unit1-2-four-pillars.html"):
