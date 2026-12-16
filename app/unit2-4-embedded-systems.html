@@ -64,6 +64,10 @@
         <li><a href="unit2-2-pseudocode.html">2.2 รหัสลำลอง (Pseudocode)</a></li>
         <li><a href="unit2-3-flowchart.html">2.3 ผังงาน (Flowchart)</a></li>
         <li><a href="unit2-4-embedded-systems.html" style="font-weight:600; color:var(--brand-primary);">2.4 ระบบสมองกลฝังตัว</a></li>
+        <li><a href="unit2-4-1-automatic-lighting.html" style="padding-left:1rem">2.4.1 ระบบส่องสว่างอัตโนมัติ</a></li>
+        <li><a href="unit2-4-2-temperature-alert.html" style="padding-left:1rem">2.4.2 ระบบแจ้งเตือนอุณหภูมิห้องเรียน</a></li>
+        <li><a href="unit2-4-3-danger-zone-alert.html" style="padding-left:1rem">2.4.3 ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย</a></li>
+        <li><a href="unit2-4-4-parking-assist.html" style="padding-left:1rem">2.4.4 ระบบช่วยจอดรถในพื้นที่จำกัด</a></li>
         <li><a href="unit2-algorithms.html#quiz" data-i18n="u2.toc5">แบบทดสอบสรุปท้ายหน่วย</a></li>
       </ul>
     </aside>
@@ -98,32 +102,9 @@
         </div>
       </section>
 
-      <section class="lesson-block" id="activities">
-        <h2><span class="num-pill">3</span><span>กิจกรรมย่อย</span></h2>
-        <div class="act-grid">
-          <article class="act-card" id="a21">
-            <div class="act-head"><span class="act-num">2.4.1</span><div><h3>ระบบส่องสว่างอัตโนมัติ</h3><div class="muted">Arduino Uno + LDR + LED</div></div></div>
-            <div class="act-sess"><div><b>ครั้งที่ 1 (กิจกรรม 2.1#1)</b> · ขั้นที่ 1–4 (จำลองใน Tinkercad) · 2 คาบ<div class="act-status" data-act="2.1#1"></div></div><a class="btn btn-primary btn-sm" href="activities/a21-1/">เริ่มครั้งที่ 1</a></div>
-              <div class="act-sess"><div><b>ครั้งที่ 2 (กิจกรรม 2.1#2)</b> · ขั้นที่ 4–6 (ต่อวงจรจริง ทดสอบ นำเสนอ) · 2 คาบ<div class="act-status" data-act="2.1#2"></div></div><a class="btn btn-primary btn-sm" href="activities/a21-2/" data-req="2.1#1">เริ่มครั้งที่ 2</a></div>
-          </article>
-          <article class="act-card act-soon" id="a22">
-            <div class="act-head"><span class="act-num">2.4.2</span><div><h3>ระบบแจ้งเตือนอุณหภูมิห้องเรียน</h3><div class="muted">Arduino Uno + เซนเซอร์อุณหภูมิ</div></div></div>
-            <div class="act-sess"><div class="muted">กำลังจัดทำ เปิดให้ทำเมื่อถึงสัปดาห์ของกิจกรรมนี้</div></div>
-          </article>
-          <article class="act-card act-soon" id="a23">
-            <div class="act-head"><span class="act-num">2.4.3</span><div><h3>ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย</h3><div class="muted">Arduino Uno + เซนเซอร์อัลตราโซนิก</div></div></div>
-            <div class="act-sess"><div class="muted">กำลังจัดทำ เปิดให้ทำเมื่อถึงสัปดาห์ของกิจกรรมนี้</div></div>
-          </article>
-          <article class="act-card act-soon" id="a24">
-            <div class="act-head"><span class="act-num">2.4.4</span><div><h3>ระบบช่วยจอดรถในพื้นที่จำกัด</h3><div class="muted">Arduino Uno + เซนเซอร์วัดระยะ</div></div></div>
-            <div class="act-sess"><div class="muted">กำลังจัดทำ เปิดให้ทำเมื่อถึงสัปดาห์ของกิจกรรมนี้</div></div>
-          </article>
-        </div>
-      </section>
-
       <nav class="unit-pager" aria-label="Unit Pagination">
         <a href="unit2-3-flowchart.html" class="btn btn-outline">← บทที่ 2.3 ผังงาน</a>
-        <a href="unit3-project-development.html" class="btn btn-primary">หน่วยที่ 3 พัฒนาโครงงาน →</a>
+        <a href="unit2-4-1-automatic-lighting.html" class="btn btn-primary">2.4.1 ระบบส่องสว่างอัตโนมัติ →</a>
       </nav>
     </div>
   </main>
@@ -148,7 +129,7 @@
   document.addEventListener("DOMContentLoaded", async function () {
     var S = window.ActivitySync; if (!S) return;
     var u = S.getUser(), box = document.getElementById("act-login-box");
-    box.innerHTML = u ? "เข้าสู่ระบบแล้ว: <b>" + u.name + "</b> ห้อง " + (u.room || "-") + " เลขที่ " + (u.no || "-")
+    if (box) box.innerHTML = u ? "เข้าสู่ระบบแล้ว: <b>" + u.name + "</b> ห้อง " + (u.room || "-") + " เลขที่ " + (u.no || "-")
                       : 'ยังไม่ได้เข้าสู่ระบบ <a class="btn btn-primary btn-sm" href="login.html">เข้าสู่ระบบ</a>';
     var mine = S.getProgress(), server = u ? await S.fetchStatus(u.id) : null;
     document.querySelectorAll(".act-status").forEach(function (el) {

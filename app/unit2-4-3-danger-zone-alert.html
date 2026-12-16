@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.4.3 ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย | วิทยาการคำนวณ ม.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">CS</span>
+        <span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
+        </span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
+          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
+          <li><a href="unit2-algorithms.html" class="active" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
+          <li><a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
+          <li><a href="classroom-tools.html">เครื่องมือห้องเรียน</a></li>
+        </ul>
+      </nav>
+      <div class="nav-controls">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง" aria-pressed="false"></button>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="unit-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">หน้าหลัก</a><span>/</span><a href="unit2-algorithms.html">หน่วยที่ 2 อัลกอริทึม</a><span>/</span><a href="unit2-4-embedded-systems.html">2.4 ระบบสมองกลฝังตัว</a><span>/</span><span>2.4.3 ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย</span>
+      </div>
+      <span class="hero-badge">หน่วยการเรียนรู้ที่ 2 • บทที่ 2.4 • กิจกรรมย่อย 2.4.3</span>
+      <h1>2.4.3 ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย</h1>
+      <p>Arduino Uno + เซนเซอร์อัลตราโซนิก · 2 ครั้ง ครั้งละ 2 คาบ ตามขั้นการจัดการเรียนรู้แบบ STEM 6 ขั้น (สสวท.)</p>
+    </div>
+  </section>
+
+  <main id="main-content" class="container unit-layout">
+    <aside class="toc-sidebar" aria-label="Unit 2 Subtopics">
+      <div class="toc-title" data-i18n="unit.tocTitle">สารบัญบทเรียน</div>
+      <ul class="toc-list">
+        <li><a href="unit2-algorithms.html">ภาพรวมหน่วยที่ 2</a></li>
+        <li><a href="unit2-1-problem-solving-ipo.html">2.1 กระบวนการแก้ปัญหา &amp; IPO</a></li>
+        <li><a href="unit2-2-pseudocode.html">2.2 รหัสลำลอง (Pseudocode)</a></li>
+        <li><a href="unit2-3-flowchart.html">2.3 ผังงาน (Flowchart)</a></li>
+        <li><a href="unit2-4-embedded-systems.html">2.4 ระบบสมองกลฝังตัว</a></li>
+        <li><a href="unit2-4-1-automatic-lighting.html" style="padding-left:1rem">2.4.1 ระบบส่องสว่างอัตโนมัติ</a></li>
+        <li><a href="unit2-4-2-temperature-alert.html" style="padding-left:1rem">2.4.2 ระบบแจ้งเตือนอุณหภูมิห้องเรียน</a></li>
+        <li><a href="unit2-4-3-danger-zone-alert.html" style="padding-left:1rem;font-weight:600; color:var(--brand-primary)">2.4.3 ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย</a></li>
+        <li><a href="unit2-4-4-parking-assist.html" style="padding-left:1rem">2.4.4 ระบบช่วยจอดรถในพื้นที่จำกัด</a></li>
+        <li><a href="unit2-algorithms.html#quiz" data-i18n="u2.toc5">แบบทดสอบสรุปท้ายหน่วย</a></li>
+      </ul>
+    </aside>
+
+    <div class="unit-content">
+      <section class="lesson-block" id="activities">
+        <h2><span class="num-pill">1</span><span>กิจกรรม</span></h2>
+        <p class="muted">ต้องส่งงานครั้งที่ 1 ก่อน จึงจะทำครั้งที่ 2 ได้ · ดูคำชี้แจงและขั้น STEM ได้ที่หน้า <a href="unit2-4-embedded-systems.html">2.4 ระบบสมองกลฝังตัว</a></p>
+        <article class="act-card act-soon" id="a23">
+            <div class="act-sess"><div class="muted">กำลังจัดทำ เปิดให้ทำเมื่อถึงสัปดาห์ของกิจกรรมนี้</div></div>
+          </article>
+      </section>
+
+      <nav class="unit-pager" aria-label="Unit Pagination">
+        <a href="unit2-4-2-temperature-alert.html" class="btn btn-outline">← 2.4.2 ระบบแจ้งเตือนอุณหภูมิห้องเรียน</a>
+        <a href="unit2-4-4-parking-assist.html" class="btn btn-primary">2.4.4 ระบบช่วยจอดรถในพื้นที่จำกัด →</a>
+      </nav>
+    </div>
+  </main>
+
+  <style>
+    .act-grid{display:grid;gap:1rem}
+    .act-card{border:1px solid var(--border-color, #d5dbe6);border-radius:14px;padding:1rem 1.1rem;background:var(--surface, transparent)}
+    .act-card.act-soon{opacity:.6}
+    .act-head{display:flex;gap:.8rem;align-items:center;margin-bottom:.6rem}
+    .act-head h3{margin:0}
+    .act-num{font-weight:700;font-size:1.1rem;min-width:3.6rem;padding:0 .4rem;height:3rem;border-radius:12px;display:grid;place-items:center;background:var(--brand-primary);color:#fff}
+    .act-sess{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.55rem 0;border-top:1px dashed var(--border-color, #d5dbe6)}
+    .act-status{font-size:.9rem;margin-top:.15rem}
+    .act-status .ok{color:#1b7f3b;font-weight:600}
+    .act-table{width:100%;border-collapse:collapse}
+    .act-table th,.act-table td{border:1px solid var(--border-color, #d5dbe6);padding:.5rem .6rem;vertical-align:top;text-align:left}
+    .table-wrap{overflow-x:auto}
+    .act-note{margin-bottom:.6rem}
+    .muted{opacity:.75}
+  </style>
+  <script>
+  document.addEventListener("DOMContentLoaded", async function () {
+    var S = window.ActivitySync; if (!S) return;
+    var u = S.getUser(), box = document.getElementById("act-login-box");
+    if (box) box.innerHTML = u ? "เข้าสู่ระบบแล้ว: <b>" + u.name + "</b> ห้อง " + (u.room || "-") + " เลขที่ " + (u.no || "-")
+                      : 'ยังไม่ได้เข้าสู่ระบบ <a class="btn btn-primary btn-sm" href="login.html">เข้าสู่ระบบ</a>';
+    var mine = S.getProgress(), server = u ? await S.fetchStatus(u.id) : null;
+    document.querySelectorAll(".act-status").forEach(function (el) {
+      var a = el.dataset.act, r = mine[a] || {}, sv = server && server[a];
+      if (sv) el.innerHTML = '<span class="ok">✓ ส่งแล้ว</span> ' + new Date(sv).toLocaleString("th-TH");
+      else if (r.submitted) el.innerHTML = '<span class="ok">✓ ส่งแล้ว</span> ' + new Date(r.submittedAt).toLocaleString("th-TH");
+      else if (r.maxStep) el.textContent = "ทำถึงขั้น " + (r.maxStep + 1) + " จาก " + (r.steps || "-") + " (ยังไม่ส่ง)";
+      else el.textContent = "ยังไม่เริ่ม";
+    });
+    document.querySelectorAll("a[data-req]").forEach(function (btn) {
+      var q = btn.dataset.req, done = (mine[q] && mine[q].submitted) || (server && server[q]) || (u && server === null);
+      if (!done) {
+        btn.classList.remove("btn-primary"); btn.classList.add("btn-outline");
+        btn.textContent = "ส่ง " + q.replace("#", " ครั้งที่ ") + " ก่อน";
+        btn.title = "ครั้งที่ 2 เปิดเมื่อส่งงานครั้งที่ 1 แล้ว";
+      }
+    });
+  });
+  </script>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
+        <a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a>
+        <a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/student-store.js"></script>
+  <script src="assets/js/sheets-sync.js"></script>
+  <script src="assets/js/checklist-quizzes.js"></script>
+  <script src="assets/js/activity-sync.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/assistant.js"></script>
+  <script src="assets/js/classroom-pen.js"></script>
+</body>
+</html>

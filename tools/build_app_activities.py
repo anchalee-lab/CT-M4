@@ -158,7 +158,7 @@ def build(p):
     stem = "".join('<span data-n="%d" title="%s">%d %s</span>' % (i + 1, STEM[i], i + 1, STEM[i]) if (i + 1) in p["stem"] else
                    '<span data-n="%d" style="opacity:.25">%d %s</span>' % (i + 1, i + 1, STEM[i]) for i in range(6))
     s = rep(s, '<span class="eyebrow">' + p["eyebrow_old"] + '</span>',
-            '<a class="u2back" href="../../unit2-4-embedded-systems.html#a21">← 2.4 ระบบสมองกลฝังตัว</a>\n'
+            '<a class="u2back" href="../../unit2-4-1-automatic-lighting.html">← 2.4.1 ระบบส่องสว่างอัตโนมัติ</a>\n'
             '    <span class="eyebrow">หน่วยที่ 2 · 2.4 ระบบสมองกลฝังตัว · 2.4.1 ระบบส่องสว่างอัตโนมัติ · ครั้งที่ ' + part + ' (กิจกรรม 2.1#' + part + ')</span>')
     s = rep(s, '<nav class="steps" id="steps"', '<div class="stem" id="stembar" aria-label="กระบวนการ STEM 6 ขั้น">' + stem + '</div>\n    <nav class="steps" id="steps"')
     # 8) ใช้ 1 คนต่อ 1 เครื่อง: ไม่ต้องมีข้อความเตือนและปุ่ม "เริ่มใหม่สำหรับคนถัดไป"
