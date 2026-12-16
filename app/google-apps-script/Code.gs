@@ -79,7 +79,7 @@ const TEACHERS_HEADERS = ["teacher_id", "name", "email", "role", "pin", "active"
  * ใส่ OAuth Client ID ที่ GOOGLE_CLIENT_ID_DEFAULT ด้านล่าง
  * (หรือใน Script Properties ชื่อ GOOGLE_CLIENT_ID ซึ่งจะใช้ก่อน)
  * =========================================================================== */
-const GOOGLE_CLIENT_ID_DEFAULT = "";
+const GOOGLE_CLIENT_ID_DEFAULT = "170790815313-4gmmlfmptpijvqeras3ebdgps4oo30na.apps.googleusercontent.com";
 
 function getGoogleClientId_() {
   const p = PropertiesService.getScriptProperties().getProperty("GOOGLE_CLIENT_ID");

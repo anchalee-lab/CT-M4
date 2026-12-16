@@ -13,7 +13,7 @@
   const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyCTCpQj0n1tx2XL3uwzfAhsFX290eLC3Zir3vpf83VEZQV6Lpm_vsZlnwoMFFDwLkH/exec";
 
   // OAuth Client ID สำหรับปุ่ม "ลงชื่อเข้าใช้ด้วย Google" (ว่าง = ใช้การเข้าสู่ระบบแบบเดิม)
-  const GOOGLE_CLIENT_ID = "";
+  const GOOGLE_CLIENT_ID = "170790815313-4gmmlfmptpijvqeras3ebdgps4oo30na.apps.googleusercontent.com";
 
   function getWebAppUrl() {
     const saved = (localStorage.getItem(STORAGE_URL_KEY) || "").trim();
