@@ -330,7 +330,8 @@
           } else if (res.ok && res.reason === "invalid_token") {
             showStatus("err", "ยืนยันบัญชี Google ไม่สำเร็จ กรุณากดปุ่มเข้าสู่ระบบอีกครั้ง");
           } else {
-            showStatus("err", "เชื่อมต่อระบบตรวจรายชื่อไม่สำเร็จ กรุณาลองใหม่อีกครั้ง หรือแจ้งครูผู้สอน");
+            const detail = String(res.error || res.reason || "").replace(/[<>&]/g, "").slice(0, 160);
+            showStatus("err", "เชื่อมต่อระบบตรวจรายชื่อไม่สำเร็จ กรุณาลองใหม่อีกครั้ง หรือแจ้งครูผู้สอน" + (detail ? `<br><small>รายละเอียด: ${detail}</small>` : ""));
           }
         }
 
