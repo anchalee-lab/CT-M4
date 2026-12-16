@@ -109,8 +109,8 @@ function formatItemCell_(rec) {
 
 function verifyTeacherCredentials_(ss, email, pin) {
   const cleanEmail = String(email || "").trim().toLowerCase();
-  const cleanPin = String(pin || "").trim();
-  if (!cleanEmail || !cleanPin) return null;
+  // ครูสั่ง 2026-12-16: ครู/admin ตรวจด้วยอีเมลในแท็บ Teachers อย่างเดียว ไม่ใช้ PIN
+  if (!cleanEmail) return null;
 
   const sheet = ss.getSheetByName(TEACHERS_SHEET_NAME);
   if (!sheet) return null;
@@ -120,9 +120,8 @@ function verifyTeacherCredentials_(ss, email, pin) {
   for (let i = 1; i < values.length; i++) {
     const row = values[i];
     const rEmail = String(row[2] || "").trim().toLowerCase();
-    const rPin = String(row[4] || "").trim();
     const rActive = String(row[5] || "TRUE").trim().toUpperCase();
-    if (rEmail === cleanEmail && rPin === cleanPin && rActive !== "FALSE") {
+    if (rEmail === cleanEmail && rActive !== "FALSE") {
       return {
         id: String(row[0] || "").trim(),
         name: String(row[1] || "").trim(),

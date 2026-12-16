@@ -221,13 +221,9 @@
           <div class="login-field">
             <label for="teacher-email">อีเมลครูผู้สอน / Admin *</label>
             <input id="teacher-email" type="email" required placeholder="เช่น admin@hatyaiwit.ac.th">
-            <span class="login-hint">ตรวจสอบสิทธิ์จากแท็บ Teachers ใน Google Sheet</span>
+            <span class="login-hint">ตรวจสอบสิทธิ์ด้วยอีเมลจากแท็บ Teachers ใน Google Sheet (ไม่ต้องใช้ PIN)</span>
           </div>
 
-          <div class="login-field">
-            <label for="teacher-pin">รหัส PIN ครูผู้สอน *</label>
-            <input id="teacher-pin" type="password" required placeholder="กรอกรหัส PIN">
-          </div>
 
           <button type="submit" id="btn-verify-teacher" class="btn btn-primary" style="width:100%;">
             เข้าสู่ระบบครูผู้สอน / Admin
@@ -283,7 +279,6 @@
         const idInput = document.getElementById("login-student-id");
         const submitBtn = document.getElementById("btn-verify-login");
         const teacherEmailInput = document.getElementById("teacher-email");
-        const teacherPinInput = document.getElementById("teacher-pin");
         const teacherSubmitBtn = document.getElementById("btn-verify-teacher");
         const statusBox = document.getElementById("login-status");
         const sessionBox = document.getElementById("current-session-box");
@@ -306,8 +301,8 @@
         teacherForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           const email = teacherEmailInput.value.trim().toLowerCase();
-          const pin = teacherPinInput.value.trim();
-          if (!email || !pin) return;
+          const pin = "";
+          if (!email) return;
 
           teacherSubmitBtn.disabled = true;
           teacherSubmitBtn.textContent = "กำลังตรวจสอบสิทธิ์ครูผู้สอน...";
@@ -328,7 +323,9 @@
               window.location.href = t.role === "admin" ? "classroom-tools.html#admin" : "classroom-tools.html";
             }, 1100);
           } else if (res.ok && !res.found) {
-            showStatus("err", "<strong>อีเมลหรือรหัส PIN ไม่ถูกต้อง</strong> หรือไม่มีชื่ออยู่ในแท็บ <code>Teachers</code>");
+            showStatus("err", "<strong>ไม่พบอีเมลนี้</strong> ในแท็บ <code>Teachers</code>");
+          } else if (res.ok === false && res.reason !== "network_error") {
+            showStatus("err", "สคริปต์ใน Google Sheet ยังเป็นเวอร์ชันที่ต้องใช้ PIN กรุณาวาง <code>Code.gs</code> เวอร์ชันล่าสุดแล้ว Deploy ใหม่");
           } else {
             showStatus("err", "ไม่สามารถเชื่อมต่อ Apps Script ได้ กรุณาอัปเดตและ Deploy <code>Code.gs</code> เวอร์ชันล่าสุดก่อนครับ");
           }
