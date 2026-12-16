@@ -557,6 +557,30 @@
   }
 
   /* ------------------------------------------------------------------------
+     Flowchart Symbol SVG Helper (Visual Quiz Graphics — Light/Dark Adaptive)
+     ------------------------------------------------------------------------ */
+  const FLOWCHART_SVGS = {
+    terminator:
+      '<svg width="96" height="40" viewBox="0 0 96 40" role="img" aria-label="Terminator symbol"><rect x="6" y="5" width="84" height="30" rx="15" fill="none" stroke="currentColor" stroke-width="2.6"></rect></svg>',
+    parallelogram:
+      '<svg width="96" height="40" viewBox="0 0 96 40" role="img" aria-label="Input/Output symbol"><polygon points="18,5 90,5 78,35 6,35" fill="none" stroke="currentColor" stroke-width="2.6"></polygon></svg>',
+    process:
+      '<svg width="96" height="40" viewBox="0 0 96 40" role="img" aria-label="Process symbol"><rect x="8" y="5" width="80" height="30" fill="none" stroke="currentColor" stroke-width="2.6"></rect></svg>',
+    decision:
+      '<svg width="96" height="50" viewBox="0 0 96 50" role="img" aria-label="Decision symbol"><polygon points="48,4 90,25 48,46 6,25" fill="none" stroke="currentColor" stroke-width="2.6"></polygon></svg>',
+    connector:
+      '<svg width="50" height="40" viewBox="0 0 50 40" role="img" aria-label="Connector symbol"><circle cx="25" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="2.6"></circle></svg>'
+  };
+
+  function renderSymbolMarkup(key, compact) {
+    const svg = FLOWCHART_SVGS[key];
+    if (!svg) return "";
+    return compact
+      ? `<span class="quiz-opt-symbol">${svg.replace('width="96"', 'width="68"').replace('height="50"', 'height="36"').replace('height="40"', 'height="28"').replace('width="50"', 'width="36"')}</span>`
+      : `<div class="quiz-symbol-box">${svg}</div>`;
+  }
+
+  /* ------------------------------------------------------------------------
      Behaviorally-Aligned Checklist Quiz Modal (5 Questions per Item)
      ------------------------------------------------------------------------ */
   function openChecklistQuizModal(item) {
@@ -604,6 +628,12 @@
         qTitle.textContent = qObj.q[currentLang] || qObj.q.th;
         card.appendChild(qTitle);
 
+        if (qObj.visual) {
+          const vis = document.createElement("div");
+          vis.innerHTML = renderSymbolMarkup(qObj.visual, false);
+          card.appendChild(vis);
+        }
+
         const optWrap = document.createElement("div");
         optWrap.className = "quiz-options";
         const opts = qObj.options[currentLang] || qObj.options.th;
@@ -627,9 +657,14 @@
             selected[idx] = oIdx;
           });
 
+          lbl.appendChild(radio);
+          if (qObj.optionVisuals && qObj.optionVisuals[oIdx]) {
+            const sym = document.createElement("span");
+            sym.innerHTML = renderSymbolMarkup(qObj.optionVisuals[oIdx], true);
+            lbl.appendChild(sym);
+          }
           const span = document.createElement("span");
           span.textContent = optTxt;
-          lbl.appendChild(radio);
           lbl.appendChild(span);
           optWrap.appendChild(lbl);
         });
@@ -797,6 +832,12 @@
       qTitle.textContent = qObj.q[currentLang] || qObj.q.th;
       card.appendChild(qTitle);
 
+      if (qObj.visual) {
+        const vis = document.createElement("div");
+        vis.innerHTML = renderSymbolMarkup(qObj.visual, false);
+        card.appendChild(vis);
+      }
+
       const optWrap = document.createElement("div");
       optWrap.className = "quiz-options";
       const opts = qObj.options[currentLang] || qObj.options.th;
@@ -820,9 +861,14 @@
           inlineQuizState.selected[idx] = oIdx;
         });
 
+        lbl.appendChild(radio);
+        if (qObj.optionVisuals && qObj.optionVisuals[oIdx]) {
+          const sym = document.createElement("span");
+          sym.innerHTML = renderSymbolMarkup(qObj.optionVisuals[oIdx], true);
+          lbl.appendChild(sym);
+        }
         const span = document.createElement("span");
         span.textContent = optTxt;
-        lbl.appendChild(radio);
         lbl.appendChild(span);
         optWrap.appendChild(lbl);
       });
@@ -1008,6 +1054,12 @@
       title.textContent = item.q[currentLang] || item.q.th;
       card.appendChild(title);
 
+      if (item.visual) {
+        const vis = document.createElement("div");
+        vis.innerHTML = renderSymbolMarkup(item.visual, false);
+        card.appendChild(vis);
+      }
+
       const optionsWrap = document.createElement("div");
       optionsWrap.className = "quiz-options";
 
@@ -1034,10 +1086,14 @@
           quizSelectedAnswers[item.id] = oIndex;
         });
 
+        label.appendChild(radio);
+        if (item.optionVisuals && item.optionVisuals[oIndex]) {
+          const sym = document.createElement("span");
+          sym.innerHTML = renderSymbolMarkup(item.optionVisuals[oIndex], true);
+          label.appendChild(sym);
+        }
         const span = document.createElement("span");
         span.textContent = optText;
-
-        label.appendChild(radio);
         label.appendChild(span);
         optionsWrap.appendChild(label);
       });

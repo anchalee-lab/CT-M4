@@ -701,16 +701,17 @@ window.CHECKLIST_QUIZZES = {
     behavior: { th: "ระดับความเข้าใจและการนำไปใช้ (Understand & Apply)", en: "Understand & Apply" },
     questions: [
       {
+        visual: "parallelogram",
         q: {
-          th: "1. สัญลักษณ์รูปสี่เหลี่ยมด้านขนาน (Parallelogram) ในผังงานมาตรฐาน ANSI ใช้แทนการทำงานใด?",
-          en: "1. What does a Parallelogram symbol represent in an ANSI Flowchart?"
+          th: "1. สัญลักษณ์ผังงานมาตรฐาน ANSI ตามภาพด้านล่างนี้ ใช้แทนการทำงานใด?",
+          en: "1. What operation does the ANSI flowchart symbol shown below represent?"
         },
         options: {
           th: [
             "การรับข้อมูลเข้า หรือ การแสดงผลลัพธ์ (Input / Output)",
             "จุดเริ่มต้นและสิ้นสุด (Terminator)",
-            "การคำนวณ (Process)",
-            "การตรวจสอบเงื่อนไข (Decision)"
+            "การคำนวณหรือประมวลผล (Process)",
+            "การตรวจสอบเงื่อนไขหรือตัดสินใจ (Decision)"
           ],
           en: [
             "Input or Output",
@@ -721,39 +722,31 @@ window.CHECKLIST_QUIZZES = {
         },
         answer: 0,
         explain: {
-          th: "สี่เหลี่ยมด้านขนานใช้สำหรับการรับข้อมูลเข้า (Input) และการแสดงผลออก (Output)",
-          en: "The Parallelogram represents Input and Output operations."
+          th: "สัญลักษณ์นี้ใช้สำหรับการรับข้อมูลเข้า (Input) และการแสดงผลออก (Output)",
+          en: "This symbol represents Input and Output operations."
         }
       },
       {
+        optionVisuals: ["process", "decision", "terminator", "parallelogram"],
         q: {
-          th: "2. หากต้องการเขียนขั้นตอน 'total = price * qty' ในผังงาน ต้องเลือกใช้สัญลักษณ์ใด?",
+          th: "2. หากต้องการเขียนขั้นตอน 'total = price * qty' ในผังงาน ต้องเลือกใช้สัญลักษณ์ภาพใด?",
           en: "2. Which flowchart symbol should be used for 'total = price * qty'?"
         },
         options: {
-          th: [
-            "สี่เหลี่ยมผืนผ้า (Process)",
-            "สี่เหลี่ยมข้าวหลามตัด (Decision)",
-            "รูปแคปซูล/วงรี (Terminator)",
-            "สี่เหลี่ยมด้านขนาน (Input/Output)"
-          ],
-          en: [
-            "Rectangle (Process)",
-            "Diamond (Decision)",
-            "Oval / Capsule (Terminator)",
-            "Parallelogram (Input/Output)"
-          ]
+          th: ["ก.", "ข.", "ค.", "ง."],
+          en: ["A.", "B.", "C.", "D."]
         },
         answer: 0,
         explain: {
-          th: "การคำนวณและกำหนดค่าให้ตัวแปรใช้สัญลักษณ์สี่เหลี่ยมผืนผ้า (Process)",
-          en: "Calculations and assignments use the Rectangle (Process) symbol."
+          th: "การคำนวณและกำหนดค่าให้ตัวแปรต้องใช้สัญลักษณ์การประมวลผล (Process)",
+          en: "Calculations and assignments use the Process symbol."
         }
       },
       {
+        visual: "decision",
         q: {
-          th: "3. สัญลักษณ์การตัดสินใจ (Decision / สี่เหลี่ยมข้าวหลามตัด) ควรมีลูกศรออกจากกล่องอย่างน้อยกี่ทิศทาง?",
-          en: "3. A Decision (Diamond) symbol must branch into how many labeled outcome paths?"
+          th: "3. สัญลักษณ์ผังงานตามภาพด้านล่างนี้ ควรมีลูกศรออกจากกล่องอย่างน้อยกี่ทิศทาง?",
+          en: "3. How many labeled outcome paths must branch out from the flowchart symbol shown below?"
         },
         options: {
           th: [
@@ -771,8 +764,8 @@ window.CHECKLIST_QUIZZES = {
         },
         answer: 0,
         explain: {
-          th: "การตรวจสอบเงื่อนไขต้องมีทางเลือกอย่างน้อย 2 ทางคือ จริง (True/Yes) และ เท็จ (False/No)",
-          en: "A conditional decision evaluates to True (Yes) or False (No), creating two branches."
+          th: "สัญลักษณ์การตัดสินใจ (Decision) ใช้ตรวจสอบเงื่อนไข จึงต้องมีทางเลือกอย่างน้อย 2 ทางคือ จริง (True/Yes) และ เท็จ (False/No)",
+          en: "The Decision symbol evaluates a condition to True (Yes) or False (No), creating two branches."
         }
       },
       {
@@ -784,13 +777,13 @@ window.CHECKLIST_QUIZZES = {
           th: [
             "ต้องมีจุดเริ่มต้น (START) และจุดสิ้นสุด (END) และมีลูกศรแสดงทิศทางการไหลชัดเจน",
             "ไม่ต้องใส่ลูกศรเพื่อให้ผู้อ่านเดาทิศทางเอง",
-            "สามารถใช้สัญลักษณ์วงรีแทนการคำนวณได้",
+            "สามารถใช้สัญลักษณ์จุดเริ่มต้นแทนขั้นตอนการคำนวณได้",
             "เส้นเชื่อมโยงสามารถปล่อยปลายลอยไว้โดยไม่เชื่อมกับกล่องใดก็ได้"
           ],
           en: [
             "Must have clear START and END terminators with directional flow arrows",
             "Omit arrows so readers can guess the direction",
-            "Use ovals for arithmetic calculations",
+            "Use the Start/End symbol for arithmetic calculations",
             "Leave flow lines unconnected"
           ]
         },
@@ -801,28 +794,19 @@ window.CHECKLIST_QUIZZES = {
         }
       },
       {
+        optionVisuals: ["parallelogram", "decision", "terminator", "connector"],
         q: {
-          th: "5. ในผังงานตรวจสอบผลสอบ (score >= 50) สัญลักษณ์ที่ใช้แสดงคำว่า 'PASS' และ 'FAIL' คือรูปทรงใด?",
-          en: "5. In the exam pass flowchart (score >= 50), which shape displays 'PASS' and 'FAIL'?"
+          th: "5. ในผังงานตรวจสอบผลสอบ (score >= 50) การแสดงผลคำว่า 'PASS' และ 'FAIL' ต้องใช้สัญลักษณ์ภาพใด?",
+          en: "5. In the exam pass flowchart (score >= 50), which symbol displays 'PASS' and 'FAIL'?"
         },
         options: {
-          th: [
-            "สี่เหลี่ยมด้านขนาน (Input / Output)",
-            "สี่เหลี่ยมข้าวหลามตัด (Decision)",
-            "รูปแคปซูล (Terminator)",
-            "วงกลมขนาดเล็ก"
-          ],
-          en: [
-            "Parallelogram (Input / Output)",
-            "Diamond (Decision)",
-            "Capsule (Terminator)",
-            "Small circle"
-          ]
+          th: ["ก.", "ข.", "ค.", "ง."],
+          en: ["A.", "B.", "C.", "D."]
         },
         answer: 0,
         explain: {
-          th: "การแสดงผลลัพธ์ PASS หรือ FAIL เป็นการแสดงผลออก (Output) จึงใช้รูปสี่เหลี่ยมด้านขนาน",
-          en: "Displaying PASS or FAIL is an Output operation, so it uses a Parallelogram."
+          th: "การแสดงผลลัพธ์ PASS หรือ FAIL เป็นการแสดงผลออก (Output) จึงใช้สัญลักษณ์ Input / Output",
+          en: "Displaying PASS or FAIL is an Output operation, so it uses the Input / Output symbol."
         }
       }
     ]

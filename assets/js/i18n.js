@@ -733,9 +733,10 @@ window.UNIT_QUIZZES = {
     },
     {
       id: "u2-q3",
+      visual: "decision",
       q: {
-        th: "3. สัญลักษณ์รูปสี่เหลี่ยมข้าวหลามตัด (Diamond) ในผังงาน (Flowchart) ใช้แทนการทำงานใด?",
-        en: "3. What does a Diamond symbol represent in a standard ANSI Flowchart?"
+        th: "3. สัญลักษณ์ผังงาน (Flowchart) ตามภาพด้านล่างนี้ ใช้แทนการทำงานใด?",
+        en: "3. What operation does the ANSI Flowchart symbol shown below represent?"
       },
       options: {
         th: [
@@ -753,8 +754,8 @@ window.UNIT_QUIZZES = {
       },
       answer: 3,
       explain: {
-        th: "รูปสี่เหลี่ยมข้าวหลามตัด (Decision) ใช้สำหรับตรวจสอบเงื่อนไขเพื่อแยกเส้นทางการทำงานเป็น จริง (True) หรือ เท็จ (False)",
-        en: "The Diamond (Decision) symbol evaluates a condition that branches into True or False paths."
+        th: "สัญลักษณ์การตัดสินใจ (Decision) ใช้สำหรับตรวจสอบเงื่อนไขเพื่อแยกเส้นทางการทำงานเป็น จริง (True) หรือ เท็จ (False)",
+        en: "The Decision symbol evaluates a condition that branches into True or False paths."
       }
     },
     {
