@@ -15,8 +15,15 @@
   // OAuth Client ID สำหรับปุ่ม "ลงชื่อเข้าใช้ด้วย Google" (ว่าง = ใช้การเข้าสู่ระบบแบบเดิม)
   const GOOGLE_CLIENT_ID = "170790815313-4gmmlfmptpijvqeras3ebdgps4oo30na.apps.googleusercontent.com";
 
+  const RETIRED_WEB_APP_IDS = ["AKfycbyCTCpQj0n1tx2XL3uwzfAhsFX290eLC3Zir3vpf83VEZQV6Lpm_vsZlnwoMFFDwLkH"];
+
   function getWebAppUrl() {
-    const saved = (localStorage.getItem(STORAGE_URL_KEY) || "").trim();
+    let saved = (localStorage.getItem(STORAGE_URL_KEY) || "").trim();
+    // URL เดิมที่เลิกใช้แล้ว (ก่อนรองรับ Sign in with Google) → ล้างทิ้งให้ใช้ค่าเริ่มต้นใหม่
+    if (saved && RETIRED_WEB_APP_IDS.some((id) => saved.includes(id))) {
+      localStorage.removeItem(STORAGE_URL_KEY);
+      saved = "";
+    }
     return saved || DEFAULT_WEB_APP_URL;
   }
 
