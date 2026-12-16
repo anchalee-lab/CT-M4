@@ -97,8 +97,11 @@
         children: [
           { href: "unit1-1-meaning.html", label: isTh ? "1.1 ความหมายและความสำคัญ" : "1.1 Meaning & Importance" },
           { href: "unit1-2-four-pillars.html", label: isTh ? "1.2 4 องค์ประกอบหลัก" : "1.2 The 4 Core Pillars" },
-          { href: "unit1-3-abstraction.html", label: isTh ? "1.3 การคิดเชิงนามธรรม" : "1.3 Abstraction" },
-          { href: "unit1-4-case-study.html", label: isTh ? "1.4 กรณีศึกษาและการแตกปัญหา" : "1.4 Case Study" }
+          { href: "unit1-3-decomposition.html", label: isTh ? "1.3 การแยกส่วนและการย่อยปัญหา" : "1.3 Decomposition" },
+          { href: "unit1-4-abstraction.html", label: isTh ? "1.4 การคิดเชิงนามธรรม" : "1.4 Abstraction" },
+          { href: "unit1-5-pattern-recognition.html", label: isTh ? "1.5 การหารูปแบบ" : "1.5 Pattern Recognition" },
+          { href: "unit1-6-algorithm.html", label: isTh ? "1.6 อัลกอริทึม" : "1.6 Algorithm" },
+          { href: "unit1-7-case-study.html", label: isTh ? "1.7 กรณีศึกษา (อินโฟกราฟิก)" : "1.7 Case Studies" }
         ]
       },
       {
@@ -861,8 +864,11 @@
   const SUBTOPIC_URLS = {
     "u1-c1": "unit1-1-meaning.html",
     "u1-c2": "unit1-2-four-pillars.html",
-    "u1-c3": "unit1-3-abstraction.html",
-    "u1-c4": "unit1-4-case-study.html",
+    "u1-c5": "unit1-3-decomposition.html",
+    "u1-c3": "unit1-4-abstraction.html",
+    "u1-c6": "unit1-5-pattern-recognition.html",
+    "u1-c7": "unit1-6-algorithm.html",
+    "u1-c4": "unit1-7-case-study.html",
     "u2-c1": "unit2-1-problem-solving-ipo.html",
     "u2-c2": "unit2-2-pseudocode.html",
     "u2-c3": "unit2-3-flowchart.html",

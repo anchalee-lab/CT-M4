@@ -482,6 +482,408 @@ window.CHECKLIST_QUIZZES = {
     ]
   },
 
+  "u1-c5": {
+    "behavior": {
+      "th": "ระดับการนำไปใช้และวิเคราะห์ (Apply & Analyze)",
+      "en": "Apply & Analyze"
+    },
+    "questions": [
+      {
+        "q": {
+          "th": "1. ข้อใดอธิบาย 'การแยกส่วนประกอบและการย่อยปัญหา (Decomposition)' ได้ถูกต้องที่สุด?",
+          "en": "1. Which statement best describes Decomposition?"
+        },
+        "options": {
+          "th": [
+            "การเลือกเฉพาะข้อมูลที่จำเป็นและตัดรายละเอียดที่ไม่เกี่ยวข้องออก",
+            "การแบ่งปัญหาใหญ่ที่ซับซ้อนออกเป็นปัญหาย่อยที่เล็กลง แล้วแก้ทีละส่วน",
+            "การสังเกตสิ่งที่เกิดขึ้นซ้ำเพื่อคาดการณ์ผลลัพธ์",
+            "การเขียนคำสั่งให้คอมพิวเตอร์ทำงานตามลำดับ"
+          ],
+          "en": [
+            "Keeping only essential data and removing irrelevant details",
+            "Breaking a large, complex problem into smaller sub-problems and solving them one by one",
+            "Spotting repeated events to predict outcomes",
+            "Writing ordered instructions for a computer"
+          ]
+        },
+        "answer": 1,
+        "explain": {
+          "th": "Decomposition คือการแตกปัญหาใหญ่ให้เป็นส่วนย่อยที่เข้าใจและแก้ได้ง่าย ข้ออื่นเป็นการคิดเชิงนามธรรม การหารูปแบบ และอัลกอริทึม",
+          "en": "Decomposition splits a big problem into manageable parts; the other options describe abstraction, pattern recognition and algorithms."
+        }
+      },
+      {
+        "q": {
+          "th": "2. นักเรียนได้รับมอบหมายให้จัด 'งานสัปดาห์วิทยาศาสตร์' ข้อใดเป็นการย่อยปัญหาที่เหมาะสมที่สุด?",
+          "en": "2. Your class must run 'Science Week'. Which is the best decomposition?"
+        },
+        "options": {
+          "th": [
+            "ทำทุกอย่างให้เหมือนงานปีที่แล้ว",
+            "ให้ทุกคนช่วยกันทำทุกงานพร้อมกัน",
+            "แบ่งเป็นฝ่ายสถานที่ ฝ่ายลงทะเบียน ฝ่ายการแข่งขัน และฝ่ายประชาสัมพันธ์",
+            "สนใจเฉพาะงบประมาณ ไม่ต้องสนใจเรื่องอื่น"
+          ],
+          "en": [
+            "Copy everything from last year's event",
+            "Everyone does every task at the same time",
+            "Split into venue, registration, competition and publicity teams",
+            "Only care about the budget"
+          ]
+        },
+        "answer": 2,
+        "explain": {
+          "th": "การแบ่งงานตามหน้าที่ทำให้แต่ละฝ่ายรับผิดชอบส่วนย่อยที่ชัดเจน แล้วนำผลมารวมกันเป็นงานทั้งหมด",
+          "en": "Splitting by function gives each team a clear sub-problem whose results combine into the whole event."
+        }
+      },
+      {
+        "q": {
+          "th": "3. ข้อใดย่อย 'ระบบไฟส่องสว่างอัตโนมัติ' ได้ครบตามหน้าที่ของระบบ?",
+          "en": "3. Which option decomposes an 'automatic lighting system' by function?"
+        },
+        "options": {
+          "th": [
+            "รับค่าแสงจาก LDR → เปรียบเทียบกับค่าเกณฑ์ 500 → สั่ง LED ติดหรือดับ",
+            "เลือกสีกล่อง → เลือกยี่ห้อสาย → ตั้งชื่อโครงงาน",
+            "เปิดไฟ → ปิดไฟ → เปิดไฟ",
+            "ซื้ออุปกรณ์ → ส่งงาน"
+          ],
+          "en": [
+            "Read light from LDR → compare with threshold 500 → switch LED on/off",
+            "Choose box colour → choose cable brand → name the project",
+            "Light on → light off → light on",
+            "Buy parts → submit work"
+          ]
+        },
+        "answer": 0,
+        "explain": {
+          "th": "ระบบสมองกลฝังตัวย่อยได้เป็น รับข้อมูล (Input) → ตัดสินใจ/ประมวลผล (Process) → แสดงผล/สั่งงาน (Output) ซึ่งตรงกับข้อแรก",
+          "en": "An embedded system splits into input → decision/process → output, which matches the first option."
+        }
+      },
+      {
+        "q": {
+          "th": "4. การย่อยปัญหาที่ดีควรมีลักษณะตามข้อใด?",
+          "en": "4. What makes a good decomposition?"
+        },
+        "options": {
+          "th": [
+            "ย่อยให้ได้จำนวนส่วนมากที่สุดเท่าที่ทำได้",
+            "แต่ละส่วนย่อยต้องทำโดยคนคนเดียวกัน",
+            "ย่อยเพียงครั้งเดียวก็พอ ไม่ต้องตรวจสอบ",
+            "แต่ละส่วนลงมือทำได้จริง ครบถ้วน และไม่ซ้ำซ้อนกัน"
+          ],
+          "en": [
+            "As many parts as possible",
+            "Every part must be done by the same person",
+            "Split once and never check",
+            "Each part is actionable, together they are complete, and they do not overlap"
+          ]
+        },
+        "answer": 3,
+        "explain": {
+          "th": "ส่วนย่อยที่ดีต้องเล็กพอจะลงมือทำได้ เมื่อรวมกันต้องครอบคลุมปัญหาทั้งหมด และไม่ทำงานซ้ำกัน",
+          "en": "Good parts are small enough to act on, cover the whole problem together, and do not duplicate work."
+        }
+      },
+      {
+        "q": {
+          "th": "5. นักเรียนย่อยงาน 'ทำรายงานโครงงาน' เป็น 2 ส่วน คือ 'เขียนรายงาน' และ 'ส่งรายงาน' ข้อใดคือข้อบกพร่อง?",
+          "en": "5. A student splits 'write the project report' into 'write it' and 'submit it'. What is wrong?"
+        },
+        "options": {
+          "th": [
+            "ย่อยละเอียดเกินไป",
+            "ส่วนย่อยยังหยาบเกินไป ควรย่อยต่อ เช่น บทที่ 1–5 และการจัดรูปเล่ม",
+            "ไม่ควรย่อยงานเขียนรายงานเลย",
+            "ควรเปลี่ยนเป็นการหารูปแบบแทน"
+          ],
+          "en": [
+            "It is too detailed",
+            "The parts are still too coarse; split further, e.g. chapters 1–5 and formatting",
+            "A report should never be split",
+            "It should use pattern recognition instead"
+          ]
+        },
+        "answer": 1,
+        "explain": {
+          "th": "'เขียนรายงาน' ยังใหญ่เกินกว่าจะลงมือได้ทันที ควรย่อยต่อจนแต่ละส่วนชัดเจน เช่น เขียนบทที่ 1 บทนำ",
+          "en": "'Write it' is still too big to start on; keep splitting until each part is clear, e.g. chapter 1."
+        }
+      }
+    ]
+  },
+
+  "u1-c6": {
+    "behavior": {
+      "th": "ระดับการวิเคราะห์ (Analyze)",
+      "en": "Analyze"
+    },
+    "questions": [
+      {
+        "q": {
+          "th": "1. 'การหารูปแบบ (Pattern Recognition)' หมายถึงข้อใด?",
+          "en": "1. What is Pattern Recognition?"
+        },
+        "options": {
+          "th": [
+            "การแบ่งงานออกเป็นฝ่ายต่างๆ",
+            "การตัดข้อมูลที่ไม่เกี่ยวข้องออก",
+            "การสังเกตความเหมือน ความสัมพันธ์ หรือแนวโน้มที่เกิดซ้ำ เพื่อคาดการณ์และนำวิธีแก้เดิมมาใช้ซ้ำ",
+            "การเขียนผังงานด้วยสัญลักษณ์มาตรฐาน"
+          ],
+          "en": [
+            "Splitting work into teams",
+            "Removing irrelevant data",
+            "Spotting similarities, relationships or repeated trends to predict and reuse solutions",
+            "Drawing a standard flowchart"
+          ]
+        },
+        "answer": 2,
+        "explain": {
+          "th": "การหารูปแบบคือการมองหาสิ่งที่ซ้ำหรือคล้ายกัน เพื่อสรุปเป็นกฎ คาดการณ์ และใช้วิธีแก้ปัญหาเดิมซ้ำได้",
+          "en": "Pattern recognition looks for repetition or similarity to form rules, predict, and reuse solutions."
+        }
+      },
+      {
+        "q": {
+          "th": "2. จากลำดับ 3, 7, 11, 15, ... จำนวนถัดไปคือข้อใด?",
+          "en": "2. What comes next: 3, 7, 11, 15, ...?"
+        },
+        "options": {
+          "th": [
+            "18",
+            "19",
+            "21",
+            "22"
+          ],
+          "en": [
+            "18",
+            "19",
+            "21",
+            "22"
+          ]
+        },
+        "answer": 1,
+        "explain": {
+          "th": "แต่ละจำนวนเพิ่มขึ้นทีละ 4 ดังนั้นจำนวนถัดไปคือ 15 + 4 = 19",
+          "en": "Each term increases by 4, so the next is 15 + 4 = 19."
+        }
+      },
+      {
+        "q": {
+          "th": "3. บันทึกค่าจากเซนเซอร์แสง (LDR) ได้ว่า กลางวันอยู่ช่วง 720–880 และกลางคืนอยู่ช่วง 150–290 ควรตั้งค่าเกณฑ์สำหรับเปิดไฟที่ค่าใด?",
+          "en": "3. An LDR reads 720–880 by day and 150–290 at night. Which threshold should turn the light on?"
+        },
+        "options": {
+          "th": [
+            "100",
+            "950",
+            "50",
+            "500"
+          ],
+          "en": [
+            "100",
+            "950",
+            "50",
+            "500"
+          ]
+        },
+        "answer": 3,
+        "explain": {
+          "th": "รูปแบบที่พบคือกลางวันค่าสูง กลางคืนค่าต่ำ ค่า 500 อยู่ระหว่างสองช่วง จึงแยกกลางวันกับกลางคืนได้ชัดเจน",
+          "en": "Day values are high and night values low; 500 sits between the two ranges and separates them clearly."
+        }
+      },
+      {
+        "q": {
+          "th": "4. ข้อใด 'ไม่ใช่' การหารูปแบบ?",
+          "en": "4. Which is NOT pattern recognition?"
+        },
+        "options": {
+          "th": [
+            "ตัดสีของถังขยะออก เพราะไม่เกี่ยวกับการคำนวณปริมาณขยะ",
+            "สังเกตว่าถังขยะหน้าโรงอาหารเต็มทุกวันหลังพักเที่ยง",
+            "สังเกตว่าน้ำท่วมทางเดินทุกครั้งที่ฝนตกหนักเกิน 1 ชั่วโมง",
+            "สังเกตว่าห้องเรียนร้อนเกิน 30 °C ทุกวันช่วง 13:00–15:00 น."
+          ],
+          "en": [
+            "Ignoring the bin's colour because it does not affect the amount of waste",
+            "Bins by the canteen fill up every day after lunch",
+            "The walkway floods whenever heavy rain lasts over an hour",
+            "The classroom exceeds 30 °C every day from 13:00 to 15:00"
+          ]
+        },
+        "answer": 0,
+        "explain": {
+          "th": "การตัดรายละเอียดที่ไม่เกี่ยวข้องออกเป็นการคิดเชิงนามธรรม ส่วนข้ออื่นเป็นการสังเกตเหตุการณ์ที่เกิดซ้ำ",
+          "en": "Dropping irrelevant details is abstraction; the others are repeated observations."
+        }
+      },
+      {
+        "q": {
+          "th": "5. เหตุใดจึงไม่ควรสรุปรูปแบบจากข้อมูลที่เก็บเพียงวันเดียว?",
+          "en": "5. Why shouldn't you conclude a pattern from one day of data?"
+        },
+        "options": {
+          "th": [
+            "เพราะข้อมูลวันเดียวมีมากเกินไป",
+            "เพราะการหารูปแบบไม่ต้องใช้ข้อมูล",
+            "เพราะอาจเป็นเหตุบังเอิญ ต้องมีข้อมูลหลายครั้งเพื่อยืนยันว่าเกิดซ้ำจริง",
+            "เพราะคอมพิวเตอร์อ่านข้อมูลวันเดียวไม่ได้"
+          ],
+          "en": [
+            "One day is too much data",
+            "Pattern recognition needs no data",
+            "It may be a coincidence; repeated data is needed to confirm a trend",
+            "Computers cannot read one day of data"
+          ]
+        },
+        "answer": 2,
+        "explain": {
+          "th": "รูปแบบต้องเกิดซ้ำอย่างสม่ำเสมอ ข้อมูลครั้งเดียวอาจเป็นเหตุการณ์บังเอิญ จึงต้องเก็บหลายครั้งแล้วตรวจสอบ",
+          "en": "A pattern must repeat; a single observation might be chance, so collect more and check."
+        }
+      }
+    ]
+  },
+
+  "u1-c7": {
+    "behavior": {
+      "th": "ระดับการนำไปใช้และสร้างสรรค์ (Apply & Create)",
+      "en": "Apply & Create"
+    },
+    "questions": [
+      {
+        "q": {
+          "th": "1. ข้อใดเป็นลักษณะของอัลกอริทึมที่ดี?",
+          "en": "1. Which describes a good algorithm?"
+        },
+        "options": {
+          "th": [
+            "ชัดเจน ไม่กำกวม มีลำดับขั้นตอน และมีจุดสิ้นสุด",
+            "ยาวที่สุดเท่าที่จะเขียนได้",
+            "ใช้ภาษาโปรแกรมเท่านั้น",
+            "ทำงานได้เฉพาะบางครั้ง"
+          ],
+          "en": [
+            "Clear, unambiguous, ordered and finite",
+            "As long as possible",
+            "Written only in a programming language",
+            "Works only sometimes"
+          ]
+        },
+        "answer": 0,
+        "explain": {
+          "th": "อัลกอริทึมที่ดีต้องชัดเจน ไม่กำกวม เรียงลำดับถูกต้อง มีจุดเริ่มต้นและจุดสิ้นสุด และให้ผลลัพธ์ที่ถูกต้อง",
+          "en": "A good algorithm is clear, ordered, finite and produces a correct result."
+        }
+      },
+      {
+        "q": {
+          "th": "2. คำสั่งใด 'กำกวม' มากที่สุด เมื่อนำไปเขียนเป็นอัลกอริทึม?",
+          "en": "2. Which instruction is the MOST ambiguous?"
+        },
+        "options": {
+          "th": [
+            "ต้มน้ำ 500 มิลลิลิตร จนเดือด",
+            "รอ 3 นาที",
+            "ตั้งค่าเกณฑ์แสงไว้ที่ 500",
+            "ใส่น้ำตาลพอประมาณ"
+          ],
+          "en": [
+            "Boil 500 ml of water",
+            "Wait 3 minutes",
+            "Set the light threshold to 500",
+            "Add a reasonable amount of sugar"
+          ]
+        },
+        "answer": 3,
+        "explain": {
+          "th": "'พอประมาณ' ไม่ระบุปริมาณ แต่ละคนตีความต่างกัน อัลกอริทึมต้องระบุปริมาณหรือเงื่อนไขให้ชัด เช่น 1 ช้อนชา",
+          "en": "'A reasonable amount' has no quantity; algorithms need exact values such as 1 teaspoon."
+        }
+      },
+      {
+        "q": {
+          "th": "3. 'ถ้าค่าแสงน้อยกว่า 500 ให้เปิดไฟ มิฉะนั้นให้ปิดไฟ' เป็นโครงสร้างอัลกอริทึมแบบใด?",
+          "en": "3. 'If light < 500 turn the lamp on, otherwise off' uses which structure?"
+        },
+        "options": {
+          "th": [
+            "แบบลำดับ (Sequence)",
+            "แบบมีเงื่อนไข (Selection)",
+            "แบบวนซ้ำ (Repetition)",
+            "แบบสุ่ม (Random)"
+          ],
+          "en": [
+            "Sequence",
+            "Selection",
+            "Repetition",
+            "Random"
+          ]
+        },
+        "answer": 1,
+        "explain": {
+          "th": "คำว่า 'ถ้า...มิฉะนั้น' คือการเลือกทำตามเงื่อนไข จึงเป็นโครงสร้างแบบมีเงื่อนไข",
+          "en": "'If … otherwise' chooses between actions, which is selection."
+        }
+      },
+      {
+        "q": {
+          "th": "4. ขั้นตอนต้มบะหมี่กึ่งสำเร็จรูป: (ก) ต้มน้ำให้เดือด (ข) ใส่เส้นและเครื่องปรุง (ค) รอ 3 นาที (ง) ตักใส่ชาม ลำดับใดถูกต้อง?",
+          "en": "4. Instant noodles: (A) boil water (B) add noodles and seasoning (C) wait 3 minutes (D) serve. Which order is correct?"
+        },
+        "options": {
+          "th": [
+            "ข → ก → ค → ง",
+            "ก → ค → ข → ง",
+            "ก → ข → ค → ง",
+            "ง → ก → ข → ค"
+          ],
+          "en": [
+            "B → A → C → D",
+            "A → C → B → D",
+            "A → B → C → D",
+            "D → A → B → C"
+          ]
+        },
+        "answer": 2,
+        "explain": {
+          "th": "ต้องต้มน้ำก่อน แล้วจึงใส่เส้น รอให้สุก และตักใส่ชามเป็นขั้นสุดท้าย ลำดับที่ถูกต้องทำให้ได้ผลลัพธ์ที่ถูกต้อง",
+          "en": "Boil first, then add noodles, wait, and serve last; the right order gives the right result."
+        }
+      },
+      {
+        "q": {
+          "th": "5. ระบบรดน้ำผัก: อ่านความชื้นดิน → ถ้าความชื้นต่ำกว่า 40% เปิดปั๊ม 10 วินาที → รอ 1 ชั่วโมง → กลับไปอ่านความชื้นใหม่ ส่วน 'กลับไปอ่านความชื้นใหม่' คือโครงสร้างแบบใด?",
+          "en": "5. Watering system: read soil moisture → if below 40% run the pump 10 s → wait 1 hour → go back and read again. 'Go back and read again' is which structure?"
+        },
+        "options": {
+          "th": [
+            "แบบลำดับ (Sequence)",
+            "แบบมีเงื่อนไข (Selection)",
+            "การคิดเชิงนามธรรม (Abstraction)",
+            "แบบวนซ้ำ (Repetition)"
+          ],
+          "en": [
+            "Sequence",
+            "Selection",
+            "Abstraction",
+            "Repetition"
+          ]
+        },
+        "answer": 3,
+        "explain": {
+          "th": "การกลับไปทำขั้นตอนเดิมซ้ำเรื่อยๆ คือโครงสร้างแบบวนซ้ำ เหมือนฟังก์ชัน loop() ของ Arduino",
+          "en": "Going back to repeat the same steps is repetition, like Arduino's loop()."
+        }
+      }
+    ]
+  },
+
   /* ========================================================================
      UNIT 2: ALGORITHMS & PROBLEM SOLVING (20 Questions)
      ======================================================================== */

@@ -349,25 +349,25 @@
       keywords: ["decomposition", "แบ่งปัญหา", "ปัญหาย่อย", "แตกปัญหา"],
       th: "การแบ่งปัญหาใหญ่เป็นปัญหาย่อย (Decomposition) คือการแตกปัญหาซับซ้อนออกเป็นส่วนย่อยๆ ที่จัดการได้ง่ายขึ้น เช่น การจัดงานกีฬาสีโดยแบ่งเป็นฝ่ายสถานที่ ฝ่ายลงทะเบียน ฝ่ายแข่งขัน และฝ่ายปฐมพยาบาล",
       en: "Decomposition breaks a large, complex problem into smaller, manageable sub-problems—for example, splitting a school sports day into venue, registration, competition, and first-aid teams.",
-      link: { href: "unit1-2-four-pillars.html", th: "ดูตัวอย่างในบทที่ 1.2 →", en: "See Lesson 1.2 examples →" }
+      link: { href: "unit1-3-decomposition.html", th: "อ่านบทที่ 1.3: การแยกส่วนและการย่อยปัญหา →", en: "Read Lesson 1.3: Decomposition →" }
     },
     {
       keywords: ["pattern", "รูปแบบ", "พิจารณารูปแบบ", "ความเหมือน", "ซ้ำ"],
       th: "การพิจารณารูปแบบ (Pattern Recognition) คือการสังเกตหาความเหมือนหรือแนวโน้มที่เกิดซ้ำๆ เพื่อนำวิธีแก้ปัญหาเดิมมาปรับใช้ได้ เช่น สังเกตว่าโรงอาหารคนแน่นช่วง 11:50–12:20 น. ทุกวัน หรือวันจันทร์และวันฝนตกรถติดเพิ่ม 15–20 นาที",
       en: "Pattern Recognition identifies recurring similarities or trends so solutions can be reused—for example, noticing cafeteria peaks at 11:50–12:20 daily or extra traffic delays on Mondays and rainy days.",
-      link: { href: "unit1-3-abstraction.html", th: "อ่านบทที่ 1.3: การคิดเชิงนามธรรม →", en: "Read Lesson 1.3: Abstraction →" }
+      link: { href: "unit1-5-pattern-recognition.html", th: "อ่านบทที่ 1.5: การหารูปแบบ →", en: "Read Lesson 1.5: Pattern Recognition →" }
     },
     {
       keywords: ["abstraction", "นามธรรม", "คิดเชิงนามธรรม", "คัดกรอง", "สาระสำคัญ"],
       th: "การคิดเชิงนามธรรม (Abstraction) คือการคัดเลือกเฉพาะรายละเอียดที่จำเป็นต่อการแก้ปัญหา และตัดรายละเอียดที่ไม่เกี่ยวข้องออก เช่น แผนที่รถไฟฟ้าแสดงเฉพาะชื่อสถานีและจุดเชื่อมต่อโดยไม่แสดงตึกรอบข้าง",
       en: "Abstraction focuses only on essential details needed to solve a problem while removing irrelevant information—like a transit map showing only stations and transfer lines.",
-      link: { href: "unit1-3-abstraction.html", th: "อ่านบทที่ 1.3: การคิดเชิงนามธรรม →", en: "Read Lesson 1.3: Abstraction →" }
+      link: { href: "unit1-4-abstraction.html", th: "อ่านบทที่ 1.4: การคิดเชิงนามธรรม →", en: "Read Lesson 1.4: Abstraction →" }
     },
     {
       keywords: ["กรณีศึกษา", "เดินทาง", "ไปโรงเรียน", "case study", "commute"],
       th: "ในกรณีศึกษาการวางแผนเดินทางไปโรงเรียน: แบ่งเวลาเป็นช่วงย่อย (Decomposition) → สังเกตว่าวันจันทร์/ฝนตกรถติดเพิ่ม 15–20 นาที (Pattern Recognition) → สนใจเฉพาะเส้นทางและเวลา (Abstraction) → ตั้งเงื่อนไขเวลาออกจากบ้าน 06:30 น. หรือ 06:50 น. (Algorithm Design)",
       en: "In the school commute case study: split travel segments (Decomposition), note Monday/rainy delays (Pattern Recognition), focus only on route & time (Abstraction), and set departure time rules 06:30 vs 06:50 (Algorithm Design).",
-      link: { href: "unit1-4-case-study.html", th: "อ่านบทที่ 1.4: กรณีศึกษา →", en: "Read Lesson 1.4: Case Study →" }
+      link: { href: "unit1-7-case-study.html", th: "อ่านบทที่ 1.7: กรณีศึกษา →", en: "Read Lesson 1.7: Case Studies →" }
     },
     {
       keywords: ["ipo", "input", "process", "output", "ข้อมูลเข้า", "ประมวลผล", "ข้อมูลออก", "4 ขั้นตอน", "กระบวนการแก้ปัญหา"],

@@ -50,10 +50,10 @@ window.SITE_I18N = {
     "home.u1Badge": "หน่วยการเรียนรู้ที่ 1",
     "home.u1Title": "แนวคิดเชิงคำนวณ (Computational Thinking)",
     "home.u1Desc": "ฝึกทักษะการวิเคราะห์และจัดโครงสร้างปัญหาอย่างเป็นระบบด้วย 4 องค์ประกอบหลัก เพื่อเตรียมพร้อมก่อนออกแบบวิธีแก้ปัญหา",
-    "home.u1T1": "การแบ่งปัญหาใหญ่เป็นปัญหาย่อย (Decomposition)",
-    "home.u1T2": "การพิจารณารูปแบบ (Pattern Recognition)",
-    "home.u1T3": "การคิดเชิงนามธรรม (Abstraction)",
-    "home.u1T4": "การออกแบบอัลกอริทึม (Algorithm Design)",
+    "home.u1T1": "การแยกส่วนประกอบและการย่อยปัญหา (Decomposition)",
+    "home.u1T2": "การคิดเชิงนามธรรม (Abstraction)",
+    "home.u1T3": "การหารูปแบบ (Pattern Recognition)",
+    "home.u1T4": "อัลกอริทึม (Algorithm) และกรณีศึกษาสู่โครงงาน",
     "home.u1Btn": "เข้าสู่บทเรียนหน่วยที่ 1",
 
     "home.u2Badge": "หน่วยการเรียนรู้ที่ 2",
@@ -288,9 +288,9 @@ window.SITE_I18N = {
     "home.u1Title": "Computational Thinking",
     "home.u1Desc": "Develop systematic analysis skills through the 4 core pillars to break down complex problems before designing solutions.",
     "home.u1T1": "Decomposition",
-    "home.u1T2": "Pattern Recognition",
-    "home.u1T3": "Abstraction",
-    "home.u1T4": "Algorithm Design",
+    "home.u1T2": "Abstraction",
+    "home.u1T3": "Pattern Recognition",
+    "home.u1T4": "Algorithms & case studies",
     "home.u1Btn": "Open Unit 1",
 
     "home.u2Badge": "Learning Unit 2",
@@ -491,18 +491,33 @@ window.UNIT_CHECKLISTS = {
     },
     {
       id: "u1-c2",
-      th: "แยกแยะความแตกต่างของ 4 องค์ประกอบ (Decomposition, Pattern Recognition, Abstraction, Algorithm) ได้ถูกต้อง",
-      en: "Distinguish accurately among all 4 pillars (Decomposition, Pattern Recognition, Abstraction, Algorithm)."
+      th: "แยกแยะความแตกต่างของ 4 องค์ประกอบ (Decomposition, Abstraction, Pattern Recognition, Algorithm) ได้ถูกต้อง",
+      en: "Distinguish accurately among all 4 pillars (Decomposition, Abstraction, Pattern Recognition, Algorithm)."
+    },
+    {
+      id: "u1-c5",
+      th: "แยกส่วนประกอบและย่อยปัญหาใหญ่ออกเป็นปัญหาย่อยที่ลงมือทำได้ ครบถ้วน และไม่ซ้ำซ้อน",
+      en: "Decompose a large problem into actionable, complete, non-overlapping sub-problems."
     },
     {
       id: "u1-c3",
-      th: "ยกตัวอย่างการคัดกรองรายละเอียดสำคัญ (Abstraction) ในชีวิตประจำวันได้อย่างน้อย 1 ตัวอย่าง",
-      en: "Provide at least one real-life example of Abstraction."
+      th: "คัดกรองข้อมูลสำคัญและตัดรายละเอียดที่ไม่จำเป็นออก (Abstraction) พร้อมยกตัวอย่างในชีวิตประจำวันได้",
+      en: "Keep essential data, drop unnecessary detail (Abstraction) and give a real-life example."
+    },
+    {
+      id: "u1-c6",
+      th: "สังเกตและสรุปรูปแบบหรือแนวโน้มที่เกิดซ้ำจากข้อมูล เพื่อคาดการณ์และนำไปใช้แก้ปัญหาได้",
+      en: "Spot and summarise repeated patterns or trends in data to predict and solve problems."
+    },
+    {
+      id: "u1-c7",
+      th: "ออกแบบอัลกอริทึมที่ชัดเจน ไม่กำกวม โดยใช้โครงสร้างแบบลำดับ เงื่อนไข และวนซ้ำได้",
+      en: "Design clear, unambiguous algorithms using sequence, selection and repetition."
     },
     {
       id: "u1-c4",
-      th: "ลองแตกปัญหาจริงในโรงเรียนออกเป็นปัญหาย่อยและร่างขั้นตอนการแก้ปัญหาได้",
-      en: "Decompose a real school problem into sub-problems and draft step-by-step instructions."
+      th: "วิเคราะห์กรณีศึกษาด้วย 4 องค์ประกอบ และมองเห็นแนวทางต่อยอดเป็นโครงงานได้",
+      en: "Analyse case studies with the 4 pillars and see how they could become projects."
     }
   ],
   unit2: [

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บทที่ 1.7 กรณีศึกษา | วิทยาการคำนวณ ม.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">CS</span>
+        <span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
+        </span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
+          <li><a href="unit1-computational-thinking.html" class="active" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
+          <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
+          <li><a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
+          <li><a href="classroom-tools.html">เครื่องมือห้องเรียน</a></li>
+        </ul>
+      </nav>
+      <div class="nav-controls">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง" aria-pressed="false"></button>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="unit-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html" data-i18n="unit.breadcrumbHome">หน้าหลัก</a>
+        <span>/</span>
+        <a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a>
+        <span>/</span>
+        <span>บทที่ 1.7</span>
+      </div>
+      <span class="hero-badge">หน่วยที่ 1 • บทเรียนย่อยที่ 1.7</span>
+      <h1>กรณีศึกษา: จากปัญหาจริงสู่โครงงาน</h1>
+      <p>อินโฟกราฟิก 4 กรณี วิเคราะห์ด้วย 4 องค์ประกอบของแนวคิดเชิงคำนวณ พร้อมแนวทางต่อยอดเป็นโครงงานระบบสมองกลฝังตัว</p>
+    </div>
+  </section>
+
+  <main id="main-content" class="container unit-layout">
+    <aside class="toc-sidebar" aria-label="Unit 1 Navigation">
+      <div class="toc-title">บทเรียนในหน่วยที่ 1</div>
+      <ul class="toc-list">
+        <li><a href="unit1-computational-thinking.html">← ภาพรวมหน่วยที่ 1</a></li>
+        <li><a href="unit1-1-meaning.html">1.1 ความหมายและความสำคัญ</a></li>
+        <li><a href="unit1-2-four-pillars.html">1.2 4 องค์ประกอบหลัก</a></li>
+        <li><a href="unit1-3-decomposition.html">1.3 การแยกส่วนและการย่อยปัญหา</a></li>
+        <li><a href="unit1-4-abstraction.html">1.4 การคิดเชิงนามธรรม</a></li>
+        <li><a href="unit1-5-pattern-recognition.html">1.5 การหารูปแบบ</a></li>
+        <li><a href="unit1-6-algorithm.html">1.6 อัลกอริทึม</a></li>
+        <li><a href="unit1-7-case-study.html" style="font-weight:600; color:var(--brand-primary);">1.7 กรณีศึกษา (อินโฟกราฟิก)</a></li>
+        <li><a href="#subtopic-quiz">ประเมินความเข้าใจ</a></li>
+      </ul>
+    </aside>
+
+    <div class="unit-content">
+      <section class="lesson-block">
+        <h2><span class="num-pill">1.7</span><span>กรณีศึกษา: วิเคราะห์ปัญหาจริงด้วย 4 องค์ประกอบ</span></h2>
+        <p>แต่ละกรณีเริ่มจาก<strong>สถานการณ์ปัญหา</strong> แล้ววิเคราะห์ด้วย 4 องค์ประกอบของแนวคิดเชิงคำนวณ ท้ายแต่ละกรณีมีแนวทาง<strong>ต่อยอดเป็นโครงงานระบบสมองกลฝังตัว</strong> (Arduino + เซนเซอร์) ที่นักเรียนพัฒนาต่อได้ในหน่วยที่ 3</p>
+        <nav class="case-nav" aria-label="เลือกกรณีศึกษา">
+          <a href="#case1">🚌 เดินทางไปโรงเรียน</a><a href="#case2">🗑️ ถังขยะล้น</a><a href="#case3">🥬 แปลงผักเหี่ยว</a><a href="#case4">🌊 น้ำท่วมขัง</a>
+        </nav>
+        <article class="ig-case" id="case1">
+          <header class="ig-head" style="--c1:#2563eb;--c2:#0ea5e9;">
+            <div>
+              <span class="ig-tag">กรณีที่ 1 · ชีวิตประจำวัน (กรณีเดิม)</span>
+              <h3>วางแผนเดินทางไปโรงเรียนให้ทันเวลา</h3>
+              <p>มาสายบ่อยในวันจันทร์และวันที่ฝนตก ทั้งที่ออกจากบ้านเวลาเดิมทุกวัน</p>
+              <div class="ig-facts"><span>⏰ เข้าแถว 07:45 น.</span><span>🌧️ ฤดูฝน รถติดเพิ่ม</span><span>🚏 ใช้รถประจำทาง</span></div>
+            </div>
+            <div class="ig-emoji" aria-hidden="true">🚌</div>
+          </header>
+          <div class="ig-pillars">
+            <div class="ig-p pc-dec"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></i>1. แยกส่วนและย่อยปัญหา</div><ul><li>เวลาเตรียมตัวที่บ้าน</li><li>เวลาเดินไปป้ายรถ</li><li>เวลารอรถ</li><li>เวลาเดินทางบนถนน</li></ul></div>
+            <div class="ig-p pc-abs"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></i>2. คิดเชิงนามธรรม</div><ul><li>คงไว้: เส้นทาง ระยะทาง เวลาที่ใช้แต่ละช่วง วัน และสภาพฝน</li><li>ตัดออก: สีรถ ร้านค้าระหว่างทาง เพลงบนรถ</li></ul></div>
+            <div class="ig-p pc-pat"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="6" y1="9" x2="6" y2="15"/><line x1="9" y1="18" x2="15" y2="18"/></svg></i>3. หารูปแบบ</div><ul><li>วันจันทร์และวันฝนตก รถติดเพิ่มประมาณ 15–20 นาที</li></ul><svg class="mini-chart" viewBox="0 0 360 120" role="img" aria-label="กราฟ"><rect x="16.6" y="58.1" width="40.1" height="37.9" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="36.7" y="54.1" font-size="11" text-anchor="middle" fill="currentColor">25′</text><text x="36.7" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">จ.</text><rect x="73.9" y="27.7" width="40.1" height="68.3" rx="4" style="fill:var(--pc)"/><text x="94.0" y="23.7" font-size="11" text-anchor="middle" fill="currentColor">45′</text><text x="94.0" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">จ.ฝน</text><rect x="131.3" y="55.0" width="40.1" height="41.0" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="151.3" y="51.0" font-size="11" text-anchor="middle" fill="currentColor">27′</text><text x="151.3" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">อ.</text><rect x="188.6" y="56.6" width="40.1" height="39.4" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="208.7" y="52.6" font-size="11" text-anchor="middle" fill="currentColor">26′</text><text x="208.7" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">พ.</text><rect x="245.9" y="53.5" width="40.1" height="42.5" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="266.0" y="49.5" font-size="11" text-anchor="middle" fill="currentColor">28′</text><text x="266.0" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">พฤ.</text><rect x="303.3" y="24.7" width="40.1" height="71.3" rx="4" style="fill:var(--pc)"/><text x="323.3" y="20.7" font-size="11" text-anchor="middle" fill="currentColor">47′</text><text x="323.3" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">ศ.ฝน</text></svg></div>
+            <div class="ig-p pc-alg"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></i>4. ออกแบบอัลกอริทึม</div><ul><li>ถ้าวันจันทร์หรือฝนตก → ออกจากบ้าน 06:30 น.</li><li>มิฉะนั้น → ออกจากบ้าน 06:50 น.</li></ul></div>
+          </div>
+          <div class="ig-proj">
+            <strong>🚀 ต่อยอดเป็นโครงงานระบบสมองกลฝังตัว</strong>
+            <div class="ipo-row">
+              <div class="ipo"><b>INPUT · รับข้อมูล</b><span class="dev">เซนเซอร์น้ำฝน</span>ปุ่มเลือกวัน / โมดูลนาฬิกา RTC</div><div class="to">➜</div>
+              <div class="ipo"><b>PROCESS · ประมวลผล</b><span class="dev">Arduino Uno</span>ถ้าฝนตกหรือวันจันทร์ ให้เตือนเร็วขึ้น 20 นาที</div><div class="to">➜</div>
+              <div class="ipo"><b>OUTPUT · แสดงผล</b><span class="dev">Buzzer + LED</span>เตือนเวลาออกจากบ้าน</div>
+            </div>
+            <div class="ig-meta"><span><b>ความยาก</b> <span class="stars">★★☆☆☆</span></span><span><b>บูรณาการ</b> คณิตศาสตร์ (เวลา) · สังคมศึกษา (การจราจร)</span><span>เหมาะกับกลุ่มที่เพิ่งเริ่ม</span></div>
+          </div>
+        </article>
+        <article class="ig-case" id="case2">
+          <header class="ig-head" style="--c1:#16a34a;--c2:#65a30d;">
+            <div>
+              <span class="ig-tag">กรณีที่ 2 · สิ่งแวดล้อมในโรงเรียน</span>
+              <h3>ถังขยะล้นหน้าโรงอาหาร</h3>
+              <p>หลังพักเที่ยง ขยะล้นถังจนส่งกลิ่นและมีแมลงวัน แม่บ้านไม่รู้ว่าถังไหนเต็มก่อน จึงเดินตรวจทุกถังทุกชั่วโมง</p>
+              <div class="ig-facts"><span>🗑️ ถัง 6 ใบ</span><span>🍱 นักเรียน ~3,000 คน</span><span>⏱️ เดินตรวจวันละ 8 รอบ</span></div>
+            </div>
+            <div class="ig-emoji" aria-hidden="true">🗑️</div>
+          </header>
+          <div class="ig-pillars">
+            <div class="ig-p pc-dec"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></i>1. แยกส่วนและย่อยปัญหา</div><ul><li>วัดปริมาณขยะในถัง</li><li>ตัดสินว่าเต็มหรือยัง</li><li>แจ้งเตือนแม่บ้าน</li><li>ติดตั้งอุปกรณ์ที่ฝาถัง</li></ul></div>
+            <div class="ig-p pc-abs"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></i>2. คิดเชิงนามธรรม</div><ul><li>คงไว้: ระยะจากฝาถังถึงผิวขยะ ความสูงของถัง ระดับที่ถือว่าเต็ม</li><li>ตัดออก: สีถัง ยี่ห้อถุงขยะ ชนิดอาหารที่ทิ้ง</li></ul></div>
+            <div class="ig-p pc-pat"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="6" y1="9" x2="6" y2="15"/><line x1="9" y1="18" x2="15" y2="18"/></svg></i>3. หารูปแบบ</div><ul><li>ถังหน้าโรงอาหารเต็ม 80% ทุกวันช่วง 12:30–12:50 น.</li><li>วันที่มีกิจกรรม ถังเต็มเร็วขึ้น</li></ul><svg class="mini-chart" viewBox="0 0 360 120" role="img" aria-label="กราฟ"><rect x="14.7" y="87.6" width="31.0" height="8.4" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="30.2" y="83.6" font-size="11" text-anchor="middle" fill="currentColor">10%</text><text x="30.2" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">10:00</text><rect x="59.0" y="79.2" width="31.0" height="16.8" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="74.5" y="75.2" font-size="11" text-anchor="middle" fill="currentColor">20%</text><text x="74.5" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">11:00</text><rect x="103.3" y="66.6" width="31.0" height="29.4" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="118.8" y="62.6" font-size="11" text-anchor="middle" fill="currentColor">35%</text><text x="118.8" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">12:00</text><rect x="147.7" y="24.7" width="31.0" height="71.3" rx="4" style="fill:var(--pc)"/><text x="163.2" y="20.7" font-size="11" text-anchor="middle" fill="currentColor">85%</text><text x="163.2" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">12:40</text><rect x="192.0" y="45.7" width="31.0" height="50.3" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="207.5" y="41.7" font-size="11" text-anchor="middle" fill="currentColor">60%</text><text x="207.5" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">13:30</text><rect x="236.3" y="62.4" width="31.0" height="33.6" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="251.8" y="58.4" font-size="11" text-anchor="middle" fill="currentColor">40%</text><text x="251.8" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">15:00</text><line x1="8" x2="280" y1="28.9" y2="28.9" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/><text x="284" y="32.9" font-size="11" text-anchor="start" fill="#dc2626" font-weight="700">เต็ม 80%</text></svg></div>
+            <div class="ig-p pc-alg"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></i>4. ออกแบบอัลกอริทึม</div><ul><li>อ่านระยะทุก 5 วินาที</li><li>ถ้าระยะ &lt; 10 cm → ไฟแดง + เสียงเตือน</li><li>มิฉะนั้น → ไฟเขียว</li></ul></div>
+          </div>
+          <div class="ig-proj">
+            <strong>🚀 ต่อยอดเป็นโครงงานระบบสมองกลฝังตัว</strong>
+            <div class="ipo-row">
+              <div class="ipo"><b>INPUT · รับข้อมูล</b><span class="dev">เซนเซอร์อัลตราโซนิก</span>วัดระยะถึงผิวขยะ (cm)</div><div class="to">➜</div>
+              <div class="ipo"><b>PROCESS · ประมวลผล</b><span class="dev">Arduino Uno</span>ถ้าระยะน้อยกว่า 10 cm แปลว่าเต็ม</div><div class="to">➜</div>
+              <div class="ipo"><b>OUTPUT · แสดงผล</b><span class="dev">LED แดง/เขียว + Buzzer</span>บอกสถานะถัง</div>
+            </div>
+            <div class="ig-meta"><span><b>ความยาก</b> <span class="stars">★★★☆☆</span></span><span><b>บูรณาการ</b> วิทยาศาสตร์ (สิ่งแวดล้อม) · คณิตศาสตร์ (ร้อยละ)</span><span>ต่อยอด: ส่งแจ้งเตือนผ่านมือถือ</span></div>
+          </div>
+        </article>
+        <article class="ig-case" id="case3">
+          <header class="ig-head" style="--c1:#0d9488;--c2:#22c55e;">
+            <div>
+              <span class="ig-tag">กรณีที่ 3 · เกษตรในโรงเรียน</span>
+              <h3>แปลงผักโรงเรียนเหี่ยวในวันหยุด</h3>
+              <p>ชมรมปลูกผักรดน้ำทุกเช้าในวันเรียน แต่ช่วงเสาร์–อาทิตย์และวันหยุดยาวไม่มีคนรด ผักจึงเหี่ยวและตายบางส่วน</p>
+              <div class="ig-facts"><span>🌱 แปลงผัก 4 แปลง</span><span>☀️ แดดจัดช่วงบ่าย</span><span>📅 วันหยุด 2–4 วัน</span></div>
+            </div>
+            <div class="ig-emoji" aria-hidden="true">🥬</div>
+          </header>
+          <div class="ig-pillars">
+            <div class="ig-p pc-dec"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></i>1. แยกส่วนและย่อยปัญหา</div><ul><li>วัดความชื้นในดิน</li><li>ตัดสินว่าดินแห้งหรือไม่</li><li>เปิด–ปิดปั๊มน้ำ</li><li>จ่ายไฟและเดินสายยาง</li></ul></div>
+            <div class="ig-p pc-abs"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></i>2. คิดเชิงนามธรรม</div><ul><li>คงไว้: ค่าความชื้นดิน (%) ระดับที่ถือว่าแห้ง เวลาเปิดปั๊ม</li><li>ตัดออก: ชนิดผักแต่ละแปลง ชื่อสมาชิกชมรม สีสายยาง</li></ul></div>
+            <div class="ig-p pc-pat"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="6" y1="9" x2="6" y2="15"/><line x1="9" y1="18" x2="15" y2="18"/></svg></i>3. หารูปแบบ</div><ul><li>ดินแห้งเร็วที่สุดช่วง 13:00–16:00 น.</li><li>รดน้ำ 10 วินาที ความชื้นเพิ่มประมาณ 20%</li></ul><svg class="mini-chart" viewBox="0 0 360 120" role="img" aria-label="กราฟ"><rect x="14.7" y="24.7" width="31.0" height="71.3" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="30.2" y="20.7" font-size="11" text-anchor="middle" fill="currentColor">62%</text><text x="30.2" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">06:00</text><rect x="59.0" y="32.7" width="31.0" height="63.3" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="74.5" y="28.7" font-size="11" text-anchor="middle" fill="currentColor">55%</text><text x="74.5" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">09:00</text><rect x="103.3" y="45.4" width="31.0" height="50.6" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="118.8" y="41.4" font-size="11" text-anchor="middle" fill="currentColor">44%</text><text x="118.8" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">12:00</text><rect x="147.7" y="60.3" width="31.0" height="35.7" rx="4" style="fill:var(--pc)"/><text x="163.2" y="56.3" font-size="11" text-anchor="middle" fill="currentColor">31%</text><text x="163.2" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">14:00</text><rect x="192.0" y="63.8" width="31.0" height="32.2" rx="4" style="fill:var(--pc)"/><text x="207.5" y="59.8" font-size="11" text-anchor="middle" fill="currentColor">28%</text><text x="207.5" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">16:00</text><rect x="236.3" y="36.2" width="31.0" height="59.8" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="251.8" y="32.2" font-size="11" text-anchor="middle" fill="currentColor">52%</text><text x="251.8" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">18:00</text><line x1="8" x2="280" y1="50.0" y2="50.0" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/><text x="284" y="54.0" font-size="11" text-anchor="start" fill="#dc2626" font-weight="700">แห้ง 40%</text></svg></div>
+            <div class="ig-p pc-alg"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></i>4. ออกแบบอัลกอริทึม</div><ul><li>อ่านความชื้นดิน</li><li>ถ้าความชื้น &lt; 40% → เปิดปั๊ม 10 วินาที</li><li>รอ 1 ชั่วโมง แล้ววนกลับไปอ่านใหม่</li></ul></div>
+          </div>
+          <div class="ig-proj">
+            <strong>🚀 ต่อยอดเป็นโครงงานระบบสมองกลฝังตัว</strong>
+            <div class="ipo-row">
+              <div class="ipo"><b>INPUT · รับข้อมูล</b><span class="dev">เซนเซอร์ความชื้นดิน</span>อ่านค่าความชื้น (%)</div><div class="to">➜</div>
+              <div class="ipo"><b>PROCESS · ประมวลผล</b><span class="dev">Arduino Uno</span>ถ้าดินแห้งกว่าเกณฑ์ ให้รดน้ำ</div><div class="to">➜</div>
+              <div class="ipo"><b>OUTPUT · แสดงผล</b><span class="dev">รีเลย์ + ปั๊มน้ำ</span>รดน้ำอัตโนมัติ</div>
+            </div>
+            <div class="ig-meta"><span><b>ความยาก</b> <span class="stars">★★★☆☆</span></span><span><b>บูรณาการ</b> วิทยาศาสตร์ (พืช) · การงานอาชีพ (เกษตร)</span><span>ต่อยอด: เพิ่มแผงโซลาร์เซลล์</span></div>
+          </div>
+        </article>
+        <article class="ig-case" id="case4">
+          <header class="ig-head" style="--c1:#0369a1;--c2:#6366f1;">
+            <div>
+              <span class="ig-tag">กรณีที่ 4 · ความปลอดภัยฤดูฝน</span>
+              <h3>น้ำท่วมขังทางเดินและที่จอดรถจักรยานยนต์</h3>
+              <p>ฤดูฝนของหาดใหญ่ เมื่อฝนตกหนัก น้ำท่วมขังทางเดินและที่จอดรถอย่างรวดเร็ว นักเรียนไม่รู้ล่วงหน้า จึงลุยน้ำหรือย้ายรถไม่ทัน</p>
+              <div class="ig-facts"><span>🌧️ พ.ย.–ธ.ค. ฝนหนัก</span><span>🛵 ที่จอดรถ ~400 คัน</span><span>⚠️ น้ำขึ้นภายใน 1 ชม.</span></div>
+            </div>
+            <div class="ig-emoji" aria-hidden="true">🌊</div>
+          </header>
+          <div class="ig-pillars">
+            <div class="ig-p pc-dec"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></i>1. แยกส่วนและย่อยปัญหา</div><ul><li>วัดระดับน้ำ</li><li>แบ่งระดับความเสี่ยง</li><li>แจ้งเตือนด้วยไฟและเสียง</li><li>ติดตั้งจุดวัดที่ปลอดภัย</li></ul></div>
+            <div class="ig-p pc-abs"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></i>2. คิดเชิงนามธรรม</div><ul><li>คงไว้: ระดับน้ำ (cm) ระดับเฝ้าระวัง ระดับอันตราย</li><li>ตัดออก: ยี่ห้อรถ จำนวนรถแต่ละสี ชื่อผู้ขับ</li></ul></div>
+            <div class="ig-p pc-pat"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="6" y1="9" x2="6" y2="15"/><line x1="9" y1="18" x2="15" y2="18"/></svg></i>3. หารูปแบบ</div><ul><li>ฝนตกหนักเกิน 1 ชั่วโมง น้ำเริ่มขังที่จุดต่ำทุกครั้ง</li><li>น้ำขึ้นประมาณ 5 cm ต่อ 15 นาทีเมื่อฝนหนัก</li></ul><svg class="mini-chart" viewBox="0 0 360 120" role="img" aria-label="กราฟ"><rect x="14.7" y="96.0" width="31.0" height="0.0" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="30.2" y="92.0" font-size="11" text-anchor="middle" fill="currentColor">0cm</text><text x="30.2" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">0′</text><rect x="59.0" y="89.2" width="31.0" height="6.8" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="74.5" y="85.2" font-size="11" text-anchor="middle" fill="currentColor">2cm</text><text x="74.5" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">15′</text><rect x="103.3" y="75.6" width="31.0" height="20.4" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="118.8" y="71.6" font-size="11" text-anchor="middle" fill="currentColor">6cm</text><text x="118.8" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">30′</text><rect x="147.7" y="58.7" width="31.0" height="37.3" rx="4" style="fill:color-mix(in srgb, var(--pc) 30%, transparent)"/><text x="163.2" y="54.7" font-size="11" text-anchor="middle" fill="currentColor">11cm</text><text x="163.2" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">45′</text><rect x="192.0" y="38.3" width="31.0" height="57.7" rx="4" style="fill:var(--pc)"/><text x="207.5" y="34.3" font-size="11" text-anchor="middle" fill="currentColor">17cm</text><text x="207.5" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">60′</text><rect x="236.3" y="24.7" width="31.0" height="71.3" rx="4" style="fill:var(--pc)"/><text x="251.8" y="20.7" font-size="11" text-anchor="middle" fill="currentColor">21cm</text><text x="251.8" y="112" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">75′</text><line x1="8" x2="280" y1="45.1" y2="45.1" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/><text x="284" y="49.1" font-size="11" text-anchor="start" fill="#dc2626" font-weight="700">อันตราย 15 cm</text></svg></div>
+            <div class="ig-p pc-alg"><div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></i>4. ออกแบบอัลกอริทึม</div><ul><li>ระดับ &lt; 5 cm → ไฟเขียว (ปกติ)</li><li>5–15 cm → ไฟเหลือง (เฝ้าระวัง)</li><li>มากกว่า 15 cm → ไฟแดง + ไซเรน (ย้ายรถ)</li></ul></div>
+          </div>
+          <div class="ig-proj">
+            <strong>🚀 ต่อยอดเป็นโครงงานระบบสมองกลฝังตัว</strong>
+            <div class="ipo-row">
+              <div class="ipo"><b>INPUT · รับข้อมูล</b><span class="dev">เซนเซอร์ระดับน้ำ</span>หรืออัลตราโซนิกวัดระยะถึงผิวน้ำ</div><div class="to">➜</div>
+              <div class="ipo"><b>PROCESS · ประมวลผล</b><span class="dev">Arduino Uno</span>เทียบกับ 3 ระดับ (ปกติ / เฝ้าระวัง / อันตราย)</div><div class="to">➜</div>
+              <div class="ipo"><b>OUTPUT · แสดงผล</b><span class="dev">ไฟจราจร 3 สี + Buzzer</span>เตือนก่อนน้ำท่วมสูง</div>
+            </div>
+            <div class="ig-meta"><span><b>ความยาก</b> <span class="stars">★★★★☆</span></span><span><b>บูรณาการ</b> วิทยาศาสตร์ (ลมฟ้าอากาศ) · สังคมศึกษา (ภัยพิบัติในท้องถิ่น)</span><span>เหมาะกับกลุ่มที่อยากท้าทาย</span></div>
+          </div>
+        </article>
+
+        <div class="try-box">
+          <h3>✍️ ลองวิเคราะห์เอง: ปัญหาในโรงเรียนของเรา</h3>
+          <p>เลือกปัญหา 1 เรื่องที่พบจริง แล้วตอบให้ครบ 5 ข้อ: (1) ย่อยปัญหาเป็นส่วนใดบ้าง (2) ข้อมูลใดต้องคงไว้ ข้อมูลใดตัดออก (3) รูปแบบที่สังเกตเห็นคืออะไร (4) เขียนขั้นตอนแก้ปัญหาแบบมีเงื่อนไข (5) ใช้เซนเซอร์และอุปกรณ์แสดงผลอะไร</p>
+          <details><summary>ไอเดียปัญหาให้เลือก</summary><div>
+            ลืมปิดไฟและพัดลมหลังเลิกเรียน · ห้องสมุดเสียงดัง · ต้นไม้หน้าอาคารไม่มีคนรดน้ำ · ประตูห้องปฏิบัติการลืมล็อก · ตู้กดน้ำดื่มน้ำหมดไม่มีใครรู้
+          </div></details>
+        </div>
+      </section>
+
+      <section id="subtopic-quiz" class="lesson-block">
+        <div id="inline-checklist-quiz" data-checklist-id="u1-c4"></div>
+      </section>
+
+      <nav class="unit-pager" aria-label="Lesson Pagination">
+        <a href="unit1-6-algorithm.html" class="btn btn-outline">← บทที่ 1.6 อัลกอริทึม</a>
+        <a href="unit1-computational-thinking.html#quiz" class="btn btn-primary">ไปทำแบบทดสอบสรุปท้ายหน่วยที่ 1 →</a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
+        <a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/student-store.js"></script>
+  <script src="assets/js/sheets-sync.js"></script>
+  <script src="assets/js/checklist-quizzes.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/assistant.js"></script>
+  <script src="assets/js/classroom-pen.js"></script>
+</body>
+</html>
