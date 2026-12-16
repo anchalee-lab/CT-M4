@@ -35,6 +35,11 @@
     return { id: String(st.id), name: st.name || "", room: st.room && st.room !== "-" ? st.room : "", no: st.no ? String(st.no) : "", email: st.email || "" };
   }
 
+  function isTeacher() {
+    const t = readJSON("ct_m4_teacher_session", null);
+    return Boolean(t && (t.role === "teacher" || t.role === "admin"));
+  }
+
   function whoKey(room, no) {
     const u = getUser();
     if (u) return "id:" + u.id;
@@ -102,5 +107,5 @@
     } catch (e) { return null; }
   }
 
-  window.ActivitySync = { url, isConfigured, getUser, submit, fetchStatus, record, getProgress, whoKey };
+  window.ActivitySync = { url, isConfigured, getUser, isTeacher, submit, fetchStatus, record, getProgress, whoKey };
 })();

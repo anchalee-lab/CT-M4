@@ -64,7 +64,7 @@ function actLogin(){ if(D.step!==0||document.getElementById("actlogin")) return;
   const u = window.ActivitySync && ActivitySync.getUser(); const box=document.createElement("div"); box.id="actlogin";
   if(u){ box.className="tip"; box.innerHTML=`เข้าสู่ระบบแล้ว: <b>${esc(u.name)}</b> ห้อง ${esc(u.room||"-")} เลขที่ ${esc(u.no||"-")} · กรอกเฉพาะข้อมูลที่ยังว่าง`;
     ["room","no","name"].forEach(k=>{ const el=document.getElementById(k); if(el&&D[k]) el.readOnly=true; }); }
-  else { box.className="tip"; box.innerHTML=`ยังไม่ได้เข้าสู่ระบบ ควร <a href="../../login.html" target="_self">เข้าสู่ระบบด้วย Gmail โรงเรียน</a> ก่อน แล้วกลับมาที่หน้านี้ ครูจะได้รับงานพร้อมรหัสนักเรียน`; }
+  else { box.className="tip"; box.innerHTML=`ยังไม่ได้เข้าสู่ระบบ ควร <a href="../../login.html?next=${encodeURIComponent(location.pathname.split("/").filter(Boolean).slice(-2).join("/")+"/")}" target="_self">เข้าสู่ระบบด้วย Gmail โรงเรียน</a> ก่อน แล้วกลับมาที่หน้านี้ ครูจะได้รับงานพร้อมรหัสนักเรียน`; }
   const panel=app.querySelector(".panel"); if(panel) panel.prepend(box); }
 function actSendUI(){
   const a=app.querySelector('a[href="#act-send"]'); if(!a) return;
@@ -95,9 +95,11 @@ document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closes
 function actStem(){ const el=document.getElementById("stembar"); if(!el) return; const lab=STEPS[D.step]||""; const m=lab.match(/ขั้นที่ (\\d)/);
   el.querySelectorAll("span").forEach(s=>s.classList.toggle("on", !!m && s.dataset.n===m[1])); }
 /* กิจกรรมย่อยครั้งที่ 2 ต้องส่งครั้งที่ 1 ก่อน */
-const ACT_REQ = %(req)s; let ACT_LOCK = ACT_REQ ? "check" : "open";
+const ACT_REQ = %(req)s;
+const ACT_CAN = !!(window.ActivitySync && (ActivitySync.getUser() || (ActivitySync.isTeacher && ActivitySync.isTeacher())));
+let ACT_LOCK = !ACT_CAN ? "nologin" : ACT_REQ ? "check" : "open";
 async function actCheckLock(){
-  if(!ACT_REQ) return;
+  if(!ACT_REQ || ACT_LOCK==="nologin") return;
   const S=window.ActivitySync, u=S&&S.getUser();
   const loc=S?S.getProgress(S.whoKey(D.room,D.no))[ACT_REQ]:null;
   if(loc&&loc.submitted){ ACT_LOCK="open"; render(); return; }
@@ -107,8 +109,10 @@ async function actCheckLock(){
 }
 function actLockPanel(){
   nav.innerHTML="";
-  const t = ACT_LOCK==="check" ? "กำลังตรวจสอบว่าส่งงานครั้งที่ 1 แล้วหรือยัง..."
-    : ACT_LOCK==="login" ? `กิจกรรมนี้ต้องส่งงาน <b>${ACT_REQ.replace("#"," ครั้งที่ ")}</b> ก่อน กรุณา <a href="../../login.html">เข้าสู่ระบบ</a> เพื่อให้ระบบตรวจสอบ แล้วกลับมาที่หน้านี้`
+  const here = location.pathname.replace(/\/index\.html$/,"/").split("/").filter(Boolean).slice(-2).join("/") + "/";
+  const t = ACT_LOCK==="nologin" ? `<b>กรุณาเข้าสู่ระบบก่อนทำกิจกรรม</b><br>กิจกรรมนี้บันทึกคำตอบและคะแนนของนักเรียนแต่ละคน จึงต้องเข้าสู่ระบบด้วย Gmail และรหัสนักเรียนก่อน<br><a class="btn" href="../../login.html?next=${encodeURIComponent(here)}">เข้าสู่ระบบ</a>`
+    : ACT_LOCK==="check" ? "กำลังตรวจสอบว่าส่งงานครั้งที่ 1 แล้วหรือยัง..."
+    : ACT_LOCK==="login" ? `กิจกรรมนี้ต้องส่งงาน <b>${ACT_REQ.replace("#"," ครั้งที่ ")}</b> ก่อน กรุณา <a href="../../login.html?next=${encodeURIComponent(here)}">เข้าสู่ระบบ</a> เพื่อให้ระบบตรวจสอบ แล้วกลับมาที่หน้านี้`
     : `ยังทำครั้งนี้ไม่ได้ ต้องส่งงาน <b>${ACT_REQ.replace("#"," ครั้งที่ ")}</b> ให้เรียบร้อยก่อน<br><a class="btn" href="../${ACT_REQ.replace(".","").replace("#","-").replace(/^/,"a")}/">ไปทำ ${ACT_REQ.replace("#"," ครั้งที่ ")}</a><p class="note">ถ้าส่งแล้วแต่ยังเข้าไม่ได้ ให้แจ้งครู</p>`;
   app.innerHTML=`<section class="panel"><div class="tip">${t}</div></section>`;
 }

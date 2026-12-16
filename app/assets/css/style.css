@@ -2238,3 +2238,65 @@ tr:last-child td { border-bottom: none; }
 }
 
 
+
+/* ==========================================================================
+   Account control (top-right) & login gate — แอปรวม v2
+   ========================================================================== */
+.ct-account { position: relative; }
+.ct-account-login { white-space: nowrap; display: inline-flex; align-items: center; gap: 0.35rem; }
+.ct-account-chip {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  height: 38px; padding: 0 0.6rem 0 0.3rem;
+  border: 1px solid var(--border-color); border-radius: var(--radius-full);
+  background: var(--bg-surface); color: var(--text-primary);
+  font-family: var(--font-heading); font-size: 0.84rem; font-weight: 600;
+  cursor: pointer; transition: all var(--transition);
+}
+.ct-account-chip:hover, .ct-account.open .ct-account-chip { border-color: var(--brand-primary); background: var(--bg-tint); }
+.ct-account-chip .student-avatar { width: 28px; height: 28px; background: var(--brand-primary); color: #fff; }
+[data-theme="dark"] .ct-account-chip .student-avatar { color: #0b1120; }
+.ct-account-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-account-pts { font-size: 0.74rem; color: var(--brand-primary); background: var(--bg-tint); padding: 0.1rem 0.45rem; border-radius: var(--radius-full); }
+.ct-account-menu {
+  display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 1200;
+  width: 290px; padding: 0.6rem;
+  background: var(--bg-surface); border: 1px solid var(--border-color);
+  border-radius: var(--radius-md, 12px); box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+}
+.ct-account.open .ct-account-menu { display: block; }
+.ct-account-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.35rem 0.5rem 0.5rem; font-family: var(--font-heading); }
+.ct-account-meta { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0 0.5rem 0.55rem; }
+.ct-account-score { margin: 0 0.5rem 0.55rem; padding: 0.55rem 0.65rem; border-radius: 10px; background: var(--bg-subtle); font-size: 0.82rem; display: grid; grid-template-columns: 1fr auto; gap: 0.3rem; align-items: center; }
+.ct-account-score .progress-track { grid-column: 1 / -1; height: 6px; }
+.ct-account-score small { grid-column: 1 / -1; color: var(--text-muted); }
+.ct-account-item {
+  display: flex; align-items: center; gap: 0.45rem; width: 100%;
+  padding: 0.5rem 0.6rem; border: none; border-radius: 8px; background: transparent;
+  color: var(--text-primary); font: inherit; font-size: 0.88rem; text-align: left; text-decoration: none; cursor: pointer;
+}
+.ct-account-item:hover { background: var(--bg-tint); color: var(--brand-primary); }
+.ct-account-logout { color: #b42318; }
+.ct-account-sep { margin: 0.4rem 0.5rem 0.25rem; padding-top: 0.45rem; border-top: 1px solid var(--border-color); font-size: 0.74rem; font-weight: 600; color: var(--text-muted); font-family: var(--font-heading); }
+.ct-account-sep:empty { padding-top: 0; }
+
+body.ct-gated main,
+body.ct-gated .unit-hero,
+body.ct-gated .hero,
+body.ct-gated > section:not(.ct-login-gate) { display: none !important; }
+.ct-login-gate { padding: 4rem 1rem; display: grid; place-items: center; min-height: 60vh; }
+.ct-gate-card { max-width: 520px; text-align: center; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 18px; padding: 2.2rem 1.8rem; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); }
+.ct-gate-icon { font-size: 2.6rem; margin-bottom: 0.4rem; }
+.ct-gate-card h1 { font-size: 1.45rem; margin: 0 0 0.6rem; }
+.ct-gate-card p { color: var(--text-secondary); margin: 0 0 1.3rem; }
+.ct-gate-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+
+@media (max-width: 640px) {
+  .ct-account-name, .ct-account-pts { display: none; }
+  .ct-account-chip { padding: 0 0.3rem; }
+  .ct-account-login span:first-child { display: none; }
+  .ct-account-menu { position: fixed; right: 0.6rem; left: 0.6rem; top: 62px; width: auto; }
+}
+@media (max-width: 520px) {
+  .site-header .brand > span:not(.brand-icon) { display: none; }
+  .ct-account-chip { height: 34px; }
+}

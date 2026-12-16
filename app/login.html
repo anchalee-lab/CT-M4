@@ -334,6 +334,12 @@
           }
         });
 
+        // หลังเข้าสู่ระบบ กลับไปหน้าที่นักเรียนกดมา (เฉพาะลิงก์ภายในแอป)
+        function safeNext() {
+          const n = new URLSearchParams(window.location.search).get("next") || "";
+          return /^[a-z0-9][a-z0-9\-_.\/#]*$/i.test(n) && !n.includes("..") && !n.includes("//") ? n : "index.html";
+        }
+
         function showStatus(type, html) {
           statusBox.className = "login-status show " + type;
           statusBox.innerHTML = html;
@@ -348,7 +354,7 @@
               <div><strong>กำลังเข้าสู่ระบบในชื่อ:</strong> ${st.name} (รหัส ${st.id} • ห้อง ${st.room})</div>
               ${st.email ? `<div style="font-size:0.84rem; color:var(--text-muted);">อีเมล: ${st.email}</div>` : ""}
               <div style="margin-top:0.6rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
-                <a href="index.html" class="btn btn-primary btn-sm">เข้าสู่บทเรียน</a>
+                <a href="${safeNext()}" class="btn btn-primary btn-sm">เข้าสู่บทเรียน</a>
                 <button type="button" id="btn-logout-guest" class="btn btn-outline btn-sm">ออกจากระบบ</button>
               </div>
             `;
@@ -399,7 +405,7 @@
               `<strong>ยืนยันตัวตนสำเร็จ!</strong> ยินดีต้อนรับ <strong>${s.name}</strong> (รหัส ${s.id} • ห้อง ${s.room})<br>กำลังพาไปยังหน้าหลักบทเรียน...`
             );
             setTimeout(() => {
-              window.location.href = "index.html";
+              window.location.href = safeNext();
             }, 1200);
           } else if (res.ok && !res.found) {
             if (res.reason === "id_mismatch") {

@@ -209,24 +209,6 @@
         </li>
       </ul>
       <div class="sidebar-divider"></div>
-      <div class="sidebar-section-label">${isTh ? "บัญชีผู้ใช้งาน" : "Account"}</div>
-      <ul class="sidebar-nav">
-        <li>
-          <a href="login.html" class="sidebar-link ${curFile === "login.html" ? "active" : ""}">
-            <span aria-hidden="true">🔐</span>
-            <span>${
-              isTeacherOrAdmin
-                ? isTh
-                  ? `ครู/Admin: ${teacherSess.name}`
-                  : `Staff: ${teacherSess.name}`
-                : isTh
-                ? "เข้าสู่ระบบ (นักเรียน / ครู)"
-                : "Sign In (Student / Teacher)"
-            }</span>
-          </a>
-        </li>
-      </ul>
-      <div class="sidebar-divider"></div>
       <div class="sidebar-qr-card">
         <div class="sidebar-qr-title">${isTh ? "สแกน QR เข้าห้องเรียน" : "Scan QR to Join"}</div>
         <img src="../assets/images/ct-m4-qrcode.png" alt="QR Code เว็บไซต์วิทยาการคำนวณ ม.4" class="sidebar-qr-img" loading="lazy">
@@ -515,59 +497,172 @@
     backdrop.classList.add("open");
   }
 
-  function renderStudentBar() {
-    if (!window.StudentStore) return;
-    if (!studentBarEl) {
+  /* Account control (top-right) + login gate
+     - นักเรียน: ชิปชื่อ/คะแนน + เมนู (สรุปผล, ออกจากระบบ)
+     - ครู: เพิ่มปุ่มส่งขึ้น Google Sheet / ส่งออก CSV / ตั้งค่า
+     - ยังไม่เข้าสู่ระบบ: ดูได้เฉพาะหน้าหลัก หน้าอื่นแสดงกล่องให้เข้าสู่ระบบ */
+  const OPEN_PAGES = ["index.html", "login.html", ""];
+
+  function getTeacher() {
+    const t = window.SheetsSync && window.SheetsSync.getTeacherSession && window.SheetsSync.getTeacherSession();
+    return t && (t.role === "teacher" || t.role === "admin") ? t : null;
+  }
+
+  function isStudentLoggedIn() {
+    if (!window.StudentStore) return false;
+    const st = window.StudentStore.getActiveStudent();
+    return Boolean(st && st.id !== window.StudentStore.GUEST_ID);
+  }
+
+  function isLoggedIn() {
+    return isStudentLoggedIn() || Boolean(getTeacher());
+  }
+
+  function loginHref() {
+    const file = getCurrentFileName();
+    if (OPEN_PAGES.includes(file)) return "login.html";
+    return "login.html?next=" + encodeURIComponent(file + (window.location.hash || ""));
+  }
+
+  function applyLoginGate() {
+    const file = getCurrentFileName();
+    const gated = !OPEN_PAGES.includes(file) && !isLoggedIn();
+    document.body.classList.toggle("ct-gated", gated);
+    let gate = document.getElementById("ct-login-gate");
+    if (!gated) {
+      if (gate) gate.remove();
+      return;
+    }
+    const isTh = currentLang === "th";
+    if (!gate) {
+      gate = document.createElement("section");
+      gate.id = "ct-login-gate";
+      gate.className = "ct-login-gate";
       const header = document.querySelector(".site-header");
-      if (!header) return;
-      studentBarEl = document.createElement("div");
-      studentBarEl.className = "student-bar";
-      header.insertAdjacentElement("afterend", studentBarEl);
+      if (header) header.insertAdjacentElement("afterend", gate);
+      else document.body.prepend(gate);
+    }
+    gate.innerHTML = `
+      <div class="ct-gate-card">
+        <div class="ct-gate-icon" aria-hidden="true">🔐</div>
+        <h1>${isTh ? "กรุณาเข้าสู่ระบบก่อนเข้าเรียน" : "Please sign in to continue"}</h1>
+        <p>${
+          isTh
+            ? "บทเรียน แบบประเมิน และกิจกรรมทุกหน้าจะบันทึกคะแนนของนักเรียนแต่ละคน จึงต้องเข้าสู่ระบบด้วย Gmail และรหัสนักเรียนก่อน"
+            : "Lessons, quizzes and activities record each student's scores, so please sign in with your Gmail and student ID first."
+        }</p>
+        <div class="ct-gate-actions">
+          <a href="${loginHref()}" class="btn btn-primary">${isTh ? "เข้าสู่ระบบ" : "Sign in"}</a>
+          <a href="index.html" class="btn btn-outline">${isTh ? "กลับหน้าหลัก" : "Back to home"}</a>
+        </div>
+      </div>`;
+  }
+
+  let accountEl = null;
+  let accountDocBound = false;
+
+  function renderStudentBar() {
+    applyLoginGate();
+    const controls = document.querySelector(".site-header .nav-controls");
+    if (!controls) return;
+    if (!accountEl) {
+      accountEl = document.createElement("div");
+      accountEl.className = "ct-account";
+      const menuBtn = controls.querySelector("#mobile-menu-btn");
+      if (menuBtn) controls.insertBefore(accountEl, menuBtn);
+      else controls.appendChild(accountEl);
+    }
+    if (!accountDocBound) {
+      accountDocBound = true;
+      document.addEventListener("click", (e) => {
+        if (accountEl && !accountEl.contains(e.target)) accountEl.classList.remove("open");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && accountEl) accountEl.classList.remove("open");
+      });
     }
 
     const isTh = currentLang === "th";
+    const teacher = getTeacher();
+    const hasStudent = isStudentLoggedIn();
+
+    if (!teacher && !hasStudent) {
+      accountEl.innerHTML = `<a href="${loginHref()}" class="btn btn-primary btn-sm ct-account-login">
+        <span aria-hidden="true">🔐</span><span>${isTh ? "เข้าสู่ระบบ" : "Sign in"}</span></a>`;
+      return;
+    }
+
     const st = window.StudentStore.getActiveStudent();
     const sum = window.StudentStore.computeSummary(st);
-    const initial = (st.name || "S").trim().charAt(0).toUpperCase();
+    const name = hasStudent ? st.name : teacher.name;
+    const initial = (name || "U").trim().replace(/^(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.)/, "").trim().charAt(0).toUpperCase();
+    const roleLabel = teacher ? (teacher.role === "admin" ? "Admin" : isTh ? "ครูผู้สอน" : "Teacher") : "";
 
-    studentBarEl.innerHTML = `
-      <div class="container student-bar-inner">
-        <div class="student-identity">
-          <span class="student-avatar" aria-hidden="true">${initial}</span>
-          <strong>${st.name}</strong>
-          <span class="student-meta-pill">${isTh ? "รหัส" : "ID"}: ${st.id}</span>
-          ${st.room && st.room !== "-" ? `<span class="student-meta-pill">${st.room}</span>` : ""}
-          <span class="student-meta-pill score-pill">${isTh ? "คะแนนสะสม" : "Score"}: ${sum.totalScore}/${sum.maxScore} (${sum.pct}%)</span>
-        </div>
-        <div class="student-bar-actions">
-          <a href="login.html" class="btn btn-primary btn-sm">
-            ${st.id === "guest" ? (isTh ? "เข้าสู่ระบบ (Gmail)" : "Student Login (Gmail)") : (isTh ? "บัญชีผู้เรียน" : "Account")}
-          </a>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-open-student-modal">
-            ${isTh ? "โปรไฟล์ / ตั้งค่า" : "Profile / Setup"}
-          </button>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-bar-sync-sheet">
-            ${isTh ? "ส่งขึ้น Google Sheet" : "Sync to Sheet"}
-          </button>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-quick-export-csv">
-            ${isTh ? "ส่งออกผล (CSV)" : "Export CSV"}
-          </button>
-        </div>
-      </div>
-    `;
+    const studentInfo = hasStudent
+      ? `<div class="ct-account-meta">
+           <span class="student-meta-pill">${isTh ? "รหัส" : "ID"} ${st.id}</span>
+           ${st.room && st.room !== "-" ? `<span class="student-meta-pill">${isTh ? "ห้อง" : "Room"} ${st.room}</span>` : ""}
+           ${st.no ? `<span class="student-meta-pill">${isTh ? "เลขที่" : "No."} ${st.no}</span>` : ""}
+         </div>
+         <div class="ct-account-score">
+           <span>${isTh ? "คะแนนสะสม" : "Score"}</span>
+           <strong>${sum.totalScore}/${sum.maxScore}</strong>
+           <div class="progress-track surface-track"><div class="progress-fill" style="width:${sum.pct}%"></div></div>
+           <small>${isTh ? "ความคืบหน้า" : "Progress"} ${sum.pct}%</small>
+         </div>`
+      : "";
 
-    studentBarEl.querySelector("#btn-open-student-modal").addEventListener("click", openStudentModal);
-    studentBarEl.querySelector("#btn-bar-sync-sheet").addEventListener("click", async () => {
-      if (!window.SheetsSync) return;
-      const res = await window.SheetsSync.syncActiveStudent({ type: "ManualSync", targetId: "summary", score: 0, total: 0, passed: true });
-      if (res.ok) {
-        alert(isTh ? "ส่งข้อมูลขึ้น Google Sheet เรียบร้อยแล้ว!" : "Synced to Google Sheet!");
-      } else {
-        openStudentModal();
-      }
+    const teacherTools = teacher
+      ? `<div class="ct-account-sep">${isTh ? "สำหรับครูผู้สอน" : "Teacher tools"}</div>
+         ${hasStudent ? `<button type="button" class="ct-account-item" data-act="sync">☁️ ${isTh ? "ส่งขึ้น Google Sheet" : "Sync to Google Sheet"}</button>` : ""}
+         <button type="button" class="ct-account-item" data-act="csv-all">📄 ${isTh ? "ส่งออกผลทุกคนในเครื่อง (CSV)" : "Export all on device (CSV)"}</button>
+         ${hasStudent ? `<button type="button" class="ct-account-item" data-act="csv-me">📄 ${isTh ? "ส่งออกผลผู้เรียนนี้ (CSV)" : "Export this student (CSV)"}</button>` : ""}
+         <button type="button" class="ct-account-item" data-act="setup">⚙️ ${isTh ? "ตั้งค่า / สลับผู้เรียน" : "Settings / switch student"}</button>
+         <a class="ct-account-item" href="classroom-tools.html">🧰 ${isTh ? "เครื่องมือห้องเรียน" : "Classroom tools"}</a>`
+      : "";
+
+    accountEl.innerHTML = `
+      <button type="button" class="ct-account-chip" aria-haspopup="true" aria-expanded="false">
+        <span class="student-avatar" aria-hidden="true">${initial}</span>
+        <span class="ct-account-name">${name}</span>
+        ${hasStudent ? `<span class="ct-account-pts">${sum.totalScore}/${sum.maxScore}</span>` : `<span class="ct-account-pts">${roleLabel}</span>`}
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+      <div class="ct-account-menu" role="menu">
+        <div class="ct-account-head"><strong>${name}</strong>${roleLabel ? `<span class="bloom-tag">${roleLabel}</span>` : ""}</div>
+        ${studentInfo}
+        ${hasStudent ? `<a class="ct-account-item" href="index.html#learning-records">📊 ${isTh ? "สรุปผลการเรียนของฉัน" : "My learning record"}</a>` : ""}
+        ${teacherTools}
+        <div class="ct-account-sep"></div>
+        <button type="button" class="ct-account-item ct-account-logout" data-act="logout">↩ ${isTh ? "ออกจากระบบ" : "Sign out"}</button>
+      </div>`;
+
+    const chip = accountEl.querySelector(".ct-account-chip");
+    chip.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = accountEl.classList.toggle("open");
+      chip.setAttribute("aria-expanded", open ? "true" : "false");
     });
-    studentBarEl.querySelector("#btn-quick-export-csv").addEventListener("click", () => {
-      window.StudentStore.exportCSV(false);
+
+    accountEl.querySelectorAll("[data-act]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const act = btn.getAttribute("data-act");
+        accountEl.classList.remove("open");
+        if (act === "logout") {
+          if (teacher && window.SheetsSync) window.SheetsSync.setTeacherSession(null);
+          if (hasStudent) window.StudentStore.setActiveStudent(window.StudentStore.GUEST_ID);
+          window.location.href = "index.html";
+        } else if (act === "csv-all") {
+          window.StudentStore.exportCSV(true);
+        } else if (act === "csv-me") {
+          window.StudentStore.exportCSV(false);
+        } else if (act === "setup") {
+          openStudentModal();
+        } else if (act === "sync" && window.SheetsSync) {
+          const res = await window.SheetsSync.syncActiveStudent({ type: "ManualSync", targetId: "summary", score: 0, total: 0, passed: true });
+          alert(res.ok ? (isTh ? "ส่งข้อมูลขึ้น Google Sheet เรียบร้อยแล้ว!" : "Synced to Google Sheet!") : (isTh ? "ส่งข้อมูลไม่สำเร็จ ข้อมูลยังเก็บอยู่ในเครื่อง" : "Sync failed; data is still stored locally."));
+        }
+      });
     });
   }
 
@@ -1234,8 +1329,18 @@
     if (!host || !window.StudentStore) return;
 
     const isTh = currentLang === "th";
+    const section = document.getElementById("learning-records");
+    const teacher = getTeacher();
+    if (!isLoggedIn()) {
+      if (section) section.style.display = "none";
+      host.innerHTML = "";
+      return;
+    }
+    if (section) section.style.display = "";
     const active = window.StudentStore.getActiveStudent();
-    const students = window.StudentStore.listStudents(true);
+    const students = teacher
+      ? window.StudentStore.listStudents(false)
+      : [active];
 
     host.innerHTML = `
       <div class="section-header">
@@ -1243,17 +1348,17 @@
         <h2>${isTh ? "ตารางสรุปผลการเรียนรู้รายบุคคล" : "Student Progress & Scoreboard"}</h2>
         <p>${
           isTh
-            ? "บันทึกคะแนนแบบประเมินความรู้รายบททั้ง 11 หัวข้อ (55 ข้อ) และแบบทดสอบท้ายหน่วย 3 หน่วย (15 ข้อ) รวม 75 คะแนน แยกตามรหัสนักเรียน พร้อมส่งออกไฟล์ CSV เปิดใน Excel / Google Sheets ได้ทันที"
-            : "Tracks all 11 topic knowledge assessments (55 Qs) and 3 unit quizzes (15 Qs) = 70 total points per Student ID, with Excel-ready CSV export."
+            ? "บันทึกคะแนนแบบประเมินความรู้รายบท 14 หัวข้อ (70 ข้อ) และแบบทดสอบท้ายหน่วย 3 หน่วย (15 ข้อ) รวม 85 คะแนน ระบบส่งคะแนนขึ้น Google Sheet ของครูให้อัตโนมัติทุกครั้งที่ทำแบบประเมิน"
+            : "Tracks 14 topic assessments (70 Qs) and 3 unit quizzes (15 Qs) = 85 points. Scores are sent to the teacher's Google Sheet automatically after every quiz."
         }</p>
       </div>
 
-      <div class="record-actions-bar">
-        <button type="button" class="btn btn-primary btn-sm" id="rec-login-btn">${isTh ? "ลงชื่อ / เปลี่ยนผู้เรียน" : "Sign In / Switch Student"}</button>
-        <button type="button" class="btn btn-outline btn-sm" id="rec-export-me">${isTh ? "ส่งออกผลของฉัน (CSV)" : "Export My Report (CSV)"}</button>
+      ${teacher ? `<div class="record-actions-bar">
+        <button type="button" class="btn btn-primary btn-sm" id="rec-login-btn">${isTh ? "ตั้งค่า / สลับผู้เรียน" : "Settings / Switch Student"}</button>
+        <button type="button" class="btn btn-outline btn-sm" id="rec-export-me">${isTh ? "ส่งออกผลผู้เรียนที่ใช้งานอยู่ (CSV)" : "Export Active Student (CSV)"}</button>
         <button type="button" class="btn btn-outline btn-sm" id="rec-export-all">${isTh ? "ส่งออกผลนักเรียนทุกคนในเครื่อง (CSV)" : "Export All Students (CSV)"}</button>
         <button type="button" class="btn btn-outline btn-sm" id="rec-backup-json">${isTh ? "สำรองข้อมูล (JSON)" : "Backup JSON"}</button>
-      </div>
+      </div>` : ""}
 
       <div class="table-wrap">
         <table>
@@ -1264,7 +1369,7 @@
               <th>${isTh ? "ห้อง" : "Room"}</th>
               <th>${isTh ? "เช็กลิสต์ผ่าน" : "Checklists"}</th>
               <th>${isTh ? "Quiz ท้ายหน่วย" : "Unit Quizzes"}</th>
-              <th>${isTh ? "คะแนนรวม (70)" : "Total (70)"}</th>
+              <th>${isTh ? "คะแนนรวม" : "Total"}</th>
               <th>${isTh ? "ความคืบหน้า" : "Progress"}</th>
               <th>${isTh ? "อัปเดตล่าสุด" : "Last Updated"}</th>
             </tr>
@@ -1293,6 +1398,7 @@
       </div>
     `;
 
+    if (!teacher) return;
     host.querySelector("#rec-login-btn").addEventListener("click", openStudentModal);
     host.querySelector("#rec-export-me").addEventListener("click", () => window.StudentStore.exportCSV(false));
     host.querySelector("#rec-export-all").addEventListener("click", () => window.StudentStore.exportCSV(true));
