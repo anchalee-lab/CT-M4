@@ -1,0 +1,443 @@
+/**
+ * ============================================================================
+ * Computing Science M.4 (วิทยาการคำนวณ ม.4) — Google Sheets Backend
+ * Target Spreadsheet ID: 1bYYmXNz4Mn5BhfSIo0EFx9XRYD3XH2Iotoa5lRW66BY
+ *
+ * โครงสร้างชีต (4 แท็บ):
+ *  1. Student_Summary — สรุปคะแนนรายบุคคล (1 แถวต่อ 1 รหัสนักเรียน อัปเดตทับอัตโนมัติ)
+ *  2. Quiz_Logs       — ประวัติการทำแบบทดสอบทุกครั้ง
+ *  3. Students_Roster — รายชื่อนักเรียน ม.4 (ใช้ยืนยันตัวตน + ดึงรายชื่อลงวงล้อสุ่ม)
+ *  4. Teachers        — รายชื่อครูผู้สอนและผู้ดูแลระบบ (Admin)
+ *
+ * รองรับ GET actions:
+ *  - ?action=verifyEmail&email=...&studentId=...
+ *  - ?action=verifyTeacher&email=...&pin=...
+ *  - ?action=getRooms
+ *  - ?action=getRoster&room=4/12
+ *
+ * รองรับ POST actions:
+ *  - (default / syncProgress) บันทึกคะแนนนักเรียน
+ *  - action="addTeacher" (Admin only) เพิ่มครูผู้สอนลงแท็บ Teachers
+ *  - action="addStudent" (Admin only) เพิ่มนักเรียนลง Students_Roster + Student_Summary
+ * ============================================================================
+ */
+
+const SPREADSHEET_ID = "1bYYmXNz4Mn5BhfSIo0EFx9XRYD3XH2Iotoa5lRW66BY";
+const SUMMARY_SHEET_NAME = "Student_Summary";
+const LOG_SHEET_NAME = "Quiz_Logs";
+const ROSTER_SHEET_NAME = "Students_Roster";
+const TEACHERS_SHEET_NAME = "Teachers";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const ALLOWED_TUTOR_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-flash-latest",
+  "gemini-3.1-flash-lite"
+];
+
+const TUTOR_SYSTEM_PROMPT =
+  "คุณคือ 'AI Tutor' ครูผู้ช่วยอัจฉริยะประจำรายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (มาตรฐาน ว 4.2 ม.4/1 สสวท.) " +
+  "คุณสามารถตอบคำถามได้ทั้งเนื้อหาในรายวิชานี้ (แนวคิดเชิงคำนวณ, อัลกอริทึม, ผังงาน, รหัสลำลอง, การค้นหาและจัดเรียงข้อมูล, การพัฒนาโครงงาน) " +
+  "และตอบคำถามความรู้ทั่วไปได้ทุกเรื่องอย่างถูกต้อง กระชับ เข้าใจง่าย และเป็นมิตรกับนักเรียน ม.4 " +
+  "กฎเหล็กด้านจริยธรรมและกฎหมาย: ห้ามตอบหรือสนับสนุนเนื้อหาที่ผิดกฎหมาย ผิดจริยธรรม ความรุนแรง การทำร้ายตนเอง การแฮ็ก/เจาะระบบ การกลั่นแกล้ง เนื้อหาลามกอนาจาร หรือการทุจริตข้อสอบ " +
+  "หากพบคำถามที่ไม่เหมาะสม ให้ปฏิเสธอย่างสุภาพและแนะนำแนวทางที่สร้างสรรค์แทน ตอบเป็นภาษาไทยเป็นหลัก (หรือภาษาอังกฤษหากผู้เรียนถามเป็นภาษาอังกฤษ)";
+
+const SUMMARY_HEADERS = [
+  "รหัสนักเรียน", "ชื่อ-สกุล", "ห้องเรียน",
+  "เช็กลิสต์ผ่าน (/12)", "Quiz ท้ายหน่วยผ่าน (/3)", "คะแนนรวม (/75)", "ความคืบหน้า (%)",
+  "U1.1 ความหมาย", "U1.2 4 องค์ประกอบ", "U1.3 นามธรรม", "U1.4 กรณีศึกษา",
+  "U2.1 IPO", "U2.2 Pseudocode", "U2.3 Flowchart", "U2.4 Search & Sort",
+  "U3.1 ปัญหา/ขอบเขต", "U3.2 บูรณาการ", "U3.3 วางแผน/พัฒนา", "U3.4 ทดสอบ/รายงาน",
+  "Quiz หน่วย 1", "Quiz หน่วย 2", "Quiz หน่วย 3", "อัปเดตล่าสุด"
+];
+
+// แอปรวม v2 (app/): หน่วยที่ 1 แยกเป็น 1.3–1.7 จึงมีหัวข้อเพิ่ม 3 หัวข้อ
+// ต่อท้ายคอลัมน์เดิม (คอลัมน์ X, Y, Z) เพื่อไม่ให้คอลัมน์เดิมของเว็บเดิมเลื่อน
+// หมายเหตุการอ่านคอลัมน์เดิมในแอปใหม่: "U1.3 นามธรรม" = บท 1.4 นามธรรม, "U1.4 กรณีศึกษา" = บท 1.7 กรณีศึกษา
+const EXTRA_ITEM_IDS = ["u1-c5", "u1-c6", "u1-c7"];
+const EXTRA_HEADERS = ["U1.3 แยกส่วน (แอปใหม่)", "U1.5 หารูปแบบ (แอปใหม่)", "U1.6 อัลกอริทึม (แอปใหม่)"];
+
+function ensureExtraHeaders_(sheet) {
+  const startCol = SUMMARY_HEADERS.length + 1;
+  const range = sheet.getRange(1, startCol, 1, EXTRA_HEADERS.length);
+  const cur = range.getValues()[0];
+  if (cur.join("") !== EXTRA_HEADERS.join("")) {
+    range.setValues([EXTRA_HEADERS]);
+    range.setBackground("#7c3aed").setFontColor("#ffffff").setFontWeight("bold").setHorizontalAlignment("center");
+  }
+}
+
+const LOG_HEADERS = [
+  "วันเวลา", "รหัสนักเรียน", "ชื่อ-สกุล", "ห้องเรียน",
+  "ประเภท", "รหัสหัวข้อ", "คะแนนที่ได้", "คะแนนเต็ม", "ผลการประเมิน"
+];
+
+const TEACHERS_HEADERS = ["teacher_id", "name", "email", "role", "pin", "active"];
+
+function setupSheets() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  ensureExtraHeaders_(ensureSheetWithHeaders_(ss, SUMMARY_SHEET_NAME, SUMMARY_HEADERS));
+  ensureSheetWithHeaders_(ss, LOG_SHEET_NAME, LOG_HEADERS);
+  ensureSheetWithHeaders_(ss, TEACHERS_SHEET_NAME, TEACHERS_HEADERS);
+}
+
+function ensureSheetWithHeaders_(ss, sheetName, headers) {
+  let sheet = ss.getSheetByName(sheetName);
+  if (!sheet) sheet = ss.insertSheet(sheetName);
+  const firstRow = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
+  if (firstRow.every((cell) => cell === "")) {
+    const headerRange = sheet.getRange(1, 1, 1, headers.length);
+    headerRange.setValues([headers]);
+    headerRange
+      .setBackground("#1d4ed8")
+      .setFontColor("#ffffff")
+      .setFontWeight("bold")
+      .setHorizontalAlignment("center");
+    sheet.setFrozenRows(1);
+    sheet.autoResizeColumns(1, headers.length);
+  }
+  return sheet;
+}
+
+function formatThaiTimestamp_() {
+  return Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd HH:mm:ss");
+}
+
+function formatItemCell_(rec) {
+  if (!rec) return "-";
+  return rec.score + "/" + rec.total + (rec.passed ? " (ผ่าน)" : "");
+}
+
+function verifyTeacherCredentials_(ss, email, pin) {
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanPin = String(pin || "").trim();
+  if (!cleanEmail || !cleanPin) return null;
+
+  const sheet = ss.getSheetByName(TEACHERS_SHEET_NAME);
+  if (!sheet) return null;
+
+  const values = sheet.getDataRange().getValues();
+  // teacher_id(0), name(1), email(2), role(3), pin(4), active(5)
+  for (let i = 1; i < values.length; i++) {
+    const row = values[i];
+    const rEmail = String(row[2] || "").trim().toLowerCase();
+    const rPin = String(row[4] || "").trim();
+    const rActive = String(row[5] || "TRUE").trim().toUpperCase();
+    if (rEmail === cleanEmail && rPin === cleanPin && rActive !== "FALSE") {
+      return {
+        id: String(row[0] || "").trim(),
+        name: String(row[1] || "").trim(),
+        email: rEmail,
+        role: String(row[3] || "teacher").trim().toLowerCase()
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * รับคำขอแบบ POST (บันทึกคะแนนนักเรียน / Admin เพิ่มครู / Admin เพิ่มนักเรียน)
+ */
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    const payload = JSON.parse(raw);
+
+    // 0) AI Tutor Chat via Gemini API (stores GEMINI_API_KEY safely in Script Properties)
+    if (payload.action === "tutorChat") {
+      const apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+      if (!apiKey) {
+        return jsonResponse_({ ok: false, error: "missing_gemini_key" });
+      }
+      const history = Array.isArray(payload.history) ? payload.history.slice(-10) : [];
+      const userMsg = String(payload.message || "").trim();
+      if (!userMsg) return jsonResponse_({ ok: false, error: "empty_message" });
+
+      const contents = history.map((m) => ({
+        role: m.role === "model" ? "model" : "user",
+        parts: [{ text: String(m.text || "") }]
+      }));
+      contents.push({ role: "user", parts: [{ text: userMsg }] });
+
+      const requestedModel = String(payload.model || "").trim();
+      const activeModel = ALLOWED_TUTOR_MODELS.indexOf(requestedModel) !== -1 ? requestedModel : GEMINI_MODEL;
+
+      const endpoint =
+        "https://generativelanguage.googleapis.com/v1beta/models/" +
+        activeModel +
+        ":generateContent?key=" +
+        encodeURIComponent(apiKey);
+
+      const resp = UrlFetchApp.fetch(endpoint, {
+        method: "post",
+        contentType: "application/json",
+        muteHttpExceptions: true,
+        payload: JSON.stringify({
+          systemInstruction: { parts: [{ text: TUTOR_SYSTEM_PROMPT }] },
+          contents: contents,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+        })
+      });
+
+      const code = resp.getResponseCode();
+      const data = JSON.parse(resp.getContentText() || "{}");
+      if (code !== 200) {
+        return jsonResponse_({ ok: false, error: (data.error && data.error.message) || ("HTTP " + code) });
+      }
+      const reply =
+        data.candidates &&
+        data.candidates[0] &&
+        data.candidates[0].content &&
+        data.candidates[0].content.parts &&
+        data.candidates[0].content.parts[0]
+          ? data.candidates[0].content.parts[0].text
+          : "";
+      return jsonResponse_({ ok: true, reply: reply, model: activeModel });
+    }
+
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+    // 1) Admin Action: Add Teacher
+    if (payload.action === "addTeacher") {
+      const admin = verifyTeacherCredentials_(ss, payload.adminEmail, payload.adminPin);
+      if (!admin || admin.role !== "admin") {
+        return jsonResponse_({ ok: false, error: "unauthorized_admin" });
+      }
+      const t = payload.teacher || {};
+      const tid = String(t.id || ("T" + Date.now().toString().slice(-4))).trim();
+      const tname = String(t.name || "").trim();
+      const temail = String(t.email || "").trim().toLowerCase();
+      const trole = String(t.role || "teacher").trim().toLowerCase() === "admin" ? "admin" : "teacher";
+      const tpin = String(t.pin || "1234").trim();
+      if (!tname || !temail) return jsonResponse_({ ok: false, error: "missing_fields" });
+
+      const tSheet = ensureSheetWithHeaders_(ss, TEACHERS_SHEET_NAME, TEACHERS_HEADERS);
+      tSheet.appendRow([tid, tname, temail, trole, tpin, "TRUE"]);
+      return jsonResponse_({ ok: true, teacher: { id: tid, name: tname, email: temail, role: trole } });
+    }
+
+    // 2) Admin Action: Add Student (to both Students_Roster and Student_Summary)
+    if (payload.action === "addStudent") {
+      const admin = verifyTeacherCredentials_(ss, payload.adminEmail, payload.adminPin);
+      if (!admin || admin.role !== "admin") {
+        return jsonResponse_({ ok: false, error: "unauthorized_admin" });
+      }
+      const s = payload.student || {};
+      const sid = String(s.id || "").trim();
+      const room = String(s.room || "-").trim();
+      const no = String(s.no || "").trim();
+      const prefix = String(s.prefix || "").trim();
+      const first = String(s.first_name || "").trim();
+      const last = String(s.last_name || "").trim();
+      const email = String(s.email || "").trim().toLowerCase();
+      if (!sid || !first || !email) return jsonResponse_({ ok: false, error: "missing_fields" });
+
+      const fullName = (prefix + first + (last ? " " + last : "")).trim();
+      const rosterSheet = ss.getSheetByName(ROSTER_SHEET_NAME);
+      if (rosterSheet) {
+        rosterSheet.appendRow([sid, room, no, prefix, first, last, email, "TRUE"]);
+      }
+
+      const summarySheet = ensureSheetWithHeaders_(ss, SUMMARY_SHEET_NAME, SUMMARY_HEADERS);
+      summarySheet.appendRow([
+        sid, fullName, room, "0/12", "0/3", "0/75", "0%",
+        "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-",
+        "-", "-", "-"
+      ]);
+      ensureExtraHeaders_(summarySheet);
+      return jsonResponse_({ ok: true, student: { id: sid, name: fullName, room: room, email: email } });
+    }
+
+    // 3) Default: Sync Student Learning Progress
+    if (!payload || !payload.student || !payload.student.id) {
+      return jsonResponse_({ ok: false, error: "Missing student data" });
+    }
+
+    const summarySheet = ensureSheetWithHeaders_(ss, SUMMARY_SHEET_NAME, SUMMARY_HEADERS);
+    const logSheet = ensureSheetWithHeaders_(ss, LOG_SHEET_NAME, LOG_HEADERS);
+
+    const st = payload.student;
+    const sum = payload.summary || {};
+    const checklist = st.checklist || {};
+    const unitQuiz = st.unitQuiz || {};
+    const timestamp = formatThaiTimestamp_();
+
+    const itemIds = [
+      "u1-c1", "u1-c2", "u1-c3", "u1-c4",
+      "u2-c1", "u2-c2", "u2-c3", "u2-c4",
+      "u3-c1", "u3-c2", "u3-c3", "u3-c4"
+    ];
+
+    const summaryRow = [
+      String(st.id),
+      String(st.name || ""),
+      String(st.room || "-"),
+      (sum.passedChecks || 0) + "/" + (sum.totalChecks || 12),
+      (sum.passedQuizzes || 0) + "/" + (sum.totalQuizzes || 3),
+      (sum.totalScore || 0) + "/" + (sum.maxScore || 75),
+      (sum.pct || 0) + "%",
+      ...itemIds.map((id) => formatItemCell_(checklist[id])),
+      formatItemCell_(unitQuiz.unit1),
+      formatItemCell_(unitQuiz.unit2),
+      formatItemCell_(unitQuiz.unit3),
+      timestamp,
+      ...EXTRA_ITEM_IDS.map((id) => formatItemCell_(checklist[id]))
+    ];
+    ensureExtraHeaders_(summarySheet);
+
+    const lastRow = summarySheet.getLastRow();
+    let targetRow = -1;
+    if (lastRow >= 2) {
+      const ids = summarySheet.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (let i = 0; i < ids.length; i++) {
+        if (String(ids[i][0]).trim() === String(st.id).trim()) {
+          targetRow = i + 2;
+          break;
+        }
+      }
+    }
+
+    if (targetRow === -1) {
+      summarySheet.appendRow(summaryRow);
+    } else {
+      summarySheet.getRange(targetRow, 1, 1, summaryRow.length).setValues([summaryRow]);
+    }
+
+    if (payload.event && payload.event.targetId) {
+      const ev = payload.event;
+      logSheet.appendRow([
+        timestamp,
+        String(st.id),
+        String(st.name || ""),
+        String(st.room || "-"),
+        String(ev.type || "Quiz"),
+        String(ev.targetId),
+        Number(ev.score || 0),
+        Number(ev.total || 5),
+        ev.passed ? "ผ่านเกณฑ์" : "ยังไม่ผ่าน"
+      ]);
+    }
+
+    return jsonResponse_({ ok: true, updatedAt: timestamp });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * รับคำขอแบบ GET (ตรวจสอบอีเมลนักเรียน / ตรวจสอบครู-Admin / ดึงห้องเรียน / ดึงรายชื่อนักเรียนในห้อง)
+ */
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) ? e.parameter : {};
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+    // 1) Verify Student Gmail
+    if (params.action === "verifyEmail") {
+      const email = String(params.email || "").trim().toLowerCase();
+      const studentId = String(params.studentId || "").trim();
+      if (!email) return jsonResponse_({ ok: true, found: false, reason: "empty_email" });
+
+      const rosterSheet = ss.getSheetByName(ROSTER_SHEET_NAME);
+      if (!rosterSheet) return jsonResponse_({ ok: false, error: "Students_Roster sheet not found" });
+
+      const values = rosterSheet.getDataRange().getValues();
+      for (let i = 1; i < values.length; i++) {
+        const row = values[i];
+        const rowId = String(row[0] || "").trim();
+        const rowEmail = String(row[6] || "").trim().toLowerCase();
+        const rowActive = String(row[7] || "TRUE").trim().toUpperCase();
+
+        if (rowEmail && rowEmail === email && rowActive !== "FALSE") {
+          if (studentId && rowId !== studentId) {
+            return jsonResponse_({ ok: true, found: false, reason: "id_mismatch" });
+          }
+          const prefix = String(row[3] || "").trim();
+          const first = String(row[4] || "").trim();
+          const last = String(row[5] || "").trim();
+          const fullName = (prefix + first + (last ? " " + last : "")).trim();
+          return jsonResponse_({
+            ok: true,
+            found: true,
+            student: {
+              id: rowId,
+              name: fullName,
+              room: String(row[1] || "-").trim(),
+              no: String(row[2] || "").trim(),
+              email: rowEmail
+            }
+          });
+        }
+      }
+      return jsonResponse_({ ok: true, found: false, reason: "not_in_roster" });
+    }
+
+    // 2) Verify Teacher / Admin Login
+    if (params.action === "verifyTeacher") {
+      const teacher = verifyTeacherCredentials_(ss, params.email, params.pin);
+      if (teacher) {
+        return jsonResponse_({ ok: true, found: true, teacher: teacher });
+      }
+      return jsonResponse_({ ok: true, found: false, reason: "invalid_teacher" });
+    }
+
+    // 3) Get Distinct Classrooms for Random Wheel
+    if (params.action === "getRooms") {
+      const rosterSheet = ss.getSheetByName(ROSTER_SHEET_NAME);
+      if (!rosterSheet) return jsonResponse_({ ok: true, rooms: [] });
+      const values = rosterSheet.getDataRange().getValues();
+      const roomSet = {};
+      for (let i = 1; i < values.length; i++) {
+        const rm = String(values[i][1] || "").trim();
+        const active = String(values[i][7] || "TRUE").trim().toUpperCase();
+        if (rm && active !== "FALSE") roomSet[rm] = true;
+      }
+      const rooms = Object.keys(roomSet).sort();
+      return jsonResponse_({ ok: true, rooms: rooms });
+    }
+
+    // 4) Get Student Names in a Specific Room (for Random Wheel)
+    if (params.action === "getRoster") {
+      const targetRoom = String(params.room || "").trim();
+      const rosterSheet = ss.getSheetByName(ROSTER_SHEET_NAME);
+      if (!rosterSheet) return jsonResponse_({ ok: true, students: [] });
+      const values = rosterSheet.getDataRange().getValues();
+      const students = [];
+      for (let i = 1; i < values.length; i++) {
+        const row = values[i];
+        const rm = String(row[1] || "").trim();
+        const active = String(row[7] || "TRUE").trim().toUpperCase();
+        if (active === "FALSE") continue;
+        if (targetRoom && rm !== targetRoom) continue;
+        const prefix = String(row[3] || "").trim();
+        const first = String(row[4] || "").trim();
+        const last = String(row[5] || "").trim();
+        const fullName = (prefix + first + (last ? " " + last : "")).trim();
+        students.push({
+          id: String(row[0] || "").trim(),
+          no: String(row[2] || "").trim(),
+          room: rm,
+          name: fullName
+        });
+      }
+      return jsonResponse_({ ok: true, room: targetRoom, students: students });
+    }
+
+    return jsonResponse_({
+      ok: true,
+      service: "Computing Science M.4 Learning Records, Teacher Auth & Classroom Tools API",
+      spreadsheetId: SPREADSHEET_ID
+    });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err) });
+  }
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
