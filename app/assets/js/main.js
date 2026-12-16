@@ -109,8 +109,19 @@
           { href: "unit2-1-problem-solving-ipo.html", label: isTh ? "2.1 กระบวนการแก้ปัญหา & IPO" : "2.1 4-Step Process & IPO" },
           { href: "unit2-2-pseudocode.html", label: isTh ? "2.2 รหัสลำลอง (Pseudocode)" : "2.2 Pseudocode" },
           { href: "unit2-3-flowchart.html", label: isTh ? "2.3 ผังงาน (Flowchart)" : "2.3 Flowcharts" },
-          { href: "unit2-4-searching-sorting.html", label: isTh ? "2.4 การค้นหาและจัดเรียงข้อมูล" : "2.4 Searching & Sorting" },
-          { href: "unit2-5-embedded-systems.html", label: isTh ? "กิจกรรมย่อย: ระบบสมองกลฝังตัว (Arduino)" : "Activities: Embedded Systems (Arduino)" }
+          { href: "unit2-4-embedded-systems.html", label: isTh ? "2.4 ระบบสมองกลฝังตัว" : "2.4 Embedded Systems" },
+          { href: "unit2-4-embedded-systems.html#a21", level: 2, label: isTh ? "2.4.1 ระบบส่องสว่างอัตโนมัติ" : "2.4.1 Automatic Lighting" },
+          { href: "activities/a21-1/", level: 3, label: isTh ? "ครั้งที่ 1 (2.1#1)" : "Session 1 (2.1#1)" },
+          { href: "activities/a21-2/", level: 3, label: isTh ? "ครั้งที่ 2 (2.1#2)" : "Session 2 (2.1#2)" },
+          { href: "unit2-4-embedded-systems.html#a22", level: 2, label: isTh ? "2.4.2 ระบบแจ้งเตือนอุณหภูมิห้องเรียน" : "2.4.2 Classroom Temperature Alert" },
+          { soon: true, level: 3, label: isTh ? "ครั้งที่ 1 (2.2#1)" : "Session 1 (2.2#1)" },
+          { soon: true, level: 3, label: isTh ? "ครั้งที่ 2 (2.2#2)" : "Session 2 (2.2#2)" },
+          { href: "unit2-4-embedded-systems.html#a23", level: 2, label: isTh ? "2.4.3 ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย" : "2.4.3 Danger Zone Alert" },
+          { soon: true, level: 3, label: isTh ? "ครั้งที่ 1 (2.3#1)" : "Session 1 (2.3#1)" },
+          { soon: true, level: 3, label: isTh ? "ครั้งที่ 2 (2.3#2)" : "Session 2 (2.3#2)" },
+          { href: "unit2-4-embedded-systems.html#a24", level: 2, label: isTh ? "2.4.4 ระบบช่วยจอดรถในพื้นที่จำกัด" : "2.4.4 Parking Assist" },
+          { soon: true, level: 3, label: isTh ? "ครั้งที่ 1 (2.4#1)" : "Session 1 (2.4#1)" },
+          { soon: true, level: 3, label: isTh ? "ครั้งที่ 2 (2.4#2)" : "Session 2 (2.4#2)" }
         ]
       },
       {
@@ -149,6 +160,7 @@
       .map((g, idx) => {
         const isParentActive = curFile === g.href;
         const hasActiveChild = g.children.some((c) => {
+          if (!c.href) return false;
           const [cFile, cHash] = c.href.split("#");
           return curFile === cFile && (!cHash || curHash === "#" + cHash);
         });
@@ -166,9 +178,11 @@
             <ul class="sidebar-sublist">
               ${g.children
                 .map((c) => {
+                  const pad = c.level === 3 ? ' style="padding-left:2.6rem;font-size:.86em"' : c.level === 2 ? ' style="padding-left:1.7rem"' : "";
+                  if (!c.href) return `<li><span class="sidebar-sublink" title="${isTh ? "กำลังจัดทำ" : "Coming soon"}"${pad.replace('style="', 'style="opacity:.55;cursor:default;')}>${c.label}</span></li>`;
                   const [cFile, cHash] = c.href.split("#");
                   const isAct = curFile === cFile && (!cHash || curHash === "#" + cHash);
-                  return `<li><a href="${c.href}" class="sidebar-sublink ${isAct ? "active" : ""}">${c.label}</a></li>`;
+                  return `<li><a href="${c.href}" class="sidebar-sublink ${isAct ? "active" : ""}"${pad}>${c.label}</a></li>`;
                 })
                 .join("")}
             </ul>
@@ -757,7 +771,6 @@
     "u2-c1": "unit2-1-problem-solving-ipo.html",
     "u2-c2": "unit2-2-pseudocode.html",
     "u2-c3": "unit2-3-flowchart.html",
-    "u2-c4": "unit2-4-searching-sorting.html",
     "u3-c1": "unit3-1-problem-scope.html",
     "u3-c2": "unit3-2-integration.html",
     "u3-c3": "unit3-3-planning-execution.html",
@@ -1230,8 +1243,8 @@
         <h2>${isTh ? "ตารางสรุปผลการเรียนรู้รายบุคคล" : "Student Progress & Scoreboard"}</h2>
         <p>${
           isTh
-            ? "บันทึกคะแนนแบบประเมินความรู้รายบททั้ง 12 หัวข้อ (60 ข้อ) และแบบทดสอบท้ายหน่วย 3 หน่วย (15 ข้อ) รวม 75 คะแนน แยกตามรหัสนักเรียน พร้อมส่งออกไฟล์ CSV เปิดใน Excel / Google Sheets ได้ทันที"
-            : "Tracks all 12 topic knowledge assessments (60 Qs) and 3 unit quizzes (15 Qs) = 75 total points per Student ID, with Excel-ready CSV export."
+            ? "บันทึกคะแนนแบบประเมินความรู้รายบททั้ง 11 หัวข้อ (55 ข้อ) และแบบทดสอบท้ายหน่วย 3 หน่วย (15 ข้อ) รวม 75 คะแนน แยกตามรหัสนักเรียน พร้อมส่งออกไฟล์ CSV เปิดใน Excel / Google Sheets ได้ทันที"
+            : "Tracks all 11 topic knowledge assessments (55 Qs) and 3 unit quizzes (15 Qs) = 70 total points per Student ID, with Excel-ready CSV export."
         }</p>
       </div>
 
@@ -1251,7 +1264,7 @@
               <th>${isTh ? "ห้อง" : "Room"}</th>
               <th>${isTh ? "เช็กลิสต์ผ่าน" : "Checklists"}</th>
               <th>${isTh ? "Quiz ท้ายหน่วย" : "Unit Quizzes"}</th>
-              <th>${isTh ? "คะแนนรวม (75)" : "Total (75)"}</th>
+              <th>${isTh ? "คะแนนรวม (70)" : "Total (70)"}</th>
               <th>${isTh ? "ความคืบหน้า" : "Progress"}</th>
               <th>${isTh ? "อัปเดตล่าสุด" : "Last Updated"}</th>
             </tr>

@@ -58,11 +58,11 @@ window.SITE_I18N = {
 
     "home.u2Badge": "หน่วยการเรียนรู้ที่ 2",
     "home.u2Title": "อัลกอริทึมและการแก้ปัญหา (Algorithms & Problem Solving)",
-    "home.u2Desc": "เรียนรู้ขั้นตอนการแก้ปัญหาด้วยคอมพิวเตอร์ การถ่ายทอดความคิดด้วยรหัสลำลองและผังงาน รวมถึงการจัดเรียงและค้นหาข้อมูล",
+    "home.u2Desc": "เรียนรู้ขั้นตอนการแก้ปัญหาด้วยคอมพิวเตอร์ การถ่ายทอดความคิดด้วยรหัสลำลองและผังงาน แล้วนำไปแก้ปัญหาจริงด้วยระบบสมองกลฝังตัว",
     "home.u2T1": "กระบวนการแก้ปัญหา 4 ขั้นตอน & โมเดล IPO",
     "home.u2T2": "รหัสลำลอง (Pseudocode) และผังงาน (Flowchart)",
-    "home.u2T3": "การค้นหาข้อมูล (Linear & Binary Search)",
-    "home.u2T4": "การจัดเรียงข้อมูล (Selection & Insertion Sort)",
+    "home.u2T3": "ระบบสมองกลฝังตัว (Arduino + เซนเซอร์)",
+    "home.u2T4": "กิจกรรมแก้ปัญหาจริงตามขั้นการจัดการเรียนรู้แบบ STEM 6 ขั้น",
     "home.u2Btn": "เข้าสู่บทเรียนหน่วยที่ 2",
 
     "home.u3Badge": "หน่วยการเรียนรู้ที่ 3",
@@ -79,7 +79,7 @@ window.SITE_I18N = {
     "home.rm1Title": "คิดเป็นระบบ",
     "home.rm1Desc": "แยกแยะองค์ประกอบของปัญหา หารูปแบบ และคัดกรองสาระสำคัญด้วยแนวคิดเชิงคำนวณ",
     "home.rm2Title": "ออกแบบขั้นตอนชัดเจน",
-    "home.rm2Desc": "แปลงแนวคิดเป็นรหัสลำลอง ผังงาน และเลือกใช้อัลกอริทึมที่เหมาะสมกับข้อมูล",
+    "home.rm2Desc": "แปลงแนวคิดเป็นรหัสลำลอง ผังงาน แล้วสร้างระบบควบคุมอัตโนมัติด้วย Arduino",
     "home.rm3Title": "ลงมือสร้างโครงงาน",
     "home.rm3Desc": "พัฒนาชิ้นงานหรือระบบที่บูรณาการกับวิชาอื่น ทดสอบจริง และนำเสนออย่างมืออาชีพ",
 
@@ -150,9 +150,9 @@ window.SITE_I18N = {
 
     // Unit 2 Content
     "u2.heroBadge": "หน่วยการเรียนรู้ที่ 2 • วิทยาการคำนวณ ม.4",
-    "u2.figCaption": "ภาพประกอบ: การถ่ายทอดอัลกอริทึมด้วยผังงานมาตรฐาน ร่วมกับการจัดเรียงและการค้นหาข้อมูลอย่างมีประสิทธิภาพ",
+    "u2.figCaption": "ภาพประกอบ: การถ่ายทอดอัลกอริทึมด้วยผังงานมาตรฐาน และการนำไปใช้กับระบบสมองกลฝังตัว",
     "u2.heroTitle": "อัลกอริทึมและการแก้ปัญหา (Algorithms & Problem Solving)",
-    "u2.heroDesc": "ถ่ายทอดแนวคิดการแก้ปัญหาให้เป็นขั้นตอนที่ชัดเจนด้วยรหัสลำลองและผังงาน พร้อมเข้าใจพื้นฐานอัลกอริทึมการค้นหาและการจัดเรียงข้อมูล",
+    "u2.heroDesc": "ถ่ายทอดแนวคิดการแก้ปัญหาให้เป็นขั้นตอนที่ชัดเจนด้วยรหัสลำลองและผังงาน แล้วนำไปแก้ปัญหาจริงด้วยระบบสมองกลฝังตัว (Arduino + เซนเซอร์)",
     "u2.toc1": "1. กระบวนการแก้ปัญหา & IPO",
     "u2.toc2": "2. รหัสลำลองและผังงาน",
     "u2.toc3": "3. การค้นหาและจัดเรียงข้อมูล",
@@ -295,11 +295,11 @@ window.SITE_I18N = {
 
     "home.u2Badge": "Learning Unit 2",
     "home.u2Title": "Algorithms & Problem Solving",
-    "home.u2Desc": "Master the 4-step problem-solving process, communicate logic with pseudocode and flowcharts, and learn basic searching and sorting.",
+    "home.u2Desc": "Master the problem-solving process, express logic with pseudocode and flowcharts, then solve real problems with embedded systems.",
     "home.u2T1": "4-Step Problem Solving & IPO Model",
     "home.u2T2": "Pseudocode & ANSI Flowcharts",
-    "home.u2T3": "Searching (Linear & Binary Search)",
-    "home.u2T4": "Sorting (Selection & Insertion Sort)",
+    "home.u2T3": "Embedded Systems (Arduino + Sensors)",
+    "home.u2T4": "Hands-on activities with the 6-step STEM process",
     "home.u2Btn": "Open Unit 2",
 
     "home.u3Badge": "Learning Unit 3",
@@ -316,7 +316,7 @@ window.SITE_I18N = {
     "home.rm1Title": "Think Systematically",
     "home.rm1Desc": "Break down complex problems, spot recurring patterns, and focus on essential details.",
     "home.rm2Title": "Design Clear Steps",
-    "home.rm2Desc": "Translate ideas into pseudocode, flowcharts, and choose suitable searching/sorting algorithms.",
+    "home.rm2Desc": "Turn ideas into pseudocode and flowcharts, then build automatic control systems with Arduino.",
     "home.rm3Title": "Build Real Projects",
     "home.rm3Desc": "Create an integrated solution, test thoroughly, and present your findings professionally.",
 
@@ -387,9 +387,9 @@ window.SITE_I18N = {
 
     // Unit 2 Content
     "u2.heroBadge": "Learning Unit 2 • Computing Science M.4",
-    "u2.figCaption": "Illustration: Expressing algorithms via standard flowcharts alongside fundamental searching and sorting concepts.",
+    "u2.figCaption": "Illustration: Expressing algorithms with standard flowcharts and applying them to embedded systems.",
     "u2.heroTitle": "Algorithms & Problem Solving",
-    "u2.heroDesc": "Express clear step-by-step logic using pseudocode and ANSI flowcharts, and understand fundamental searching and sorting algorithms.",
+    "u2.heroDesc": "Express clear step-by-step logic with pseudocode and flowcharts, then solve real problems with embedded systems (Arduino + sensors).",
     "u2.toc1": "1. 4-Step Process & IPO",
     "u2.toc2": "2. Pseudocode & Flowcharts",
     "u2.toc3": "3. Searching & Sorting",
@@ -520,11 +520,6 @@ window.UNIT_CHECKLISTS = {
       id: "u2-c3",
       th: "เลือกใช้สัญลักษณ์ผังงาน (Terminator, Input/Output, Process, Decision) ได้ตรงตามมาตรฐาน",
       en: "Use standard Flowchart symbols (Terminator, Input/Output, Process, Decision) accurately."
-    },
-    {
-      id: "u2-c4",
-      th: "อธิบายเงื่อนไขสำคัญของ Binary Search และความต่างระหว่าง Selection Sort กับ Insertion Sort ได้",
-      en: "Explain the precondition for Binary Search and the difference between Selection Sort and Insertion Sort."
     }
   ],
   unit3: [
@@ -761,53 +756,53 @@ window.UNIT_QUIZZES = {
     {
       id: "u2-q4",
       q: {
-        th: "4. เงื่อนไขสำคัญที่จำเป็นก่อนใช้งานการค้นหาแบบทวิภาค (Binary Search) คือข้อใด?",
-        en: "4. What is the essential precondition for using Binary Search?"
+        th: "4. ระบบไฟส่องสว่างอัตโนมัติใช้เงื่อนไข if (lightValue < 500) ให้ LED สว่าง ถ้าไม่ใช่ให้ LED ดับ หากอ่านค่าแสงจาก LDR ได้ 650 ผลลัพธ์คือข้อใด?",
+        en: "4. An automatic light uses if (lightValue < 500) to turn the LED on, otherwise off. If the LDR reads 650, what happens?"
       },
       options: {
         th: [
-          "ข้อมูลต้องมีจำนวนไม่เกิน 10 รายการ",
-          "ข้อมูลต้องถูกจัดเรียงลำดับไว้เรียบร้อยแล้ว",
-          "ข้อมูลต้องเป็นข้อความเท่านั้น",
-          "ไม่ต้องมีเงื่อนไขใดๆ ใช้ได้กับข้อมูลที่สลับตำแหน่งอยู่"
+          "LED สว่าง เพราะ 650 มากกว่า 500",
+          "LED ดับ เพราะเงื่อนไข 650 < 500 เป็นเท็จ",
+          "LED กะพริบ เพราะค่าใกล้เคียงค่าเกณฑ์",
+          "โปรแกรมหยุดทำงาน เพราะค่าเกิน 500"
         ],
         en: [
-          "The dataset must have at most 10 items",
-          "The dataset must already be sorted",
-          "The dataset must contain text only",
-          "No precondition; it works on unsorted data"
+          "The LED turns on because 650 is greater than 500",
+          "The LED turns off because 650 < 500 is false",
+          "The LED blinks because the value is near the threshold",
+          "The program stops because the value exceeds 500"
         ]
       },
       answer: 1,
       explain: {
-        th: "Binary Search อาศัยการเปรียบเทียบกับค่าตรงกลางเพื่อตัดข้อมูลออกทีละครึ่ง ดังนั้นข้อมูลจำเป็นต้องเรียงลำดับแล้วเท่านั้น",
-        en: "Binary Search compares against the midpoint to discard half the data each step, so the data must be sorted."
+        th: "650 < 500 เป็นเท็จ โปรแกรมจึงทำส่วน else คือสั่งให้ LED ดับ (แสงยังเพียงพอ)",
+        en: "650 < 500 is false, so the else branch runs and the LED turns off (there is enough light)."
       }
     },
     {
       id: "u2-q5",
       q: {
-        th: "5. การจัดเรียงข้อมูลแบบใดที่มีหลักการทำงานคล้ายกับการจัดเรียงไพ่ในมือ โดยหยิบข้อมูลทีละตัวไปแทรกในตำแหน่งที่เหมาะสม?",
-        en: "5. Which sorting algorithm works like sorting playing cards in your hand by inserting each item into its proper position?"
+        th: "5. นักเรียนทดลองวงจรในสภาพแสงหลายระดับ เปรียบเทียบกับที่คาดการณ์ แล้วปรับค่าเกณฑ์ในโค้ด เป็นขั้นใดของการจัดการเรียนรู้แบบ STEM 6 ขั้น?",
+        en: "5. Students test the circuit under several light levels, compare with predictions, and adjust the threshold. Which STEM step is this?"
       },
       options: {
         th: [
-          "Insertion Sort (การจัดเรียงแบบแทรก)",
-          "Binary Search (การค้นหาแบบทวิภาค)",
-          "Linear Search (การค้นหาแบบเชิงเส้น)",
-          "Random Sort (การจัดเรียงแบบสุ่ม)"
+          "ระบุปัญหา",
+          "ออกแบบวิธีการแก้ปัญหา",
+          "ทดสอบ ประเมินผล และปรับปรุงแก้ไขวิธีการแก้ปัญหาหรือชิ้นงาน",
+          "นำเสนอวิธีการแก้ปัญหา ผลการแก้ปัญหาหรือชิ้นงาน"
         ],
         en: [
-          "Insertion Sort",
-          "Binary Search",
-          "Linear Search",
-          "Random Sort"
+          "Identify the problem",
+          "Design a solution",
+          "Test, evaluate and improve the solution or product",
+          "Present the solution and results"
         ]
       },
-      answer: 0,
+      answer: 2,
       explain: {
-        th: "Insertion Sort จะค่อยๆ หยิบข้อมูลจากฝั่งที่ยังไม่เรียงไปแทรกในตำแหน่งที่ถูกต้องของฝั่งที่เรียงแล้วทีละตัว",
-        en: "Insertion Sort picks each unsorted element and inserts it into the right spot in the sorted portion."
+        th: "การทดสอบในหลายสถานการณ์ ประเมินผลเทียบกับที่คาดการณ์ แล้วปรับปรุงโค้ดหรือค่าเกณฑ์ คือขั้นที่ 5 ทดสอบ ประเมินผล และปรับปรุงแก้ไข",
+        en: "Testing in several conditions, evaluating against predictions and improving the code is step 5: test, evaluate and improve."
       }
     }
   ],

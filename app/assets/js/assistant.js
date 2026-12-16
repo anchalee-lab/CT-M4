@@ -391,13 +391,13 @@
       keywords: ["binary search", "linear search", "ค้นหา", "ทวิภาค", "เชิงเส้น", "searching"],
       th: "การค้นหาข้อมูลในหน่วยที่ 2 มี 2 แบบ: Linear Search (ค้นหาทีละตัว ใช้ได้ทั้งข้อมูลเรียงและไม่เรียง) และ Binary Search (เทียบค่าตรงกลางแล้วตัดครึ่งข้อมูล เร็วกว่ามาก แต่ข้อมูลต้องเรียงลำดับแล้วเท่านั้น!)",
       en: "Unit 2 covers two searching algorithms: Linear Search (checks item by item; works on unsorted or sorted data) and Binary Search (checks the midpoint and halves the search space each step; much faster, but requires sorted data).",
-      link: { href: "unit2-4-searching-sorting.html", th: "อ่านบทที่ 2.4: Searching & Sorting →", en: "Read Lesson 2.4: Searching & Sorting →" }
+      link: { href: "unit2-algorithms.html", th: "ไปหน้าหน่วยที่ 2 →", en: "Go to Unit 2 →" }
     },
     {
       keywords: ["sort", "sorting", "จัดเรียง", "selection sort", "insertion sort", "แบบเลือก", "แบบแทรก", "เรียงไพ่"],
       th: "การจัดเรียงข้อมูลในหน่วยที่ 2 มี 2 แบบ: Selection Sort (หาค่าน้อยสุดในส่วนที่ยังไม่เรียงมาสลับไว้ด้านหน้าทีละรอบ) และ Insertion Sort (หยิบข้อมูลทีละตัวไปแทรกในตำแหน่งที่ถูกต้องของกลุ่มที่เรียงแล้ว คล้ายการจัดเรียงไพ่ในมือ)",
       en: "Unit 2 covers two sorting algorithms: Selection Sort (repeatedly selects the smallest unsorted item and swaps it to the front) and Insertion Sort (inserts each item into its right place in the sorted part—like sorting playing cards).",
-      link: { href: "unit2-4-searching-sorting.html", th: "อ่านบทที่ 2.4: การจัดเรียงข้อมูล →", en: "Read Lesson 2.4: Sorting →" }
+      link: { href: "unit2-algorithms.html", th: "ไปหน้าหน่วยที่ 2 →", en: "Go to Unit 2 →" }
     },
     {
       keywords: ["โครงงาน", "5 ขั้นตอน", "พัฒนาโครงงาน", "วงจร", "project", "lifecycle", "ความเป็นไปได้", "ขอบเขต", "วัตถุประสงค์"],
