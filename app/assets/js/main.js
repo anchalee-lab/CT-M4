@@ -661,6 +661,7 @@
         const act = btn.getAttribute("data-act");
         accountEl.classList.remove("open");
         if (act === "logout") {
+          try { localStorage.setItem("ct_m4_g_noauto", "1"); } catch (_) {}
           if (teacher && window.SheetsSync) window.SheetsSync.setTeacherSession(null);
           if (hasStudent) window.StudentStore.setActiveStudent(window.StudentStore.GUEST_ID);
           window.location.href = "index.html";

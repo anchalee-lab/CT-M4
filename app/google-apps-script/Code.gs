@@ -12,6 +12,7 @@
  * รองรับ GET actions:
  *  - ?action=verifyEmail&email=...&studentId=...
  *  - ?action=verifyTeacher&email=...&pin=...
+ *  - ?action=googleLogin&credential=<Google ID token>  (แอปรวม v2)
  *  - ?action=getRooms
  *  - ?action=getRoster&room=4/12
  *
@@ -72,6 +73,70 @@ const LOG_HEADERS = [
 ];
 
 const TEACHERS_HEADERS = ["teacher_id", "name", "email", "role", "pin", "active"];
+
+/* ===========================================================================
+ * เข้าสู่ระบบด้วย Google (ครูและนักเรียนใช้ระบบเดียวกัน)
+ * ใส่ OAuth Client ID ที่ GOOGLE_CLIENT_ID_DEFAULT ด้านล่าง
+ * (หรือใน Script Properties ชื่อ GOOGLE_CLIENT_ID ซึ่งจะใช้ก่อน)
+ * =========================================================================== */
+const GOOGLE_CLIENT_ID_DEFAULT = "";
+
+function getGoogleClientId_() {
+  const p = PropertiesService.getScriptProperties().getProperty("GOOGLE_CLIENT_ID");
+  return String(p || GOOGLE_CLIENT_ID_DEFAULT || "").trim();
+}
+
+/** ตรวจ ID token กับ Google แล้วคืนอีเมลที่ยืนยันแล้ว หรือ null */
+function verifyGoogleIdToken_(idToken) {
+  const cid = getGoogleClientId_();
+  if (!cid || !idToken) return null;
+  const resp = UrlFetchApp.fetch(
+    "https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken),
+    { muteHttpExceptions: true }
+  );
+  if (resp.getResponseCode() !== 200) return null;
+  const t = JSON.parse(resp.getContentText() || "{}");
+  if (t.aud !== cid) return null;
+  if (t.iss !== "accounts.google.com" && t.iss !== "https://accounts.google.com") return null;
+  if (String(t.email_verified) !== "true") return null;
+  if (Number(t.exp || 0) * 1000 < Date.now()) return null;
+  return { email: String(t.email || "").trim().toLowerCase(), name: String(t.name || "") };
+}
+
+function findStudentByEmail_(ss, email) {
+  const clean = String(email || "").trim().toLowerCase();
+  const sheet = ss.getSheetByName(ROSTER_SHEET_NAME);
+  if (!clean || !sheet) return null;
+  const values = sheet.getDataRange().getValues();
+  for (let i = 1; i < values.length; i++) {
+    const row = values[i];
+    const rowEmail = String(row[6] || "").trim().toLowerCase();
+    const rowActive = String(row[7] || "TRUE").trim().toUpperCase();
+    if (rowEmail && rowEmail === clean && rowActive !== "FALSE") {
+      const prefix = String(row[3] || "").trim();
+      const first = String(row[4] || "").trim();
+      const last = String(row[5] || "").trim();
+      return {
+        id: String(row[0] || "").trim(),
+        name: (prefix + first + (last ? " " + last : "")).trim(),
+        room: String(row[1] || "-").trim(),
+        no: String(row[2] || "").trim(),
+        email: rowEmail
+      };
+    }
+  }
+  return null;
+}
+
+/** สิทธิ์ admin สำหรับคำสั่งเพิ่มครู/นักเรียน: ถ้าตั้ง Client ID แล้ว ต้องแนบ ID token ที่ยังไม่หมดอายุ */
+function adminFromPayload_(ss, payload) {
+  if (getGoogleClientId_()) {
+    const g = verifyGoogleIdToken_(payload.adminToken);
+    if (!g) return null;
+    return verifyTeacherCredentials_(ss, g.email, "");
+  }
+  return verifyTeacherCredentials_(ss, payload.adminEmail, payload.adminPin);
+}
 
 function setupSheets() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -199,7 +264,7 @@ function doPost(e) {
 
     // 1) Admin Action: Add Teacher
     if (payload.action === "addTeacher") {
-      const admin = verifyTeacherCredentials_(ss, payload.adminEmail, payload.adminPin);
+      const admin = adminFromPayload_(ss, payload);
       if (!admin || admin.role !== "admin") {
         return jsonResponse_({ ok: false, error: "unauthorized_admin" });
       }
@@ -218,7 +283,7 @@ function doPost(e) {
 
     // 2) Admin Action: Add Student (to both Students_Roster and Student_Summary)
     if (payload.action === "addStudent") {
-      const admin = verifyTeacherCredentials_(ss, payload.adminEmail, payload.adminPin);
+      const admin = adminFromPayload_(ss, payload);
       if (!admin || admin.role !== "admin") {
         return jsonResponse_({ ok: false, error: "unauthorized_admin" });
       }
@@ -333,6 +398,18 @@ function doGet(e) {
   try {
     const params = (e && e.parameter) ? e.parameter : {};
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+    // 0) Sign in with Google (ครูและนักเรียน)
+    if (params.action === "googleLogin") {
+      if (!getGoogleClientId_()) return jsonResponse_({ ok: false, error: "google_not_configured" });
+      const g = verifyGoogleIdToken_(params.credential);
+      if (!g) return jsonResponse_({ ok: true, found: false, reason: "invalid_token" });
+      const teacher = verifyTeacherCredentials_(ss, g.email, "");
+      if (teacher) return jsonResponse_({ ok: true, found: true, kind: "teacher", teacher: teacher });
+      const student = findStudentByEmail_(ss, g.email);
+      if (student) return jsonResponse_({ ok: true, found: true, kind: "student", student: student });
+      return jsonResponse_({ ok: true, found: false, reason: "not_registered", email: g.email });
+    }
 
     // 1) Verify Student Gmail
     if (params.action === "verifyEmail") {

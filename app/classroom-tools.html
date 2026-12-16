@@ -973,6 +973,7 @@
           action: "addTeacher",
           adminEmail: sess.email,
           adminPin: sess.pin,
+          adminToken: sess.idToken || "",
           teacher: {
             id: document.getElementById("t-id").value,
             name: document.getElementById("t-name").value,
@@ -998,6 +999,7 @@
           action: "addStudent",
           adminEmail: sess.email,
           adminPin: sess.pin,
+          adminToken: sess.idToken || "",
           student: {
             id: document.getElementById("s-id").value,
             room: document.getElementById("s-room").value,

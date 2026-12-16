@@ -192,6 +192,11 @@
       </div>
 
       <div class="login-card-body">
+        <div id="google-login-box" style="display:none; text-align:center; margin-bottom:1rem;">
+          <p style="margin:0 0 .8rem;">ครูและนักเรียนเข้าสู่ระบบด้วยบัญชี Google ของตนเอง<br><small style="color:var(--text-muted);">นักเรียนใช้บัญชี @hatyaiwit.ac.th · ระบบตรวจกับรายชื่อใน Google Sheet อัตโนมัติ</small></p>
+          <div id="g-btn" style="display:inline-block; min-height:44px;"></div>
+        </div>
+
         <div class="login-role-tabs" role="tablist">
           <button type="button" class="role-tab-btn active" id="tab-role-student">👨‍🎓 นักเรียน (Student)</button>
           <button type="button" class="role-tab-btn" id="tab-role-teacher">👩‍🏫 ครูผู้สอน / Admin</button>
@@ -285,6 +290,50 @@
         const setupInput = document.getElementById("setup-webapp-url");
         const saveUrlBtn = document.getElementById("btn-save-url");
 
+        /* ---------- ลงชื่อเข้าใช้ด้วย Google (เมื่อตั้งค่า Client ID แล้ว) ---------- */
+        const GCID = window.SheetsSync && window.SheetsSync.GOOGLE_CLIENT_ID;
+        if (GCID) {
+          document.getElementById("google-login-box").style.display = "block";
+          document.querySelector(".login-role-tabs").style.display = "none";
+          form.style.display = "none";
+          teacherForm.style.display = "none";
+          const sc = document.createElement("script");
+          sc.src = "https://accounts.google.com/gsi/client";
+          sc.async = true;
+          sc.onload = () => {
+            const noAuto = localStorage.getItem("ct_m4_g_noauto") === "1";
+            google.accounts.id.initialize({ client_id: GCID, callback: onGoogle, auto_select: !noAuto, ux_mode: "popup" });
+            google.accounts.id.renderButton(document.getElementById("g-btn"), { theme: "filled_blue", size: "large", shape: "pill", text: "signin_with", locale: "th" });
+            if (!(window.StudentStore && window.StudentStore.getActiveStudent().email) && !window.SheetsSync.getTeacherSession()) google.accounts.id.prompt();
+          };
+          sc.onerror = () => showStatus("err", "โหลดปุ่ม Google ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า");
+          document.head.appendChild(sc);
+        }
+
+        async function onGoogle(resp) {
+          localStorage.removeItem("ct_m4_g_noauto");
+          showStatus("warn", "กำลังตรวจสอบรายชื่อใน Google Sheet...");
+          const res = await window.SheetsSync.googleLogin(resp.credential);
+          if (res.ok && res.found && res.kind === "teacher") {
+            const t = res.teacher;
+            window.SheetsSync.setTeacherSession({ ...t, idToken: resp.credential, loginAt: Date.now() });
+            showStatus("ok", `<strong>เข้าสู่ระบบครูสำเร็จ!</strong> ยินดีต้อนรับ <strong>${t.name}</strong> (สิทธิ์: ${t.role.toUpperCase()})`);
+            setTimeout(() => { window.location.href = new URLSearchParams(location.search).get("next") ? safeNext() : "classroom-tools.html"; }, 900);
+          } else if (res.ok && res.found && res.kind === "student") {
+            const st = res.student;
+            window.StudentStore.registerOrLogin(st.id, st.name, st.room, st.email, st.no);
+            refreshSessionBox();
+            showStatus("ok", `<strong>เข้าสู่ระบบสำเร็จ!</strong> ยินดีต้อนรับ <strong>${st.name}</strong> (ห้อง ${st.room} เลขที่ ${st.no})`);
+            setTimeout(() => { window.location.href = safeNext(); }, 900);
+          } else if (res.ok && res.reason === "not_registered") {
+            showStatus("err", `<strong>ไม่พบบัญชี ${res.email || ""}</strong> ในรายชื่อนักเรียนหรือครู กรุณาเลือกบัญชีโรงเรียน (@hatyaiwit.ac.th) หรือแจ้งครูผู้สอน`);
+          } else if (res.ok && res.reason === "invalid_token") {
+            showStatus("err", "ยืนยันบัญชี Google ไม่สำเร็จ กรุณากดปุ่มเข้าสู่ระบบอีกครั้ง");
+          } else {
+            showStatus("err", "เชื่อมต่อระบบตรวจรายชื่อไม่สำเร็จ กรุณาลองใหม่อีกครั้ง หรือแจ้งครูผู้สอน");
+          }
+        }
+
         function switchRoleTab(role) {
           const isTeacher = role === "teacher";
           tabStudent.classList.toggle("active", !isTeacher);
@@ -357,6 +406,7 @@
             `;
             sessionBox.querySelector("#btn-logout-guest").addEventListener("click", () => {
               window.StudentStore.setActiveStudent(window.StudentStore.GUEST_ID);
+              localStorage.setItem("ct_m4_g_noauto", "1");
               refreshSessionBox();
               showStatus("warn", "ออกจากระบบผู้เรียนเรียบร้อยแล้ว");
             });

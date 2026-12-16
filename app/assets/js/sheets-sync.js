@@ -12,6 +12,9 @@
   // URL ของ Google Apps Script Web App ที่ Deploy แล้ว (ลงท้ายด้วย /exec)
   const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyCTCpQj0n1tx2XL3uwzfAhsFX290eLC3Zir3vpf83VEZQV6Lpm_vsZlnwoMFFDwLkH/exec";
 
+  // OAuth Client ID สำหรับปุ่ม "ลงชื่อเข้าใช้ด้วย Google" (ว่าง = ใช้การเข้าสู่ระบบแบบเดิม)
+  const GOOGLE_CLIENT_ID = "";
+
   function getWebAppUrl() {
     const saved = (localStorage.getItem(STORAGE_URL_KEY) || "").trim();
     return saved || DEFAULT_WEB_APP_URL;
@@ -170,6 +173,19 @@
     }
   }
 
+  /** ส่ง ID token จาก Google ให้สคริปต์ตรวจ แล้วจับคู่กับแท็บ Teachers / Students_Roster */
+  async function googleLogin(credential) {
+    const url = getWebAppUrl();
+    if (!url || !url.startsWith("https://script.google.com/")) return { ok: false, reason: "not_configured" };
+    try {
+      const resp = await fetch(url + (url.includes("?") ? "&" : "?") + "action=googleLogin&credential=" + encodeURIComponent(credential || ""));
+      if (!resp.ok) return { ok: false, reason: "http_error" };
+      return await resp.json();
+    } catch (err) {
+      return { ok: false, reason: "network_error", error: String(err) };
+    }
+  }
+
   const TEACHER_SESSION_KEY = "ct_m4_teacher_session";
 
   function getTeacherSession() {
@@ -201,6 +217,8 @@
     getRooms,
     getRosterByRoom,
     adminPostAction,
+    GOOGLE_CLIENT_ID,
+    googleLogin,
     getTeacherSession,
     setTeacherSession
   };
