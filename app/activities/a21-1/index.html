@@ -127,6 +127,7 @@ ol.do{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
 .stem span.on{opacity:1;font-weight:600;border-color:var(--wire);color:var(--wire)}
 .actmsg{margin-top:10px}
 .btn.disabled{opacity:.5}
+#steps .step[data-s="0"]{display:none}
 </style>
 
 <div class="wrap">
@@ -442,7 +443,7 @@ function s0(){
       <label class="field" style="flex:0 1 120px">เลขที่<input type="number" id="no" inputmode="numeric" value="${esc(D.no)}"></label>
     </div>
     <label class="field">ชื่อ-สกุล<input type="text" id="name" value="${esc(D.name)}"></label>
-    <label class="field">เลขที่ของเพื่อนคู่<input type="text" id="partner" value="${esc(D.partner)}" placeholder="เช่น 15"></label>
+    <label class="field">เลขที่ของคู่ (กรณีทำกิจกรรมเป็นคู่)<input type="text" id="partner" value="${esc(D.partner)}" placeholder="เช่น 15"></label>
   </section>${footer("เริ่มเกมทบทวน","กรอกห้อง เลขที่ และชื่อ-สกุลก่อน")}`;
   ["room","no","name","partner"].forEach(k=>document.getElementById(k).oninput=e=>{ D[k]=e.target.value.trim(); save(); refreshNext(); });
   bindFooter();

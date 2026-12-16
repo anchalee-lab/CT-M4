@@ -43,6 +43,7 @@ EXTRA_CSS = """
 .stem span.on{opacity:1;font-weight:600;border-color:var(--wire);color:var(--wire)}
 .actmsg{margin-top:10px}
 .btn.disabled{opacity:.5}
+#steps .step[data-s="0"]{display:none}
 </style>"""
 
 
@@ -160,6 +161,8 @@ def build(p):
             '<a class="u2back" href="../../unit2-4-embedded-systems.html#a21">← 2.4 ระบบสมองกลฝังตัว</a>\n'
             '    <span class="eyebrow">หน่วยที่ 2 · 2.4 ระบบสมองกลฝังตัว · 2.4.1 ระบบส่องสว่างอัตโนมัติ · ครั้งที่ ' + part + ' (กิจกรรม 2.1#' + part + ')</span>')
     s = rep(s, '<nav class="steps" id="steps"', '<div class="stem" id="stembar" aria-label="กระบวนการ STEM 6 ขั้น">' + stem + '</div>\n    <nav class="steps" id="steps"')
+    # 7) ไม่มีแท็บ "เข้าสู่ระบบ" (เข้าสู่ระบบที่เว็บหลักแล้ว) และใช้คำว่า "เลขที่ของคู่"
+    s = s.replace(">เลขที่ของเพื่อนคู่<", ">เลขที่ของคู่ (กรณีทำกิจกรรมเป็นคู่)<")
     s = s.replace("</style>", EXTRA_CSS, 1)
     # 6) สคริปต์เชื่อมระบบ
     s = rep(s, "\nrender();\n</script>", bridge(p) + "render();\n</script>")
