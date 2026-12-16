@@ -665,7 +665,26 @@ async function actSend(a){
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest('a[href="#act-send"]'); if(!a) return; e.preventDefault(); if(a.classList.contains("disabled")&&!ACT_PHOTO) return; actSend(a); },true);
 function actStem(){ const el=document.getElementById("stembar"); if(!el) return; const lab=STEPS[D.step]||""; const m=lab.match(/ขั้นที่ (\d)/);
   el.querySelectorAll("span").forEach(s=>s.classList.toggle("on", !!m && s.dataset.n===m[1])); }
-const actBase=render; render=function(){ actBase(); actRecord(); actLogin(); actSendUI(); actStem(); };
+/* กิจกรรมย่อยครั้งที่ 2 ต้องส่งครั้งที่ 1 ก่อน */
+const ACT_REQ = null; let ACT_LOCK = ACT_REQ ? "check" : "open";
+async function actCheckLock(){
+  if(!ACT_REQ) return;
+  const S=window.ActivitySync, u=S&&S.getUser();
+  const loc=S?S.getProgress(S.whoKey(D.room,D.no))[ACT_REQ]:null;
+  if(loc&&loc.submitted){ ACT_LOCK="open"; render(); return; }
+  if(!u){ ACT_LOCK="login"; render(); return; }
+  const sv=await S.fetchStatus(u.id);
+  ACT_LOCK = (sv===null || sv[ACT_REQ]) ? "open" : "locked"; render();
+}
+function actLockPanel(){
+  nav.innerHTML="";
+  const t = ACT_LOCK==="check" ? "กำลังตรวจสอบว่าส่งงานครั้งที่ 1 แล้วหรือยัง..."
+    : ACT_LOCK==="login" ? `กิจกรรมนี้ต้องส่งงาน <b>${ACT_REQ.replace("#"," ครั้งที่ ")}</b> ก่อน กรุณา <a href="../../login.html">เข้าสู่ระบบ</a> เพื่อให้ระบบตรวจสอบ แล้วกลับมาที่หน้านี้`
+    : `ยังทำครั้งนี้ไม่ได้ ต้องส่งงาน <b>${ACT_REQ.replace("#"," ครั้งที่ ")}</b> ให้เรียบร้อยก่อน<br><a class="btn" href="../${ACT_REQ.replace(".","").replace("#","-").replace(/^/,"a")}/">ไปทำ ${ACT_REQ.replace("#"," ครั้งที่ ")}</a><p class="note">ถ้าส่งแล้วแต่ยังเข้าไม่ได้ ให้แจ้งครู</p>`;
+  app.innerHTML=`<section class="panel"><div class="tip">${t}</div></section>`;
+}
+const actBase=render; render=function(){ if(ACT_LOCK!=="open"){ actLockPanel(); return; } actBase(); actRecord(); actLogin(); actSendUI(); actStem(); };
+actCheckLock();
 render();
 </script>
 

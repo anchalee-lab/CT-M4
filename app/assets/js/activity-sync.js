@@ -8,7 +8,7 @@
   /* ===== ตั้งค่าของครู =====
      วาง URL ของ Web App ที่ Deploy จากไฟล์ google-apps-script/Activities.gs (ลงท้ายด้วย /exec)
      ถ้ายังว่าง หน้ากิจกรรมจะแสดงปุ่ม "คัดลอกผลงาน" แทนการส่ง */
-  const ACTIVITY_WEBAPP_URL = "";
+  const ACTIVITY_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxoPUwQJYzjdBecqWkDG0VGQlbWQeMepp_4wPjfrbKrxL7Aem97BK89YSKqRrwmat4PlA/exec";
 
   const PROGRESS_KEY = "ctm4app_u2_progress_v1";
   const STUDENTS_KEY = "ct_m4_students_v1";

@@ -51,7 +51,7 @@
       </div>
       <span class="hero-badge">หน่วยการเรียนรู้ที่ 2 • กิจกรรมย่อย</span>
       <h1>ระบบสมองกลฝังตัว (Arduino + เซนเซอร์)</h1>
-      <p>ใช้ความรู้เรื่องแนวคิดเชิงคำนวณ (หน่วยที่ 1) และอัลกอริทึม (หน่วยที่ 2) สร้างระบบควบคุมอัตโนมัติจริง ตามกระบวนการออกแบบเชิงวิศวกรรม 6 ขั้น (STEM) เพื่อต่อยอดสู่โครงงาน (หน่วยที่ 3)</p>
+      <p>ใช้ความรู้เรื่องแนวคิดเชิงคำนวณ (หน่วยที่ 1) และอัลกอริทึม (หน่วยที่ 2) สร้างระบบควบคุมอัตโนมัติจริง ตามขั้นการจัดการเรียนรู้แบบ STEM 6 ขั้นของ สสวท. เพื่อต่อยอดสู่โครงงาน (หน่วยที่ 3)</p>
     </div>
   </section>
 
@@ -75,7 +75,7 @@
         <div id="act-login-box" class="act-note"></div>
         <ol>
           <li>เข้าสู่ระบบด้วย Gmail โรงเรียนและรหัสนักเรียนก่อน (บัญชีเดียวกับบทเรียนหน่วย 1–3) ระบบจะเติมห้อง เลขที่ และชื่อในกิจกรรมให้</li>
-          <li>แต่ละกิจกรรมมี 2 ครั้ง ครั้งละ 2 คาบ สอนคนละสัปดาห์ ทำครั้งที่ตรงกับคาบเรียน</li>
+          <li>แต่ละกิจกรรมมี 2 ครั้ง ครั้งละ 2 คาบ สอนคนละสัปดาห์ ต้องส่งงานครั้งที่ 1 ก่อน จึงจะทำครั้งที่ 2 ได้ (แต่ละกิจกรรมทำแยกกัน)</li>
           <li>ทุกครั้งเริ่มด้วยเกมทบทวน ระบบบันทึกคะแนนแต่ละรอบ แล้วทำตามขั้นที่แถบด้านบน ขั้นท้าทายเป็นส่วนเสริม ข้ามได้</li>
           <li>ทำคู่กับเพื่อน แต่ <b>ส่งงานคนละครั้ง</b> เมื่อกด “ส่งงาน” ระบบส่งคำตอบเข้าชีตของครูทันที และขึ้นข้อความ “ส่งสำเร็จ”</li>
           <li>คำตอบระหว่างทำเก็บไว้ในเครื่องที่ใช้ เครื่องในห้องปฏิบัติการอาจล้างข้อมูลเมื่อปิดเครื่อง ควรส่งให้เสร็จในคาบ</li>
@@ -83,7 +83,7 @@
       </section>
 
       <section class="lesson-block" id="stem">
-        <h2><span class="num-pill">2</span><span>กระบวนการออกแบบเชิงวิศวกรรม 6 ขั้น (STEM)</span></h2>
+        <h2><span class="num-pill">2</span><span>ขั้นการจัดการเรียนรู้แบบ STEM 6 ขั้น (สสวท.)</span></h2>
         <div class="table-wrap">
           <table class="act-table">
             <thead><tr><th>ขั้น</th><th>สิ่งที่นักเรียนทำ</th><th>ทำใน</th></tr></thead>
@@ -105,7 +105,7 @@
           <article class="act-card">
             <div class="act-head"><span class="act-num">2.1</span><div><h3>ระบบไฟส่องสว่างอัตโนมัติ</h3><div class="muted">Arduino Uno + LDR + LED</div></div></div>
             <div class="act-sess"><div><b>ครั้งที่ 1</b> · ขั้นที่ 1–4 (จำลองใน Tinkercad) · 2 คาบ<div class="act-status" data-act="2.1#1"></div></div><a class="btn btn-primary btn-sm" href="activities/a21-1/">เริ่มครั้งที่ 1</a></div>
-              <div class="act-sess"><div><b>ครั้งที่ 2</b> · ขั้นที่ 4–6 (ต่อวงจรจริง ทดสอบ นำเสนอ) · 2 คาบ<div class="act-status" data-act="2.1#2"></div></div><a class="btn btn-primary btn-sm" href="activities/a21-2/">เริ่มครั้งที่ 2</a></div>
+              <div class="act-sess"><div><b>ครั้งที่ 2</b> · ขั้นที่ 4–6 (ต่อวงจรจริง ทดสอบ นำเสนอ) · 2 คาบ<div class="act-status" data-act="2.1#2"></div></div><a class="btn btn-primary btn-sm" href="activities/a21-2/" data-req="2.1#1">เริ่มครั้งที่ 2</a></div>
           </article>
           <article class="act-card act-soon">
             <div class="act-head"><span class="act-num">2.2</span><div><h3>ระบบแจ้งเตือนอุณหภูมิห้องเรียน</h3><div class="muted">Arduino Uno + เซนเซอร์อุณหภูมิ</div></div></div>
@@ -158,6 +158,14 @@
       else if (r.submitted) el.innerHTML = '<span class="ok">✓ ส่งแล้ว</span> ' + new Date(r.submittedAt).toLocaleString("th-TH");
       else if (r.maxStep) el.textContent = "ทำถึงขั้น " + (r.maxStep + 1) + " จาก " + (r.steps || "-") + " (ยังไม่ส่ง)";
       else el.textContent = "ยังไม่เริ่ม";
+    });
+    document.querySelectorAll("a[data-req]").forEach(function (btn) {
+      var q = btn.dataset.req, done = (mine[q] && mine[q].submitted) || (server && server[q]) || (u && server === null);
+      if (!done) {
+        btn.classList.remove("btn-primary"); btn.classList.add("btn-outline");
+        btn.textContent = "ส่ง " + q.replace("#", " ครั้งที่ ") + " ก่อน";
+        btn.title = "ครั้งที่ 2 เปิดเมื่อส่งงานครั้งที่ 1 แล้ว";
+      }
     });
   });
   </script>

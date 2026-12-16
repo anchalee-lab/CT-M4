@@ -11,11 +11,11 @@ STEM = ["ระบุปัญหา", "รวบรวมข้อมูลแ�
         "วางแผนและดำเนินการแก้ปัญหา", "ทดสอบ ประเมินผล และปรับปรุง", "นำเสนอวิธีการและผลการแก้ปัญหา"]
 
 PAGES = [
-    dict(act="2.1#1", folder="a21-1", key="act21p1-draft", title="กิจกรรม 2.1 ครั้งที่ 1 · ระบบไฟส่องสว่างอัตโนมัติ",
+    dict(act="2.1#1", folder="a21-1", req=None, key="act21p1-draft", title="กิจกรรม 2.1 ครั้งที่ 1 · ระบบไฟส่องสว่างอัตโนมัติ",
          eyebrow_old="วิทยาการคำนวณ ม.4 · หน่วยที่ 2 · กิจกรรมที่ 2.1 ส่วนที่ 1",
          stem=[1, 2, 3, 4], photo=False,
          steps='["เข้าสู่ระบบ","เกมทบทวน","ขั้นที่ 1 ระบุปัญหา","ขั้นที่ 2 รวบรวมข้อมูล (AI)","ขั้นที่ 3 ออกแบบวิธีแก้ปัญหา","ขั้นที่ 4 จำลองใน Tinkercad","บทสรุป","ส่งงาน"]'),
-    dict(act="2.1#2", folder="a21-2", key=None, title="กิจกรรม 2.1 ครั้งที่ 2 · ระบบไฟส่องสว่างอัตโนมัติ",
+    dict(act="2.1#2", folder="a21-2", req="2.1#1", key=None, title="กิจกรรม 2.1 ครั้งที่ 2 · ระบบไฟส่องสว่างอัตโนมัติ",
          eyebrow_old="วิทยาการคำนวณ ม.4 · หน่วยที่ 2 · กิจกรรมที่ 2.1",
          stem=[4, 5, 6], photo=True,
          steps='["เข้าสู่ระบบ","เกมทบทวน","ขั้นที่ 4 ศึกษาอุปกรณ์","ขั้นที่ 4 ต่อวงจร ตอนที่ 1","ขั้นที่ 4 ต่อวงจร ตอนที่ 2","ท้าทาย (เสริม)","ขั้นที่ 5 ทดสอบ ประเมินและสะท้อนคิด","ขั้นที่ 6 นำเสนอผลงาน","ส่งผลงาน"]'),
@@ -93,8 +93,27 @@ async function actSend(a){
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest('a[href="#act-send"]'); if(!a) return; e.preventDefault(); if(a.classList.contains("disabled")&&!ACT_PHOTO) return; actSend(a); },true);
 function actStem(){ const el=document.getElementById("stembar"); if(!el) return; const lab=STEPS[D.step]||""; const m=lab.match(/ขั้นที่ (\\d)/);
   el.querySelectorAll("span").forEach(s=>s.classList.toggle("on", !!m && s.dataset.n===m[1])); }
-const actBase=render; render=function(){ actBase(); actRecord(); actLogin(); actSendUI(); actStem(); };
-""" % dict(act=p["act"], photo=photo)
+/* กิจกรรมย่อยครั้งที่ 2 ต้องส่งครั้งที่ 1 ก่อน */
+const ACT_REQ = %(req)s; let ACT_LOCK = ACT_REQ ? "check" : "open";
+async function actCheckLock(){
+  if(!ACT_REQ) return;
+  const S=window.ActivitySync, u=S&&S.getUser();
+  const loc=S?S.getProgress(S.whoKey(D.room,D.no))[ACT_REQ]:null;
+  if(loc&&loc.submitted){ ACT_LOCK="open"; render(); return; }
+  if(!u){ ACT_LOCK="login"; render(); return; }
+  const sv=await S.fetchStatus(u.id);
+  ACT_LOCK = (sv===null || sv[ACT_REQ]) ? "open" : "locked"; render();
+}
+function actLockPanel(){
+  nav.innerHTML="";
+  const t = ACT_LOCK==="check" ? "กำลังตรวจสอบว่าส่งงานครั้งที่ 1 แล้วหรือยัง..."
+    : ACT_LOCK==="login" ? `กิจกรรมนี้ต้องส่งงาน <b>${ACT_REQ.replace("#"," ครั้งที่ ")}</b> ก่อน กรุณา <a href="../../login.html">เข้าสู่ระบบ</a> เพื่อให้ระบบตรวจสอบ แล้วกลับมาที่หน้านี้`
+    : `ยังทำครั้งนี้ไม่ได้ ต้องส่งงาน <b>${ACT_REQ.replace("#"," ครั้งที่ ")}</b> ให้เรียบร้อยก่อน<br><a class="btn" href="../${ACT_REQ.replace(".","").replace("#","-").replace(/^/,"a")}/">ไปทำ ${ACT_REQ.replace("#"," ครั้งที่ ")}</a><p class="note">ถ้าส่งแล้วแต่ยังเข้าไม่ได้ ให้แจ้งครู</p>`;
+  app.innerHTML=`<section class="panel"><div class="tip">${t}</div></section>`;
+}
+const actBase=render; render=function(){ if(ACT_LOCK!=="open"){ actLockPanel(); return; } actBase(); actRecord(); actLogin(); actSendUI(); actStem(); };
+actCheckLock();
+""" % dict(act=p["act"], photo=photo, req=('"%s"' % p["req"]) if p["req"] else "null")
 
 
 def build(p):
