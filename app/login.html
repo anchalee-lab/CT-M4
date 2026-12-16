@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เข้าสู่ระบบผู้เรียน (ตรวจสอบบัญชี Gmail) | วิทยาการคำนวณ ม.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .login-shell {
+      min-height: calc(100vh - var(--nav-height) - 120px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1rem;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .login-card-head {
+      background: var(--brand-gradient);
+      color: #ffffff;
+      padding: 1.75rem 1.85rem;
+    }
+    .login-card-head h1 {
+      color: #ffffff;
+      font-size: 1.45rem;
+      margin: 0.5rem 0 0.35rem;
+    }
+    .login-card-head p {
+      color: rgba(255, 255, 255, 0.9);
+      margin: 0;
+      font-size: 0.92rem;
+    }
+    .login-card-body {
+      padding: 1.75rem 1.85rem;
+    }
+    .login-field {
+      margin-bottom: 1.1rem;
+    }
+    .login-field label {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.35rem;
+    }
+    .login-field input {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 1rem;
+    }
+    .login-field input:focus {
+      outline: 2px solid var(--brand-primary);
+      border-color: var(--brand-primary);
+    }
+    .login-hint {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .login-status {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+    .login-status.show { display: block; }
+    .login-status.ok {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+    .login-status.err {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+    }
+    .login-status.warn {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid var(--warning-border);
+    }
+    .current-session-box {
+      background: var(--bg-tint);
+      border: 1px solid var(--bg-tint-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.9rem;
+    }
+    .teacher-setup {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .teacher-setup summary {
+      cursor: pointer;
+      font-family: var(--font-heading);
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .login-role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+    .role-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-heading);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .role-tab-btn.active {
+      background: var(--brand-primary);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .role-tab-btn.active { color: #0b1120; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">CS</span>
+        <span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
+        </span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
+          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
+          <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
+          <li><a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
+          <li><a href="classroom-tools.html">เครื่องมือห้องเรียน</a></li>
+        </ul>
+      </nav>
+      <div class="nav-controls">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง" aria-pressed="false"></button>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="login-shell">
+    <section class="login-card" aria-label="Student Gmail Login">
+      <div class="login-card-head">
+        <span class="hero-badge" style="margin-bottom:0.3rem;">ยืนยันตัวตนผู้เรียน • ม.4</span>
+        <h1>เข้าสู่ระบบด้วยบัญชี Gmail โรงเรียน</h1>
+        <p>ระบบจะตรวจสอบบัญชีอีเมลกับรายชื่อนักเรียนใน Google Sheet เพื่อยืนยันสิทธิ์ผู้เรียนก่อนบันทึกคะแนน</p>
+      </div>
+
+      <div class="login-card-body">
+        <div class="login-role-tabs" role="tablist">
+          <button type="button" class="role-tab-btn active" id="tab-role-student">👨‍🎓 นักเรียน (Student)</button>
+          <button type="button" class="role-tab-btn" id="tab-role-teacher">👩‍🏫 ครูผู้สอน / Admin</button>
+        </div>
+
+        <div id="current-session-box" class="current-session-box" style="display:none;"></div>
+
+        <form id="gmail-login-form" autocomplete="on">
+          <div class="login-field">
+            <label for="login-email">บัญชี Gmail / อีเมลโรงเรียน *</label>
+            <input id="login-email" type="email" required placeholder="เช่น 53746@hatyaiwit.ac.th" autocomplete="email">
+            <span class="login-hint">ใช้อีเมลที่ลงทะเบียนไว้ในรายชื่อนักเรียน ม.4 เท่านั้น</span>
+          </div>
+
+          <div class="login-field">
+            <label for="login-student-id">รหัสนักเรียน (ยืนยันตัวตน 5 หลัก) *</label>
+            <input id="login-student-id" type="text" required inputmode="numeric" placeholder="เช่น 53746">
+            <span class="login-hint">ต้องตรงกับบัญชีอีเมลในรายชื่อนักเรียนเพื่อป้องกันการสวมสิทธิ์</span>
+          </div>
+
+          <button type="submit" id="btn-verify-login" class="btn btn-primary" style="width:100%;">
+            ตรวจสอบสิทธิ์และเข้าสู่ระบบ
+          </button>
+        </form>
+
+        <form id="teacher-login-form" style="display:none;" autocomplete="on">
+          <div class="login-field">
+            <label for="teacher-email">อีเมลครูผู้สอน / Admin *</label>
+            <input id="teacher-email" type="email" required placeholder="เช่น admin@hatyaiwit.ac.th">
+            <span class="login-hint">ตรวจสอบสิทธิ์จากแท็บ Teachers ใน Google Sheet</span>
+          </div>
+
+          <div class="login-field">
+            <label for="teacher-pin">รหัส PIN ครูผู้สอน *</label>
+            <input id="teacher-pin" type="password" required placeholder="กรอกรหัส PIN">
+          </div>
+
+          <button type="submit" id="btn-verify-teacher" class="btn btn-primary" style="width:100%;">
+            เข้าสู่ระบบครูผู้สอน / Admin
+          </button>
+        </form>
+
+        <div id="login-status" class="login-status" role="status" aria-live="polite"></div>
+
+        <div style="margin-top: 1.15rem; text-align:center;">
+          <a href="index.html" style="font-size:0.9rem;">← กลับสู่หน้าหลักรายวิชา</a>
+        </div>
+
+        <details class="teacher-setup">
+          <summary>สำหรับครูผู้สอน: ตั้งค่าลิงก์ Google Apps Script Web App</summary>
+          <p style="margin:0.55rem 0;">
+            ตรวจสอบรายชื่อจากแท็บ <code>Students_Roster</code> ใน Sheet ID <code>1bYYmXNz4Mn5BhfSIo0EFx9XRYD3XH2Iotoa5lRW66BY</code>
+            (ไม่เก็บข้อมูลส่วนบุคคลนักเรียนในโค้ดสาธารณะบน GitHub)
+          </p>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <input id="setup-webapp-url" type="url" style="flex:1 1 220px; padding:0.45rem 0.65rem; border-radius:8px; border:1px solid var(--border-strong); background:var(--bg-page); color:var(--text-primary); font-size:0.85rem;" placeholder="https://script.google.com/macros/s/.../exec">
+            <button type="button" id="btn-save-url" class="btn btn-outline btn-sm">บันทึก URL</button>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/student-store.js"></script>
+  <script src="assets/js/sheets-sync.js"></script>
+  <script src="assets/js/checklist-quizzes.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/assistant.js"></script>
+  <script src="assets/js/classroom-pen.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("gmail-login-form");
+        const teacherForm = document.getElementById("teacher-login-form");
+        const tabStudent = document.getElementById("tab-role-student");
+        const tabTeacher = document.getElementById("tab-role-teacher");
+        const emailInput = document.getElementById("login-email");
+        const idInput = document.getElementById("login-student-id");
+        const submitBtn = document.getElementById("btn-verify-login");
+        const teacherEmailInput = document.getElementById("teacher-email");
+        const teacherPinInput = document.getElementById("teacher-pin");
+        const teacherSubmitBtn = document.getElementById("btn-verify-teacher");
+        const statusBox = document.getElementById("login-status");
+        const sessionBox = document.getElementById("current-session-box");
+        const setupInput = document.getElementById("setup-webapp-url");
+        const saveUrlBtn = document.getElementById("btn-save-url");
+
+        function switchRoleTab(role) {
+          const isTeacher = role === "teacher";
+          tabStudent.classList.toggle("active", !isTeacher);
+          tabTeacher.classList.toggle("active", isTeacher);
+          form.style.display = isTeacher ? "none" : "block";
+          teacherForm.style.display = isTeacher ? "block" : "none";
+          statusBox.className = "login-status";
+        }
+
+        tabStudent.addEventListener("click", () => switchRoleTab("student"));
+        tabTeacher.addEventListener("click", () => switchRoleTab("teacher"));
+        if (window.location.hash === "#teacher") switchRoleTab("teacher");
+
+        teacherForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const email = teacherEmailInput.value.trim().toLowerCase();
+          const pin = teacherPinInput.value.trim();
+          if (!email || !pin) return;
+
+          teacherSubmitBtn.disabled = true;
+          teacherSubmitBtn.textContent = "กำลังตรวจสอบสิทธิ์ครูผู้สอน...";
+
+          const res = await window.SheetsSync.verifyTeacher(email, pin);
+
+          teacherSubmitBtn.disabled = false;
+          teacherSubmitBtn.textContent = "เข้าสู่ระบบครูผู้สอน / Admin";
+
+          if (res.ok && res.found && res.teacher) {
+            const t = res.teacher;
+            window.SheetsSync.setTeacherSession({ ...t, pin });
+            showStatus(
+              "ok",
+              `<strong>เข้าสู่ระบบครูสำเร็จ!</strong> ยินดีต้อนรับ <strong>${t.name}</strong> (สิทธิ์: ${t.role.toUpperCase()})<br>กำลังพาไปยังหน้าเครื่องมือห้องเรียน...`
+            );
+            setTimeout(() => {
+              window.location.href = t.role === "admin" ? "classroom-tools.html#admin" : "classroom-tools.html";
+            }, 1100);
+          } else if (res.ok && !res.found) {
+            showStatus("err", "<strong>อีเมลหรือรหัส PIN ไม่ถูกต้อง</strong> หรือไม่มีชื่ออยู่ในแท็บ <code>Teachers</code>");
+          } else {
+            showStatus("err", "ไม่สามารถเชื่อมต่อ Apps Script ได้ กรุณาอัปเดตและ Deploy <code>Code.gs</code> เวอร์ชันล่าสุดก่อนครับ");
+          }
+        });
+
+        function showStatus(type, html) {
+          statusBox.className = "login-status show " + type;
+          statusBox.innerHTML = html;
+        }
+
+        function refreshSessionBox() {
+          if (!window.StudentStore) return;
+          const st = window.StudentStore.getActiveStudent();
+          if (st && st.id !== window.StudentStore.GUEST_ID) {
+            sessionBox.style.display = "block";
+            sessionBox.innerHTML = `
+              <div><strong>กำลังเข้าสู่ระบบในชื่อ:</strong> ${st.name} (รหัส ${st.id} • ห้อง ${st.room})</div>
+              ${st.email ? `<div style="font-size:0.84rem; color:var(--text-muted);">อีเมล: ${st.email}</div>` : ""}
+              <div style="margin-top:0.6rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <a href="index.html" class="btn btn-primary btn-sm">เข้าสู่บทเรียน</a>
+                <button type="button" id="btn-logout-guest" class="btn btn-outline btn-sm">ออกจากระบบ</button>
+              </div>
+            `;
+            sessionBox.querySelector("#btn-logout-guest").addEventListener("click", () => {
+              window.StudentStore.setActiveStudent(window.StudentStore.GUEST_ID);
+              refreshSessionBox();
+              showStatus("warn", "ออกจากระบบผู้เรียนเรียบร้อยแล้ว");
+            });
+          } else {
+            sessionBox.style.display = "none";
+          }
+        }
+
+        if (window.SheetsSync && setupInput) {
+          setupInput.value = window.SheetsSync.getWebAppUrl();
+          saveUrlBtn.addEventListener("click", () => {
+            window.SheetsSync.setWebAppUrl(setupInput.value);
+            showStatus("ok", "บันทึก Google Apps Script Web App URL เรียบร้อยแล้ว สามารถทดสอบเข้าสู่ระบบได้ทันที");
+          });
+        }
+
+        refreshSessionBox();
+
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const email = emailInput.value.trim().toLowerCase();
+          const studentId = idInput.value.trim();
+
+          if (!email || !studentId) {
+            showStatus("err", "กรุณากรอกทั้งบัญชี Gmail และรหัสนักเรียนให้ครบถ้วน");
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = "กำลังตรวจสอบรายชื่อนักเรียน...";
+
+          const res = await window.SheetsSync.verifyStudentByEmail(email, studentId);
+
+          submitBtn.disabled = false;
+          submitBtn.textContent = "ตรวจสอบสิทธิ์และเข้าสู่ระบบ";
+
+          if (res.ok && res.found && res.student) {
+            const s = res.student;
+            window.StudentStore.registerOrLogin(s.id, s.name, s.room, s.email, s.no);
+            refreshSessionBox();
+            showStatus(
+              "ok",
+              `<strong>ยืนยันตัวตนสำเร็จ!</strong> ยินดีต้อนรับ <strong>${s.name}</strong> (รหัส ${s.id} • ห้อง ${s.room})<br>กำลังพาไปยังหน้าหลักบทเรียน...`
+            );
+            setTimeout(() => {
+              window.location.href = "index.html";
+            }, 1200);
+          } else if (res.ok && !res.found) {
+            if (res.reason === "id_mismatch") {
+              showStatus("err", "<strong>รหัสนักเรียนไม่ตรงกับบัญชีอีเมลนี้</strong> กรุณาตรวจสอบรหัสนักเรียน 5 หลักอีกครั้ง");
+            } else {
+              showStatus(
+                "err",
+                "<strong>ไม่พบบัญชีอีเมลนี้ในรายชื่อนักเรียน ม.4</strong> — ระบบอนุญาตเฉพาะนักเรียนที่มีบัญชีอีเมลอยู่ในรายชื่อเท่านั้น กรุณาตรวจสอบอีเมลหรือติดต่อครูผู้สอน"
+              );
+            }
+          } else if (res.reason === "not_configured") {
+            showStatus(
+              "warn",
+              "<strong>ยังไม่ได้ตั้งค่า Google Apps Script Web App URL</strong> — กรุณาให้ครูผู้สอน Deploy ไฟล์ <code>Code.gs</code> แล้ววาง URL ในช่องตั้งค่าด้านล่าง (หรือใน <code>assets/js/sheets-sync.js</code>)"
+            );
+          } else {
+            showStatus(
+              "err",
+              "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ตรวจสอบรายชื่อได้ในขณะนี้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง"
+            );
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

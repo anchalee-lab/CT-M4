@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เครื่องมือห้องเรียน & จัดการผู้สอน | วิทยาการคำนวณ ม.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .tools-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.75rem;
+    }
+    .tool-tab-btn {
+      padding: 0.65rem 1.2rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-heading);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .tool-tab-btn.active {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .tool-tab-btn.active { color: #0b1120; }
+    .tool-panel { display: none; }
+    .tool-panel.active { display: block; }
+
+    /* Timer */
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: clamp(3rem, 9vw, 5.5rem);
+      font-weight: 700;
+      text-align: center;
+      color: var(--brand-primary);
+      font-variant-numeric: tabular-nums;
+      padding: 1.5rem 1rem;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin: 1rem 0;
+    }
+    .timer-display.done {
+      color: var(--error-text);
+      background: var(--error-bg);
+      border-color: var(--error-border);
+    }
+    .timer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem;
+      margin: 1rem 0;
+    }
+    .lap-list {
+      max-height: 180px;
+      overflow-y: auto;
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0 0;
+      display: grid;
+      gap: 0.4rem;
+    }
+    .lap-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.45rem 0.85rem;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+
+    /* Random Wheel */
+    .wheel-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .wheel-layout { grid-template-columns: 1fr; }
+    }
+    .wheel-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .wheel-pointer {
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid #ef4444;
+      margin-bottom: -10px;
+      z-index: 2;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+    }
+    #wheel-canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 50%;
+      box-shadow: var(--shadow-lg);
+      background: #ffffff;
+    }
+    .winner-banner {
+      margin-top: 1rem;
+      width: 100%;
+      padding: 1rem 1.2rem;
+      border-radius: var(--radius-md);
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+      text-align: center;
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: none;
+    }
+    .winner-banner.show { display: block; }
+    .wheel-textarea {
+      width: 100%;
+      min-height: 210px;
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      resize: vertical;
+    }
+
+    /* Whiteboard */
+    .wb-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    #wb-canvas {
+      width: 100%;
+      height: 440px;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      cursor: crosshair;
+      touch-action: none;
+      display: block;
+    }
+    .color-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      cursor: pointer;
+    }
+    .color-dot.active {
+      outline: 3px solid var(--brand-primary);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">CS</span>
+        <span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
+        </span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
+          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
+          <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
+          <li><a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
+          <li><a href="classroom-tools.html" class="active">เครื่องมือห้องเรียน</a></li>
+        </ul>
+      </nav>
+      <div class="nav-controls">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง" aria-pressed="false"></button>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="unit-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html" data-i18n="unit.breadcrumbHome">หน้าหลัก</a>
+        <span>/</span>
+        <span>เครื่องมือห้องเรียน</span>
+      </div>
+      <span class="hero-badge">Classroom Apps &amp; Teacher Toolkit</span>
+      <h1>เครื่องมือช่วยสอนในห้องเรียน</h1>
+      <p>รวมแอปช่วยจัดกิจกรรมในชั้นเรียน: นาฬิกาจับเวลาไปข้างหน้า/นับถอยหลัง, วงล้อสุ่มชื่อนักเรียนตามห้อง, ปากกาเน้นข้อความ และแผงจัดการรายชื่อสำหรับ Admin</p>
+    </div>
+  </section>
+
+  <main id="main-content" class="container section">
+    <div id="teacher-access-gate" class="lesson-block" style="display:none; text-align:center; padding:2.5rem 1.5rem;">
+      <h2 style="justify-content:center; border:none; margin-bottom:0.5rem;">🔒 สงวนสิทธิ์เฉพาะครูผู้สอนและผู้ดูแลระบบ (Teacher / Admin)</h2>
+      <p style="max-width:520px; margin:0 auto 1.25rem;">
+        หน้าเครื่องมือห้องเรียน (นาฬิกาจับเวลา, วงล้อสุ่มชื่อ, ปากกาเน้นข้อความ และจัดการรายชื่อ) เปิดให้ใช้งานเฉพาะบัญชีครูผู้สอนและ Admin เท่านั้น
+      </p>
+      <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+        <a href="login.html#teacher" class="btn btn-primary">เข้าสู่ระบบครูผู้สอน / Admin →</a>
+        <a href="index.html" class="btn btn-outline">← กลับหน้าหลักบทเรียน</a>
+      </div>
+    </div>
+
+    <div id="teacher-tools-container">
+    <div class="tools-tabs" role="tablist">
+      <button type="button" class="tool-tab-btn active" data-tab="timer">⏱ นาฬิกาจับเวลา</button>
+      <button type="button" class="tool-tab-btn" data-tab="wheel">🎡 วงล้อสุ่มชื่อ</button>
+      <button type="button" class="tool-tab-btn" data-tab="pen">✏️ ปากกา &amp; เน้นข้อความ</button>
+      <button type="button" class="tool-tab-btn" data-tab="admin">🔐 จัดการครู &amp; นักเรียน (Admin)</button>
+    </div>
+
+    <!-- ====================================================================
+         TAB 1: TIMER & STOPWATCH
+         ==================================================================== -->
+    <section id="panel-timer" class="tool-panel active lesson-block">
+      <h2><span class="num-pill">1</span><span>นาฬิกาจับเวลา (ไปข้างหน้า &amp; นับถอยหลัง)</span></h2>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <button type="button" id="mode-stopwatch" class="btn btn-primary btn-sm">จับเวลาไปข้างหน้า (Stopwatch)</button>
+        <button type="button" id="mode-countdown" class="btn btn-outline btn-sm">นับเวลาถอยหลัง (Countdown)</button>
+      </div>
+
+      <div id="countdown-setup" style="display:none; margin-bottom:1rem;">
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:0.75rem;">
+          <span>ตั้งเวลาด่วน:</span>
+          <button type="button" class="btn btn-outline btn-sm cd-preset" data-sec="60">1 นาที</button>
+          <button type="button" class="btn btn-outline btn-sm cd-preset" data-sec="180">3 นาที</button>
+          <button type="button" class="btn btn-outline btn-sm cd-preset" data-sec="300">5 นาที</button>
+          <button type="button" class="btn btn-outline btn-sm cd-preset" data-sec="600">10 นาที</button>
+          <button type="button" class="btn btn-outline btn-sm cd-preset" data-sec="900">15 นาที</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+          <label>นาที: <input id="cd-min" type="number" min="0" max="180" value="5" style="width:72px; padding:0.35rem; border-radius:6px; border:1px solid var(--border-strong);"></label>
+          <label>วินาที: <input id="cd-sec" type="number" min="0" max="59" value="0" style="width:72px; padding:0.35rem; border-radius:6px; border:1px solid var(--border-strong);"></label>
+          <button type="button" id="cd-apply" class="btn btn-outline btn-sm">ตั้งเวลา</button>
+        </div>
+      </div>
+
+      <div id="timer-display" class="timer-display">00:00.0</div>
+
+      <div class="progress-track surface-track" id="cd-progress-wrap" style="display:none;">
+        <div id="cd-progress-fill" class="progress-fill" style="width:100%;"></div>
+      </div>
+
+      <div class="timer-controls">
+        <button type="button" id="timer-start" class="btn btn-primary">▶ เริ่มจับเวลา</button>
+        <button type="button" id="timer-pause" class="btn btn-outline">⏸ พัก</button>
+        <button type="button" id="timer-lap" class="btn btn-outline">🏁 บันทึกรอบ (Lap)</button>
+        <button type="button" id="timer-reset" class="btn btn-outline">↺ รีเซ็ต</button>
+      </div>
+      <ul id="lap-list" class="lap-list"></ul>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: RANDOM WHEEL
+         ==================================================================== -->
+    <section id="panel-wheel" class="tool-panel lesson-block">
+      <h2><span class="num-pill">2</span><span>วงล้อสุ่มชื่อนักเรียน / สุ่มกิจกรรม</span></h2>
+      <div class="wheel-layout">
+        <div class="wheel-stage">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <canvas id="wheel-canvas" width="400" height="400"></canvas>
+          <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1.1rem; justify-content:center;">
+            <button type="button" id="btn-spin-wheel" class="btn btn-primary">🎯 หมุนวงล้อสุ่ม!</button>
+            <button type="button" id="btn-remove-winner" class="btn btn-outline btn-sm" style="display:none;">นำผู้ที่สุ่มได้ออกชั่วคราว</button>
+          </div>
+          <div id="wheel-winner" class="winner-banner" role="status" aria-live="polite"></div>
+        </div>
+
+        <div>
+          <h3>เลือกแหล่งข้อมูลรายชื่อ</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:1rem;">
+            <select id="wheel-room-select" style="padding:0.5rem 0.75rem; border-radius:8px; border:1px solid var(--border-strong); background:var(--bg-page); color:var(--text-primary); font-family:var(--font-body); font-size:0.95rem;">
+              <option value="">-- เลือกห้องเรียนจาก Google Sheet --</option>
+            </select>
+            <button type="button" id="btn-load-room" class="btn btn-primary btn-sm">ดึงรายชื่อห้องนี้</button>
+            <button type="button" id="btn-refresh-rooms" class="btn btn-outline btn-sm">โหลดรายการห้อง</button>
+          </div>
+          <p id="wheel-room-status" style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.75rem;">
+            หรือพิมพ์/วางรายชื่อเองด้านล่าง (1 บรรทัดต่อ 1 รายการ)
+          </p>
+          <textarea id="wheel-items-input" class="wheel-textarea" placeholder="พิมพ์ 1 รายชื่อต่อ 1 บรรทัด...">นักเรียนคนที่ 1
+นักเรียนคนที่ 2
+นักเรียนคนที่ 3
+นักเรียนคนที่ 4
+นักเรียนคนที่ 5
+นักเรียนคนที่ 6</textarea>
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.65rem;">
+            <button type="button" id="btn-shuffle-items" class="btn btn-outline btn-sm">🔀 สลับลำดับ</button>
+            <button type="button" id="btn-clear-items" class="btn btn-outline btn-sm">ล้างรายชื่อ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: WHITEBOARD PEN & HIGHLIGHTER
+         ==================================================================== -->
+    <section id="panel-pen" class="tool-panel lesson-block">
+      <h2><span class="num-pill">3</span><span>กระดานปากกา &amp; ปากกาเน้นข้อความ</span></h2>
+      <p>ใช้เขียนอธิบายสูตร ผังงาน หรือเน้นข้อความสำคัญได้ทันที หรือกดปุ่ม <strong>"เปิดปากกาวาดทับหน้าเว็บ"</strong> (ไอคอนรูปดินสอบนแถบเมนูด้านบน) เพื่อเขียนทับลงบนเนื้อหาบทเรียนทุกหน้าได้ด้วย</p>
+
+      <div class="wb-toolbar">
+        <button type="button" class="btn btn-primary btn-sm wb-mode" data-mode="pen">✏️ ปากกา</button>
+        <button type="button" class="btn btn-outline btn-sm wb-mode" data-mode="highlighter">🖍 เน้นข้อความ</button>
+        <button type="button" class="btn btn-outline btn-sm wb-mode" data-mode="eraser">🧽 ยางลบ</button>
+        <span style="display:inline-flex; gap:6px; align-items:center; margin:0 6px;">
+          <button type="button" class="color-dot active" data-color="#ef4444" style="background:#ef4444;" title="แดง"></button>
+          <button type="button" class="color-dot" data-color="#1d4ed8" style="background:#1d4ed8;" title="น้ำเงิน"></button>
+          <button type="button" class="color-dot" data-color="#16a34a" style="background:#16a34a;" title="เขียว"></button>
+          <button type="button" class="color-dot" data-color="#f97316" style="background:#f97316;" title="ส้ม"></button>
+          <button type="button" class="color-dot" data-color="#9333ea" style="background:#9333ea;" title="ม่วง"></button>
+          <button type="button" class="color-dot" data-color="#facc15" style="background:#facc15;" title="เหลืองเน้นข้อความ"></button>
+          <button type="button" class="color-dot" data-color="#0f172a" style="background:#0f172a;" title="ดำ"></button>
+        </span>
+        <select id="wb-size" style="padding:0.35rem 0.6rem; border-radius:8px; border:1px solid var(--border-strong); background:var(--bg-page); color:var(--text-primary);">
+          <option value="3">เส้นเล็ก (S)</option>
+          <option value="6" selected>เส้นกลาง (M)</option>
+          <option value="12">เส้นใหญ่ (L)</option>
+        </select>
+        <button type="button" id="wb-undo" class="btn btn-outline btn-sm">↩ ย้อนกลับ</button>
+        <button type="button" id="wb-clear" class="btn btn-outline btn-sm">🗑 ล้างกระดาน</button>
+        <button type="button" id="wb-save" class="btn btn-outline btn-sm">💾 บันทึกเป็นภาพ PNG</button>
+        <button type="button" id="wb-overlay-btn" class="btn btn-primary btn-sm">🖊 เปิดปากกาวาดทับหน้าเว็บ</button>
+      </div>
+      <canvas id="wb-canvas"></canvas>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: ADMIN MANAGEMENT PANEL (Add Teacher / Add Student)
+         ==================================================================== -->
+    <section id="panel-admin" class="tool-panel lesson-block">
+      <h2><span class="num-pill">4</span><span>จัดการรายชื่อครูผู้สอนและนักเรียน (สำหรับ Admin)</span></h2>
+      <div id="admin-guard-box"></div>
+
+      <div id="admin-forms-wrap" style="display:none;">
+        <div class="card-grid-2">
+          <!-- Add Teacher -->
+          <div class="pillar-card">
+            <h3>เพิ่มรายชื่อครูผู้สอน (ลงแท็บ Teachers)</h3>
+            <form id="form-add-teacher">
+              <div class="ct-field" style="margin-bottom:0.65rem;">
+                <label>รหัสครู *</label>
+                <input id="t-id" type="text" required placeholder="เช่น T002">
+              </div>
+              <div class="ct-field" style="margin-bottom:0.65rem;">
+                <label>ชื่อ-สกุล *</label>
+                <input id="t-name" type="text" required placeholder="เช่น ครูอัญชลี ใจดี">
+              </div>
+              <div class="ct-field" style="margin-bottom:0.65rem;">
+                <label>อีเมล *</label>
+                <input id="t-email" type="email" required placeholder="เช่น teacher@hatyaiwit.ac.th">
+              </div>
+              <div class="ct-field" style="margin-bottom:0.65rem;">
+                <label>สิทธิ์การใช้งาน</label>
+                <select id="t-role" style="width:100%; padding:0.55rem; border-radius:8px; border:1px solid var(--border-strong); background:var(--bg-surface); color:var(--text-primary);">
+                  <option value="teacher">ครูผู้สอน (teacher)</option>
+                  <option value="admin">ผู้ดูแลระบบ (admin)</option>
+                </select>
+              </div>
+              <div class="ct-field" style="margin-bottom:0.85rem;">
+                <label>รหัส PIN เข้าระบบ *</label>
+                <input id="t-pin" type="text" required placeholder="เช่น 2569">
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">➕ เพิ่มครูผู้สอน</button>
+              <div id="msg-add-teacher" style="margin-top:0.65rem; font-size:0.88rem;"></div>
+            </form>
+          </div>
+
+          <!-- Add Student -->
+          <div class="pillar-card">
+            <h3>เพิ่มนักเรียนรายบุคคล (ลง Students_Roster + Student_Summary)</h3>
+            <form id="form-add-student">
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; margin-bottom:0.65rem;">
+                <div class="ct-field">
+                  <label>รหัสนักเรียน *</label>
+                  <input id="s-id" type="text" required placeholder="59001">
+                </div>
+                <div class="ct-field">
+                  <label>ห้อง *</label>
+                  <input id="s-room" type="text" required placeholder="4/12">
+                </div>
+                <div class="ct-field">
+                  <label>เลขที่</label>
+                  <input id="s-no" type="text" placeholder="41">
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:0.8fr 1fr 1fr; gap:0.5rem; margin-bottom:0.65rem;">
+                <div class="ct-field">
+                  <label>คำนำหน้า</label>
+                  <input id="s-prefix" type="text" placeholder="นาย/นางสาว">
+                </div>
+                <div class="ct-field">
+                  <label>ชื่อ *</label>
+                  <input id="s-first" type="text" required placeholder="สมชาย">
+                </div>
+                <div class="ct-field">
+                  <label>นามสกุล *</label>
+                  <input id="s-last" type="text" required placeholder="รักเรียน">
+                </div>
+              </div>
+              <div class="ct-field" style="margin-bottom:0.85rem;">
+                <label>อีเมลโรงเรียน *</label>
+                <input id="s-email" type="email" required placeholder="59001@hatyaiwit.ac.th">
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">➕ เพิ่มนักเรียนรายบุคคล</button>
+              <div id="msg-add-student" style="margin-top:0.65rem; font-size:0.88rem;"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
+        <a href="login.html">เข้าสู่ระบบครู/นักเรียน</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/student-store.js"></script>
+  <script src="assets/js/sheets-sync.js"></script>
+  <script src="assets/js/checklist-quizzes.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/assistant.js"></script>
+  <script src="assets/js/classroom-pen.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* --------------------------------------------------------------------
+         Tab Switching (supports #timer, #wheel, #pen, #admin)
+         -------------------------------------------------------------------- */
+      function activateTab(tabName) {
+        document.querySelectorAll(".tool-tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+        });
+        document.querySelectorAll(".tool-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === "panel-" + tabName);
+        });
+        if (tabName === "pen") resizeWhiteboard();
+        if (tabName === "wheel") drawWheel();
+      }
+
+      document.querySelectorAll(".tool-tab-btn").forEach((b) => {
+        b.addEventListener("click", () => activateTab(b.getAttribute("data-tab")));
+      });
+
+      /* --------------------------------------------------------------------
+         Web Audio Helper (Chime / Tick — 100% Offline)
+         -------------------------------------------------------------------- */
+      function playBeep(freq, durationMs, type) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ac = new AudioCtx();
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type || "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.18, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + durationMs / 1000);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + durationMs / 1000);
+        } catch (_) {}
+      }
+
+      /* --------------------------------------------------------------------
+         1) TIMER & STOPWATCH
+         -------------------------------------------------------------------- */
+      let timerMode = "stopwatch";
+      let running = false;
+      let timerHandle = null;
+      let elapsedMs = 0;
+      let countdownTotalMs = 300000;
+      let remainingMs = 300000;
+      let lastTick = 0;
+      let lapCount = 0;
+
+      const displayEl = document.getElementById("timer-display");
+      const cdSetup = document.getElementById("countdown-setup");
+      const cdProgWrap = document.getElementById("cd-progress-wrap");
+      const cdProgFill = document.getElementById("cd-progress-fill");
+      const lapBtn = document.getElementById("timer-lap");
+      const lapList = document.getElementById("lap-list");
+
+      function formatTime(ms) {
+        const clamped = Math.max(0, ms);
+        const totalSec = Math.floor(clamped / 1000);
+        const min = String(Math.floor(totalSec / 60)).padStart(2, "0");
+        const sec = String(totalSec % 60).padStart(2, "0");
+        const tenth = Math.floor((clamped % 1000) / 100);
+        return `${min}:${sec}.${tenth}`;
+      }
+
+      function renderTimer() {
+        displayEl.classList.remove("done");
+        if (timerMode === "stopwatch") {
+          displayEl.textContent = formatTime(elapsedMs);
+        } else {
+          displayEl.textContent = formatTime(remainingMs);
+          const pct = countdownTotalMs > 0 ? Math.max(0, (remainingMs / countdownTotalMs) * 100) : 0;
+          cdProgFill.style.width = pct + "%";
+          if (remainingMs <= 0 && countdownTotalMs > 0) {
+            displayEl.classList.add("done");
+          }
+        }
+      }
+
+      function stopTimer() {
+        running = false;
+        if (timerHandle) {
+          clearInterval(timerHandle);
+          timerHandle = null;
+        }
+      }
+
+      document.getElementById("mode-stopwatch").addEventListener("click", () => {
+        stopTimer();
+        timerMode = "stopwatch";
+        document.getElementById("mode-stopwatch").className = "btn btn-primary btn-sm";
+        document.getElementById("mode-countdown").className = "btn btn-outline btn-sm";
+        cdSetup.style.display = "none";
+        cdProgWrap.style.display = "none";
+        lapBtn.style.display = "inline-flex";
+        renderTimer();
+      });
+
+      document.getElementById("mode-countdown").addEventListener("click", () => {
+        stopTimer();
+        timerMode = "countdown";
+        document.getElementById("mode-countdown").className = "btn btn-primary btn-sm";
+        document.getElementById("mode-stopwatch").className = "btn btn-outline btn-sm";
+        cdSetup.style.display = "block";
+        cdProgWrap.style.display = "block";
+        lapBtn.style.display = "none";
+        renderTimer();
+      });
+
+      document.querySelectorAll(".cd-preset").forEach((b) => {
+        b.addEventListener("click", () => {
+          stopTimer();
+          const sec = Number(b.getAttribute("data-sec") || 60);
+          document.getElementById("cd-min").value = Math.floor(sec / 60);
+          document.getElementById("cd-sec").value = sec % 60;
+          countdownTotalMs = sec * 1000;
+          remainingMs = countdownTotalMs;
+          renderTimer();
+        });
+      });
+
+      document.getElementById("cd-apply").addEventListener("click", () => {
+        stopTimer();
+        const m = Math.max(0, Number(document.getElementById("cd-min").value || 0));
+        const s = Math.max(0, Number(document.getElementById("cd-sec").value || 0));
+        countdownTotalMs = (m * 60 + s) * 1000;
+        remainingMs = countdownTotalMs;
+        renderTimer();
+      });
+
+      document.getElementById("timer-start").addEventListener("click", () => {
+        if (running) return;
+        if (timerMode === "countdown" && remainingMs <= 0) remainingMs = countdownTotalMs;
+        running = true;
+        lastTick = performance.now();
+        timerHandle = setInterval(() => {
+          const now = performance.now();
+          const delta = now - lastTick;
+          lastTick = now;
+          if (timerMode === "stopwatch") {
+            elapsedMs += delta;
+          } else {
+            remainingMs -= delta;
+            if (remainingMs <= 0) {
+              remainingMs = 0;
+              stopTimer();
+              playBeep(880, 260, "sine");
+              setTimeout(() => playBeep(1046, 380, "sine"), 280);
+            }
+          }
+          renderTimer();
+        }, 50);
+      });
+
+      document.getElementById("timer-pause").addEventListener("click", stopTimer);
+
+      document.getElementById("timer-reset").addEventListener("click", () => {
+        stopTimer();
+        if (timerMode === "stopwatch") {
+          elapsedMs = 0;
+          lapCount = 0;
+          lapList.innerHTML = "";
+        } else {
+          remainingMs = countdownTotalMs;
+        }
+        renderTimer();
+      });
+
+      lapBtn.addEventListener("click", () => {
+        if (timerMode !== "stopwatch") return;
+        lapCount++;
+        const li = document.createElement("li");
+        li.innerHTML = `<span>รอบที่ ${lapCount}</span><strong>${formatTime(elapsedMs)}</strong>`;
+        lapList.prepend(li);
+      });
+
+      /* --------------------------------------------------------------------
+         2) RANDOM WHEEL (Room Roster from Google Sheet + Custom Text)
+         -------------------------------------------------------------------- */
+      const wheelCanvas = document.getElementById("wheel-canvas");
+      const wCtx = wheelCanvas.getContext("2d");
+      const wheelInput = document.getElementById("wheel-items-input");
+      const winnerBox = document.getElementById("wheel-winner");
+      const removeWinnerBtn = document.getElementById("btn-remove-winner");
+      const roomSelect = document.getElementById("wheel-room-select");
+      const roomStatus = document.getElementById("wheel-room-status");
+
+      const WHEEL_COLORS = [
+        "#1d4ed8", "#0284c7", "#0d9488", "#16a34a",
+        "#ca8a04", "#ea580c", "#dc2626", "#9333ea",
+        "#2563eb", "#0891b2", "#059669", "#d97706"
+      ];
+
+      let wheelAngle = 0;
+      let spinning = false;
+      let lastWinner = "";
+
+      function getWheelItems() {
+        return wheelInput.value
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function drawWheel() {
+        const items = getWheelItems();
+        const cx = wheelCanvas.width / 2;
+        const cy = wheelCanvas.height / 2;
+        const radius = cx - 8;
+        wCtx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+
+        if (items.length === 0) {
+          wCtx.fillStyle = "#e2e8f0";
+          wCtx.beginPath();
+          wCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+          wCtx.fill();
+          wCtx.fillStyle = "#475569";
+          wCtx.font = "600 16px Prompt, sans-serif";
+          wCtx.textAlign = "center";
+          wCtx.fillText("กรุณาใส่รายชื่ออย่างน้อย 1 รายการ", cx, cy);
+          return;
+        }
+
+        const slice = (Math.PI * 2) / items.length;
+        for (let i = 0; i < items.length; i++) {
+          const start = wheelAngle + i * slice;
+          const end = start + slice;
+
+          wCtx.beginPath();
+          wCtx.moveTo(cx, cy);
+          wCtx.arc(cx, cy, radius, start, end);
+          wCtx.closePath();
+          wCtx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+          wCtx.fill();
+          wCtx.strokeStyle = "#ffffff";
+          wCtx.lineWidth = 2;
+          wCtx.stroke();
+
+          wCtx.save();
+          wCtx.translate(cx, cy);
+          wCtx.rotate(start + slice / 2);
+          wCtx.textAlign = "right";
+          wCtx.fillStyle = "#ffffff";
+          const fontSize = items.length > 25 ? 10 : items.length > 14 ? 12 : 14;
+          wCtx.font = `600 ${fontSize}px Sarabun, sans-serif`;
+          const label = items[i].length > 20 ? items[i].slice(0, 19) + "…" : items[i];
+          wCtx.fillText(label, radius - 14, 4);
+          wCtx.restore();
+        }
+
+        // Center hub
+        wCtx.beginPath();
+        wCtx.arc(cx, cy, 22, 0, Math.PI * 2);
+        wCtx.fillStyle = "#ffffff";
+        wCtx.fill();
+        wCtx.lineWidth = 3;
+        wCtx.strokeStyle = "#1d4ed8";
+        wCtx.stroke();
+      }
+
+      document.getElementById("btn-spin-wheel").addEventListener("click", () => {
+        const items = getWheelItems();
+        if (spinning || items.length === 0) return;
+        spinning = true;
+        winnerBox.classList.remove("show");
+        removeWinnerBtn.style.display = "none";
+
+        const startAngle = wheelAngle;
+        const extraSpins = Math.PI * 2 * (6 + Math.random() * 4);
+        const duration = 3800;
+        const t0 = performance.now();
+
+        function frame(now) {
+          const p = Math.min(1, (now - t0) / duration);
+          const easeOut = 1 - Math.pow(1 - p, 3);
+          wheelAngle = startAngle + extraSpins * easeOut;
+          drawWheel();
+          if (p < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            spinning = false;
+            const slice = (Math.PI * 2) / items.length;
+            // Pointer is at top (-Math.PI / 2)
+            const norm = ((-Math.PI / 2 - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            const idx = Math.floor(norm / slice) % items.length;
+            lastWinner = items[idx];
+            winnerBox.textContent = `🎉 ผู้ที่สุ่มได้: ${lastWinner}`;
+            winnerBox.classList.add("show");
+            removeWinnerBtn.style.display = "inline-flex";
+            playBeep(660, 140, "triangle");
+            setTimeout(() => playBeep(880, 240, "triangle"), 150);
+          }
+        }
+        requestAnimationFrame(frame);
+      });
+
+      removeWinnerBtn.addEventListener("click", () => {
+        if (!lastWinner) return;
+        const remaining = getWheelItems().filter((x) => x !== lastWinner);
+        wheelInput.value = remaining.join("\n");
+        removeWinnerBtn.style.display = "none";
+        drawWheel();
+      });
+
+      wheelInput.addEventListener("input", drawWheel);
+      document.getElementById("btn-shuffle-items").addEventListener("click", () => {
+        const arr = getWheelItems();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        wheelInput.value = arr.join("\n");
+        drawWheel();
+      });
+      document.getElementById("btn-clear-items").addEventListener("click", () => {
+        wheelInput.value = "";
+        winnerBox.classList.remove("show");
+        drawWheel();
+      });
+
+      async function loadRoomsList() {
+        if (!window.SheetsSync) return;
+        roomStatus.textContent = "กำลังโหลดรายการห้องเรียนจาก Google Sheet...";
+        const res = await window.SheetsSync.getRooms();
+        if (res.ok && Array.isArray(res.rooms) && res.rooms.length > 0) {
+          roomSelect.innerHTML = '<option value="">-- เลือกห้องเรียน --</option>';
+          res.rooms.forEach((rm) => {
+            const opt = document.createElement("option");
+            opt.value = rm;
+            opt.textContent = "ห้อง " + rm;
+            roomSelect.appendChild(opt);
+          });
+          roomStatus.textContent = `พบ ${res.rooms.length} ห้องเรียน เลือกห้องแล้วกด "ดึงรายชื่อห้องนี้"`;
+        } else {
+          roomStatus.textContent = "ยังไม่ได้อัปเดต Code.gs เวอร์ชันใหม่บน Apps Script (หรือพิมพ์รายชื่อเองด้านล่างได้ทันที)";
+        }
+      }
+
+      document.getElementById("btn-refresh-rooms").addEventListener("click", loadRoomsList);
+      document.getElementById("btn-load-room").addEventListener("click", async () => {
+        const rm = roomSelect.value;
+        if (!rm) return;
+        roomStatus.textContent = `กำลังดึงรายชื่อนักเรียนห้อง ${rm}...`;
+        const res = await window.SheetsSync.getRosterByRoom(rm);
+        if (res.ok && Array.isArray(res.students) && res.students.length > 0) {
+          wheelInput.value = res.students.map((s) => `${s.no ? s.no + ". " : ""}${s.name}`).join("\n");
+          roomStatus.textContent = `โหลดรายชื่อนักเรียนห้อง ${rm} สำเร็จ (${res.students.length} คน)`;
+          drawWheel();
+        } else {
+          roomStatus.textContent = "ไม่พบรายชื่อในห้องนี้";
+        }
+      });
+
+      /* --------------------------------------------------------------------
+         3) WHITEBOARD PEN & HIGHLIGHTER
+         -------------------------------------------------------------------- */
+      const wbCanvas = document.getElementById("wb-canvas");
+      const wbCtx = wbCanvas.getContext("2d");
+      let wbMode = "pen";
+      let wbColor = "#ef4444";
+      let wbSize = 6;
+      let wbStrokes = [];
+      let wbCurrent = null;
+      let wbDrawing = false;
+
+      function resizeWhiteboard() {
+        const rect = wbCanvas.getBoundingClientRect();
+        if (!rect.width) return;
+        const dpr = window.devicePixelRatio || 1;
+        wbCanvas.width = Math.floor(rect.width * dpr);
+        wbCanvas.height = Math.floor(rect.height * dpr);
+        wbCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        redrawWB();
+      }
+
+      function redrawWB() {
+        wbCtx.fillStyle = "#ffffff";
+        wbCtx.fillRect(0, 0, wbCanvas.width, wbCanvas.height);
+        wbStrokes.forEach((s) => {
+          if (!s.points.length) return;
+          wbCtx.save();
+          wbCtx.lineCap = "round";
+          wbCtx.lineJoin = "round";
+          wbCtx.lineWidth = s.size;
+          if (s.mode === "eraser") {
+            wbCtx.strokeStyle = "#ffffff";
+          } else if (s.mode === "highlighter") {
+            wbCtx.globalAlpha = 0.35;
+            wbCtx.strokeStyle = s.color;
+          } else {
+            wbCtx.strokeStyle = s.color;
+          }
+          wbCtx.beginPath();
+          wbCtx.moveTo(s.points[0].x, s.points[0].y);
+          for (let i = 1; i < s.points.length; i++) wbCtx.lineTo(s.points[i].x, s.points[i].y);
+          if (s.points.length === 1) wbCtx.lineTo(s.points[0].x + 0.1, s.points[0].y + 0.1);
+          wbCtx.stroke();
+          wbCtx.restore();
+        });
+      }
+
+      function wbPos(e) {
+        const r = wbCanvas.getBoundingClientRect();
+        const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      }
+
+      wbCanvas.addEventListener("mousedown", (e) => {
+        wbDrawing = true;
+        wbCurrent = { mode: wbMode, color: wbColor, size: wbMode === "highlighter" ? wbSize * 3.5 : wbMode === "eraser" ? wbSize * 4 : wbSize, points: [wbPos(e)] };
+        wbStrokes.push(wbCurrent);
+        redrawWB();
+      });
+      wbCanvas.addEventListener("mousemove", (e) => {
+        if (!wbDrawing || !wbCurrent) return;
+        wbCurrent.points.push(wbPos(e));
+        redrawWB();
+      });
+      window.addEventListener("mouseup", () => { wbDrawing = false; wbCurrent = null; });
+      wbCanvas.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        wbDrawing = true;
+        wbCurrent = { mode: wbMode, color: wbColor, size: wbMode === "highlighter" ? wbSize * 3.5 : wbMode === "eraser" ? wbSize * 4 : wbSize, points: [wbPos(e)] };
+        wbStrokes.push(wbCurrent);
+        redrawWB();
+      }, { passive: false });
+      wbCanvas.addEventListener("touchmove", (e) => {
+        if (!wbDrawing || !wbCurrent) return;
+        e.preventDefault();
+        wbCurrent.points.push(wbPos(e));
+        redrawWB();
+      }, { passive: false });
+      window.addEventListener("touchend", () => { wbDrawing = false; wbCurrent = null; });
+
+      document.querySelectorAll(".wb-mode").forEach((b) => {
+        b.addEventListener("click", () => {
+          wbMode = b.getAttribute("data-mode");
+          document.querySelectorAll(".wb-mode").forEach((x) => x.className = "btn btn-outline btn-sm wb-mode");
+          b.className = "btn btn-primary btn-sm wb-mode";
+        });
+      });
+      document.querySelectorAll(".color-dot").forEach((d) => {
+        d.addEventListener("click", () => {
+          wbColor = d.getAttribute("data-color");
+          document.querySelectorAll(".color-dot").forEach((x) => x.classList.remove("active"));
+          d.classList.add("active");
+        });
+      });
+      document.getElementById("wb-size").addEventListener("change", (e) => { wbSize = Number(e.target.value); });
+      document.getElementById("wb-undo").addEventListener("click", () => { wbStrokes.pop(); redrawWB(); });
+      document.getElementById("wb-clear").addEventListener("click", () => { wbStrokes = []; redrawWB(); });
+      document.getElementById("wb-save").addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.download = "CT-M4-Whiteboard.png";
+        a.href = wbCanvas.toDataURL("image/png");
+        a.click();
+      });
+      document.getElementById("wb-overlay-btn").addEventListener("click", () => {
+        if (window.ClassroomPen) window.ClassroomPen.open();
+      });
+
+      /* --------------------------------------------------------------------
+         4) ADMIN PANEL (Add Teacher & Add Individual Student)
+         -------------------------------------------------------------------- */
+      function renderAdminPanel() {
+        const guard = document.getElementById("admin-guard-box");
+        const forms = document.getElementById("admin-forms-wrap");
+        const sess = window.SheetsSync && window.SheetsSync.getTeacherSession();
+
+        if (!sess || sess.role !== "admin") {
+          forms.style.display = "none";
+          guard.innerHTML = `
+            <div class="callout">
+              <strong>สงวนสิทธิ์เฉพาะผู้ดูแลระบบ (Admin)</strong><br>
+              ${sess ? `ขณะนี้คุณเข้าสู่ระบบในสิทธิ์ <code>${sess.role}</code> (${sess.name})` : "กรุณาเข้าสู่ระบบในแท็บ ครูผู้สอน / Admin ก่อนใช้งานส่วนเพิ่มรายชื่อ"}
+              <div style="margin-top:0.75rem;">
+                <a href="login.html#teacher" class="btn btn-primary btn-sm">ไปหน้าเข้าสู่ระบบครู / Admin →</a>
+              </div>
+            </div>
+          `;
+        } else {
+          forms.style.display = "block";
+          guard.innerHTML = `
+            <div class="callout" style="margin-bottom:1.25rem;">
+              <strong>เข้าสู่ระบบ Admin:</strong> ${sess.name} (${sess.email})
+              <button type="button" id="btn-admin-logout" class="btn btn-outline btn-sm" style="margin-left:0.75rem;">ออกจากระบบ Admin</button>
+            </div>
+          `;
+          guard.querySelector("#btn-admin-logout").addEventListener("click", () => {
+            window.SheetsSync.setTeacherSession(null);
+            renderAdminPanel();
+          });
+        }
+      }
+
+      document.getElementById("form-add-teacher").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const sess = window.SheetsSync.getTeacherSession();
+        const msg = document.getElementById("msg-add-teacher");
+        if (!sess || sess.role !== "admin") return;
+
+        msg.textContent = "กำลังบันทึกข้อมูลครูผู้สอนลง Google Sheet...";
+        const res = await window.SheetsSync.adminPostAction({
+          action: "addTeacher",
+          adminEmail: sess.email,
+          adminPin: sess.pin,
+          teacher: {
+            id: document.getElementById("t-id").value,
+            name: document.getElementById("t-name").value,
+            email: document.getElementById("t-email").value,
+            role: document.getElementById("t-role").value,
+            pin: document.getElementById("t-pin").value
+          }
+        });
+        msg.innerHTML = res.ok
+          ? '<span style="color:var(--success-text); font-weight:600;">✓ ส่งคำสั่งเพิ่มครูผู้สอนลงแท็บ Teachers เรียบร้อยแล้ว!</span>'
+          : '<span style="color:var(--error-text);">ไม่สามารถส่งข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ต</span>';
+        if (res.ok) e.target.reset();
+      });
+
+      document.getElementById("form-add-student").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const sess = window.SheetsSync.getTeacherSession();
+        const msg = document.getElementById("msg-add-student");
+        if (!sess || sess.role !== "admin") return;
+
+        msg.textContent = "กำลังบันทึกข้อมูลนักเรียนลง Google Sheet...";
+        const res = await window.SheetsSync.adminPostAction({
+          action: "addStudent",
+          adminEmail: sess.email,
+          adminPin: sess.pin,
+          student: {
+            id: document.getElementById("s-id").value,
+            room: document.getElementById("s-room").value,
+            no: document.getElementById("s-no").value,
+            prefix: document.getElementById("s-prefix").value,
+            first_name: document.getElementById("s-first").value,
+            last_name: document.getElementById("s-last").value,
+            email: document.getElementById("s-email").value
+          }
+        });
+        msg.innerHTML = res.ok
+          ? '<span style="color:var(--success-text); font-weight:600;">✓ เพิ่มนักเรียนลงแท็บ Students_Roster และ Student_Summary เรียบร้อยแล้ว!</span>'
+          : '<span style="color:var(--error-text);">ไม่สามารถส่งข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ต</span>';
+        if (res.ok) e.target.reset();
+      });
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const sess = window.SheetsSync && window.SheetsSync.getTeacherSession();
+        const isAllowed = Boolean(sess && (sess.role === "teacher" || sess.role === "admin"));
+        const gate = document.getElementById("teacher-access-gate");
+        const wrap = document.getElementById("teacher-tools-container");
+        if (!isAllowed) {
+          if (gate) gate.style.display = "block";
+          if (wrap) wrap.style.display = "none";
+          return;
+        }
+        drawWheel();
+        loadRoomsList();
+        renderAdminPanel();
+        const hash = (window.location.hash || "").replace("#", "");
+        if (["timer", "wheel", "pen", "admin"].includes(hash)) {
+          activateTab(hash);
+        }
+        window.addEventListener("hashchange", () => {
+          const h = (window.location.hash || "").replace("#", "");
+          if (["timer", "wheel", "pen", "admin"].includes(h)) activateTab(h);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

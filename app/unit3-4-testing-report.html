@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บทที่ 3.4 การทดสอบ ปรับปรุง และโครงสร้างรายงาน 5 บท | วิทยาการคำนวณ ม.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">CS</span>
+        <span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
+        </span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
+          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
+          <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
+          <li><a href="unit3-project-development.html" class="active" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
+          <li><a href="classroom-tools.html">เครื่องมือห้องเรียน</a></li>
+        </ul>
+      </nav>
+      <div class="nav-controls">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง" aria-pressed="false"></button>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="unit-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html" data-i18n="unit.breadcrumbHome">หน้าหลัก</a>
+        <span>/</span>
+        <a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a>
+        <span>/</span>
+        <span>บทที่ 3.4</span>
+      </div>
+      <span class="hero-badge">หน่วยที่ 3 • บทเรียนย่อยที่ 3.4</span>
+      <h1>การทดสอบ ปรับปรุง และโครงสร้างรายงานโครงงาน 5 บท</h1>
+      <p>ตรวจสอบความถูกต้องด้วยกรณีขอบเขต (Edge Cases) จัดทำเอกสารรายงาน 5 บท และนำเสนอผลงานอย่างมืออาชีพ</p>
+    </div>
+  </section>
+
+  <main id="main-content" class="container unit-layout">
+    <aside class="toc-sidebar" aria-label="Unit 3 Navigation">
+      <div class="toc-title">บทเรียนในหน่วยที่ 3</div>
+      <ul class="toc-list">
+        <li><a href="unit3-project-development.html">← ภาพรวมหน่วยที่ 3</a></li>
+        <li><a href="unit3-1-problem-scope.html">3.1 ปัญหา วัตถุประสงค์ &amp; ขอบเขต</a></li>
+        <li><a href="unit3-2-integration.html">3.2 การบูรณาการข้ามวิชา</a></li>
+        <li><a href="unit3-3-planning-execution.html">3.3 การวางแผนและดำเนินงาน</a></li>
+        <li><a href="unit3-4-testing-report.html" style="font-weight:600; color:var(--brand-primary);">3.4 การทดสอบ &amp; รายงาน 5 บท</a></li>
+        <li><a href="#subtopic-quiz">ประเมินความเข้าใจ</a></li>
+      </ul>
+    </aside>
+
+    <div class="unit-content">
+      <section class="lesson-block">
+        <h2><span class="num-pill">3.4</span><span>การทดสอบระบบและโครงสร้างรายงานมาตรฐาน 5 บท</span></h2>
+        <div class="callout" style="margin-top:0; margin-bottom:1.25rem;">
+          <strong>การทดสอบและปรับปรุง:</strong> ต้องทดสอบทั้งข้อมูลปกติและ <strong>กรณีขอบเขต (Edge Cases)</strong> เช่น ค่า 0, 50, 100 หรือค่าติดลบ เพื่อยืนยันว่าระบบทำงานถูกต้องตรงตามวัตถุประสงค์
+        </div>
+
+        <h3 data-i18n="u3.s3Title">โครงสร้างรายงานโครงงานมาตรฐาน (5 บท)</h3>
+        <ul>
+          <li data-i18n-html="u3.ch1"><strong>บทที่ 1 บทนำ:</strong> ที่มาและความสำคัญ วัตถุประสงค์ ขอบเขตการศึกษา และประโยชน์ที่คาดว่าจะได้รับ</li>
+          <li data-i18n-html="u3.ch2"><strong>บทที่ 2 เอกสารและงานวิจัยที่เกี่ยวข้อง:</strong> ทฤษฎี เทคโนโลยี เครื่องมือ และโครงงานอ้างอิงที่เกี่ยวข้อง</li>
+          <li data-i18n-html="u3.ch3"><strong>บทที่ 3 วิธีดำเนินงานโครงงาน:</strong> วัสดุอุปกรณ์ ขั้นตอนการออกแบบ อัลกอริทึม/ผังงาน และวิธีทดสอบ</li>
+          <li data-i18n-html="u3.ch4"><strong>บทที่ 4 ผลการดำเนินงาน:</strong> ผลการทดสอบชิ้นงาน ตาราง/กราฟสรุปข้อมูล และผลการประเมินความพึงพอใจ</li>
+          <li data-i18n-html="u3.ch5"><strong>บทที่ 5 สรุปผล อภิปรายผล และข้อเสนอแนะ:</strong> สรุปตามวัตถุประสงค์ ปัญหาที่พบ และแนวทางพัฒนาต่อในอนาคต</li>
+        </ul>
+      </section>
+
+      <!-- Inline Behavioral Checklist Quiz for u3-c4 -->
+      <section id="subtopic-quiz" class="lesson-block">
+        <div id="inline-checklist-quiz" data-checklist-id="u3-c4"></div>
+      </section>
+
+      <nav class="unit-pager" aria-label="Lesson Pagination">
+        <a href="unit3-3-planning-execution.html" class="btn btn-outline">← บทที่ 3.3 การวางแผนและดำเนินงาน</a>
+        <a href="unit3-project-development.html#quiz" class="btn btn-primary">ไปทำแบบทดสอบสรุปท้ายหน่วยที่ 3 →</a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
+        <a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/student-store.js"></script>
+  <script src="assets/js/sheets-sync.js"></script>
+  <script src="assets/js/checklist-quizzes.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/assistant.js"></script>
+  <script src="assets/js/classroom-pen.js"></script>
+</body>
+</html>

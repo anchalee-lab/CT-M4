@@ -1,0 +1,722 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>กิจกรรม 2.1 ครั้งที่ 2 · ระบบไฟส่องสว่างอัตโนมัติ</title><style>[hidden]{display:none!important}img{max-width:100%}body{margin:0}</style></head><body>
+<script src="../../assets/js/activity-sync.js"></script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Sarabun:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a lab notebook — sticky step rail on top (power rail stripe), one step card at a time, record fields styled like a worksheet */
+:root{
+  --bg:#EEF2F4; --panel:#FFFFFF; --ink:#18232E; --muted:#56657A; --line:#CBD5DE;
+  --wire:#2152C9; --wire-soft:#E1E9FB; --rail:#C8402F;
+  --ok:#1E8E4E; --ok-soft:#DFF3E7; --bad:#C23A2B; --bad-soft:#FBE3DF; --warn-soft:#FFF4D6; --warn:#A86B00;
+  --code-bg:#14202B; --code-fg:#DCE6F0; --code-cm:#7F95AB; --code-kw:#FF9E7A; --code-fn:#8EC5FF;
+  --f-display:"Mitr","Sarabun",system-ui,sans-serif; --f-body:"Sarabun",system-ui,sans-serif; --f-code:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161D; --panel:#18212B; --ink:#E6EDF3; --muted:#9AA9B8; --line:#2C3A48;
+  --wire:#7EA3FF; --wire-soft:#1D2B4A; --rail:#FF7A66;
+  --ok:#5FD38D; --ok-soft:#163324; --bad:#FF8A7A; --bad-soft:#3A1D1A; --warn-soft:#3A2F12; --warn:#F2C14E;
+  --code-bg:#0B1117; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161D; --panel:#18212B; --ink:#E6EDF3; --muted:#9AA9B8; --line:#2C3A48;
+  --wire:#7EA3FF; --wire-soft:#1D2B4A; --rail:#FF7A66;
+  --ok:#5FD38D; --ok-soft:#163324; --bad:#FF8A7A; --bad-soft:#3A1D1A; --warn-soft:#3A2F12; --warn:#F2C14E;
+  --code-bg:#0B1117; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--f-display);font-weight:500;line-height:1.3;text-wrap:balance;margin:0}
+h1{font-size:1.7rem} h2{font-size:1.3rem} h3{font-size:1.08rem}
+p{margin:0}
+.muted{color:var(--muted)} .note{font-size:.92rem;color:var(--muted)}
+.eyebrow{font-family:var(--f-display);font-size:.85rem;letter-spacing:.04em;color:var(--wire)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 10px;display:flex;flex-direction:column;gap:8px}
+.rail{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--rail) 0 50%,var(--wire) 50% 100%)}
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.step{flex:0 0 auto;font-family:var(--f-display);font-size:.85rem;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted);background:var(--panel);cursor:pointer}
+.step.on{border-color:var(--wire);color:var(--wire);background:var(--wire-soft)}
+.step.done{border-color:var(--ok);color:var(--ok)}
+.step:disabled{cursor:not-allowed;opacity:.55}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px} .row>*{min-width:0}
+label.field{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;font-weight:600}
+input[type=text],input[type=number],textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--wire);outline-offset:2px}
+button,.btn{font-family:var(--f-display);font-size:1rem;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;background:var(--wire);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button.ghost,.btn.ghost{background:transparent;color:var(--wire);border:1.5px solid var(--wire)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.checks{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:4px;accent-color:var(--wire);flex:0 0 auto}
+ol.do{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.code{font-variant-ligatures:none;background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:14px;font-family:var(--f-code);font-size:.86rem;line-height:1.55;overflow-x:auto;white-space:pre;margin:0}
+.code .c{color:var(--code-cm)} .code .k{color:var(--code-kw)} .code .f{color:var(--code-fn)}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tip{border-radius:10px;padding:10px 12px;background:var(--warn-soft);border:1px solid var(--warn)}
+.fb{border-radius:10px;padding:10px 12px}
+.fb.ok{background:var(--ok-soft);border:1px solid var(--ok)} .fb.no{background:var(--bad-soft);border:1px solid var(--bad)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{background:transparent;color:var(--ink);border-radius:0;padding:6px 14px;font-family:var(--f-body)}
+.seg button.sel{background:var(--wire);color:#fff}
+.rec{display:grid;grid-template-columns:1fr;gap:12px}
+.rec .card{border:1.5px dashed var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.led{display:inline-block;width:14px;height:14px;border-radius:50%;background:#B9C3CC;vertical-align:-2px}
+.led.on{background:#FFD84D;box-shadow:0 0 8px #FFD84D}
+.sum dl{display:grid;grid-template-columns:minmax(120px,30%) 1fr;gap:6px 12px;margin:0}
+.sum dt{color:var(--muted)} .sum dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.rec .card label.field{flex:none}
+.shot{margin:4px 0 0 30px}
+.shot summary{cursor:pointer;color:var(--wire);font-family:var(--f-display);font-size:.92rem;width:fit-content}
+.shot figure{margin:8px 0 0;display:flex;flex-direction:column;gap:4px}
+.shot img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.shot figcaption{font-size:.88rem;color:var(--muted)}
+.gq{display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.item{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--panel)}
+.item.right{border-color:var(--ok);background:var(--ok-soft)} .item.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-family:var(--f-body);font-size:.95rem;text-align:left}
+.chip.sel{background:var(--wire);color:#fff;border-color:var(--wire)}
+.chip.right{outline:2.5px solid var(--ok);outline-offset:1px}
+.chip.pick.right{border-color:var(--ok)} .chip.pick.wrong{border-color:var(--bad);outline:2.5px solid var(--bad);outline-offset:1px}
+.chip:disabled,.opt:disabled{opacity:1;cursor:default}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{color:var(--ink);font-family:var(--f-body);text-align:left;justify-content:flex-start;cursor:pointer}
+.opt.sel{border-color:var(--wire);background:var(--wire-soft)}
+.ord{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ord li{flex-direction:row;align-items:center}
+.ord .n{font-family:var(--f-display);color:var(--muted);width:1.4em;flex:0 0 auto}
+.ord .t{flex:1}
+.ord .mv{display:flex;gap:4px;flex:0 0 auto}
+.ord .mv button{padding:4px 10px}
+.score{font-family:var(--f-display);font-size:1.2rem} .score b{font-size:2rem;color:var(--wire)}
+.scn{border-left:5px solid var(--rail);background:var(--bg);border-radius:0 10px 10px 0;padding:12px 14px}
+.rubric{display:flex;flex-direction:column;gap:10px}
+.rb{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:10px}
+.rb>div{flex:1 1 220px;min-width:0}
+.rb .seg button{padding:6px 10px;font-size:.92rem}
+.idea{display:flex;gap:8px} .idea input{flex:1}
+@media (max-width:480px){.sum dl{grid-template-columns:1fr}.sum dd{margin-bottom:6px}}
+
+.u2back{font-family:var(--f-display);font-size:.9rem;color:var(--wire);text-decoration:none;width:fit-content}
+.u2back:hover{text-decoration:underline}
+.stem{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.stem span{font-size:.8rem;padding:3px 9px;border-radius:999px;border:1px solid var(--line,#ccd);opacity:.55}
+.stem span.on{opacity:1;font-weight:600;border-color:var(--wire);color:var(--wire)}
+.actmsg{margin-top:10px}
+.btn.disabled{opacity:.5}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="rail" aria-hidden="true"></div>
+    <a class="u2back" href="../../unit2-5-embedded-systems.html">← กิจกรรมย่อย ระบบสมองกลฝังตัว</a>
+    <span class="eyebrow">หน่วยที่ 2 อัลกอริทึม · กิจกรรมย่อยระบบสมองกลฝังตัว · กิจกรรมที่ 2.1 ครั้งที่ 2</span>
+    <h1>ระบบไฟส่องสว่างอัตโนมัติ</h1>
+    <div class="stem" id="stembar" aria-label="กระบวนการ STEM 6 ขั้น"><span data-n="1" style="opacity:.25">1 ระบุปัญหา</span><span data-n="2" style="opacity:.25">2 รวบรวมข้อมูลและแนวคิด</span><span data-n="3" style="opacity:.25">3 ออกแบบวิธีการแก้ปัญหา</span><span data-n="4" title="วางแผนและดำเนินการแก้ปัญหา">4 วางแผนและดำเนินการแก้ปัญหา</span><span data-n="5" title="ทดสอบ ประเมินผล และปรับปรุง">5 ทดสอบ ประเมินผล และปรับปรุง</span><span data-n="6" title="นำเสนอวิธีการและผลการแก้ปัญหา">6 นำเสนอวิธีการและผลการแก้ปัญหา</span></div>
+    <nav class="steps" id="steps" aria-label="ขั้นตอน"></nav>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+/* ===== ตั้งค่าของครู ===== */
+const LINKS = {
+  video1: "https://drive.google.com/file/d/1lbV4P3wVdhIhg2mNoaH3-gxQER5Dc0fq/view?usp=sharing",
+  video2: "https://drive.google.com/file/d/1tvQTJZJEmn8Zo1Y2UYqnxopYNeLHHm0O/view?usp=sharing",
+  codeDoc: "https://docs.google.com/document/d/1lv6B63301Pe6JZpNzcym5U02pvA0LTxOOIxERpHCvm0/edit?usp=sharing",
+  wokwi1: "https://www.tinkercad.com/things/0EwKrIU4DxN-2-1led?sharecode=nbcdrG8VXiTc5AIvbcbohhg2pgKZUATOYBmNiPhjK1M",
+  wokwi2: "https://www.tinkercad.com/things/7lLz6GmlN27-2-1led-ldr?sharecode=lO3lJiEDSlvn14ME13QfEop0x0qe6ppiZ-rQZ7a7z3E"
+};
+/* Google Form สำหรับส่งผลงาน: ใส่ลิงก์ฟอร์มและรหัส entry ของแต่ละคำถาม */
+const FORM = { url:"https://docs.google.com/forms/d/e/1FAIpQLSe0-PZsu6-Y4qvT_UTEs-anQwlJXYyA-JJk9jZ8jx5dcp3bQA/viewform", fields:{ name:"entry.9558160", room:"entry.1113197145", part1:"entry.1332184930", part2:"entry.896023907", challenge:"entry.581407414", ideas:"entry.1594820373", gameTotal:"entry.1425954308", gameR1:"entry.342920195", gameR2:"entry.60935353", gameR3:"entry.777300005", selfEval:"entry.822203320", reflect:"entry.708258988", video:"entry.1332461591" } };
+
+const CODE1 = `//------------------------------ LED ติดดับ ------------------------------
+void setup()
+{
+  pinMode(13, OUTPUT);
+}
+
+void loop()
+{
+  digitalWrite(13, HIGH);   // เปิด LED
+  delay(1000);              // รอ 1 วินาที
+  digitalWrite(13, LOW);    // ปิด LED
+  delay(1000);              // รอ 1 วินาที
+}`;
+const CODE2 = `//------------------------------ LDR และ LED ------------------------------
+int lightValue;   // ตัวแปรเก็บค่าความสว่าง
+void setup()
+{
+  pinMode(13, OUTPUT);
+  Serial.begin(9600); // กำหนดความเร็วในการสื่อสาร
+}
+
+void loop()
+{
+  lightValue = analogRead(A0); // อ่านค่าความสว่างจาก LDR
+
+  Serial.print("Light Value = ");
+  Serial.println(lightValue); // แสดงค่าความสว่าง
+
+  if (lightValue >= 500)
+  {
+    digitalWrite(13, LOW);  // แสงมากกว่าเท่ากับ 500 ให้ LED ดับ
+  }
+  else
+  {
+    digitalWrite(13, HIGH); // แสงน้อยกว่า 500 ให้ LED สว่าง
+  }
+}`;
+
+const STEPS = ["เข้าสู่ระบบ","เกมทบทวน","ขั้นที่ 4 ศึกษาอุปกรณ์","ขั้นที่ 4 ต่อวงจร ตอนที่ 1","ขั้นที่ 4 ต่อวงจร ตอนที่ 2","ท้าทาย (เสริม)","ขั้นที่ 5 ทดสอบ ประเมินและสะท้อนคิด","ขั้นที่ 6 นำเสนอผลงาน","ส่งผลงาน"];
+const app = document.getElementById("app"), nav = document.getElementById("steps");
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "ctm4app-act21-draft";
+let D = { step:0, maxStep:0, room:"", no:"", name:"", partner:"", role:"",
+  mat:{}, watched:{}, p1:{}, p1ok:null, p1fix:{}, p1q:null,
+  p2:{}, darkVal:"", darkLed:null, brightVal:"", brightLed:null, p2fix:{}, p2q:null,
+  ch1:"", ch2:"", ideas:["","",""], self:{}, team:{}, r1:"", r2:"", r4:"", ideaPlan:"", video:"", vchk:{} };
+const D0 = JSON.parse(JSON.stringify(D));
+try{ Object.assign(D, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} };
+const GAME = {
+  title:"ภารกิจนักวิเคราะห์ปัญหา",
+  intro:"ก่อนต่อวงจรจริง มาทบทวนการระบุปัญหา การวิเคราะห์ Input, Process, Output และการเขียนเงื่อนไข ที่ใช้ในส่วนที่ 1",
+  outro:"การวิเคราะห์ที่ชัดเจนทำให้ต่อวงจรและเขียนโปรแกรมได้ถูกต้อง ต่อไปจะสร้างระบบไฟส่องสว่างอัตโนมัติด้วยบอร์ดจริง",
+  next:"เริ่มกิจกรรม",
+  rounds:[
+    { title:"ปัญหา เป้าหมาย หรือประโยชน์",
+      story:"สถานการณ์: สนามบาสของโรงเรียนตอนเย็น ภารโรงต้องเดินมาเปิดไฟเองและมักมาไม่ทัน นักเรียนเล่นในที่มืดจนเกิดอุบัติเหตุบ่อย",
+      parts:[{ type:"classify", q:"แต่ละข้อความคือ ปัญหา เป้าหมายของระบบ หรือประโยชน์ที่จะได้รับ",
+        cats:["ปัญหา","เป้าหมาย","ประโยชน์"],
+        items:[
+          {t:"นักเรียนเล่นกีฬาได้ปลอดภัยขึ้น", a:2},
+          {t:"ไฟสนามเปิดช้า นักเรียนเล่นในที่มืดและเกิดอุบัติเหตุ", a:0},
+          {t:"ระบบเปิดไฟสนามเองเมื่อแสงเริ่มน้อย และปิดเองเมื่อสว่าง", a:1, why:"เป้าหมายบอกว่าระบบต้องทำอะไรได้"},
+          {t:"ภารโรงไม่ต้องเดินมาเปิดไฟทุกวัน", a:2},
+          {t:"ภารโรงต้องเดินมาเปิดไฟเอง และมักมาไม่ทันเวลา", a:0}
+        ]}]},
+    { title:"แยก Input, Process, Output",
+      story:"ระบบไฟสนามอัตโนมัติใช้ LDR วัดแสง และใช้ LED แทนไฟสนาม",
+      parts:[{ type:"classify", q:"แต่ละข้อเป็นส่วนใดของระบบ",
+        cats:["Input","Process","Output","ไม่เกี่ยวข้อง"],
+        items:[
+          {t:"เปรียบเทียบค่าความสว่างกับค่าเกณฑ์ 500", a:1, why:"การประมวลผลข้อมูลที่รับเข้ามา"},
+          {t:"ค่าความสว่างที่อ่านได้จาก LDR", a:0, why:"ข้อมูลที่ระบบรับเข้ามา"},
+          {t:"ตัดสินใจว่าจะเปิดหรือปิดไฟ", a:1},
+          {t:"ไฟสนาม (LED) สว่างหรือดับ", a:2, why:"ผลลัพธ์ที่ระบบสั่งให้เกิดขึ้น"},
+          {t:"แสดงค่าความสว่างใน Serial Monitor", a:2, why:"การแสดงผลก็เป็น Output"},
+          {t:"จำนวนผู้เล่นในสนาม", a:3, why:"ระบบนี้ไม่ได้ใช้ข้อมูลนี้ตัดสินใจ"}
+        ]}]},
+    { title:"เงื่อนไขการตัดสินใจ",
+      story:"ค่าที่อ่านจาก LDR อยู่ระหว่าง 0–1023 ยิ่งมืด ค่ายิ่งน้อย",
+      parts:[
+        { type:"mcq", q:"เงื่อนไขใดทำให้ไฟสนามเปิดเมื่อมืด",
+          opts:["if (light > 500) เปิดไฟ  else ปิดไฟ","if (light < 500) เปิดไฟ  else ปิดไฟ","if (light == 500) เปิดไฟ"], ans:1,
+          why:"ค่าน้อยหมายถึงมืด จึงเปิดไฟเมื่อ light < 500 ถ้าใช้ > ไฟจะติดตอนสว่าง ส่วน == 500 แทบไม่เกิดขึ้นพอดี ไฟจึงแทบไม่ติด"},
+        { type:"predict", q:"ใช้เงื่อนไข if (light < 500) เปิดไฟ else ปิดไฟ ทายว่าไฟจะสว่างหรือดับ",
+          choices:["สว่าง","ดับ"],
+          rows:[{t:"ค่าแสง 120 (ค่ำ)",a:"สว่าง"},{t:"ค่าแสง 480 (เย็น)",a:"สว่าง"},{t:"ค่าแสง 500 พอดี",a:"ดับ",why:"500 ไม่น้อยกว่า 500 จึงเข้า else"},{t:"ค่าแสง 850 (กลางวัน)",a:"ดับ"}]}]}
+  ]
+};
+/* ===== เกมทบทวนความรู้ (ต้องเล่นให้จบก่อนเริ่มกิจกรรม) ===== */
+const GNEW = () => ({ r:0, ans:{}, chk:{}, score:{}, done:false, first:null, tries:0 });
+const G = () => (D.game && typeof D.game==="object") ? D.game : (D.game = GNEW());
+const gMax = p => p.type==="mcq" ? 1 : (p.items||p.rows).length;
+const roundMax = r => GAME.rounds[r].parts.reduce((s,p)=>s+gMax(p),0);
+const gameMax = () => GAME.rounds.reduce((s,_,r)=>s+roundMax(r),0);
+const gameTotal = () => Object.values(G().score).reduce((a,b)=>a+b,0);
+function shuffled(n){ let a; do{ a=[...Array(n).keys()].sort(()=>Math.random()-.5); }while(a.every((v,i)=>v===i)); return a; }
+function gAns(r,k){ const key=r+"-"+k, p=GAME.rounds[r].parts[k];
+  if(!(key in G().ans)) G().ans[key] = p.type==="order" ? shuffled(p.items.length) : p.type==="mcq" ? null : (p.items||p.rows).map(()=>p.type==="select"?false:null);
+  return G().ans[key]; }
+function gScore(p,a){
+  if(p.type==="mcq") return a===p.ans?1:0;
+  if(p.type==="order") return a.filter((v,i)=>v===i).length;
+  if(p.type==="select") return p.items.filter((it,i)=>!!a[i]===!!it.ok).length;
+  return (p.items||p.rows).filter((it,i)=>a[i]===it.a).length;
+}
+function gAnswered(p,a){
+  if(p.type==="mcq") return a!==null;
+  if(p.type==="order") return true;
+  if(p.type==="select") return a.some(Boolean);
+  return a.every(x=>x!==null);
+}
+function gPart(r,k,checked){
+  const p=GAME.rounds[r].parts[k], a=gAns(r,k), dis=checked?"disabled":"";
+  let h=`<div class="gq"><p><b>${esc(p.q)}</b>${p.sub?`<br><span class="note">${esc(p.sub)}</span>`:""}</p>`;
+  if(p.type==="classify"||p.type==="predict"){
+    const list=p.items||p.rows, opts=p.cats||p.choices;
+    h+=list.map((it,i)=>{ const st=checked?(a[i]===it.a?"right":"wrong"):"";
+      return `<div class="item ${st}"><span>${esc(it.t)}</span><div class="chips">${opts.map((c,j)=>{ const v=p.type==="predict"?c:j;
+        return `<button class="chip ${a[i]===v?"sel":""} ${checked&&it.a===v?"right":""}" data-act="pick" data-k="${k}" data-i="${i}" data-v="${esc(v)}" ${dis}>${esc(c)}</button>`; }).join("")}</div>
+        ${checked&&a[i]!==it.a?`<span class="note">คำตอบที่ถูก: <b>${esc(p.type==="predict"?it.a:opts[it.a])}</b>${it.why?" · "+esc(it.why):""}</span>`:checked&&it.why?`<span class="note">${esc(it.why)}</span>`:""}</div>`; }).join("");
+  }
+  if(p.type==="select"){
+    h+=`<div class="chips">${p.items.map((it,i)=>{ const st=checked?(!!a[i]===!!it.ok?"right":"wrong"):"";
+      return `<button class="chip pick ${a[i]?"sel":""} ${st}" data-act="tog" data-k="${k}" data-i="${i}" aria-pressed="${!!a[i]}" ${dis}>${a[i]?"✓ ":""}${esc(it.t)}</button>`; }).join("")}</div>`;
+    if(checked) h+=`<p class="note">ข้อมูลที่ควรเลือก: ${p.items.filter(it=>it.ok).map(it=>esc(it.t)).join(" · ")}</p>`;
+  }
+  if(p.type==="order"){
+    h+=`<ol class="ord">${a.map((v,pos)=>{ const st=checked?(v===pos?"right":"wrong"):"";
+      return `<li class="item ${st}"><span class="n">${pos+1}</span><span class="t">${esc(p.items[v])}</span>${checked?"":`<span class="mv"><button class="ghost" data-act="mv" data-k="${k}" data-i="${pos}" data-v="-1" ${pos===0?"disabled":""} aria-label="เลื่อนขึ้น">↑</button><button class="ghost" data-act="mv" data-k="${k}" data-i="${pos}" data-v="1" ${pos===a.length-1?"disabled":""} aria-label="เลื่อนลง">↓</button></span>`}</li>`; }).join("")}</ol>`;
+    if(checked && gScore(p,a)<p.items.length) h+=`<p class="note">ลำดับที่ถูก: ${p.items.map((t,i)=>`${i+1}) ${esc(t)}`).join(" ")}</p>`;
+  }
+  if(p.type==="mcq"){
+    h+=`<div class="opts">${p.opts.map((o,i)=>{ const st=checked?(i===p.ans?"right":i===a?"wrong":""):"";
+      return `<button class="item opt ${a===i?"sel":""} ${st}" data-act="mcq" data-k="${k}" data-v="${i}" ${dis}>${esc(o)}</button>`; }).join("")}</div>`;
+  }
+  if(checked && p.why) h+=`<div class="fb ${gScore(p,a)===gMax(p)?"ok":"no"}">${esc(p.why)}</div>`;
+  return h+`</div>`;
+}
+function sGame(){
+  const g=G();
+  if(g.done){
+    const t=gameTotal(), m=gameMax();
+    app.innerHTML=`<section class="panel">
+      <span class="eyebrow">เกมทบทวน · สรุปคะแนน</span>
+      <h2>${esc(GAME.title)}</h2>
+      <div class="score"><b>${t}</b> / ${m} คะแนน</div>
+      <ul class="checks">${GAME.rounds.map((rd,r)=>`<li>รอบที่ ${r+1} ${esc(rd.title)}: ${g.score[r]} / ${roundMax(r)}</li>`).join("")}</ul>
+      ${g.first!==null&&g.tries>1?`<p class="note">คะแนนครั้งแรก ${g.first} / ${m} · เล่นแล้ว ${g.tries} ครั้ง</p>`:""}
+      <div class="fb ok">${esc(GAME.outro)}</div>
+      <div><button class="ghost" id="replay">เล่นอีกครั้ง</button></div>
+    </section>${footer(GAME.next)}`;
+    document.getElementById("replay").onclick=()=>{ const keep={first:g.first,firstRounds:g.firstRounds,tries:g.tries}; D.game=Object.assign(GNEW(),keep); save(); render(); window.scrollTo({top:0}); };
+    bindFooter(); return;
+  }
+  const r=g.r, rd=GAME.rounds[r], checked=!!g.chk[r];
+  app.innerHTML=`<section class="panel" id="game">
+    <span class="eyebrow">เกมทบทวน · รอบที่ ${r+1} จาก ${GAME.rounds.length}</span>
+    <h2>${esc(rd.title)}</h2>
+    ${r===0?`<p class="scn">${esc(GAME.intro)}</p>`:""}
+    ${rd.story?`<p class="muted">${esc(rd.story)}</p>`:""}
+    ${rd.parts.map((_,k)=>gPart(r,k,checked)).join("")}
+    <div id="gmsg"></div>
+    ${checked?`<div class="fb ${g.score[r]===roundMax(r)?"ok":"no"}"><b>รอบนี้ได้ ${g.score[r]} จาก ${roundMax(r)} คะแนน</b></div>`:""}
+    <div class="actions"><span></span>${checked?`<button id="gnext">${r+1<GAME.rounds.length?"ไปรอบที่ "+(r+2):"ดูสรุปคะแนน"}</button>`:`<button id="gchk">ตรวจคำตอบ</button>`}</div>
+  </section>${footer("")}`;
+  const box=document.getElementById("game");
+  box.onclick=e=>{ const b=e.target.closest("[data-act]"); if(!b||b.disabled||g.chk[r]) return;
+    const k=+b.dataset.k, a=gAns(r,k), i=+b.dataset.i, act=b.dataset.act;
+    if(act==="pick"){ const p=rd.parts[k]; a[i]=p.type==="predict"?b.dataset.v:+b.dataset.v; }
+    if(act==="tog") a[i]=!a[i];
+    if(act==="mcq") G().ans[r+"-"+k]=+b.dataset.v;
+    if(act==="mv"){ const j=i+(+b.dataset.v); [a[i],a[j]]=[a[j],a[i]]; }
+    save(); const y=window.scrollY; sGame(); window.scrollTo({top:y}); };
+  const c=document.getElementById("gchk");
+  if(c) c.onclick=()=>{
+    if(!rd.parts.every((p,k)=>gAnswered(p,gAns(r,k)))){ document.getElementById("gmsg").innerHTML=`<div class="fb no">ตอบให้ครบทุกข้อก่อนตรวจคำตอบ</div>`; return; }
+    g.chk[r]=true; g.score[r]=rd.parts.reduce((s,p,k)=>s+gScore(p,gAns(r,k)),0); save(); const y=window.scrollY; sGame(); window.scrollTo({top:y}); };
+  const n=document.getElementById("gnext");
+  if(n) n.onclick=()=>{ if(r+1<GAME.rounds.length){ g.r++; } else { g.done=true; g.tries=(g.tries||0)+1; if(g.first===null){ g.first=gameTotal(); g.firstRounds=GAME.rounds.map((_,i)=>g.score[i]); } } save(); render(); window.scrollTo({top:0}); };
+  bindFooter();
+}
+const gameRounds = () => { const g=G(), fr=g.firstRounds||GAME.rounds.map((_,i)=>g.score[i]); return GAME.rounds.map((_,i)=>fr[i]==null?"-":fr[i]+"/"+roundMax(i)); };
+const gameText = () => { const g=G(); if(!g.done) return "เกมทบทวน: ยังไม่จบ"; const rs=gameRounds();
+  return `เกมทบทวน (ครั้งแรก) ${rs.map((x,i)=>`รอบ ${i+1}: ${x}`).join(", ")} · รวม ${g.first!==null?g.first:gameTotal()}/${gameMax()}${g.tries>1?` · เล่น ${g.tries} ครั้ง ล่าสุด ${gameTotal()}/${gameMax()}`:""}`; };
+/* ส่งคะแนนเกมเข้าช่องของฟอร์ม (ถ้าครูเพิ่มคำถามไว้): gameTotal, gameR1, gameR2, ... */
+function putGame(put){ const rs=gameRounds(); put("gameTotal",`${G().first!==null?G().first:gameTotal()}/${gameMax()}`); rs.forEach((x,i)=>put("gameR"+(i+1),x)); }
+
+function highlight(code){
+  return esc(code).split("\n").map(line=>{
+    let i=line.indexOf("//"); let head=i>=0?line.slice(0,i):line, tail=i>=0?line.slice(i):"";
+    head=head.replace(/\b(void|int|if|else)\b/g,'<span class="k">$1</span>').replace(/\b(pinMode|digitalWrite|delay|analogRead|Serial\.begin|Serial\.print|Serial\.println)\b/g,'<span class="f">$1</span>');
+    return head+(tail?'<span class="c">'+tail+'</span>':"");
+  }).join("\n");
+}
+function codeBlock(id,title,code){
+  return `<div class="codehead"><h3>${esc(title)}</h3><span><button class="ghost" data-copy="${id}">คัดลอกโค้ด</button> <span class="note" id="cm-${id}"></span></span></div>
+  <pre class="code" id="code-${id}">${highlight(code)}</pre>`;
+}
+function bindCopy(){
+  app.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.copy, text=id==="1"?CODE1:CODE2, msg=document.getElementById("cm-"+id);
+    try{ await navigator.clipboard.writeText(text); msg.textContent="คัดลอกแล้ว นำไปวางใน Arduino IDE"; }
+    catch(e){ const r=document.createRange(); r.selectNodeContents(document.getElementById("code-"+id)); const s=getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent="เลือกโค้ดไว้แล้ว กด Ctrl+C"; }
+  });
+}
+function checks(group,items){
+  return `<ul class="checks">${items.map((it,i)=>{ const t=typeof it==="string"?it:it.t, imgs=typeof it==="string"?[]:(it.img||[]);
+    return `<li><label><input type="checkbox" data-g="${group}" data-i="${i}" ${D[group][i]?"checked":""}><span>${t}</span></label>${imgs.length?`<details class="shot"><summary>ดูภาพ${imgs.length>1?` (${imgs.length} ภาพ)`:""}</summary>${imgs.map(([f,cap])=>`<figure><a href="img/${f}" target="_blank" rel="noopener"><img src="img/${f}" alt="${esc(cap)}" loading="lazy"></a><figcaption>${esc(cap)} · แตะภาพเพื่อดูขนาดเต็ม</figcaption></figure>`).join("")}</details>`:""}</li>`; }).join("")}</ul>`;
+}
+function bindChecks(onchange){
+  app.querySelectorAll("input[type=checkbox][data-g]").forEach(c=>c.onchange=()=>{ D[c.dataset.g][c.dataset.i]=c.checked; save(); onchange&&onchange(); });
+}
+function seg(name,opts,val){
+  return `<span class="seg" role="group">${opts.map(o=>`<button type="button" data-seg="${name}" data-v="${esc(o)}" class="${val===o?"sel":""}">${esc(o)}</button>`).join("")}</span>`;
+}
+function bindSeg(cb){
+  app.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{ D[b.dataset.seg]=b.dataset.v; save();
+    app.querySelectorAll(`[data-seg="${b.dataset.seg}"]`).forEach(x=>x.classList.toggle("sel",x===b)); cb&&cb(b.dataset.seg); });
+}
+function link(href,text,ghost){ return href?`<a class="btn ${ghost?"ghost":""}" href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`:""; }
+
+/* ---------- เงื่อนไขผ่านแต่ละขั้น ---------- */
+const MAT = ["Arduino UNO พร้อมสายรับส่งสัญญาณ 1 ชุด","LED 1 ตัว","ตัวต้านทาน 2 ตัว","บอร์ดทดลองวงจร (Breadboard) 1 ตัว","เซนเซอร์วัดแสง (LDR) 1 ตัว","สายไฟผู้–ผู้ 4 เส้น"];
+const P1 = [
+  {t:"ศึกษาวงจรใน Tinkercad (ส่วนต่อวงจรและเขียนโปรแกรมควบคุม LED)", img:[["p1-tinkercad.png","วงจรตอนที่ 1 ใน Tinkercad"]]},
+  {t:"ต่อ LED กับบอร์ด Arduino ด้วยอุปกรณ์ที่ได้รับ ให้ครบถ้วนตามภาพ", img:[["p1-photo.jpg","วงจรจริงตอนที่ 1"]]},
+  {t:"เปิด Arduino IDE จากหน้า Desktop แล้วเลือก File → New Sketch (ปิดหน้าจอที่เปิดไว้ก่อนหน้า)", img:[["new-sketch.png","หน้าจอหลังเลือก New Sketch"]]},
+  {t:"คัดลอกโค้ดส่วนที่ 1 (จากด้านล่างหรือไฟล์ของครู) ลบข้อมูลเดิมออกให้หมด แล้ววาง", img:[["code1-copy.png","คัดลอกเฉพาะส่วนที่เป็นสีน้ำเงินในไฟล์ของครู"],["code1-pasted.png","ผลหลังวางโค้ดใน Arduino IDE"]]},
+  {t:"กำหนดรุ่นบอร์ด Arduino UNO และ Port ให้ตรงกัน เช่น COM3 (หมายเลขขึ้นกับเครื่อง)", img:[["board-port.png","เลือก Arduino UNO และ Port"]]},
+  {t:"กด Upload แล้วรอจนกว่าจะขึ้นข้อความ Done uploading", img:[["upload-done.png","ระหว่าง Upload และเมื่อเสร็จ"]]}];
+const P1FIX = ["สายที่ต่อกับ LED เสียบที่ขา 13 ของ Arduino หรือไม่",
+  {t:"ขา LED ถูกขั้วหรือไม่: ขา Anode (ขั้วบวก) ยาวกว่า, แผ่นโลหะด้านในเล็กกว่า, ฝั่งขอบฐานกลมเรียบ (ฝั่งที่มีรอยบากคือ Cathode)", img:[["led-polarity.png","ขา Anode (+) และ Cathode (−) ของ LED"]]},
+  "เลือก Port ถูกต้อง และขึ้น Done uploading แล้ว"];
+const P2 = [
+  {t:"ศึกษาวงจรใน Tinkercad (ส่วนการต่อ LDR)", img:[["p2-tinkercad.png","วงจรตอนที่ 2 ใน Tinkercad"]]},
+  {t:"ต่อ LDR และตัวต้านทานเพิ่มบนบอร์ดทดลอง ให้ครบถ้วนตามภาพ", img:[["p2-photo.jpg","วงจรจริงตอนที่ 2"]]},
+  {t:"คัดลอกโค้ดส่วนที่ 2 (จากด้านล่างหรือไฟล์ของครู) ลบข้อมูลเดิมออกให้หมด แล้ววาง", img:[["code2-pasted.png","ผลหลังวางโค้ดส่วนที่ 2 ใน Arduino IDE"]]},
+  {t:"ตรวจรุ่นบอร์ด Arduino UNO และ Port ให้ถูกต้อง", img:[["board-port.png","เลือก Arduino UNO และ Port"]]},
+  {t:"กด Upload แล้วรอจนกว่าจะขึ้นข้อความ Done uploading", img:[["upload-done.png","ระหว่าง Upload และเมื่อเสร็จ"]]},
+  {t:"กดปุ่ม Serial Monitor (มุมขวาบน) ดูค่า Light Value", img:[["serial-button.png","ปุ่ม Serial Monitor"],["serial-output.png","หน้าจอแสดงค่า Light Value"]]}];
+const P2FIX = ["สายที่ต่อกับ LED เสียบที่ขา 13 หรือไม่","สายจากจุดที่ LDR ต่อร่วมกับตัวต้านทาน เสียบที่ขา A0 หรือไม่","อีกด้านของตัวต้านทานที่ต่อกับ LDR ต่อกับขั้วลบ (GND) หรือไม่","อีกด้านของ LDR ต่อกับสายไฟที่ไปขา 5V หรือไม่"];
+
+function canGo(i){
+  if(i<=0) return true;
+  if(i>=1 && !(D.room&&D.no&&D.name)) return false;
+  if(i>=2 && !G().done) return false;
+  if(i>=3 && MAT.some((_,k)=>!D.mat[k])) return false;
+  if(i>=4 && D.p1ok!=="ใช่") return false;
+  if(i>=5 && !part2Valid().ok) return false;
+  if(i>=7 && !step6Done()) return false;
+  if(i>=8 && !presentDone()) return false;
+  return true;
+}
+/* ---------- ขั้นที่ 7 ประเมินและสะท้อนคิด: ข้อมูล ---------- */
+const SELF = [
+  ["วงจรตอนที่ 1","LED ติด 1 วินาที ดับ 1 วินาที ตามที่กำหนด"],
+  ["วงจรตอนที่ 2","LDR ควบคุม LED ได้ตามเงื่อนไข (แสงน้อยกว่า 500 LED สว่าง)"],
+  ["การบันทึกผลการทดลอง","บันทึกค่าแสงและสถานะ LED ครบ ถูกต้อง ตรงกับที่เห็นจริง"],
+  ["การตอบโจทย์ท้าทาย","อธิบายได้ทั้งการต่อวงจรและสิ่งที่ต้องแก้ในโปรแกรม"],
+  ["ผลงานเทียบกับแผนในส่วนที่ 1","ผลงานจริงทำงานตรงกับ IPO ผังงาน และการคาดการณ์ที่วางไว้"]];
+const LEVELS = [["3","ดีมาก"],["2","ดี"],["1","ควรปรับปรุง"]];
+const LEVEL_HINT = "3 ดีมาก = ทำได้ครบและถูกต้องด้วยตนเอง · 2 ดี = ทำได้ แต่ต้องแก้หลายครั้งหรือมีคนช่วย · 1 ควรปรับปรุง = ยังทำไม่สำเร็จ";
+const TEAM = ["แบ่งหน้าที่กันชัดเจน และทำหน้าที่ของตนครบ","ช่วยกันหาสาเหตุและแก้ปัญหาเมื่อวงจรหรือโปรแกรมไม่ทำงาน","สื่อสาร รับฟังความคิดเห็นของกันและกัน"];
+/* ข้อ 4 (โจทย์ท้าทาย) ประเมินเฉพาะคนที่ทำส่วนเสริม */
+const didChal = () => !!(D.ch1.trim()||D.ch2.trim());
+const selfIdx = () => SELF.map((_,i)=>i).filter(i=>i!==3||didChal());
+const selfMax = () => selfIdx().length*3;
+const selfAll = () => selfIdx().every(i=>D.self[i]);
+const selfScore = () => selfIdx().reduce((a,i)=>a+(+D.self[i]||0),0);
+const selfLevel = sc => { const r=sc/selfMax(); return r>=0.85?"ดีมาก":r>=0.6?"ดี":"ควรปรับปรุง"; };
+function step6Done(){
+  return selfAll() && TEAM.every((_,i)=>D.team[i]) && D.r1.trim() && D.r2.trim() && D.r4.trim()
+    && D.ideas.filter(x=>x.trim()).length>=2 && D.ideaPlan.trim();
+}
+function selfText(){ return selfIdx().map(i=>`${SELF[i][0]}: ${D.self[i]||"-"}`).join("; ")+` · รวม ${selfScore()}/${selfMax()} (${selfLevel(selfScore())})`; }
+function reflectText(){ return `ทำได้ดี: ${D.r1.trim()}\nปัญหาและวิธีแก้: ${D.r2.trim()}\nการทำงานร่วมกัน: ${TEAM.map((t,i)=>`${i+1}) ${D.team[i]||"-"}`).join(" ")}\nข้อเสนอแนะครั้งต่อไป: ${D.r4.trim()}`; }
+/* ---------- ขั้นที่ 6 นำเสนอผลงาน: ข้อมูล ---------- */
+const VCLIP = [
+  "แนะนำตัว: ห้อง เลขที่ และชื่อของสมาชิกในกลุ่ม",
+  "ถ่ายให้เห็นวงจรจริงชัดเจน และชี้บอกว่าอุปกรณ์ใดเป็น Input (LDR) และ Output (LED)",
+  "สาธิตการทำงาน: บังแสง LDR แล้ว LED สว่าง เอามือออกแล้ว LED ดับ พร้อมให้เห็นค่า Light Value ใน Serial Monitor",
+  "บรรยายหลักการทำงาน: LDR อ่านค่าแสง 0–1023 ผ่านขา A0 โปรแกรมเปรียบเทียบกับ 500 ด้วย if…else แล้วสั่ง LED ที่ขา 13",
+  "เสียงบรรยายชัดเจน ความยาวประมาณ 1–3 นาที"];
+const VSHARE = [
+  "เปิด Google Drive ของนักเรียน (drive.google.com) กด ใหม่ → อัปโหลดไฟล์ แล้วเลือกคลิป",
+  "คลิกขวาที่คลิป → แชร์ → แชร์",
+  "ที่ “การเข้าถึงทั่วไป” เปลี่ยนจาก “จำกัด” เป็น “ทุกคนที่มีลิงก์” (Anyone with the link) และบทบาทเป็น “ผู้มีสิทธิ์อ่าน” (Viewer)",
+  "กด คัดลอกลิงก์ แล้ววางในช่องด้านล่าง"];
+function videoCheck(u){
+  u=(u||"").trim(); if(!u) return {ok:false,msg:""};
+  if(!/^https:\/\/(drive|docs)\.google\.com\//.test(u)) return {ok:false,msg:"ลิงก์ต้องเป็นลิงก์จาก Google Drive ขึ้นต้นด้วย https://drive.google.com/"};
+  if(!/\/file\/d\/[\w-]{10,}|[?&]id=[\w-]{10,}/.test(u)) return {ok:false,msg:"ลิงก์นี้ยังไม่ใช่ลิงก์ของไฟล์คลิป ให้คลิกขวาที่ไฟล์คลิป → แชร์ → คัดลอกลิงก์"};
+  return {ok:true,msg:""};
+}
+const presentDone = () => VCLIP.every((_,i)=>D.vchk[i]) && videoCheck(D.video).ok && D.vchk.shared;
+function ideasText(){ return D.ideas.filter(x=>x.trim()).map((x,i)=>`${i+1}. ${x.trim()}`).join("\n")+`\nแนวคิดต่อยอด: ${D.ideaPlan.trim()}`; }
+function part2Valid(){
+  const dv=Number(D.darkVal), bv=Number(D.brightVal), msgs=[];
+  if(D.darkVal===""||D.brightVal===""||!D.darkLed||!D.brightLed) return {ok:false,msgs:["บันทึกค่าแสงและสถานะ LED ให้ครบทั้ง 2 กรณี"]};
+  if(!(dv>=0&&dv<=1023&&bv>=0&&bv<=1023)) msgs.push("ค่าจาก analogRead อยู่ระหว่าง 0–1023 เท่านั้น ตรวจตัวเลขอีกครั้ง");
+  if(!(dv<500)) msgs.push("กรณีที่ 1 ต้องทำให้ค่าแสงน้อยกว่า 500 ลองบังแสง LDR ให้มืดลงอีก");
+  if(!(bv>500)) msgs.push("กรณีที่ 2 ต้องทำให้ค่าแสงมากกว่า 500 ลองให้แสงส่อง LDR มากขึ้น");
+  const want=v=>v>=500?"ดับ":"สว่าง";
+  if(dv<500 && D.darkLed!==want(dv)) msgs.push(`ค่าแสง ${dv} ตามโปรแกรม LED ควร “${want(dv)}” ถ้า LED ของจริงไม่เป็นแบบนี้ ให้ตรวจวงจรตามรายการด้านล่าง`);
+  if(bv>500 && D.brightLed!==want(bv)) msgs.push(`ค่าแสง ${bv} ตามโปรแกรม LED ควร “${want(bv)}” ถ้า LED ของจริงไม่เป็นแบบนี้ ให้ตรวจวงจรตามรายการด้านล่าง`);
+  return {ok:msgs.length===0,msgs};
+}
+
+function renderNav(){
+  nav.innerHTML = STEPS.map((t,i)=>`<button class="step ${i===D.step?"on":i<D.step||i<=D.maxStep&&canGo(i+1)?"done":""}" data-s="${i}" ${i<=D.maxStep?"":"disabled"}>${i+1}. ${t}</button>`).join("");
+  nav.querySelectorAll(".step").forEach(b=>b.onclick=()=>go(+b.dataset.s));
+}
+function go(i){ D.step=i; D.maxStep=Math.max(D.maxStep,i); save(); render(); window.scrollTo({top:0}); }
+function footer(nextLabel){
+  const ok=canGo(D.step+1);
+  return `<div class="actions">${D.step>0?`<button class="ghost" id="back">ย้อนกลับ</button>`:"<span></span>"}
+    ${nextLabel?`<button id="next" ${ok?"":"disabled"}>${nextLabel}</button>`:""}</div>`;
+}
+function bindFooter(){
+  const b=document.getElementById("back"); if(b) b.onclick=()=>go(D.step-1);
+  const n=document.getElementById("next"); if(n) n.onclick=()=>{ if(canGo(D.step+1)) go(D.step+1); };
+}
+function refreshNext(){ const n=document.getElementById("next"); if(n) n.disabled=!canGo(D.step+1); renderNav(); }
+
+/* ---------- 1 เข้าสู่ระบบ ---------- */
+function s0(){
+  app.innerHTML=`<section class="panel">
+    <h2>ข้อมูลผู้เรียน</h2>
+    <p class="muted">จับคู่กับเพื่อนคนเดิม คนหนึ่งต่อวงจร อีกคนเขียนโปรแกรม แต่ละคนส่งผลงานของตัวเอง</p>
+    <div class="row">
+      <label class="field">ห้อง<input type="text" id="room" value="${esc(D.room)}" placeholder="เช่น 4/12"></label>
+      <label class="field" style="flex:0 1 120px">เลขที่<input type="number" id="no" inputmode="numeric" value="${esc(D.no)}"></label>
+    </div>
+    <label class="field">ชื่อ-สกุล<input type="text" id="name" value="${esc(D.name)}"></label>
+    <div class="row">
+      <label class="field">เลขที่ของเพื่อนคู่<input type="text" id="partner" value="${esc(D.partner)}" placeholder="เช่น 15"></label>
+      <div class="field" style="font-weight:600">หน้าที่ของฉัน<span>${seg("role",["ต่อวงจร","เขียนโปรแกรม"],D.role)}</span></div>
+    </div>
+  </section>${footer("เริ่มเกมทบทวน")}`;
+  ["room","no","name","partner"].forEach(k=>document.getElementById(k).oninput=e=>{ D[k]=e.target.value.trim(); save(); refreshNext(); });
+  bindSeg(); bindFooter();
+}
+/* ---------- 2 ศึกษา ---------- */
+function s1(){
+  app.innerHTML=`<section class="panel">
+    <h2>ผลลัพธ์การเรียนรู้</h2>
+    <p>ดูวิดีโอผลลัพธ์ที่ต้องทำให้ได้ทั้ง 2 ตอน ก่อนลงมือต่อวงจร</p>
+    <ul class="checks">
+      <li><label><input type="checkbox" data-g="watched" data-i="0" ${D.watched[0]?"checked":""}><span><b>ตอนที่ 1</b> LED ติด 1 วินาที ดับ 1 วินาที สลับกันไป</span></label></li>
+      <li><label><input type="checkbox" data-g="watched" data-i="1" ${D.watched[1]?"checked":""}><span><b>ตอนที่ 2</b> LDR วัดแสง ถ้าแสงน้อยกว่า 500 LED สว่าง ถ้าแสงตั้งแต่ 500 ขึ้นไป LED ดับ</span></label></li>
+    </ul>
+    <div class="links">${link(LINKS.video1,"ดูวิดีโอตอนที่ 1")}${link(LINKS.video2,"ดูวิดีโอตอนที่ 2")}</div>
+  </section>
+  <section class="panel">
+    <h2>ตรวจวัสดุอุปกรณ์</h2>
+    <p class="muted">ติ๊กเมื่อได้รับครบ ต้องครบทุกข้อจึงไปขั้นต่อไปได้</p>
+    ${checks("mat",MAT)}
+  </section>${footer("ไปตอนที่ 1")}`;
+  bindChecks(refreshNext); bindFooter();
+}
+/* ---------- 3 ตอนที่ 1 ---------- */
+function s2(){
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 4 · ต่อวงจรจริง ตอนที่ 1 · ควบคุม LED</span>
+    <h2>ทำตามขั้นตอน</h2>
+    ${checks("p1",P1)}
+    <div class="links">${link(LINKS.wokwi1,"เปิดวงจรใน Tinkercad ตอนที่ 1",true)}${link(LINKS.codeDoc,"เปิดไฟล์โค้ดของครู",true)}</div>
+    ${codeBlock("1","โค้ดส่วนที่ 1",CODE1)}
+  </section>
+  <section class="panel">
+    <h2>สังเกตผล</h2>
+    <p>LED ติด 1 วินาที ดับ 1 วินาที ตรงกับวิดีโอตอนที่ 1 หรือไม่</p>
+    <div>${seg("p1ok",["ใช่","ยังไม่ใช่"],D.p1ok)}</div>
+    <div id="fix1" ${D.p1ok==="ยังไม่ใช่"?"":"hidden"} class="tip"><b>ตรวจทีละข้อ แล้วกด Upload ใหม่</b>${checks("p1fix",P1FIX)}</div>
+    <div id="q1" ${D.p1ok==="ใช่"?"":"hidden"} style="display:flex;flex-direction:column;gap:8px">
+      <h3>ลองคิด: ถ้าเปลี่ยน delay(1000) ทั้ง 2 บรรทัดเป็น delay(250) จะเกิดอะไรขึ้น</h3>
+      <div>${seg("p1q",["กะพริบช้าลง","กะพริบเร็วขึ้น","LED ไม่ติด"],D.p1q)}</div>
+      <div id="q1fb"></div>
+    </div>
+  </section>${footer("ไปตอนที่ 2")}`;
+  const fb=()=>{ const el=document.getElementById("q1fb"); if(!D.p1q){el.innerHTML="";return;}
+    el.innerHTML = D.p1q==="กะพริบเร็วขึ้น" ? `<div class="fb ok">ถูกต้อง delay รับค่าเป็นมิลลิวินาที 250 คือ 0.25 วินาที LED จะติดและดับเร็วขึ้น 4 เท่า ลองแก้แล้ว Upload ดูได้</div>`
+      : `<div class="fb no">ยังไม่ใช่ delay รับค่าเป็นมิลลิวินาที ค่าน้อยลงคือรอสั้นลง ลองแก้แล้ว Upload ดูผลจริง</div>`; };
+  bindChecks(); bindCopy(); fb();
+  bindSeg(k=>{ if(k==="p1ok"){ document.getElementById("fix1").hidden=D.p1ok!=="ยังไม่ใช่"; document.getElementById("q1").hidden=D.p1ok!=="ใช่"; } if(k==="p1q") fb(); refreshNext(); });
+  bindFooter();
+}
+/* ---------- 4 ตอนที่ 2 ---------- */
+function s3(){
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 4 · ต่อวงจรจริง ตอนที่ 2 · LDR ควบคุม LED</span>
+    <h2>ทำตามขั้นตอน</h2>
+    ${checks("p2",P2)}
+    <div class="links">${link(LINKS.wokwi2,"เปิดวงจรใน Tinkercad ตอนที่ 2",true)}${link(LINKS.codeDoc,"เปิดไฟล์โค้ดของครู",true)}</div>
+    ${codeBlock("2","โค้ดส่วนที่ 2",CODE2)}
+  </section>
+  <section class="panel">
+    <h2>ทดสอบและบันทึกผล</h2>
+    <p class="muted">อ่านค่าจาก Serial Monitor แล้วสังเกต LED ของจริง</p>
+    <div class="rec">
+      <div class="card"><b>กรณีที่ 1 ปรับแสงให้ลดลง จนน้อยกว่า 500</b>
+        <label class="field">ค่าแสงสว่างที่อ่านได้<input type="number" id="darkVal" inputmode="numeric" value="${esc(D.darkVal)}" placeholder="เช่น 320"></label>
+        <div>LED ${seg("darkLed",["สว่าง","ดับ"],D.darkLed)}</div></div>
+      <div class="card"><b>กรณีที่ 2 ปรับแสงให้เพิ่มขึ้น จนมากกว่า 500</b>
+        <label class="field">ค่าแสงสว่างที่อ่านได้<input type="number" id="brightVal" inputmode="numeric" value="${esc(D.brightVal)}" placeholder="เช่น 680"></label>
+        <div>LED ${seg("brightLed",["สว่าง","ดับ"],D.brightLed)}</div></div>
+    </div>
+    <div id="p2fb"></div>
+    <details ${D.p2fix&&Object.values(D.p2fix).some(Boolean)?"open":""}><summary><b>LED ไม่ทำงานตามโปรแกรม ตรวจตรงนี้</b></summary><div class="tip" style="margin-top:8px">${checks("p2fix",P2FIX)}</div></details>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <h3>ลองคิด: ถ้าอยากให้ไฟติดเฉพาะตอนมืดมาก ควรแก้เลข 500 เป็นเท่าไร</h3>
+      <div>${seg("p2q",["300","700"],D.p2q)}</div><div id="q2fb"></div>
+    </div>
+  </section>${footer("ไปโจทย์ท้าทาย")}`;
+  const fb=()=>{ const v=part2Valid(), el=document.getElementById("p2fb");
+    el.innerHTML = (D.darkVal===""&&D.brightVal==="") ? "" : v.ok ? `<div class="fb ok">บันทึกผลถูกต้องตามโปรแกรม: <span class="led on"></span> แสงน้อยกว่า 500 LED สว่าง · <span class="led"></span> แสงตั้งแต่ 500 LED ดับ</div>`
+      : `<div class="fb no">${v.msgs.map(esc).join("<br>")}</div>`; refreshNext(); };
+  const fb2=()=>{ const el=document.getElementById("q2fb"); if(!D.p2q){el.innerHTML="";return;}
+    el.innerHTML = D.p2q==="300" ? `<div class="fb ok">ถูกต้อง ค่ายิ่งน้อยยิ่งมืด เกณฑ์ 300 ทำให้ LED ติดเมื่อมืดกว่าเดิม</div>` : `<div class="fb no">ยังไม่ใช่ ค่าที่อ่านได้ยิ่งน้อยแปลว่ายิ่งมืด ถ้าเปลี่ยนเป็น 700 ไฟจะติดง่ายขึ้น แม้ยังไม่มืดมาก</div>`; };
+  ["darkVal","brightVal"].forEach(k=>document.getElementById(k).oninput=e=>{ D[k]=e.target.value; save(); fb(); });
+  bindChecks(); bindCopy(); bindSeg(k=>{ if(k==="p2q") fb2(); else fb(); }); fb(); fb2(); bindFooter();
+}
+/* ---------- 5 ท้าทาย ---------- */
+function s4(){
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ส่วนเสริม · ไม่บังคับ</span>
+    <h2>โจทย์ท้าทาย (Challenge)</h2>
+    <p class="tip">สำหรับคนที่ทำตอนที่ 1–2 เสร็จแล้วและยังมีเวลาเหลือ ถ้าไม่ทำ กดปุ่ม “ข้าม ไปนำเสนอผลงาน” ได้เลย ถ้าทำ ข้อนี้จะถูกนำไปประเมินตนเองในขั้นที่ 7 ด้วย</p>
+    <label class="field">1) ถ้าเพิ่มหลอดไฟสำหรับการควบคุมให้มากกว่า 1 หลอด ต้องทำอย่างไร<textarea id="ch1" placeholder="บอกทั้งการต่อวงจร (ใช้ขาไหน) และสิ่งที่ต้องเพิ่มในโปรแกรม">${esc(D.ch1)}</textarea></label>
+    <label class="field">2) ถ้าเพิ่มตัวตรวจสอบ และตัวควบคุมให้มากกว่า 1 จุด ต้องทำอย่างไร<textarea id="ch2" placeholder="เช่น ใช้ LDR 2 ตัว ต่อที่ขา A0 และ A1 แล้ว...">${esc(D.ch2)}</textarea></label>
+  </section>${footer("ข้าม ไปประเมินและสะท้อนคิด")}`;
+  const lab=()=>{ const n=document.getElementById("next"); if(n) n.textContent=didChal()?"ไปนำเสนอผลงาน":"ข้าม ไปนำเสนอผลงาน"; };
+  ["ch1","ch2"].forEach(k=>document.getElementById(k).oninput=e=>{ D[k]=e.target.value; save(); refreshNext(); lab(); });
+  lab(); bindFooter();
+}
+/* ---------- ขั้นที่ 7 ประเมินและสะท้อนคิด ---------- */
+function s6(){
+  const lv=(name,val)=>`<span class="seg" role="group">${LEVELS.map(([v,l])=>`<button type="button" data-lv="${name}" data-v="${v}" class="${String(val)===v?"sel":""}">${v} ${l}</button>`).join("")}</span>`;
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 5 · ทดสอบ ประเมินผล และสะท้อนคิด</span>
+    <h2>ก. ประเมินผลงานตนเอง</h2>
+    <p class="note">${LEVEL_HINT}</p>
+    <div class="rubric">${selfIdx().map((i,n)=>{ const [t,d]=SELF[i]; return `<div class="rb"><div><b>${n+1}. ${t}</b><div class="note">${d}</div></div>${lv("self:"+i,D.self[i])}</div>`; }).join("")}</div>
+    <p id="selfsum" class="fb ok" ${selfAll()?"":"hidden"}></p>
+  </section>
+  <section class="panel">
+    <h2>ข. สะท้อนคิดกระบวนการทำงานของกลุ่ม</h2>
+    <label class="field">1) สิ่งที่กลุ่มของเราทำได้ดีในกิจกรรมนี้<textarea id="r1" placeholder="เช่น ต่อวงจรตามภาพได้ถูกตั้งแต่ครั้งแรก เพราะ...">${esc(D.r1)}</textarea></label>
+    <label class="field">2) ปัญหาหรืออุปสรรคที่พบ และกลุ่มแก้ไขอย่างไร<textarea id="r2" placeholder="เช่น LED ไม่ติด ตรวจแล้วพบว่าเสียบขากลับด้าน จึง...">${esc(D.r2)}</textarea></label>
+    <div class="field" style="font-weight:600">3) การทำงานร่วมกันของกลุ่ม</div>
+    <div class="rubric">${TEAM.map((t,i)=>`<div class="rb"><div>${t}</div>${lv("team:"+i,D.team[i])}</div>`).join("")}</div>
+    <label class="field">4) ข้อเสนอแนะเพื่อปรับปรุงการทำงานครั้งต่อไป<textarea id="r4" placeholder="เช่น ครั้งหน้าจะตรวจขั้ว LED และ Port ก่อนกด Upload ทุกครั้ง">${esc(D.r4)}</textarea></label>
+  </section>
+  <section class="panel">
+    <h2>ค. บันทึกแนวคิดเพื่อต่อยอดสู่โครงงานเทคโนโลยี</h2>
+    <p class="muted">ปัญหาที่พบจริงในโรงเรียน บ้าน หรือชุมชน ที่ใช้ความรู้จากกิจกรรมนี้แก้ได้ อย่างน้อย 2 ปัญหา</p>
+    ${D.ideas.map((v,i)=>`<div class="idea"><span>${i+1}.</span><input type="text" data-idea="${i}" value="${esc(v)}" placeholder="${["เช่น ไฟหน้าห้องน้ำเปิดค้างทั้งคืน","เช่น ไฟทางเดินไปโรงจอดรถมืดตอนเย็น","(ไม่บังคับ)"][i]||""}"></div>`).join("")}
+    <label class="field">เลือก 1 ปัญหาที่อยากพัฒนาเป็นโครงงาน แล้วบอกแนวคิด: ระบบจะทำงานอย่างไร ใช้ความรู้อะไรจากกิจกรรมนี้ และต้องเพิ่มอุปกรณ์หรือความรู้อะไร<textarea id="ideaPlan" placeholder="เช่น ไฟห้องน้ำ: ใช้ LDR วัดแสงเหมือนเดิม เพิ่มเซนเซอร์ตรวจจับคน เพื่อให้ไฟติดเฉพาะเมื่อมืดและมีคนเข้า">${esc(D.ideaPlan)}</textarea></label>
+  </section>${footer("ไปนำเสนอผลงาน")}`;
+  const sum=()=>{ const el=document.getElementById("selfsum"); const all=selfAll(); el.hidden=!all;
+    if(all) el.textContent=`คะแนนประเมินตนเอง ${selfScore()} จาก ${selfMax()} · ระดับ ${selfLevel(selfScore())}`; };
+  app.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const [g,i]=b.dataset.lv.split(":"); D[g][i]=b.dataset.v; save();
+    app.querySelectorAll(`[data-lv="${b.dataset.lv}"]`).forEach(x=>x.classList.toggle("sel",x===b)); sum(); refreshNext(); });
+  ["r1","r2","r4","ideaPlan"].forEach(k=>document.getElementById(k).oninput=e=>{ D[k]=e.target.value; save(); refreshNext(); });
+  app.querySelectorAll("[data-idea]").forEach(x=>x.oninput=()=>{ D.ideas[+x.dataset.idea]=x.value; save(); refreshNext(); });
+  sum(); bindFooter();
+}
+/* ---------- ขั้นที่ 6 นำเสนอผลงาน ---------- */
+function s7(){
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 6 · นำเสนอวิธีการและผลการแก้ปัญหา</span>
+    <h2>อัดคลิปนำเสนอผลงาน</h2>
+    <p class="muted">อัดคลิปแสดงการทำงานของระบบไฟส่องสว่างอัตโนมัติที่กลุ่มสร้างขึ้น พร้อมเสียงบรรยายของนักเรียนเกี่ยวกับหลักการทำงาน ครูจะดูคลิปและประเมินภายหลัง</p>
+    <h3>ในคลิปต้องมี (ติ๊กเมื่อมีครบ)</h3>
+    ${checks("vchk",VCLIP)}
+  </section>
+  <section class="panel">
+    <h2>อัปโหลดและแชร์ลิงก์จาก Google Drive</h2>
+    <ol class="do">${VSHARE.map(t=>`<li>${t}</li>`).join("")}</ol>
+    <label class="field" style="flex:none">ลิงก์คลิปจาก Google Drive<input type="text" id="video" inputmode="url" value="${esc(D.video)}" placeholder="https://drive.google.com/file/d/..."></label>
+    <div id="vfb"></div>
+    <ul class="checks"><li><label><input type="checkbox" id="vshared" ${D.vchk.shared?"checked":""}><span>ตั้งค่าแชร์เป็น <b>ทุกคนที่มีลิงก์ (Anyone with the link) · ผู้มีสิทธิ์อ่าน</b> แล้ว</span></label></li></ul>
+    <p class="tip">ตรวจก่อนส่ง: กดปุ่มเปิดลิงก์ด้านล่าง ถ้าขึ้นว่า “ต้องได้รับสิทธิ์เข้าถึง” แสดงว่ายังไม่ได้เปลี่ยนการแชร์ ครูจะเปิดดูคลิปไม่ได้</p>
+    <div id="vopen"></div>
+  </section>${footer("ไปส่งผลงาน")}`;
+  const fb=()=>{ const v=videoCheck(D.video);
+    document.getElementById("vfb").innerHTML = v.msg?`<div class="fb no">${esc(v.msg)}</div>`:v.ok?`<div class="fb ok">รูปแบบลิงก์ถูกต้อง</div>`:"";
+    document.getElementById("vopen").innerHTML = v.ok?link(D.video.trim(),"เปิดลิงก์คลิปเพื่อตรวจ",true):""; refreshNext(); };
+  document.getElementById("video").oninput=e=>{ D.video=e.target.value.trim(); save(); fb(); };
+  document.getElementById("vshared").onchange=e=>{ D.vchk.shared=e.target.checked; save(); refreshNext(); };
+  bindChecks(refreshNext); fb(); bindFooter();
+}
+/* ---------- 6 ส่งผลงาน ---------- */
+function s5(){
+  const who=`เลขที่ ${D.no} ${D.name} (คู่กับเลขที่ ${D.partner||"-"}, หน้าที่${D.role||"-"})`;
+  const part1=`LED กะพริบตามวิดีโอ: ${D.p1ok}; คำถาม delay(250): ${D.p1q||"-"}`;
+  const part2=`มืด: ค่า ${D.darkVal} LED ${D.darkLed}; สว่าง: ค่า ${D.brightVal} LED ${D.brightLed}; คำถามเกณฑ์: ${D.p2q||"-"}`;
+  const chal=didChal()?`1) ${D.ch1.trim()||"-"}\n2) ${D.ch2.trim()||"-"}`:"ไม่ได้ทำ (ส่วนเสริม)";
+  const ideas=ideasText(), selfT=selfText(), reflT=reflectText();
+  const vid=D.video.trim();
+  const ideasField = (FORM.fields.video?"":"ลิงก์คลิปนำเสนอ: "+vid+"\n\n") + ideas + (FORM.fields.selfEval?"":"\n\nประเมินตนเอง: "+selfT) + (FORM.fields.reflect?"":"\n\nสะท้อนคิด:\n"+reflT);
+  let href="";
+  ACT.pay={}; if(true){ const put=(k,v)=>{ ACT.pay[k]=v; };
+    put("name",who); put("room",D.room); put("part1",(FORM.fields.gameTotal?"":gameText()+"; ")+part1); put("part2",part2); put("challenge",chal); put("ideas",ideasField); put("selfEval",selfT); put("reflect",reflT); put("video",vid); putGame(put);
+    href=(window.ActivitySync&&ActivitySync.isConfigured())?"#act-send":""; }
+  const all=[`ห้อง ${D.room}`,who,gameText(),"ตอนที่ 1: "+part1,"ตอนที่ 2: "+part2,"โจทย์ท้าทาย:\n"+chal,"ประเมินตนเอง: "+selfT,"สะท้อนคิด:\n"+reflT,"คลิปนำเสนอ: "+vid,"แนวคิดต่อยอดสู่โครงงาน:\n"+ideas].join("\n");
+  app.innerHTML=`<section class="panel sum">
+    <h2>ตรวจผลงานก่อนส่ง</h2>
+    <dl><dt>ผู้เรียน</dt><dd>ห้อง ${esc(D.room)} · ${esc(who)}</dd>
+      <dt>เกมทบทวน</dt><dd>${esc(gameText())}</dd>
+      <dt>ตอนที่ 1</dt><dd>${esc(part1)}</dd><dt>ตอนที่ 2</dt><dd>${esc(part2)}</dd>
+      <dt>โจทย์ท้าทาย</dt><dd>${esc(chal)}</dd><dt>ประเมินตนเอง</dt><dd>${esc(selfT)}</dd><dt>สะท้อนคิด</dt><dd>${esc(reflT)}</dd><dt>คลิปนำเสนอ</dt><dd><a href="${esc(vid)}" target="_blank" rel="noopener">${esc(vid)}</a></dd><dt>แนวคิดต่อยอด</dt><dd>${esc(ideas)}</dd></dl>
+  </section>
+  <section class="panel">
+    <h2>ส่งผลงาน</h2>
+    <ol class="do"><li>ถ่ายรูปวงจรจริงที่ LED ทำงานตามตอนที่ 2 จำนวน 1 รูป อัปโหลดไว้ใน Google Drive แล้วแชร์ “ทุกคนที่มีลิงก์ดูได้”</li>
+      <li>วางลิงก์รูปในช่องด้านล่าง แล้วกดปุ่ม “ส่งผลงาน”</li><li>รอข้อความ “ส่งสำเร็จ” ถ้าส่งไม่สำเร็จ ให้กดอีกครั้ง หรือคัดลอกผลงานส่งครู</li></ol>
+    ${href?`<div>${link(href,"ส่งผลงาน")}</div>`:`<p class="tip">ครูยังไม่ได้เชื่อมระบบส่งงาน ให้คัดลอกผลงานด้านล่างไปส่งตามช่องทางที่ครูกำหนด</p>`}
+    <details><summary class="note">คัดลอกผลงานทั้งหมดเป็นข้อความ</summary>
+      <pre class="code" id="allt" style="white-space:pre-wrap;margin-top:8px">${esc(all)}</pre>
+      <button class="ghost" id="cpall">คัดลอก</button> <span class="note" id="cpm"></span></details>
+  </section>${footer("")}
+  <p class="note">คำตอบบันทึกไว้ในเบราว์เซอร์นี้ระหว่างทำ ถ้าปิดหน้าแล้วเปิดใหม่บนเครื่องเดิมจะทำต่อได้ แต่เครื่องในห้องปฏิบัติการอาจล้างข้อมูลเมื่อปิดเครื่อง ควรส่งให้เสร็จในคาบ</p>
+  <div class="actions"><span></span><button class="ghost" id="reset">เริ่มใหม่สำหรับคนถัดไป</button></div>
+  <div id="resetbox" hidden class="tip">ล้างคำตอบทั้งหมดในเครื่องนี้? <button id="resetyes">ล้างข้อมูล</button> <button class="ghost" id="resetno">ยกเลิก</button></div>`;
+  document.getElementById("cpall").onclick=async()=>{ const m=document.getElementById("cpm");
+    try{ await navigator.clipboard.writeText(all); m.textContent="คัดลอกแล้ว"; }catch(e){ const r=document.createRange(); r.selectNodeContents(document.getElementById("allt")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); m.textContent="เลือกข้อความไว้แล้ว กด Ctrl+C"; } };
+  document.getElementById("reset").onclick=()=>document.getElementById("resetbox").hidden=false;
+  document.getElementById("resetno").onclick=()=>document.getElementById("resetbox").hidden=true;
+  document.getElementById("resetyes").onclick=()=>{ try{localStorage.removeItem(KEY);}catch(e){} D=JSON.parse(JSON.stringify(D0)); render(); window.scrollTo({top:0}); };
+  bindFooter();
+}
+function render(){ renderNav(); [s0,sGame,s1,s2,s3,s4,s6,s7,s5][D.step](); }
+if(D.step>0 && !canGo(D.step)) D.step=0;
+/* ===== เชื่อมกับแอปรวม CT-M4 (สร้างโดย tools/build_app_activities.py) ===== */
+const ACT_ID = "2.1#2", ACT_PHOTO = true, ACT = { pay:{} };
+(function(){ const u = window.ActivitySync && ActivitySync.getUser(); if(!u) return;
+  const norm=r=>String(r||"").replace(/[^0-9/]/g,"");
+  if((D.name&&D.name!==u.name)||(D.room&&u.room&&norm(D.room)!==norm(u.room))) { D=JSON.parse(JSON.stringify(D0)); }
+  if(u.room) D.room=u.room; if(u.no) D.no=u.no; if(u.name) D.name=u.name; save();
+})();
+function actRecord(more){ if(!window.ActivitySync) return;
+  ActivitySync.record(ACT_ID, D.room, D.no, Object.assign({ step:D.step, maxStep:D.maxStep, steps:STEPS.length,
+    gameDone:!!(G()&&G().done), gameFirst:G()?G().first:null }, more||{})); }
+function actLogin(){ if(D.step!==0||document.getElementById("actlogin")) return;
+  const u = window.ActivitySync && ActivitySync.getUser(); const box=document.createElement("div"); box.id="actlogin";
+  if(u){ box.className="tip"; box.innerHTML=`เข้าสู่ระบบแล้ว: <b>${esc(u.name)}</b> ห้อง ${esc(u.room||"-")} เลขที่ ${esc(u.no||"-")} · กรอกเฉพาะข้อมูลที่ยังว่าง`;
+    ["room","no","name"].forEach(k=>{ const el=document.getElementById(k); if(el&&D[k]) el.readOnly=true; }); }
+  else { box.className="tip"; box.innerHTML=`ยังไม่ได้เข้าสู่ระบบ ควร <a href="../../login.html" target="_self">เข้าสู่ระบบด้วย Gmail โรงเรียน</a> ก่อน แล้วกลับมาที่หน้านี้ ครูจะได้รับงานพร้อมรหัสนักเรียน`; }
+  const panel=app.querySelector(".panel"); if(panel) panel.prepend(box); }
+function actSendUI(){
+  const a=app.querySelector('a[href="#act-send"]'); if(!a) return;
+  a.removeAttribute("target"); a.id="actsend";
+  const wrap=a.parentElement; const msg=document.createElement("div"); msg.className="actmsg note"; msg.id="actmsg"; wrap.after(msg);
+  if(ACT_PHOTO){ const f=document.createElement("label"); f.className="field";
+    f.innerHTML=`ลิงก์รูปถ่ายวงจรจริง (อัปโหลดรูปไว้ใน Google Drive แล้วแชร์ “ทุกคนที่มีลิงก์ดูได้”)<input type="text" inputmode="url" id="actphoto" placeholder="https://drive.google.com/..." value="${esc(D.photo||"")}">`;
+    wrap.before(f); const inp=f.querySelector("input");
+    const chk=()=>{ const ok=/^https:\/\/(drive|docs)\.google\.com\//.test((D.photo||"").trim()); a.classList.toggle("disabled",!ok); a.setAttribute("aria-disabled",ok?"false":"true"); return ok; };
+    inp.oninput=e=>{ D.photo=e.target.value.trim(); save(); chk(); }; chk(); }
+  const rec=ActivitySync.getProgress(ActivitySync.whoKey(D.room,D.no))[ACT_ID];
+  if(rec&&rec.submitted) msg.innerHTML=`<span class="fb ok">ส่งแล้วเมื่อ ${new Date(rec.submittedAt).toLocaleString("th-TH")} · ส่งซ้ำได้ ครูจะใช้ครั้งล่าสุด</span>`;
+}
+async function actSend(a){
+  const msg=document.getElementById("actmsg");
+  if(ACT_PHOTO && !/^https:\/\/(drive|docs)\.google\.com\//.test((D.photo||"").trim())){ msg.textContent="วางลิงก์รูปถ่ายวงจรจริงจาก Google Drive ก่อนส่ง"; return; }
+  const fields=Object.assign({}, ACT.pay); if(ACT_PHOTO) fields.photo=D.photo.trim(); if(fields.name!=null){ fields.who=fields.name; delete fields.name; } delete fields.room;
+  a.classList.add("disabled"); msg.textContent="กำลังส่ง...";
+  const r=await ActivitySync.submit(ACT_ID, {room:D.room,no:D.no,name:D.name,partner:D.partner||""}, fields);
+  a.classList.remove("disabled");
+  if(r.ok){ actRecord({submitted:true, submittedAt:Date.now(), confirmed:!!r.confirmed});
+    msg.innerHTML = r.confirmed ? `<span class="fb ok"><b>ส่งสำเร็จ</b> ครูได้รับคำตอบแล้ว (${new Date().toLocaleString("th-TH")})</span>`
+      : `<span class="fb ok"><b>ส่งแล้ว</b> แต่เครือข่ายนี้ยืนยันผลไม่ได้ ถ้าไม่แน่ใจ ให้คัดลอกผลงานด้านล่างเก็บไว้</span>`; }
+  else msg.innerHTML = r.reason==="not_configured" ? "ครูยังไม่ได้เชื่อมระบบส่งงาน ให้คัดลอกผลงานด้านล่างส่งครู"
+      : `<span class="fb no">ส่งไม่สำเร็จ (${esc(r.reason||"")}) ลองกดส่งอีกครั้ง ถ้ายังไม่ได้ ให้คัดลอกผลงานด้านล่างส่งครู</span>`;
+}
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest('a[href="#act-send"]'); if(!a) return; e.preventDefault(); if(a.classList.contains("disabled")&&!ACT_PHOTO) return; actSend(a); },true);
+function actStem(){ const el=document.getElementById("stembar"); if(!el) return; const lab=STEPS[D.step]||""; const m=lab.match(/ขั้นที่ (\d)/);
+  el.querySelectorAll("span").forEach(s=>s.classList.toggle("on", !!m && s.dataset.n===m[1])); }
+const actBase=render; render=function(){ actBase(); actRecord(); actLogin(); actSendUI(); actStem(); };
+render();
+</script>
+
+</body></html>

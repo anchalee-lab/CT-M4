@@ -1,0 +1,157 @@
+# สร้างหน้ากิจกรรมย่อย "ระบบสมองกลฝังตัว" ของแอปรวม (app/activities/...)
+# จากหน้ากิจกรรมเดิมใน tools/activity-src/ (สำเนาของแอปหน่วยที่ 2 เดิม ไม่แก้ต้นฉบับ)
+# ใช้:  python3 tools/build_app_activities.py
+import os, re, shutil
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "tools", "activity-src")
+OUT = os.path.join(ROOT, "app", "activities")
+
+STEM = ["ระบุปัญหา", "รวบรวมข้อมูลและแนวคิด", "ออกแบบวิธีการแก้ปัญหา",
+        "วางแผนและดำเนินการแก้ปัญหา", "ทดสอบ ประเมินผล และปรับปรุง", "นำเสนอวิธีการและผลการแก้ปัญหา"]
+
+PAGES = [
+    dict(act="2.1#1", folder="a21-1", key="act21p1-draft", title="กิจกรรม 2.1 ครั้งที่ 1 · ระบบไฟส่องสว่างอัตโนมัติ",
+         eyebrow_old="วิทยาการคำนวณ ม.4 · หน่วยที่ 2 · กิจกรรมที่ 2.1 ส่วนที่ 1",
+         stem=[1, 2, 3, 4], photo=False,
+         steps='["เข้าสู่ระบบ","เกมทบทวน","ขั้นที่ 1 ระบุปัญหา","ขั้นที่ 2 รวบรวมข้อมูล (AI)","ขั้นที่ 3 ออกแบบวิธีแก้ปัญหา","ขั้นที่ 4 จำลองใน Tinkercad","บทสรุป","ส่งงาน"]'),
+    dict(act="2.1#2", folder="a21-2", key=None, title="กิจกรรม 2.1 ครั้งที่ 2 · ระบบไฟส่องสว่างอัตโนมัติ",
+         eyebrow_old="วิทยาการคำนวณ ม.4 · หน่วยที่ 2 · กิจกรรมที่ 2.1",
+         stem=[4, 5, 6], photo=True,
+         steps='["เข้าสู่ระบบ","เกมทบทวน","ขั้นที่ 4 ศึกษาอุปกรณ์","ขั้นที่ 4 ต่อวงจร ตอนที่ 1","ขั้นที่ 4 ต่อวงจร ตอนที่ 2","ท้าทาย (เสริม)","ขั้นที่ 5 ทดสอบ ประเมินและสะท้อนคิด","ขั้นที่ 6 นำเสนอผลงาน","ส่งผลงาน"]'),
+]
+
+
+def rep(s, old, new, count=1):
+    n = s.count(old)
+    assert n == count, (old[:80], n)
+    return s.replace(old, new)
+
+
+def head(title):
+    return ('<!doctype html><html lang="th"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            '<title>' + title + '</title>'
+            '<style>[hidden]{display:none!important}img{max-width:100%}body{margin:0}</style></head><body>\n')
+
+
+EXTRA_CSS = """
+.u2back{font-family:var(--f-display);font-size:.9rem;color:var(--wire);text-decoration:none;width:fit-content}
+.u2back:hover{text-decoration:underline}
+.stem{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.stem span{font-size:.8rem;padding:3px 9px;border-radius:999px;border:1px solid var(--line,#ccd);opacity:.55}
+.stem span.on{opacity:1;font-weight:600;border-color:var(--wire);color:var(--wire)}
+.actmsg{margin-top:10px}
+.btn.disabled{opacity:.5}
+</style>"""
+
+
+def bridge(p):
+    photo = "true" if p["photo"] else "false"
+    return """
+/* ===== เชื่อมกับแอปรวม CT-M4 (สร้างโดย tools/build_app_activities.py) ===== */
+const ACT_ID = "%(act)s", ACT_PHOTO = %(photo)s, ACT = { pay:{} };
+(function(){ const u = window.ActivitySync && ActivitySync.getUser(); if(!u) return;
+  const norm=r=>String(r||"").replace(/[^0-9/]/g,"");
+  if((D.name&&D.name!==u.name)||(D.room&&u.room&&norm(D.room)!==norm(u.room))) { D=JSON.parse(JSON.stringify(D0)); }
+  if(u.room) D.room=u.room; if(u.no) D.no=u.no; if(u.name) D.name=u.name; save();
+})();
+function actRecord(more){ if(!window.ActivitySync) return;
+  ActivitySync.record(ACT_ID, D.room, D.no, Object.assign({ step:D.step, maxStep:D.maxStep, steps:STEPS.length,
+    gameDone:!!(G()&&G().done), gameFirst:G()?G().first:null }, more||{})); }
+function actLogin(){ if(D.step!==0||document.getElementById("actlogin")) return;
+  const u = window.ActivitySync && ActivitySync.getUser(); const box=document.createElement("div"); box.id="actlogin";
+  if(u){ box.className="tip"; box.innerHTML=`เข้าสู่ระบบแล้ว: <b>${esc(u.name)}</b> ห้อง ${esc(u.room||"-")} เลขที่ ${esc(u.no||"-")} · กรอกเฉพาะข้อมูลที่ยังว่าง`;
+    ["room","no","name"].forEach(k=>{ const el=document.getElementById(k); if(el&&D[k]) el.readOnly=true; }); }
+  else { box.className="tip"; box.innerHTML=`ยังไม่ได้เข้าสู่ระบบ ควร <a href="../../login.html" target="_self">เข้าสู่ระบบด้วย Gmail โรงเรียน</a> ก่อน แล้วกลับมาที่หน้านี้ ครูจะได้รับงานพร้อมรหัสนักเรียน`; }
+  const panel=app.querySelector(".panel"); if(panel) panel.prepend(box); }
+function actSendUI(){
+  const a=app.querySelector('a[href="#act-send"]'); if(!a) return;
+  a.removeAttribute("target"); a.id="actsend";
+  const wrap=a.parentElement; const msg=document.createElement("div"); msg.className="actmsg note"; msg.id="actmsg"; wrap.after(msg);
+  if(ACT_PHOTO){ const f=document.createElement("label"); f.className="field";
+    f.innerHTML=`ลิงก์รูปถ่ายวงจรจริง (อัปโหลดรูปไว้ใน Google Drive แล้วแชร์ “ทุกคนที่มีลิงก์ดูได้”)<input type="text" inputmode="url" id="actphoto" placeholder="https://drive.google.com/..." value="${esc(D.photo||"")}">`;
+    wrap.before(f); const inp=f.querySelector("input");
+    const chk=()=>{ const ok=/^https:\\/\\/(drive|docs)\\.google\\.com\\//.test((D.photo||"").trim()); a.classList.toggle("disabled",!ok); a.setAttribute("aria-disabled",ok?"false":"true"); return ok; };
+    inp.oninput=e=>{ D.photo=e.target.value.trim(); save(); chk(); }; chk(); }
+  const rec=ActivitySync.getProgress(ActivitySync.whoKey(D.room,D.no))[ACT_ID];
+  if(rec&&rec.submitted) msg.innerHTML=`<span class="fb ok">ส่งแล้วเมื่อ ${new Date(rec.submittedAt).toLocaleString("th-TH")} · ส่งซ้ำได้ ครูจะใช้ครั้งล่าสุด</span>`;
+}
+async function actSend(a){
+  const msg=document.getElementById("actmsg");
+  if(ACT_PHOTO && !/^https:\\/\\/(drive|docs)\\.google\\.com\\//.test((D.photo||"").trim())){ msg.textContent="วางลิงก์รูปถ่ายวงจรจริงจาก Google Drive ก่อนส่ง"; return; }
+  const fields=Object.assign({}, ACT.pay); if(ACT_PHOTO) fields.photo=D.photo.trim(); if(fields.name!=null){ fields.who=fields.name; delete fields.name; } delete fields.room;
+  a.classList.add("disabled"); msg.textContent="กำลังส่ง...";
+  const r=await ActivitySync.submit(ACT_ID, {room:D.room,no:D.no,name:D.name,partner:D.partner||""}, fields);
+  a.classList.remove("disabled");
+  if(r.ok){ actRecord({submitted:true, submittedAt:Date.now(), confirmed:!!r.confirmed});
+    msg.innerHTML = r.confirmed ? `<span class="fb ok"><b>ส่งสำเร็จ</b> ครูได้รับคำตอบแล้ว (${new Date().toLocaleString("th-TH")})</span>`
+      : `<span class="fb ok"><b>ส่งแล้ว</b> แต่เครือข่ายนี้ยืนยันผลไม่ได้ ถ้าไม่แน่ใจ ให้คัดลอกผลงานด้านล่างเก็บไว้</span>`; }
+  else msg.innerHTML = r.reason==="not_configured" ? "ครูยังไม่ได้เชื่อมระบบส่งงาน ให้คัดลอกผลงานด้านล่างส่งครู"
+      : `<span class="fb no">ส่งไม่สำเร็จ (${esc(r.reason||"")}) ลองกดส่งอีกครั้ง ถ้ายังไม่ได้ ให้คัดลอกผลงานด้านล่างส่งครู</span>`;
+}
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest('a[href="#act-send"]'); if(!a) return; e.preventDefault(); if(a.classList.contains("disabled")&&!ACT_PHOTO) return; actSend(a); },true);
+function actStem(){ const el=document.getElementById("stembar"); if(!el) return; const lab=STEPS[D.step]||""; const m=lab.match(/ขั้นที่ (\\d)/);
+  el.querySelectorAll("span").forEach(s=>s.classList.toggle("on", !!m && s.dataset.n===m[1])); }
+const actBase=render; render=function(){ actBase(); actRecord(); actLogin(); actSendUI(); actStem(); };
+""" % dict(act=p["act"], photo=photo)
+
+
+def build(p):
+    src = os.path.join(SRC, p["folder"])
+    s = open(os.path.join(src, "index.html"), encoding="utf8").read()
+    s = re.sub(r"^<title>.*?</title>\n", "", s)
+    # 1) ป้ายขั้นตอนตาม STEM 6 ขั้น
+    s, n = re.subn(r"^const STEPS = \[.*\];$", "const STEPS = " + p["steps"] + ";", s, flags=re.M)
+    assert n == 1
+    # 2) แยกที่เก็บคำตอบระหว่างทำจากแอปเดิม
+    m = re.search(r'const KEY = "([^"]+)"', s); assert m
+    s = s.replace(m.group(0), 'const KEY = "ctm4app-' + m.group(1) + '"')
+    # 3) ส่งงานผ่าน ActivitySync (ชีตแยก) แทนลิงก์ Google Form แบบเติมคำตอบ
+    s = rep(s, 'if(FORM.url){ const f=FORM.fields, p=new URLSearchParams({usp:"pp_url"}); const put=(k,v)=>{ if(f[k]) p.set(f[k],v); };',
+            'ACT.pay={}; if(true){ const put=(k,v)=>{ ACT.pay[k]=v; };')
+    s = rep(s, 'href=FORM.url.split("?")[0]+"?"+p.toString(); }',
+            'href=(window.ActivitySync&&ActivitySync.isConfigured())?"#act-send":""; }')
+    s = s.replace("ครูยังไม่ได้เชื่อมแบบฟอร์มส่งงาน", "ครูยังไม่ได้เชื่อมระบบส่งงาน")
+    s = s.replace("ครูยังไม่ได้เชื่อมแบบฟอร์มส่งผลงาน", "ครูยังไม่ได้เชื่อมระบบส่งงาน")
+    if p["folder"] == "a21-1":
+        s = rep(s, "<li>กดปุ่มส่งงาน แบบฟอร์มจะกรอกคำตอบไว้ให้แล้ว</li><li>ตรวจอีกครั้งในแบบฟอร์ม แล้วกด “ส่ง”</li>",
+                "<li>กดปุ่ม “ส่งงาน” ระบบจะส่งคำตอบเข้าชีตของครูทันที</li><li>รอข้อความ “ส่งสำเร็จ” ถ้าส่งไม่สำเร็จ ให้กดอีกครั้ง หรือคัดลอกผลงานด้านล่างส่งครู</li>")
+    else:
+        s = rep(s, "<li>ถ่ายรูปวงจรจริงที่ LED ทำงานตามตอนที่ 2 จำนวน 1 รูป (คลิปนำเสนอส่งเป็นลิงก์ไว้แล้ว ไม่ต้องแนบซ้ำ)</li>\n      <li>กดปุ่มส่งผลงาน แบบฟอร์มจะกรอกคำตอบไว้ให้แล้ว</li><li>แนบรูปในแบบฟอร์ม แล้วกด “ส่ง”</li>",
+                "<li>ถ่ายรูปวงจรจริงที่ LED ทำงานตามตอนที่ 2 จำนวน 1 รูป อัปโหลดไว้ใน Google Drive แล้วแชร์ “ทุกคนที่มีลิงก์ดูได้”</li>\n      <li>วางลิงก์รูปในช่องด้านล่าง แล้วกดปุ่ม “ส่งผลงาน”</li><li>รอข้อความ “ส่งสำเร็จ” ถ้าส่งไม่สำเร็จ ให้กดอีกครั้ง หรือคัดลอกผลงานส่งครู</li>")
+        s = rep(s, 'link(href,"ส่งผลงานและแนบรูป")', 'link(href,"ส่งผลงาน")')
+        # 4) เรียงขั้นตาม STEM: ขั้น 5 ประเมินและสะท้อนคิด ก่อน ขั้น 6 นำเสนอ
+        s = rep(s, "function render(){ renderNav(); [s0,sGame,s1,s2,s3,s4,s7,s6,s5][D.step](); }",
+                "function render(){ renderNav(); [s0,sGame,s1,s2,s3,s4,s6,s7,s5][D.step](); }")
+        s = rep(s, "  if(i>=7 && !presentDone()) return false;\n  if(i>=8 && !step6Done()) return false;",
+                "  if(i>=7 && !step6Done()) return false;\n  if(i>=8 && !presentDone()) return false;")
+        s = rep(s, 'footer("ข้าม ไปนำเสนอผลงาน")', 'footer("ข้าม ไปประเมินและสะท้อนคิด")')
+        s = rep(s, 'footer("ไปส่งผลงาน")', 'footer("ไปนำเสนอผลงาน")')
+        s = rep(s, 'footer("ไปประเมินและสะท้อนคิด")', 'footer("ไปส่งผลงาน")')
+        s = rep(s, '<span class="eyebrow">ขั้นที่ 7 · ประเมินและสะท้อนคิด</span>', '<span class="eyebrow">ขั้นที่ 5 · ทดสอบ ประเมินผล และสะท้อนคิด</span>')
+        s = rep(s, '<span class="eyebrow">ขั้นที่ 6 · นำเสนอผลงาน</span>', '<span class="eyebrow">ขั้นที่ 6 · นำเสนอวิธีการและผลการแก้ปัญหา</span>')
+        s = rep(s, '<span class="eyebrow">ตอนที่ 1 · ควบคุม LED</span>', '<span class="eyebrow">ขั้นที่ 4 · ต่อวงจรจริง ตอนที่ 1 · ควบคุม LED</span>')
+        s = rep(s, '<span class="eyebrow">ตอนที่ 2 · LDR ควบคุม LED</span>', '<span class="eyebrow">ขั้นที่ 4 · ต่อวงจรจริง ตอนที่ 2 · LDR ควบคุม LED</span>')
+    # 5) หัวหน้า: ลิงก์กลับ + แถบ STEM 6 ขั้น
+    part = "1" if p["folder"] == "a21-1" else "2"
+    stem = "".join('<span data-n="%d" title="%s">%d %s</span>' % (i + 1, STEM[i], i + 1, STEM[i]) if (i + 1) in p["stem"] else
+                   '<span data-n="%d" style="opacity:.25">%d %s</span>' % (i + 1, i + 1, STEM[i]) for i in range(6))
+    s = rep(s, '<span class="eyebrow">' + p["eyebrow_old"] + '</span>',
+            '<a class="u2back" href="../../unit2-5-embedded-systems.html">← กิจกรรมย่อย ระบบสมองกลฝังตัว</a>\n'
+            '    <span class="eyebrow">หน่วยที่ 2 อัลกอริทึม · กิจกรรมย่อยระบบสมองกลฝังตัว · กิจกรรมที่ 2.1 ครั้งที่ ' + part + '</span>')
+    s = rep(s, '<nav class="steps" id="steps"', '<div class="stem" id="stembar" aria-label="กระบวนการ STEM 6 ขั้น">' + stem + '</div>\n    <nav class="steps" id="steps"')
+    s = s.replace("</style>", EXTRA_CSS, 1)
+    # 6) สคริปต์เชื่อมระบบ
+    s = rep(s, "\nrender();\n</script>", bridge(p) + "render();\n</script>")
+    out = os.path.join(OUT, p["folder"])
+    os.makedirs(os.path.join(out, "img"), exist_ok=True)
+    page = head(p["title"]) + '<script src="../../assets/js/activity-sync.js"></script>\n' + s + "\n</body></html>\n"
+    open(os.path.join(out, "index.html"), "w", encoding="utf8").write(page)
+    for f in os.listdir(os.path.join(src, "img")):
+        shutil.copyfile(os.path.join(src, "img", f), os.path.join(out, "img", f))
+    print(p["act"], "->", os.path.relpath(out, ROOT))
+
+
+for p in PAGES:
+    build(p)
