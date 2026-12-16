@@ -10,7 +10,7 @@
   const STORAGE_URL_KEY = "ct_m4_sheets_webapp_url";
 
   // URL ของ Google Apps Script Web App ที่ Deploy แล้ว (ลงท้ายด้วย /exec)
-  const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyCTCpQj0n1tx2XL3uwzfAhsFX290eLC3Zir3vpf83VEZQV6Lpm_vsZlnwoMFFDwLkH/exec";
+  const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwIRP0zSt_axB5-0lG-tcmL6aIrl3ccDT103iEn3ZEJ2TNT5zoax33mOyr34FT0LeUV6Q/exec";
 
   // OAuth Client ID สำหรับปุ่ม "ลงชื่อเข้าใช้ด้วย Google" (ว่าง = ใช้การเข้าสู่ระบบแบบเดิม)
   const GOOGLE_CLIENT_ID = "170790815313-4gmmlfmptpijvqeras3ebdgps4oo30na.apps.googleusercontent.com";
