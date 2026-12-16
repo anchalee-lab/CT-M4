@@ -659,15 +659,9 @@ function s5(){
     <details><summary class="note">คัดลอกผลงานทั้งหมดเป็นข้อความ</summary>
       <pre class="code" id="allt" style="white-space:pre-wrap;margin-top:8px">${esc(all)}</pre>
       <button class="ghost" id="cpall">คัดลอก</button> <span class="note" id="cpm"></span></details>
-  </section>${footer("")}
-  <p class="note">คำตอบบันทึกไว้ในเบราว์เซอร์นี้ระหว่างทำ ถ้าปิดหน้าแล้วเปิดใหม่บนเครื่องเดิมจะทำต่อได้ แต่เครื่องในห้องปฏิบัติการอาจล้างข้อมูลเมื่อปิดเครื่อง ควรส่งให้เสร็จในคาบ</p>
-  <div class="actions"><span></span><button class="ghost" id="reset">เริ่มใหม่สำหรับคนถัดไป</button></div>
-  <div id="resetbox" hidden class="tip">ล้างคำตอบทั้งหมดในเครื่องนี้? <button id="resetyes">ล้างข้อมูล</button> <button class="ghost" id="resetno">ยกเลิก</button></div>`;
+  </section>${footer("")}`;
   document.getElementById("cpall").onclick=async()=>{ const m=document.getElementById("cpm");
     try{ await navigator.clipboard.writeText(all); m.textContent="คัดลอกแล้ว"; }catch(e){ const r=document.createRange(); r.selectNodeContents(document.getElementById("allt")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); m.textContent="เลือกข้อความไว้แล้ว กด Ctrl+C"; } };
-  document.getElementById("reset").onclick=()=>document.getElementById("resetbox").hidden=false;
-  document.getElementById("resetno").onclick=()=>document.getElementById("resetbox").hidden=true;
-  document.getElementById("resetyes").onclick=()=>{ try{localStorage.removeItem(KEY);}catch(e){} D=JSON.parse(JSON.stringify(D0)); render(); window.scrollTo({top:0}); };
   bindFooter();
 }
 function render(){ renderNav(); [s0,sGame,s1,s2,s3,s4,s6,s7,s5][D.step](); }

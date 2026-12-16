@@ -610,14 +610,8 @@ function s6(){
     <details ${href?"":"open"}><summary class="note">คัดลอกผลงานทั้งหมดเป็นข้อความ</summary>
       <pre class="code" id="allt" style="white-space:pre-wrap;margin-top:8px">${esc(all)}</pre>
       <button class="ghost" id="cpall">คัดลอก</button> <span class="note" id="cpm"></span></details>
-  </section>${footer("")}
-  <p class="note">คำตอบบันทึกไว้ในเบราว์เซอร์นี้ระหว่างทำ ถ้าปิดหน้าแล้วเปิดใหม่บนเครื่องเดิมจะทำต่อได้ แต่เครื่องในห้องปฏิบัติการอาจล้างข้อมูลเมื่อปิดเครื่อง ถ้าทำไม่เสร็จในคาบแรก ให้คัดลอกผลงานเก็บไว้ก่อน</p>
-  <div class="actions"><span></span><button class="ghost" id="reset">เริ่มใหม่สำหรับคนถัดไป</button></div>
-  <div id="resetbox" hidden class="tip">ล้างคำตอบทั้งหมดในเครื่องนี้? <button id="resetyes">ล้างข้อมูล</button> <button class="ghost" id="resetno">ยกเลิก</button></div>`;
+  </section>${footer("")}`;
   document.getElementById("cpall").onclick=()=>copyText(all,document.getElementById("cpm"),document.getElementById("allt"));
-  document.getElementById("reset").onclick=()=>document.getElementById("resetbox").hidden=false;
-  document.getElementById("resetno").onclick=()=>document.getElementById("resetbox").hidden=true;
-  document.getElementById("resetyes").onclick=()=>{ try{localStorage.removeItem(KEY);}catch(e){} D=JSON.parse(JSON.stringify(D0)); render(); window.scrollTo({top:0}); };
   bindFooter();
 }
 function render(){ renderNav(); [s0,sGame,s1,s2,s3,s4,s5,s6][D.step](); }

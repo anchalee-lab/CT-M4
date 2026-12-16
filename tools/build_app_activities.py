@@ -161,6 +161,11 @@ def build(p):
             '<a class="u2back" href="../../unit2-4-embedded-systems.html#a21">← 2.4 ระบบสมองกลฝังตัว</a>\n'
             '    <span class="eyebrow">หน่วยที่ 2 · 2.4 ระบบสมองกลฝังตัว · 2.4.1 ระบบส่องสว่างอัตโนมัติ · ครั้งที่ ' + part + ' (กิจกรรม 2.1#' + part + ')</span>')
     s = rep(s, '<nav class="steps" id="steps"', '<div class="stem" id="stembar" aria-label="กระบวนการ STEM 6 ขั้น">' + stem + '</div>\n    <nav class="steps" id="steps"')
+    # 8) ใช้ 1 คนต่อ 1 เครื่อง: ไม่ต้องมีข้อความเตือนและปุ่ม "เริ่มใหม่สำหรับคนถัดไป"
+    s, n = re.subn(r'\n  <p class="note">คำตอบบันทึกไว้ในเบราว์เซอร์[^\n]*\n  <div class="actions"><span></span><button class="ghost" id="reset">[^\n]*\n  <div id="resetbox"[^\n]*</div>`;', '`;', s)
+    assert n == 1, "reset ui"
+    s, n = re.subn(r'\n  document\.getElementById\("reset"\)\.onclick=[^\n]*\n  document\.getElementById\("resetno"\)[^\n]*\n  document\.getElementById\("resetyes"\)[^\n]*', '', s)
+    assert n == 1, "reset js"
     # 7) ไม่มีแท็บ "เข้าสู่ระบบ" (เข้าสู่ระบบที่เว็บหลักแล้ว) และใช้คำว่า "เลขที่ของคู่"
     s = s.replace(">เลขที่ของเพื่อนคู่<", ">เลขที่ของคู่ (กรณีทำกิจกรรมเป็นคู่)<")
     s = s.replace("</style>", EXTRA_CSS, 1)
