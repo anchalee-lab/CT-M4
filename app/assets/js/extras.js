@@ -75,22 +75,27 @@
 
   /* ---------------- Kamome (นกนางนวล) ---------------- */
   const BIT_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <circle cx="45" cy="17" r="10" fill="#dc2626" opacity=".9"/>
+    <circle cx="47" cy="15" r="9" fill="#dc2626" opacity=".9"/>
     <g fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round">
-      <path d="M2 59 q6 -7 12 0 q6 -7 12 0 q6 -7 12 0 q6 -7 12 0 q6 -7 12 0"/>
-      <path d="M5 59 q3 -3.5 6 0 M17 59 q3 -3.5 6 0 M29 59 q3 -3.5 6 0 M41 59 q3 -3.5 6 0 M53 59 q3 -3.5 6 0" stroke-width="1.3"/>
+      <path d="M2 60 q6 -7 12 0 q6 -7 12 0 q6 -7 12 0 q6 -7 12 0 q6 -7 12 0"/>
+      <path d="M5 60 q3 -3.5 6 0 M17 60 q3 -3.5 6 0 M29 60 q3 -3.5 6 0 M41 60 q3 -3.5 6 0 M53 60 q3 -3.5 6 0" stroke-width="1.3"/>
     </g>
     <g stroke="#1c1917" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M28 47 L27 55 M34 47 L35 55" stroke="#ea580c" stroke-width="2.2"/>
-      <path d="M14 27 C14 19 20 15 26 15 C32 15 35 20 35 25 C40 27 48 31 56 38 L50 41 C46 45 38 48 30 47 C22 46 17 40 18 33 C16 31 14 29 14 27Z" fill="#ffffff" stroke-width="2.6"/>
-      <path d="M30 31 C38 29 47 32 56 38 L50 41 C42 43 34 40 30 31Z" fill="#d6d3d1" stroke-width="2"/>
-      <path d="M50 41 L56 38 L59 43 L53 43Z" fill="#1c1917" stroke-width="1.4"/>
-      <path d="M34 36 C39 37 43 38 47 38" fill="none" stroke-width="1.3"/>
-      <path d="M14.5 25.5 L4 28 L14.5 30.5Z" fill="#fbbf24" stroke-width="1.6"/>
-      <path d="M17.5 19.5 Q21 17.5 24.5 19" fill="none" stroke-width="1.6"/>
+      <path d="M28 51 L28 57 M25 57 L31 57 M36 51 L36 57 M33 57 L39 57" stroke="#ea580c" stroke-width="2.2"/>
+      <path d="M20 33 C12 36 9 45 13 52 L17 50 C19 46 21 41 22 37Z" fill="#d6d3d1" stroke-width="2"/>
+      <path d="M44 33 C52 36 55 45 51 52 L47 50 C45 46 43 41 42 37Z" fill="#d6d3d1" stroke-width="2"/>
+      <path d="M13 52 L17 50 L16 54Z M51 52 L47 50 L48 54Z" fill="#1c1917" stroke-width="1.2"/>
+      <ellipse cx="32" cy="41" rx="13.5" ry="12" fill="#ffffff" stroke-width="2.6"/>
+      <circle cx="32" cy="22" r="11.5" fill="#ffffff" stroke-width="2.6"/>
+      <path d="M24.5 16.5 Q27 15 29.5 16.5 M34.5 16.5 Q37 15 39.5 16.5" fill="none" stroke-width="1.5"/>
+      <path d="M28.5 25 L35.5 25 L32 31.5Z" fill="#fbbf24" stroke-width="1.6"/>
     </g>
-    <circle class="bit-eye" cx="21" cy="23" r="2.1" fill="#1c1917"/>
-    <circle cx="8" cy="29" r="1.1" fill="#dc2626"/>
+    <circle class="bit-eye" cx="27.3" cy="21" r="2.2" fill="#1c1917"/>
+    <circle class="bit-eye" cx="36.7" cy="21" r="2.2" fill="#1c1917"/>
+    <circle cx="28" cy="20.2" r=".75" fill="#fff"/><circle cx="37.4" cy="20.2" r=".75" fill="#fff"/>
+    <circle cx="23.5" cy="26" r="2" fill="#fda4af" opacity=".75"/><circle cx="40.5" cy="26" r="2" fill="#fda4af" opacity=".75"/>
+    <circle cx="32" cy="29.6" r="1" fill="#dc2626"/>
+    <path d="M27 40 q5 3 10 0" stroke="#d6d3d1" stroke-width="1.4" fill="none" stroke-linecap="round"/>
   </svg>`;
 
   const TIPS = {
