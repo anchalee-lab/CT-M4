@@ -2834,3 +2834,5 @@ a.qn:hover .qn-dot { transform: scale(1.1); }
 }
 .sb-card .sidebar-group-row { padding-right: 4px; }
 .sidebar-link.sb-unit-link, .sidebar-link.sb-plain { min-width: 0; }
+.lm-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .6rem; }
+.lm-note { font-size: .88rem; font-weight: 600; color: var(--text-secondary); }

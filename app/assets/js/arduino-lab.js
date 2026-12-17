@@ -302,7 +302,7 @@ void loop() {
           <div class="lm-result" ${ok ? "" : "hidden"}>${ok ? "✅ " + esc(m.explain) : ""}</div></div>`;
       }
       return `<div class="lab-mission ${ok ? "done" : ""}" data-m="${m.id}">${head}
-        <button type="button" class="btn btn-primary btn-sm lm-check">ทดสอบเงื่อนไขของฉัน</button>
+        <div class="lm-actions"><button type="button" class="btn btn-primary btn-sm lm-check">ทดสอบเงื่อนไขของฉัน</button><span class="lm-note">(ปรับเงื่อนไขในข้อ 2)</span></div>
         <div class="lm-result" hidden></div></div>`;
     }).join("");
   }
