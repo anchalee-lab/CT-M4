@@ -75,17 +75,22 @@
 
   /* ---------------- Kamome (นกนางนวล) ---------------- */
   const BIT_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <ellipse cx="32" cy="58" rx="15" ry="2.6" fill="#0369a1" opacity=".18"/>
-    <path d="M24 52 l-3 6 M24 52 l1 6 M38 52 l-1 6 M38 52 l3 6" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M14 38 C14 24 22 16 32 16 C43 16 51 25 51 37 C51 48 43 54 32 54 C21 54 14 48 14 38Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
-    <path d="M40 30 C50 30 57 36 59 44 C52 45 45 44 39 40Z" fill="#94a3b8" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M44 34 C50 35 54 38 56 42" stroke="#1e293b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <path d="M18 18 C22 10 30 6 36 9 C30 9 25 12 22 18Z" fill="#cbd5e1"/>
-    <circle cx="20" cy="38" r="3.2" fill="#fda4af" opacity=".7"/>
-    <circle class="bit-eye" cx="26" cy="29" r="3.4" fill="#1e293b"/>
-    <circle cx="27.2" cy="27.8" r="1.1" fill="#fff"/>
-    <path d="M14 32 L2 35 L14 38 Z" fill="#facc15" stroke="#d97706" stroke-width="1.6" stroke-linejoin="round"/>
-    <circle cx="7" cy="36" r="1.2" fill="#ef4444"/>
+    <circle cx="45" cy="17" r="10" fill="#dc2626" opacity=".9"/>
+    <g fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round">
+      <path d="M2 59 q6 -7 12 0 q6 -7 12 0 q6 -7 12 0 q6 -7 12 0 q6 -7 12 0"/>
+      <path d="M5 59 q3 -3.5 6 0 M17 59 q3 -3.5 6 0 M29 59 q3 -3.5 6 0 M41 59 q3 -3.5 6 0 M53 59 q3 -3.5 6 0" stroke-width="1.3"/>
+    </g>
+    <g stroke="#1c1917" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M28 47 L27 55 M34 47 L35 55" stroke="#ea580c" stroke-width="2.2"/>
+      <path d="M14 27 C14 19 20 15 26 15 C32 15 35 20 35 25 C40 27 48 31 56 38 L50 41 C46 45 38 48 30 47 C22 46 17 40 18 33 C16 31 14 29 14 27Z" fill="#ffffff" stroke-width="2.6"/>
+      <path d="M30 31 C38 29 47 32 56 38 L50 41 C42 43 34 40 30 31Z" fill="#d6d3d1" stroke-width="2"/>
+      <path d="M50 41 L56 38 L59 43 L53 43Z" fill="#1c1917" stroke-width="1.4"/>
+      <path d="M34 36 C39 37 43 38 47 38" fill="none" stroke-width="1.3"/>
+      <path d="M14.5 25.5 L4 28 L14.5 30.5Z" fill="#fbbf24" stroke-width="1.6"/>
+      <path d="M17.5 19.5 Q21 17.5 24.5 19" fill="none" stroke-width="1.6"/>
+    </g>
+    <circle class="bit-eye" cx="21" cy="23" r="2.1" fill="#1c1917"/>
+    <circle cx="8" cy="29" r="1.1" fill="#dc2626"/>
   </svg>`;
 
   const TIPS = {
