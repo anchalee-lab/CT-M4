@@ -306,7 +306,7 @@ const SC = {
  "planHint": "วัดระยะ → ตรวจช่วงระยะจากไกลไปใกล้ทีละช่วง → สั่ง LED และเสียงตามช่วง → ทำซ้ำ",
  "t4": [
   {
-   "t": "4.1.1 สร้างโปรเจกต์ Arduino Uno ใน Wokwi แล้วเพิ่มอุปกรณ์ด้วยปุ่ม + (HC-SR04, LED, Resistor, Buzzer) ต่อวงจรตามที่ได้จาก AI หรือตามรายการขา: Trig → 9, Echo → 10, LED เขียว/เหลือง/แดง → ตัวต้านทาน → 5/6/7, Buzzer + → 8"
+   "t": "4.1.1 สร้างโปรเจกต์ Arduino Uno ใน Wokwi แล้วเพิ่มอุปกรณ์ด้วยปุ่ม + (HC-SR04, LED, Resistor, Buzzer) ต่อวงจรตามภาพวงจรด้านบน"
   },
   {
    "t": "4.1.2 คัดลอกโปรแกรมมาวางในแท็บ sketch.ino (ลบโค้ดเดิมออกก่อน) วงจรนี้ไม่ต้องเพิ่มไลบรารี"
@@ -327,7 +327,10 @@ const SC = {
   "LED เขียว → ตัวต้านทาน 220 Ω → ขา 5 · LED เหลือง → ตัวต้านทาน → ขา 6 · LED แดง → ตัวต้านทาน → ขา 7 (ขาสั้นทุกดวงต่อ GND)",
   "Buzzer: ขา + → ขา 8, ขา − → GND"
  ],
- "circuitImg": null,
+ "circuitImg": [
+  "wk-circuit.png",
+  "วงจรใน Wokwi: HC-SR04 (VCC→5V, Trig→9, Echo→10, GND→GND), LED เขียว/เหลือง/แดง + ตัวต้านทาน 220 Ω → ขา 5/6/7, Buzzer → ขา 8"
+ ],
  "test": {
   "intro": "ปรับแถบระยะทางของ HC-SR04 ใน Wokwi ให้ครบ 4 ช่วง แล้วบันทึกระยะที่ Serial Monitor แสดงและสิ่งที่ระบบทำ",
   "valLabel": "ระยะทางใน Serial Monitor (cm)",
@@ -754,10 +757,11 @@ function s4(){
     <span class="eyebrow">ขั้นที่ 4 วางแผนและดำเนินการแก้ปัญหา · 4.1 จำลอง</span>
     <h2>ดำเนินการแก้ปัญหาด้วย Online Simulation (Wokwi)</h2>
     ${preNote()}
+    ${SC.circuitImg?`<h3>ภาพวงจรใน Wokwi</h3>${ex(SC.circuitImg[0],SC.circuitImg[1])}`:""}
     ${checks("t4",T4)}
     <div class="links">${link(LINKS.wokwiNew,"เปิด Wokwi (Arduino Uno)",true)}</div>
     <p class="note">ถ้าวงจรหรือโค้ดจาก AI ใช้ไม่ได้ เปิดตัวช่วยด้านล่างได้ การเปิดตัวช่วยจะถูกบันทึกในผลงาน</p>
-    ${helper("helpCircuit","ตัวช่วย: ศึกษาการต่อวงจรด้วยตนเอง",`${SC.circuitImg?ex(SC.circuitImg[0],SC.circuitImg[1]):""}
+    ${helper("helpCircuit","ตัวช่วย: ศึกษาการต่อวงจรด้วยตนเอง",`
       <ul class="pins">${SC.pins.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       <div class="links">${link(LINKS.clip,"ดูคลิปสาธิตการต่อวงจรทีละขั้น",true)}${link(LINKS.wokwi,"เปิดวงจรต้นแบบใน Wokwi",true)}</div>`)}
     ${helper("helpCode","ตัวช่วย: โค้ดของครู",`<div class="codehead"><span class="note">${esc(SC.codeNote)}</span><span><button class="ghost" id="cpc">คัดลอกโค้ด</button> <span class="note" id="cpcm"></span></span></div><pre class="code" id="code">${highlight(CODE)}</pre>`)}

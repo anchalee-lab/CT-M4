@@ -153,10 +153,11 @@ function s4(){
     <span class="eyebrow">ขั้นที่ 4 วางแผนและดำเนินการแก้ปัญหา · 4.1 จำลอง</span>
     <h2>ดำเนินการแก้ปัญหาด้วย Online Simulation (Wokwi)</h2>
     ${preNote()}
+    ${SC.circuitImg?`<h3>ภาพวงจรใน Wokwi</h3>${ex(SC.circuitImg[0],SC.circuitImg[1])}`:""}
     ${checks("t4",T4)}
     <div class="links">${link(LINKS.wokwiNew,"เปิด Wokwi (Arduino Uno)",true)}</div>
     <p class="note">ถ้าวงจรหรือโค้ดจาก AI ใช้ไม่ได้ เปิดตัวช่วยด้านล่างได้ การเปิดตัวช่วยจะถูกบันทึกในผลงาน</p>
-    ${helper("helpCircuit","ตัวช่วย: ศึกษาการต่อวงจรด้วยตนเอง",`${SC.circuitImg?ex(SC.circuitImg[0],SC.circuitImg[1]):""}
+    ${helper("helpCircuit","ตัวช่วย: ศึกษาการต่อวงจรด้วยตนเอง",`
       <ul class="pins">${SC.pins.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       <div class="links">${link(LINKS.clip,"ดูคลิปสาธิตการต่อวงจรทีละขั้น",true)}${link(LINKS.wokwi,"เปิดวงจรต้นแบบใน Wokwi",true)}</div>`)}
     ${helper("helpCode","ตัวช่วย: โค้ดของครู",`<div class="codehead"><span class="note">${esc(SC.codeNote)}</span><span><button class="ghost" id="cpc">คัดลอกโค้ด</button> <span class="note" id="cpcm"></span></span></div><pre class="code" id="code">${highlight(CODE)}</pre>`)}

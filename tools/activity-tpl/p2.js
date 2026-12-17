@@ -131,7 +131,8 @@ function s2(){
     <span class="eyebrow">ขั้นที่ 4 · 4.2 ต่อวงจรจริงและอัปโหลดโปรแกรม</span>
     <h2>ทำตามขั้นตอน</h2>
     ${preNote()}
-    <ul class="pins">${SC.pins.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    ${SC.circuitImg?`<h3>ภาพวงจร</h3><figure style="margin:0"><a href="img/${SC.circuitImg[0]}" target="_blank" rel="noopener"><img src="img/${SC.circuitImg[0]}" alt="${esc(SC.circuitImg[1])}" style="display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff"></a><figcaption class="note">${esc(SC.circuitImg[1])} · แตะภาพเพื่อดูขนาดเต็ม</figcaption></figure>`:""}
+    <details><summary class="note">รายการต่อขา (ข้อความ)</summary><ul class="pins">${SC.pins.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
     ${checks("build",BUILD)}
     ${codeBlock("1","โค้ดสำหรับวงจรจริง",CODE1)}
     <p class="note">${esc(SC.codeNote)}</p>
