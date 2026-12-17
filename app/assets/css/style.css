@@ -2931,3 +2931,14 @@ html:not([data-theme="dark"]) .hero .stat-pill span { color: #475569; }
 html:not([data-theme="dark"]) .unit-hero .breadcrumb,
 html:not([data-theme="dark"]) .unit-hero .breadcrumb span { color: #64748b; }
 html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
+
+/* 1.7 กรณีศึกษา: แสดงทีละกรณีแบบแท็บ */
+.case-nav.is-tabs { position: sticky; top: calc(var(--nav-height) + 8px); z-index: 5; background: var(--bg-surface); padding: 0.5rem 0; scroll-margin-top: calc(var(--nav-height) + 12px); }
+.case-nav.is-tabs a { cursor: pointer; font-weight: 600; }
+.case-nav.is-tabs a.active { background: #1e3a8a; border-color: #1e3a8a; color: #ffffff; box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25); }
+[data-theme="dark"] .case-nav.is-tabs a.active { background: #38bdf8; border-color: #38bdf8; color: #0b1120; }
+.ig-case[hidden] { display: none !important; }
+.case-pager { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: -0.6rem 0 2rem; }
+.case-pager[hidden] { display: none; }
+.case-pager-count { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
+.case-pager .btn:disabled { opacity: 0.4; cursor: default; }

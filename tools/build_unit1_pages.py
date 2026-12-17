@@ -461,9 +461,53 @@ CASE = '''      <section class="lesson-block">
         <h2><span class="num-pill">1.7</span><span>กรณีศึกษา: วิเคราะห์ปัญหาจริงด้วย 4 องค์ประกอบ</span></h2>
         <p>แต่ละกรณีเริ่มจาก<strong>สถานการณ์ปัญหา</strong> แล้ววิเคราะห์ด้วย 4 องค์ประกอบของแนวคิดเชิงคำนวณ ท้ายแต่ละกรณีมีแนวทาง<strong>ต่อยอดเป็นโครงงานระบบสมองกลฝังตัว</strong> (Arduino + เซนเซอร์) ที่นักเรียนพัฒนาต่อได้ในหน่วยที่ 3</p>
         <nav class="case-nav" aria-label="เลือกกรณีศึกษา">
-          <a href="#case1">🚌 เดินทางไปโรงเรียน</a><a href="#case2">🗑️ ถังขยะล้น</a><a href="#case3">🥬 แปลงผักเหี่ยว</a><a href="#case4">🌊 น้ำท่วมขัง</a>
+          <a href="#case1" data-case="case1">🚌 เดินทางไปโรงเรียน</a><a href="#case2" data-case="case2">🗑️ ถังขยะล้น</a><a href="#case3" data-case="case3">🥬 แปลงผักเหี่ยว</a><a href="#case4" data-case="case4">🌊 น้ำท่วมขัง</a>
         </nav>
 ''' + "".join(CASES) + '''
+        <div class="case-pager" hidden>
+          <button type="button" class="btn btn-outline" data-step="-1">← กรณีก่อนหน้า</button>
+          <span class="case-pager-count"></span>
+          <button type="button" class="btn btn-primary" data-step="1">กรณีถัดไป →</button>
+        </div>
+        <script>
+        /* แสดงกรณีศึกษาทีละ 1 กรณี (คลิกเลือกจากปุ่มด้านบน) */
+        (function () {
+          var nav = document.querySelector(".case-nav");
+          var cases = Array.prototype.slice.call(document.querySelectorAll(".ig-case"));
+          var pager = document.querySelector(".case-pager");
+          if (!nav || !cases.length) return;
+          nav.classList.add("is-tabs"); nav.setAttribute("role", "tablist");
+          pager.hidden = false;
+          var ids = cases.map(function (c) { return c.id; });
+          function show(id, scroll) {
+            var i = ids.indexOf(id); if (i < 0) i = 0;
+            cases.forEach(function (c, k) { c.hidden = k !== i; });
+            nav.querySelectorAll("a").forEach(function (a) {
+              var on = a.getAttribute("data-case") === ids[i];
+              a.classList.toggle("active", on); a.setAttribute("aria-selected", on ? "true" : "false");
+            });
+            pager.querySelector('[data-step="-1"]').disabled = i === 0;
+            pager.querySelector('[data-step="1"]').disabled = i === ids.length - 1;
+            pager.querySelector(".case-pager-count").textContent = "กรณีที่ " + (i + 1) + " / " + ids.length;
+            if (history.replaceState) history.replaceState(null, "", "#" + ids[i]);
+            if (scroll) nav.scrollIntoView({ behavior: "smooth", block: "start" });
+            return i;
+          }
+          var cur = show((location.hash || "").slice(1), false);
+          window.addEventListener("hashchange", function () {
+            var h = (location.hash || "").slice(1);
+            if (ids.indexOf(h) >= 0) cur = show(h, true);
+          });
+          nav.addEventListener("click", function (e) {
+            var a = e.target.closest("a[data-case]"); if (!a) return;
+            e.preventDefault(); cur = show(a.getAttribute("data-case"), false);
+          });
+          pager.addEventListener("click", function (e) {
+            var b = e.target.closest("[data-step]"); if (!b || b.disabled) return;
+            cur = show(ids[cur + Number(b.getAttribute("data-step"))] || ids[cur], true);
+          });
+        })();
+        </script>
         <div class="try-box">
           <h3>✍️ ลองวิเคราะห์เอง: ปัญหาในโรงเรียนของเรา</h3>
           <p>เลือกปัญหา 1 เรื่องที่พบจริง แล้วตอบให้ครบ 5 ข้อ: (1) ย่อยปัญหาเป็นส่วนใดบ้าง (2) ข้อมูลใดต้องคงไว้ ข้อมูลใดตัดออก (3) รูปแบบที่สังเกตเห็นคืออะไร (4) เขียนขั้นตอนแก้ปัญหาแบบมีเงื่อนไข (5) ใช้เซนเซอร์และอุปกรณ์แสดงผลอะไร</p>
