@@ -92,8 +92,10 @@
     const menuGroups = [
       {
         label: isTh ? "หน่วยที่ 1 แนวคิดเชิงคำนวณ" : "Unit 1: Computational Thinking",
+        short: isTh ? "หน่วยที่ 1" : "Unit 1", sub: isTh ? "แนวคิดเชิงคำนวณ" : "Computational Thinking",
+        unit: "unit1", color: "#2563eb",
         href: "unit1-computational-thinking.html",
-        icon: "📘",
+        icon: "🧠",
         children: [
           { href: "unit1-1-meaning.html", label: isTh ? "1.1 ความหมายและความสำคัญ" : "1.1 Meaning & Importance" },
           { href: "unit1-2-four-pillars.html", label: isTh ? "1.2 4 องค์ประกอบหลัก" : "1.2 The 4 Core Pillars" },
@@ -107,8 +109,10 @@
       },
       {
         label: isTh ? "หน่วยที่ 2 อัลกอริทึม" : "Unit 2: Algorithms",
+        short: isTh ? "หน่วยที่ 2" : "Unit 2", sub: isTh ? "อัลกอริทึม & สมองกลฝังตัว" : "Algorithms & Embedded",
+        unit: "unit2", color: "#059669",
         href: "unit2-algorithms.html",
-        icon: "📗",
+        icon: "🤖",
         children: [
           { href: "unit2-1-problem-solving-ipo.html", label: isTh ? "2.1 กระบวนการแก้ปัญหา & IPO" : "2.1 4-Step Process & IPO" },
           { href: "unit2-2-pseudocode.html", label: isTh ? "2.2 รหัสลำลอง (Pseudocode)" : "2.2 Pseudocode" },
@@ -131,8 +135,10 @@
       },
       {
         label: isTh ? "หน่วยที่ 3 พัฒนาโครงงาน" : "Unit 3: Project Development",
+        short: isTh ? "หน่วยที่ 3" : "Unit 3", sub: isTh ? "พัฒนาโครงงาน" : "Project Development",
+        unit: "unit3", color: "#d97706",
         href: "unit3-project-development.html",
-        icon: "📙",
+        icon: "🚀",
         children: [
           { href: "unit3-1-problem-scope.html", label: isTh ? "3.1 ปัญหา วัตถุประสงค์ & ขอบเขต" : "3.1 Problem & Scope" },
           { href: "unit3-2-integration.html", label: isTh ? "3.2 การบูรณาการข้ามวิชา" : "3.2 Integration" },
@@ -154,6 +160,8 @@
       }
       menuGroups.push({
         label: isTh ? "เครื่องมือห้องเรียน (ครู)" : "Classroom Tools (Teacher)",
+        short: isTh ? "เครื่องมือครู" : "Teacher Tools", sub: isTh ? "จับเวลา · สุ่มชื่อ · ปากกา" : "Timer · Wheel · Pen",
+        color: "#7c3aed",
         href: "classroom-tools.html",
         icon: "🧰",
         children: toolChildren
@@ -161,6 +169,23 @@
     }
 
     const chevronSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+
+    // ความคืบหน้ารายหน่วย (เฉพาะนักเรียนที่เข้าสู่ระบบ)
+    const stProg = (function () {
+      const SS = window.StudentStore;
+      if (!SS || !window.UNIT_CHECKLISTS) return null;
+      const st = SS.getActiveStudent();
+      if (!st || st.id === SS.GUEST_ID || !st.email) return null;
+      return st;
+    })();
+    function unitProgress(uid) {
+      if (!stProg || !uid) return null;
+      const items = window.UNIT_CHECKLISTS[uid] || [];
+      const done = items.filter((it) => stProg.checklist && stProg.checklist[it.id] && stProg.checklist[it.id].passed).length +
+        (stProg.unitQuiz && stProg.unitQuiz[uid] && stProg.unitQuiz[uid].passed ? 1 : 0);
+      const total = items.length + 1;
+      return { done, total, pct: Math.round((done / total) * 100) };
+    }
 
     const groupsHtml = menuGroups
       .map((g, idx) => {
@@ -172,12 +197,18 @@
         });
         const expanded = isParentActive || hasActiveChild;
 
+        const prog = unitProgress(g.unit);
         return `
-          <li class="sidebar-group ${expanded ? "expanded" : ""}" data-group-idx="${idx}">
+          <li class="sidebar-group sb-card ${expanded ? "expanded" : ""} ${isParentActive || hasActiveChild ? "is-current" : ""}" data-group-idx="${idx}" style="--c:${g.color || "var(--brand-primary)"}">
             <div class="sidebar-group-row">
-              <a href="${g.href}" class="sidebar-link ${isParentActive ? "active" : ""}">
-                <span aria-hidden="true">${g.icon}</span>
-                <span>${g.label}</span>
+              <a href="${g.href}" class="sidebar-link sb-unit-link ${isParentActive ? "active" : ""}" title="${g.label}">
+                <span class="sb-tile" aria-hidden="true">${g.icon}</span>
+                <span class="sb-text">
+                  <span class="sb-title">${g.short || g.label}</span>
+                  ${g.sub ? `<span class="sb-sub">${g.sub}</span>` : ""}
+                  ${prog ? `<span class="sb-prog" title="${isTh ? "ผ่านแล้ว" : "Done"} ${prog.done}/${prog.total}"><span class="sb-prog-fill" style="width:${prog.pct}%"></span></span>` : ""}
+                </span>
+                ${prog ? `<span class="sb-count">${prog.done}/${prog.total}</span>` : ""}
               </a>
               <button type="button" class="sidebar-toggle-sub" aria-label="Toggle submenu" aria-expanded="${expanded ? "true" : "false"}">${chevronSvg}</button>
             </div>
@@ -201,25 +232,32 @@
       <div class="sidebar-section-label">${isTh ? "เมนูหลักบทเรียน" : "Course Menu"}</div>
       <ul class="sidebar-nav">
         <li>
-          <a href="index.html" class="sidebar-link ${curFile === "index.html" ? "active" : ""}">
-            <span aria-hidden="true">🏠</span>
-            <span>${isTh ? "หน้าหลักรายวิชา" : "Course Home"}</span>
+          <a href="index.html" class="sidebar-link sb-plain ${curFile === "index.html" ? "active" : ""}" style="--c:#0284c7">
+            <span class="sb-tile" aria-hidden="true">🏠</span>
+            <span class="sb-text"><span class="sb-title">${isTh ? "หน้าหลักรายวิชา" : "Course Home"}</span><span class="sb-sub">${isTh ? "แผนที่ภารกิจ · XP · เหรียญ" : "Quest map · XP · Badges"}</span></span>
           </a>
         </li>
         ${groupsHtml}
-        <li>
-          <a href="gallery.html" class="sidebar-link ${curFile === "gallery.html" ? "active" : ""}">
-            <span aria-hidden="true">🎬</span>
-            <span>${isTh ? "แกลเลอรีผลงาน" : "Showcase Gallery"}</span>
-          </a>
-        </li>
-        <li>
-          <a href="tutor.html" class="sidebar-link ${curFile === "tutor.html" ? "active" : ""}">
-            <span aria-hidden="true">🎓</span>
-            <span>${isTh ? "Tutor (ผู้ช่วย AI)" : "AI Tutor"}</span>
-          </a>
-        </li>
       </ul>
+      <div class="sidebar-section-label sb-label-2">${isTh ? "สำรวจเพิ่มเติม" : "Explore"}</div>
+      <div class="sb-features">
+        <a href="arduino-lab.html" class="sb-feature ${curFile === "arduino-lab.html" ? "active" : ""}" style="--g1:#0ea5e9;--g2:#2563eb">
+          <span class="sb-feature-icon" aria-hidden="true">🔬</span>
+          <span class="sb-text"><span class="sb-title">${isTh ? "ห้องทดลอง Arduino" : "Arduino Lab"}</span><span class="sb-sub">${isTh ? "ลองตั้งเงื่อนไขก่อนต่อจริง" : "Try before you build"}</span></span>
+        </a>
+        <a href="gallery.html" class="sb-feature ${curFile === "gallery.html" ? "active" : ""}" style="--g1:#ec4899;--g2:#8b5cf6">
+          <span class="sb-feature-icon" aria-hidden="true">🎬</span>
+          <span class="sb-text"><span class="sb-title">${isTh ? "แกลเลอรีผลงาน" : "Showcase Gallery"}</span><span class="sb-sub">${isTh ? "คลิปผลงานที่ครูคัดเลือก" : "Selected student work"}</span></span>
+        </a>
+        <a href="certificate.html" class="sb-feature ${curFile === "certificate.html" ? "active" : ""}" style="--g1:#f59e0b;--g2:#ef4444">
+          <span class="sb-feature-icon" aria-hidden="true">🏅</span>
+          <span class="sb-text"><span class="sb-title">${isTh ? "เกียรติบัตรของฉัน" : "My Certificate"}</span><span class="sb-sub">${isTh ? "ผู้นำเสนอโครงงาน" : "Project presenters"}</span></span>
+        </a>
+        <a href="tutor.html" class="sb-feature ${curFile === "tutor.html" ? "active" : ""}" style="--g1:#10b981;--g2:#0d9488">
+          <span class="sb-feature-icon" aria-hidden="true">🎓</span>
+          <span class="sb-text"><span class="sb-title">${isTh ? "Tutor ผู้ช่วย AI" : "AI Tutor"}</span><span class="sb-sub">${isTh ? "ถามได้ทุกบทเรียน" : "Ask about any lesson"}</span></span>
+        </a>
+      </div>
       <div class="sidebar-divider"></div>
       <div class="sidebar-qr-card">
         <div class="sidebar-qr-title">${isTh ? "สแกน QR เข้าห้องเรียน" : "Scan QR to Join"}</div>
