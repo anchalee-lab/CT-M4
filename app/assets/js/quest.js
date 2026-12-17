@@ -1,5 +1,5 @@
 /* ==========================================================================
-   แผนที่ภารกิจ + เหรียญตรา + XP + การ์ด "ทำต่อจากที่ค้างไว้" (หน้าหลัก)
+   แผนที่ภารกิจ + แบดจ์ + XP + การ์ด "ทำต่อจากที่ค้างไว้" (หน้าหลัก)
    - อ่านความคืบหน้าจาก StudentStore (Checklist / แบบทดสอบท้ายหน่วย)
      และ ActivitySync (กิจกรรม 2.x#n ทั้งในเครื่องและที่ส่งขึ้นชีตแล้ว)
    - ห้องทดลองจำลอง Arduino เก็บภารกิจที่ผ่านใน localStorage "ct_m4_sim_v1"
@@ -175,7 +175,7 @@
         <div class="qc-sub">เมื่อนักเรียนเข้าสู่ระบบ ด่านที่ผ่านแล้วจะเป็นสีเขียว และมีปุ่มพาไปบทถัดไปที่ยังไม่ได้ทำ</div></div></div>`;
     } else if (!ctx.st) {
       cont = `<div class="quest-continue"><div class="qc-icon">🔑</div><div class="qc-body">
-        <div class="qc-kicker">เริ่มภารกิจ</div><div class="qc-title">เข้าสู่ระบบเพื่อเก็บ XP และเหรียญตรา</div>
+        <div class="qc-kicker">เริ่มภารกิจ</div><div class="qc-title">เข้าสู่ระบบเพื่อเก็บ XP และแบดจ์</div>
         <div class="qc-sub">ใช้บัญชี @hatyaiwit.ac.th ของตนเอง ระบบจะจำว่าเรียนถึงไหนแล้ว</div></div>
         <a class="btn btn-primary qc-btn" href="login.html?next=index.html%23quest">เข้าสู่ระบบ →</a></div>`;
     } else if (next) {
@@ -219,7 +219,7 @@
 
     const got = badges.filter((b) => b.got).length;
     const badgesHtml = `<div class="quest-badges">
-      <div class="qb-head"><h3>เหรียญตรา</h3><span>${got}/${badges.length}</span></div>
+      <div class="qb-head"><h3>แบดจ์ของฉัน</h3><span>${got}/${badges.length}</span></div>
       <div class="qb-grid">${badges.map((b) => `<div class="qb ${b.got ? "qb-got" : ""}" title="${esc(b.how)}">
         <div class="qb-icon">${b.icon}</div><div class="qb-name">${esc(b.name)}</div><div class="qb-how">${b.got ? "ได้รับแล้ว" : esc(b.how)}</div></div>`).join("")}</div></div>`;
 
@@ -284,7 +284,7 @@
     const toast = document.createElement("div");
     toast.className = "quest-toast";
     toast.setAttribute("role", "status");
-    toast.innerHTML = `<div class="qt-icon">${fresh[0].icon}</div><div><strong>ได้รับเหรียญใหม่!</strong><br>${fresh.map((b) => esc(b.name)).join(", ")}</div>`;
+    toast.innerHTML = `<div class="qt-icon">${fresh[0].icon}</div><div><strong>ได้รับแบดจ์ใหม่!</strong><br>${fresh.map((b) => esc(b.name)).join(", ")}</div>`;
     document.body.appendChild(toast);
     setTimeout(() => toast.classList.add("show"), 50);
     setTimeout(() => { toast.classList.remove("show"); setTimeout(() => toast.remove(), 400); }, 5000);

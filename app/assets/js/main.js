@@ -234,7 +234,7 @@
         <li>
           <a href="index.html" class="sidebar-link sb-plain ${curFile === "index.html" ? "active" : ""}" style="--c:#0284c7">
             <span class="sb-tile" aria-hidden="true">🏠</span>
-            <span class="sb-text"><span class="sb-title">${isTh ? "หน้าหลักรายวิชา" : "Course Home"}</span><span class="sb-sub">${isTh ? "แผนที่ภารกิจ · XP · เหรียญ" : "Quest map · XP · Badges"}</span></span>
+            <span class="sb-text"><span class="sb-title">${isTh ? "หน้าหลักรายวิชา" : "Course Home"}</span><span class="sb-sub">${isTh ? "แผนที่ภารกิจ · XP · แบดจ์" : "Quest map · XP · Badges"}</span></span>
           </a>
         </li>
         ${groupsHtml}
