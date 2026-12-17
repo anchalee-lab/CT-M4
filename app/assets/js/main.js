@@ -140,6 +140,7 @@
         href: "unit3-project-development.html",
         icon: "🚀",
         children: [
+          { href: "project-team.html", label: isTh ? "👥 โครงงานกลุ่มของฉัน" : "👥 My Project Team" },
           { href: "unit3-step1-identify-problem.html", label: isTh ? "🔍 ขั้นที่ 1 ระบุปัญหา" : "🔍 Step 1: Identify the Problem" },
           { href: "unit3-step1-identify-problem.html#s1-1", level: 2, label: "1.1 สำรวจปัญหาใกล้ตัว" },
           { href: "unit3-step1-identify-problem.html#s1-2", level: 2, label: "1.2 วิเคราะห์สาเหตุและความเป็นไปได้" },

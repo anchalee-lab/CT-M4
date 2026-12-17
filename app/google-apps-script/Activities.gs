@@ -15,6 +15,7 @@
  * แท็บที่สร้างอัตโนมัติ
  *  - "2.1#1", "2.1#2", ... : 1 แถวต่อการส่ง 1 ครั้ง (ส่งซ้ำได้ ครูใช้แถวล่าสุด) คอลัมน์คำตอบเพิ่มเองตามช่องที่ส่งมา
  *  - "Activity_Summary"    : 1 แถวต่อนักเรียน แสดงเวลาส่งล่าสุดของแต่ละกิจกรรม
+ *  - "Project_*"           : โครงงานกลุ่มหน่วยที่ 3 (ดูส่วนท้ายไฟล์)
  */
 
 // (ไม่บังคับ) ใส่รหัสชีตฐานข้อมูลหลัก CT-M4 เพื่อตรวจว่ารหัสนักเรียน/อีเมลอยู่ในแท็บ Students_Roster
@@ -97,6 +98,7 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
     var data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    if (String(data.action || "").indexOf("project_") === 0) return json_(projectPost_(data, lock));
     if (data.action !== "submitActivity") return json_({ ok: false, error: "unknown_action" });
     var activity = String(data.activity || "").trim();
     if (!/^\d+\.\d+#\d+$/.test(activity)) return json_({ ok: false, error: "bad_activity" });
@@ -161,6 +163,9 @@ function doPost(e) {
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (String(p.action || "").indexOf("project_") === 0) {
+    try { return json_(projectGet_(p)); } catch (err) { return json_({ ok: false, error: String(err) }); }
+  }
   if (p.action === "status" && p.studentId) {
     var sum = book_().getSheetByName(SUMMARY_SHEET);
     if (!sum || sum.getLastRow() < 2) return json_({ ok: true, submissions: {} });
@@ -175,4 +180,339 @@ function doGet(e) {
     return json_({ ok: true, submissions: {} });
   }
   return json_({ ok: true, service: "ct-m4-activities", time: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HH:mm:ss") });
+}
+
+/* ==========================================================================
+ * โครงงานกลุ่ม หน่วยที่ 3 (STEM 6 ขั้น) — ครูสั่ง 2026-12-17
+ * --------------------------------------------------------------------------
+ * นักเรียนทำงานและส่งงานเป็นกลุ่ม: หัวหน้ากลุ่มสร้างกลุ่ม ได้ "รหัสกลุ่ม" ให้เพื่อนในห้องเดียวกันกรอกเข้าร่วม
+ * งานส่งของกลุ่ม 5 ชิ้น
+ *   proposal = ① ข้อเสนอโครงร่าง (ผลจากขั้นที่ 1–3) ครูต้อง "อนุมัติ" ก่อนจึงส่งชิ้นอื่นได้
+ *   build    = ② ชิ้นงาน + แผนงานและการแบ่งหน้าที่ (ขั้นที่ 4)
+ *   clip     = ③ คลิปสาธิต แสดงการทดสอบอย่างน้อย 3 กรณี (ขั้นที่ 5–6)
+ *   report   = ④ รายงาน 5 บท (ขั้นที่ 6)
+ *   expo     = ⑤ นำเสนอในนิทรรศการโครงงานเทคโนโลยี (ขั้นที่ 6)
+ * รายบุคคล: บันทึก Logbook (ลงชื่อผู้บันทึก) และประเมินตนเอง/เพื่อนในกลุ่ม
+ *
+ * แท็บ (สร้างอัตโนมัติ)
+ *   Project_Groups      1 แถวต่อกลุ่ม + สถานะงานส่งแต่ละชิ้น (ครูแก้ในชีตได้ เช่น ย้ายสมาชิก/ลบกลุ่ม)
+ *   Project_Members     1 แถวต่อสมาชิก (ลบแถว = เอาออกจากกลุ่ม)
+ *   Project_Submissions 1 แถวต่อการบันทึก/ส่ง 1 ครั้ง (แถวล่าสุดของกลุ่ม+ชิ้นงาน คือฉบับปัจจุบัน)
+ *   Project_Logbook     1 แถวต่อบันทึก
+ *   Project_PeerEval    1 แถวต่อการประเมิน 1 คน (ประเมินซ้ำ = ใช้แถวล่าสุด)
+ * สถานะงานส่ง: ว่าง = ยังไม่ส่ง | draft = บันทึกร่าง | submitted = ส่งแล้ว รอครูตรวจ | approved = ผ่าน/อนุมัติ | revise = ให้แก้ไข
+ * ========================================================================== */
+
+var PROJECT_ITEMS = ["proposal", "build", "clip", "report", "expo"];
+var PROJECT_MIN_MEMBERS = 2;
+var PROJECT_MAX_MEMBERS = 5;
+// Client ID เดียวกับการลงชื่อเข้าใช้ด้วย Google ในแอป (ใช้ตรวจสิทธิ์ครูตอนอนุมัติงาน)
+var PROJECT_GOOGLE_CLIENT_ID = "170790815313-4gmmlfmptpijvqeras3ebdgps4oo30na.apps.googleusercontent.com";
+
+var PG_HEAD = ["group_code", "room", "group_name", "project_title", "leader_id", "created_at", "updated_at"];
+PROJECT_ITEMS.forEach(function (it) { PG_HEAD.push(it + "_status", it + "_note"); });
+var PM_HEAD = ["group_code", "student_id", "email", "room", "no", "name", "role", "joined_at"];
+var PS_HEAD = ["timestamp", "group_code", "item", "state", "by_id", "by_name"];
+var PL_HEAD = ["timestamp", "group_code", "student_id", "name", "work_date", "did", "problem", "fix", "next", "evidence"];
+var PE_HEAD = ["timestamp", "group_code", "rater_id", "rater_name", "target_id", "target_name", "is_self",
+  "responsibility", "participation", "communication", "quality", "total", "comment"];
+
+function pSheet_(name, head) {
+  var ss = book_();
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(head);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, head.length).setFontWeight("bold").setBackground("#ffedd5");
+  }
+  return sh;
+}
+
+function pRows_(sh) {
+  var v = sh.getDataRange().getValues();
+  var head = v[0].map(String);
+  var out = [];
+  for (var i = 1; i < v.length; i++) {
+    var o = { _row: i + 1 };
+    for (var c = 0; c < head.length; c++) o[head[c]] = v[i][c];
+    out.push(o);
+  }
+  return { head: head, rows: out };
+}
+
+function pStr_(v) { return String(v == null ? "" : v).replace(/^'/, "").trim(); }
+function pIso_(v) { return v instanceof Date ? v.toISOString() : pStr_(v); }
+
+function pSetCell_(sh, head, row, col, val) {
+  var c = head.indexOf(col);
+  if (c < 0) return;
+  sh.getRange(row, c + 1).setValue(val);
+}
+
+/** ตรวจว่าผู้ส่งเป็นนักเรียนในรายชื่อ (รหัส + อีเมลตรงกับ Students_Roster) */
+function pStudent_(st) {
+  st = st || {};
+  if (!st.id || !st.email) return null;
+  var v = verify_(st);
+  if (v === "email_mismatch" || v === "not_in_roster") return null;
+  return {
+    id: pStr_(st.id), email: pStr_(st.email).toLowerCase(), room: pStr_(st.room),
+    no: pStr_(st.no), name: pStr_(st.name)
+  };
+}
+
+/** ครู: ตรวจ Google ID token แล้วหาอีเมลในแท็บ Teachers ของชีตหลัก */
+function pTeacher_(idToken) {
+  if (!idToken) return null;
+  var resp = UrlFetchApp.fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken), { muteHttpExceptions: true });
+  if (resp.getResponseCode() !== 200) return null;
+  var t = JSON.parse(resp.getContentText() || "{}");
+  if (t.aud !== PROJECT_GOOGLE_CLIENT_ID || String(t.email_verified) !== "true") return null;
+  if (Number(t.exp || 0) * 1000 < Date.now()) return null;
+  var email = String(t.email || "").trim().toLowerCase();
+  var sh = SpreadsheetApp.openById(ROSTER_SPREADSHEET_ID).getSheetByName("Teachers");
+  if (!sh) return null;
+  var rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][2] || "").trim().toLowerCase() === email && String(rows[i][5] || "TRUE").toUpperCase() !== "FALSE") {
+      return { email: email, name: String(rows[i][1] || "") };
+    }
+  }
+  return null;
+}
+
+function pMemberOf_(studentId) {
+  var m = pRows_(pSheet_("Project_Members", PM_HEAD));
+  for (var i = 0; i < m.rows.length; i++) if (pStr_(m.rows[i].student_id) === studentId) return m.rows[i];
+  return null;
+}
+
+function pGroup_(code) {
+  var g = pRows_(pSheet_("Project_Groups", PG_HEAD));
+  for (var i = 0; i < g.rows.length; i++) if (pStr_(g.rows[i].group_code) === code) return { sh: pSheet_("Project_Groups", PG_HEAD), head: g.head, row: g.rows[i] };
+  return null;
+}
+
+function pNewCode_() {
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  for (var n = 0; n < 50; n++) {
+    var c = "";
+    for (var i = 0; i < 5; i++) c += chars.charAt(Math.floor(Math.random() * chars.length));
+    if (!pGroup_(c)) return c;
+  }
+  throw new Error("code_failed");
+}
+
+/** ข้อมูลกลุ่มทั้งหมดที่สมาชิกเห็น */
+function pGroupView_(code, viewerId) {
+  var g = pGroup_(code);
+  if (!g) return null;
+  var r = g.row;
+  var members = pRows_(pSheet_("Project_Members", PM_HEAD)).rows
+    .filter(function (m) { return pStr_(m.group_code) === code; })
+    .map(function (m) { return { id: pStr_(m.student_id), name: pStr_(m.name), no: pStr_(m.no), role: pStr_(m.role), leader: pStr_(m.student_id) === pStr_(r.leader_id) }; });
+  var items = {};
+  PROJECT_ITEMS.forEach(function (it) { items[it] = { status: pStr_(r[it + "_status"]), note: pStr_(r[it + "_note"]), fields: {}, at: "", by: "" }; });
+  var subs = pRows_(pSheet_("Project_Submissions", PS_HEAD));
+  subs.rows.forEach(function (s) {
+    if (pStr_(s.group_code) !== code || !items[pStr_(s.item)]) return;
+    var f = {};
+    subs.head.forEach(function (h) { if (PS_HEAD.indexOf(h) < 0 && s[h] !== "") f[h] = pStr_(s[h]); });
+    var it = items[pStr_(s.item)];
+    it.fields = f; it.at = pIso_(s.timestamp); it.by = pStr_(s.by_name); it.state = pStr_(s.state);
+  });
+  var logs = pRows_(pSheet_("Project_Logbook", PL_HEAD)).rows
+    .filter(function (l) { return pStr_(l.group_code) === code; })
+    .map(function (l) { return { at: pIso_(l.timestamp), name: pStr_(l.name), date: pStr_(l.work_date), did: pStr_(l.did), problem: pStr_(l.problem), fix: pStr_(l.fix), next: pStr_(l.next), evidence: pStr_(l.evidence) }; });
+  var peerDone = {};
+  if (viewerId) {
+    pRows_(pSheet_("Project_PeerEval", PE_HEAD)).rows.forEach(function (e) {
+      if (pStr_(e.group_code) === code && pStr_(e.rater_id) === viewerId) peerDone[pStr_(e.target_id)] = true;
+    });
+  }
+  return {
+    code: code, room: pStr_(r.room), groupName: pStr_(r.group_name), projectTitle: pStr_(r.project_title),
+    leaderId: pStr_(r.leader_id), members: members, items: items, logbook: logs, peerDone: peerDone,
+    minMembers: PROJECT_MIN_MEMBERS, maxMembers: PROJECT_MAX_MEMBERS
+  };
+}
+
+function projectGet_(p) {
+  if (p.action === "project_my") {
+    var st = pStudent_({ id: p.studentId, email: p.email });
+    if (!st) return { ok: false, error: "not_verified" };
+    var m = pMemberOf_(st.id);
+    return { ok: true, group: m ? pGroupView_(pStr_(m.group_code), st.id) : null };
+  }
+  if (p.action === "project_all") {
+    var t = pTeacher_(p.idToken);
+    if (!t) return { ok: false, error: "teacher_only" };
+    var codes = pRows_(pSheet_("Project_Groups", PG_HEAD)).rows.map(function (r) { return pStr_(r.group_code); });
+    var evals = pRows_(pSheet_("Project_PeerEval", PE_HEAD)).rows;
+    var groups = codes.map(function (c) {
+      var v = pGroupView_(c, "");
+      // ค่าเฉลี่ยคะแนนที่เพื่อนประเมิน (ไม่รวมประเมินตนเอง) และคะแนนประเมินตนเองล่าสุด ต่อสมาชิก
+      v.members.forEach(function (mm) {
+        var latest = {};
+        evals.forEach(function (e) {
+          if (pStr_(e.group_code) === c && pStr_(e.target_id) === mm.id) latest[pStr_(e.rater_id)] = e;
+        });
+        var peers = [], self = "";
+        Object.keys(latest).forEach(function (k) {
+          if (k === mm.id) self = Number(latest[k].total) || "";
+          else peers.push(Number(latest[k].total) || 0);
+        });
+        mm.peerAvg = peers.length ? Math.round(peers.reduce(function (a, b) { return a + b; }, 0) / peers.length * 10) / 10 : "";
+        mm.peerCount = peers.length;
+        mm.self = self;
+      });
+      return v;
+    });
+    return { ok: true, teacher: t.name, groups: groups };
+  }
+  return { ok: false, error: "unknown_action" };
+}
+
+function projectPost_(data, lock) {
+  var a = data.action;
+  if (a === "project_review") {
+    var t = pTeacher_(data.idToken);
+    if (!t) return { ok: false, error: "teacher_only" };
+    lock.waitLock(20000);
+    var g0 = pGroup_(pStr_(data.code));
+    if (!g0) return { ok: false, error: "no_group" };
+    if (PROJECT_ITEMS.indexOf(data.item) < 0) return { ok: false, error: "bad_item" };
+    if (["approved", "revise", "submitted"].indexOf(data.status) < 0) return { ok: false, error: "bad_status" };
+    pSetCell_(g0.sh, g0.head, g0.row._row, data.item + "_status", data.status);
+    pSetCell_(g0.sh, g0.head, g0.row._row, data.item + "_note", clip_(data.note || ""));
+    pSetCell_(g0.sh, g0.head, g0.row._row, "updated_at", new Date());
+    return { ok: true, group: pGroupView_(g0.row.group_code ? pStr_(g0.row.group_code) : "", "") };
+  }
+
+  var st = pStudent_(data.student);
+  if (!st) return { ok: false, error: "not_verified" };
+  lock.waitLock(20000);
+  var now = new Date();
+  var mine = pMemberOf_(st.id);
+
+  if (a === "project_create") {
+    if (mine) return { ok: false, error: "already_in_group", group: pGroupView_(pStr_(mine.group_code), st.id) };
+    var code = pNewCode_();
+    var row = PG_HEAD.map(function (h) {
+      switch (h) {
+        case "group_code": return code;
+        case "room": return "'" + st.room;
+        case "group_name": return clip_(data.groupName || "");
+        case "leader_id": return "'" + st.id;
+        case "created_at": case "updated_at": return now;
+        default: return "";
+      }
+    });
+    pSheet_("Project_Groups", PG_HEAD).appendRow(row);
+    pSheet_("Project_Members", PM_HEAD).appendRow([code, "'" + st.id, st.email, "'" + st.room, st.no, clip_(st.name), "", now]);
+    return { ok: true, group: pGroupView_(code, st.id) };
+  }
+
+  if (a === "project_join") {
+    if (mine) return { ok: false, error: "already_in_group", group: pGroupView_(pStr_(mine.group_code), st.id) };
+    var jc = pStr_(data.code).toUpperCase();
+    var g = pGroup_(jc);
+    if (!g) return { ok: false, error: "no_group" };
+    if (pStr_(g.row.room) && st.room && pStr_(g.row.room) !== st.room) return { ok: false, error: "other_room" };
+    var view = pGroupView_(jc, st.id);
+    if (view.members.length >= PROJECT_MAX_MEMBERS) return { ok: false, error: "group_full" };
+    pSheet_("Project_Members", PM_HEAD).appendRow([jc, "'" + st.id, st.email, "'" + st.room, st.no, clip_(st.name), "", now]);
+    return { ok: true, group: pGroupView_(jc, st.id) };
+  }
+
+  if (!mine) return { ok: false, error: "no_group" };
+  var gc = pStr_(mine.group_code);
+  var grp = pGroup_(gc);
+  if (!grp) return { ok: false, error: "no_group" };
+
+  if (a === "project_leave") {
+    if (pStr_(grp.row.proposal_status) === "approved") return { ok: false, error: "locked_after_approval" };
+    pSheet_("Project_Members", PM_HEAD).deleteRow(mine._row);
+    var left = pGroupView_(gc, "");
+    if (!left.members.length) grp.sh.deleteRow(grp.row._row);
+    else if (pStr_(grp.row.leader_id) === st.id) pSetCell_(grp.sh, grp.head, grp.row._row, "leader_id", "'" + left.members[0].id);
+    return { ok: true, group: null };
+  }
+
+  if (a === "project_team") {
+    // ตั้งชื่อกลุ่ม/บทบาทของสมาชิก (ใครในกลุ่มก็แก้ได้ ระบบเก็บค่าล่าสุด)
+    if (data.groupName != null) pSetCell_(grp.sh, grp.head, grp.row._row, "group_name", clip_(data.groupName));
+    var roles = data.roles || {};
+    var msh = pSheet_("Project_Members", PM_HEAD);
+    pRows_(msh).rows.forEach(function (m) {
+      if (pStr_(m.group_code) === gc && Object.prototype.hasOwnProperty.call(roles, pStr_(m.student_id))) {
+        msh.getRange(m._row, PM_HEAD.indexOf("role") + 1).setValue(clip_(roles[pStr_(m.student_id)]));
+      }
+    });
+    pSetCell_(grp.sh, grp.head, grp.row._row, "updated_at", now);
+    return { ok: true, group: pGroupView_(gc, st.id) };
+  }
+
+  if (a === "project_submit") {
+    var item = String(data.item || "");
+    if (PROJECT_ITEMS.indexOf(item) < 0) return { ok: false, error: "bad_item" };
+    var state = data.state === "submitted" ? "submitted" : "draft";
+    if (item !== "proposal" && pStr_(grp.row.proposal_status) !== "approved") return { ok: false, error: "proposal_not_approved" };
+    var cur = pStr_(grp.row[item + "_status"]);
+    if (cur === "approved") return { ok: false, error: "already_approved" };
+    var count = pGroupView_(gc, "").members.length;
+    if (state === "submitted" && count < PROJECT_MIN_MEMBERS) return { ok: false, error: "too_few_members" };
+    var fields = data.fields || {};
+    var ssh = pSheet_("Project_Submissions", PS_HEAD);
+    var head = ssh.getRange(1, 1, 1, ssh.getLastColumn()).getValues()[0].map(String);
+    Object.keys(fields).forEach(function (k) {
+      if (!/^[a-z0-9_]{1,40}$/.test(k)) return;
+      if (head.indexOf(k) < 0) {
+        head.push(k);
+        ssh.getRange(1, head.length).setValue(k).setFontWeight("bold").setBackground("#ffedd5");
+      }
+    });
+    ssh.appendRow(head.map(function (h) {
+      switch (h) {
+        case "timestamp": return now;
+        case "group_code": return gc;
+        case "item": return item;
+        case "state": return state;
+        case "by_id": return "'" + st.id;
+        case "by_name": return clip_(st.name);
+        default: return Object.prototype.hasOwnProperty.call(fields, h) ? clip_(fields[h]) : "";
+      }
+    }));
+    if (state === "submitted" || cur === "" || cur === "draft") pSetCell_(grp.sh, grp.head, grp.row._row, item + "_status", state === "submitted" ? "submitted" : (cur === "revise" ? "revise" : "draft"));
+    if (item === "proposal" && fields.title) pSetCell_(grp.sh, grp.head, grp.row._row, "project_title", clip_(fields.title));
+    pSetCell_(grp.sh, grp.head, grp.row._row, "updated_at", now);
+    return { ok: true, group: pGroupView_(gc, st.id) };
+  }
+
+  if (a === "project_log") {
+    var l = data.log || {};
+    if (!pStr_(l.did)) return { ok: false, error: "empty_log" };
+    pSheet_("Project_Logbook", PL_HEAD).appendRow([now, gc, "'" + st.id, clip_(st.name), clip_(l.date), clip_(l.did), clip_(l.problem), clip_(l.fix), clip_(l.next), clip_(l.evidence)]);
+    return { ok: true, group: pGroupView_(gc, st.id) };
+  }
+
+  if (a === "project_peer") {
+    var list = data.evals || [];
+    var members = pGroupView_(gc, "").members;
+    var esh = pSheet_("Project_PeerEval", PE_HEAD);
+    list.forEach(function (ev) {
+      var tgt = members.filter(function (m) { return m.id === pStr_(ev.targetId); })[0];
+      if (!tgt) return;
+      var sc = ["responsibility", "participation", "communication", "quality"].map(function (k) {
+        var n = Math.round(Number(ev[k]) || 0); return n >= 1 && n <= 4 ? n : 0;
+      });
+      if (sc.indexOf(0) >= 0) return;
+      esh.appendRow([now, gc, "'" + st.id, clip_(st.name), "'" + tgt.id, clip_(tgt.name), tgt.id === st.id ? "TRUE" : "FALSE",
+        sc[0], sc[1], sc[2], sc[3], sc[0] + sc[1] + sc[2] + sc[3], clip_(ev.comment || "")]);
+    });
+    return { ok: true, group: pGroupView_(gc, st.id) };
+  }
+
+  return { ok: false, error: "unknown_action" };
 }
