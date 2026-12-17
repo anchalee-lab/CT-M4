@@ -2894,3 +2894,40 @@ a.qn:hover .qn-dot { transform: scale(1.1); }
 .hero, .unit-hero { background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 55%, #22d3ee 100%); }
 [data-theme="dark"] .site-header { background: linear-gradient(100deg, #050d24 0%, #13265c 100%); }
 [data-theme="dark"] .hero, [data-theme="dark"] .unit-hero { background: linear-gradient(135deg, #0c3b5e 0%, #075985 55%, #0e7490 100%); }
+
+/* ส่วนหัวหน้า (hero) พื้นขาว ตัวอักษรกรมท่า — ครูสั่ง 2026-12-17 (โหมดมืดคงพื้นเข้มเดิม) */
+html:not([data-theme="dark"]) .hero,
+html:not([data-theme="dark"]) .unit-hero {
+  background: #ffffff; color: #0f172a; border-bottom: 1px solid #e2e8f0;
+}
+html:not([data-theme="dark"]) .hero::after {
+  background:
+    radial-gradient(circle at 88% 15%, rgba(14, 165, 233, 0.10) 0%, transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(34, 211, 238, 0.10) 0%, transparent 40%);
+}
+html:not([data-theme="dark"]) .hero h1,
+html:not([data-theme="dark"]) .unit-hero h1 { color: #0b1f4d; }
+html:not([data-theme="dark"]) .hero-desc,
+html:not([data-theme="dark"]) .unit-hero p { color: #334155; }
+html:not([data-theme="dark"]) .hero-badge,
+html:not([data-theme="dark"]) .unit-hero .hero-badge {
+  background: #e0f2fe; border-color: #bae6fd; color: #0369a1;
+}
+html:not([data-theme="dark"]) .hero .btn-white { background: #1e3a8a; color: #ffffff; box-shadow: 0 6px 16px rgba(30, 58, 138, 0.25); }
+html:not([data-theme="dark"]) .hero .btn-white:hover { background: #0b1f4d; color: #ffffff; }
+html:not([data-theme="dark"]) .hero .btn-ghost-white { background: #ffffff; color: #1e3a8a; border-color: #93c5fd; }
+html:not([data-theme="dark"]) .hero .btn-ghost-white:hover { background: #eff6ff; color: #0b1f4d; }
+html:not([data-theme="dark"]) .hero-visual { border-color: #e2e8f0; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12); }
+html:not([data-theme="dark"]) .hero-progress-card {
+  background: #f0f9ff; border-color: #bae6fd; color: #0f172a; backdrop-filter: none;
+}
+html:not([data-theme="dark"]) .hero-progress-card h3 { color: #0b1f4d; }
+html:not([data-theme="dark"]) .hero-progress-card p { color: #475569; }
+html:not([data-theme="dark"]) .hero .progress-track { background: #dbeafe; }
+html:not([data-theme="dark"]) .hero .progress-fill { background: linear-gradient(90deg, #0ea5e9, #1e3a8a); }
+html:not([data-theme="dark"]) .hero .stat-pill { background: #ffffff; border: 1px solid #bae6fd; }
+html:not([data-theme="dark"]) .hero .stat-pill strong { color: #1e3a8a; }
+html:not([data-theme="dark"]) .hero .stat-pill span { color: #475569; }
+html:not([data-theme="dark"]) .unit-hero .breadcrumb,
+html:not([data-theme="dark"]) .unit-hero .breadcrumb span { color: #64748b; }
+html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
