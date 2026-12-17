@@ -2888,3 +2888,9 @@ a.qn:hover .qn-dot { transform: scale(1.1); }
 .site-header .ct-account-pts { background: #fef3c7; color: #b45309; }
 .site-header .ct-account-login { background: #ffffff; color: #1d4ed8; border-color: #ffffff; }
 .site-header .ct-account-menu { color: var(--text-primary); text-shadow: none; }
+
+/* คู่สีหน้าแรก แบบ 1 (ครูเลือก 2026-12-17): หัวกรมท่า + พื้นฟ้าทะเล */
+.site-header { background: linear-gradient(100deg, #0b1f4d 0%, #1e3a8a 100%); }
+.hero, .unit-hero { background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 55%, #22d3ee 100%); }
+[data-theme="dark"] .site-header { background: linear-gradient(100deg, #050d24 0%, #13265c 100%); }
+[data-theme="dark"] .hero, [data-theme="dark"] .unit-hero { background: linear-gradient(135deg, #0c3b5e 0%, #075985 55%, #0e7490 100%); }
