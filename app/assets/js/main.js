@@ -114,6 +114,7 @@
           { href: "unit2-2-pseudocode.html", label: isTh ? "2.2 รหัสลำลอง (Pseudocode)" : "2.2 Pseudocode" },
           { href: "unit2-3-flowchart.html", label: isTh ? "2.3 ผังงาน (Flowchart)" : "2.3 Flowcharts" },
           { href: "unit2-4-embedded-systems.html", label: isTh ? "2.4 ระบบสมองกลฝังตัว" : "2.4 Embedded Systems" },
+          { href: "arduino-lab.html", level: 2, label: isTh ? "🔬 ห้องทดลอง Arduino จำลอง" : "🔬 Arduino Simulator Lab" },
           { href: "unit2-4-1-automatic-lighting.html", level: 2, label: isTh ? "2.4.1 ระบบส่องสว่างอัตโนมัติ" : "2.4.1 Automatic Lighting" },
           { href: "activities/a21-1/", level: 3, label: isTh ? "ครั้งที่ 1 (2.1#1)" : "Session 1 (2.1#1)" },
           { href: "activities/a21-2/", level: 3, label: isTh ? "ครั้งที่ 2 (2.1#2)" : "Session 2 (2.1#2)" },
