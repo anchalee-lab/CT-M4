@@ -35,13 +35,13 @@
     return `<div class="cert-sign">
           <div class="cert-sign-line"></div>
           <div class="cert-sign-name">${name ? "(" + esc(name) + ")" : "(.................................................)"}</div>
-          <div class="cert-sign-title">${esc(title || "")}</div>
+          <div class="cert-sign-title">${title ? esc(title) : "ตำแหน่ง ......................................"}</div>
         </div>`;
   }
 
   function certHTML(c) {
     const s = c.settings || {};
-    const termLine = [s.term ? "ภาคเรียนที่ " + s.term : "", s.year ? "ปีการศึกษา " + s.year : ""].filter(Boolean).join(" ");
+    const termLine = s.year ? "ปีการศึกษา " + s.year : "";
     return `<article class="cert-paper" aria-label="เกียรติบัตร ${esc(c.name)}">
       <div class="cert-border">
         <img class="cert-logo" src="assets/images/school-logo.png" alt="ตราโรงเรียน" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'cert-seal',textContent:'🏅'}))">
@@ -56,10 +56,7 @@
         ${s.event ? `<div class="cert-line">ในกิจกรรม “${esc(s.event)}”${termLine ? " " + esc(termLine) : ""}</div>` : termLine ? `<div class="cert-line">${esc(termLine)}</div>` : ""}
         <div class="cert-line">ขอให้มีความมุ่งมั่นในการสร้างสรรค์นวัตกรรมเพื่อแก้ปัญหาต่อไป</div>
         <div class="cert-date">ให้ไว้ ณ วันที่ ${esc(thaiDate(c.date))}</div>
-        <div class="cert-signs">
-          ${signBlock(s.signer, s.signerTitle || "ครูผู้สอน")}
-          ${s.signer2 || s.signerTitle2 ? signBlock(s.signer2, s.signerTitle2) : ""}
-        </div>
+        <div class="cert-signs">${signBlock(s.signer, s.signerTitle)}</div>
         <div class="cert-foot">เลขที่ ${esc(c.certNo)} · ตรวจสอบได้ที่ ${esc(verifyUrl(c.certNo))}</div>
       </div>
     </article>`;
@@ -94,7 +91,7 @@
             <ol>
               <li>เปิดชีต data-CT-M4 แล้วไปที่แท็บ <b>Certificates</b> (ระบบสร้างให้แล้ว)</li>
               <li>หนึ่งแถวต่อนักเรียนหนึ่งคน ให้ใส่ <b>อีเมลนักเรียน</b> · <b>ชื่อโครงงาน</b> · <b>วันที่นำเสนอ</b> ส่วนสมาชิกกลุ่มจะใส่หรือไม่ก็ได้</li>
-              <li>แก้ชื่อกิจกรรม ภาคเรียน ปีการศึกษา และผู้ลงนาม (ใส่ได้ 2 คน เช่น ครูผู้สอนกับผู้อำนวยการ) ได้ที่แท็บ <b>Certificate_Settings</b> เปลี่ยนเมื่อไรก็ได้ เกียรติบัตรทุกใบจะเปลี่ยนตาม</li>
+              <li>แก้ชื่อกิจกรรม ปีการศึกษา และผู้ลงนาม 1 คน (ชื่อและตำแหน่ง เช่น ครูผู้สอน รองผู้อำนวยการ หรือผู้อำนวยการ) ได้ที่แท็บ <b>Certificate_Settings</b> เปลี่ยนเมื่อไรก็ได้ เกียรติบัตรทุกใบจะเปลี่ยนตาม</li>
               <li>นักเรียนเข้าสู่ระบบแล้วเปิดหน้านี้ จะเห็นเกียรติบัตรของตัวเองทันที และพิมพ์หรือบันทึกเป็น PDF ได้</li>
             </ol>
             <p class="cert-hint">เลขที่เกียรติบัตร (CTM4-P-xxxx) ตั้งตามแถวในชีต จึงไม่ควรลบหรือสลับแถวหลังจากออกเกียรติบัตรไปแล้ว ถ้าจะยกเลิก ให้ลบเฉพาะอีเมลออก</p>
@@ -126,7 +123,7 @@
 
   async function loadSettings(S) {
     const r = S && (await S.apiGet("certificate", { email: "" }));
-    return (r && r.settings) || { school: "โรงเรียนหาดใหญ่วิทยาลัย", event: "เปิดโลกเทคโนโลยี", term: "2", year: "2569", signer: "", signerTitle: "ครูผู้สอน", signer2: "", signerTitle2: "" };
+    return (r && r.settings) || { school: "โรงเรียนหาดใหญ่วิทยาลัย", event: "เปิดโลกเทคโนโลยี", year: "2569", signer: "", signerTitle: "" };
   }
 
   document.addEventListener("DOMContentLoaded", init);
