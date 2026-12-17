@@ -1428,11 +1428,64 @@
   /* ------------------------------------------------------------------------
      Boot & Events
      ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------
+     ตัวนับผู้เข้าใช้เว็บ (แสดงที่ส่วนท้ายทุกหน้า)
+     - นับ 1 ครั้งต่อการเปิดเบราว์เซอร์ 1 รอบต่อวัน (sessionStorage)
+     - ผู้ใช้ที่เข้าสู่ระบบนับเป็นรายคน (อีเมลนักเรียน/ครู)
+     ------------------------------------------------------------------------ */
+  const VISIT_KEY = "ct_m4_visit_v1";
+
+  function currentVisitUser() {
+    const t = getTeacher();
+    if (t && t.email) return String(t.email).toLowerCase();
+    if (isStudentLoggedIn()) return String(window.StudentStore.getActiveStudent().email || "").toLowerCase();
+    return "";
+  }
+
+  function renderVisitCounter(stats) {
+    const footer = document.querySelector(".site-footer .footer-inner");
+    if (!footer || !stats || !stats.ok || typeof stats.total !== "number") return;
+    let box = document.getElementById("visit-counter");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "visit-counter";
+      box.className = "visit-counter";
+      footer.appendChild(box);
+    }
+    const n = (v) => Number(v || 0).toLocaleString("th-TH");
+    const isTh = currentLang !== "en";
+    box.innerHTML = isTh
+      ? `<span class="vc-item" title="จำนวนครั้งที่เปิดเว็บวันนี้">👀 วันนี้ <strong>${n(stats.today)}</strong> ครั้ง</span>` +
+        `<span class="vc-item" title="จำนวนครั้งที่เปิดเว็บทั้งหมด">📈 ทั้งหมด <strong>${n(stats.total)}</strong> ครั้ง</span>` +
+        `<span class="vc-item" title="จำนวนคนที่เข้าสู่ระบบวันนี้ / ทั้งหมด">🧑‍🎓 ผู้เข้าใช้วันนี้ <strong>${n(stats.usersToday)}</strong> คน · ทั้งหมด <strong>${n(stats.users)}</strong> คน</span>`
+      : `<span class="vc-item">👀 Today <strong>${n(stats.today)}</strong> visits</span>` +
+        `<span class="vc-item">📈 Total <strong>${n(stats.total)}</strong> visits</span>` +
+        `<span class="vc-item">🧑‍🎓 Users today <strong>${n(stats.usersToday)}</strong> · all <strong>${n(stats.users)}</strong></span>`;
+  }
+
+  async function trackVisit() {
+    if (!window.SheetsSync || !window.SheetsSync.recordVisit) return;
+    if (!document.querySelector(".site-footer .footer-inner")) return;
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+    const user = currentVisitUser();
+    let prev = null;
+    try { prev = JSON.parse(sessionStorage.getItem(VISIT_KEY) || "null"); } catch (_) { prev = null; }
+    let count = "0";
+    if (!prev || prev.date !== today) count = "1";
+    else if (user && prev.user !== user) count = "u";
+    const stats = await window.SheetsSync.recordVisit(count, user);
+    if (stats && stats.ok && typeof stats.total === "number") {
+      try { sessionStorage.setItem(VISIT_KEY, JSON.stringify({ date: today, user: user || (prev && prev.date === today ? prev.user : "") })); } catch (_) {}
+      renderVisitCounter(stats);
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initTheme();
     initMobileNav();
     initLanguageSwitcher();
     applyLanguage(currentLang);
+    trackVisit();
   });
 
   window.addEventListener("ct:studentchange", () => {

@@ -15,6 +15,7 @@
  *  - ?action=googleLogin&credential=<Google ID token>  (แอปรวม v2)
  *  - ?action=getRooms
  *  - ?action=getRoster&room=4/12
+ *  - ?action=visit&count=1&user=<อีเมล>  นับผู้เข้าใช้เว็บ (แท็บ Visit_Stats + Visitors สร้างให้อัตโนมัติ)
  *
  * รองรับ POST actions:
  *  - (default / syncProgress) บันทึกคะแนนนักเรียน
@@ -28,6 +29,8 @@ const SUMMARY_SHEET_NAME = "Student_Summary";
 const LOG_SHEET_NAME = "Quiz_Logs";
 const ROSTER_SHEET_NAME = "Students_Roster";
 const TEACHERS_SHEET_NAME = "Teachers";
+const VISIT_STATS_SHEET_NAME = "Visit_Stats"; // วันที่ | จำนวนครั้งที่เข้าเว็บ | จำนวนคนที่เข้าสู่ระบบในวันนั้น
+const VISITORS_SHEET_NAME = "Visitors";       // อีเมล | เข้าครั้งแรก | เข้าล่าสุด | จำนวนครั้ง
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const ALLOWED_TUTOR_MODELS = [
   "gemini-3.5-flash-lite",
@@ -399,6 +402,11 @@ function doGet(e) {
     const params = (e && e.parameter) ? e.parameter : {};
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
+    // 00) นับผู้เข้าใช้เว็บ (count=1 นับครั้งเข้าเว็บ+ผู้ใช้, count=u นับเฉพาะผู้ใช้ที่เพิ่งเข้าสู่ระบบ, count=0 อ่านสถิติอย่างเดียว)
+    if (params.action === "visit") {
+      return jsonResponse_(recordVisit_(ss, params.count === "1", params.count === "1" || params.count === "u", params.user));
+    }
+
     // 0) Sign in with Google (ครูและนักเรียน)
     if (params.action === "googleLogin") {
       if (!getGoogleClientId_()) return jsonResponse_({ ok: false, error: "google_not_configured" });
@@ -509,6 +517,82 @@ function doGet(e) {
     });
   } catch (err) {
     return jsonResponse_({ ok: false, error: String(err) });
+  }
+}
+
+/**
+ * นับผู้เข้าใช้เว็บ: เพิ่มยอดรายวันใน Visit_Stats และบันทึกผู้ใช้ที่เข้าสู่ระบบใน Visitors
+ * คืนค่า { ok, total, today, users, usersToday }
+ */
+function recordVisit_(ss, doCount, doUser, userRaw) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const tz = "Asia/Bangkok";
+    const now = new Date();
+    const today = Utilities.formatDate(now, tz, "yyyy-MM-dd");
+
+    let stats = ss.getSheetByName(VISIT_STATS_SHEET_NAME);
+    if (!stats) {
+      stats = ss.insertSheet(VISIT_STATS_SHEET_NAME);
+      stats.appendRow(["วันที่", "จำนวนครั้งที่เข้าเว็บ", "จำนวนคนที่เข้าสู่ระบบ"]);
+      stats.setFrozenRows(1);
+      stats.getRange("A:A").setNumberFormat("@");
+    }
+    let visitors = ss.getSheetByName(VISITORS_SHEET_NAME);
+    if (!visitors) {
+      visitors = ss.insertSheet(VISITORS_SHEET_NAME);
+      visitors.appendRow(["อีเมล", "เข้าครั้งแรก", "เข้าล่าสุด", "จำนวนครั้ง"]);
+      visitors.setFrozenRows(1);
+      visitors.getRange("C:C").setNumberFormat("@");
+    }
+
+    const user = String(userRaw || "").trim().toLowerCase();
+    const validUser = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(user) && user.length <= 120;
+
+    // ผู้ใช้ที่เข้าสู่ระบบ
+    const vRows = visitors.getDataRange().getValues();
+    if (doUser && validUser) {
+      let found = -1;
+      for (let i = 1; i < vRows.length; i++) {
+        if (String(vRows[i][0]).trim().toLowerCase() === user) { found = i; break; }
+      }
+      if (found > 0) {
+        visitors.getRange(found + 1, 3, 1, 2).setValues([[today, Number(vRows[found][3] || 0) + 1]]);
+        vRows[found][2] = today;
+      } else {
+        visitors.appendRow([user, now, today, 1]);
+        vRows.push([user, now, today, 1]);
+      }
+    }
+    let usersToday = 0;
+    for (let i = 1; i < vRows.length; i++) {
+      const last = vRows[i][2] instanceof Date ? Utilities.formatDate(vRows[i][2], tz, "yyyy-MM-dd") : String(vRows[i][2]);
+      if (last === today) usersToday++;
+    }
+    const users = Math.max(0, vRows.length - 1);
+
+    // ยอดเข้าเว็บรายวัน
+    const sRows = stats.getDataRange().getValues();
+    let rowIdx = -1;
+    let total = 0;
+    for (let i = 1; i < sRows.length; i++) {
+      const d = sRows[i][0] instanceof Date ? Utilities.formatDate(sRows[i][0], tz, "yyyy-MM-dd") : String(sRows[i][0]);
+      total += Number(sRows[i][1] || 0);
+      if (d === today) rowIdx = i;
+    }
+    let todayVisits = rowIdx > 0 ? Number(sRows[rowIdx][1] || 0) : 0;
+    if (doCount) {
+      todayVisits++;
+      total++;
+      if (rowIdx > 0) stats.getRange(rowIdx + 1, 2, 1, 2).setValues([[todayVisits, usersToday]]);
+      else stats.appendRow([today, todayVisits, usersToday]);
+    } else if (doUser && rowIdx > 0) {
+      stats.getRange(rowIdx + 1, 3).setValue(usersToday);
+    }
+    return { ok: true, total: total, today: todayVisits, users: users, usersToday: usersToday };
+  } finally {
+    lock.releaseLock();
   }
 }
 

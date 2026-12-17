@@ -212,7 +212,25 @@
     }
   }
 
+  /**
+   * นับผู้เข้าใช้เว็บ (ส่งไปที่ Code.gs action=visit) แล้วคืนสถิติ
+   * count: "1" = นับครั้งเข้าเว็บ (+ผู้ใช้), "u" = นับเฉพาะผู้ใช้ที่เพิ่งเข้าสู่ระบบ, "0" = อ่านอย่างเดียว
+   */
+  async function recordVisit(count, user) {
+    const url = getWebAppUrl();
+    if (!url || !url.startsWith("https://script.google.com/")) return { ok: false, reason: "not_configured" };
+    try {
+      const q = "action=visit&count=" + encodeURIComponent(count || "0") + "&user=" + encodeURIComponent(user || "");
+      const resp = await fetch(url + (url.includes("?") ? "&" : "?") + q);
+      if (!resp.ok) return { ok: false, reason: "http_error" };
+      return await resp.json();
+    } catch (err) {
+      return { ok: false, reason: "network_error" };
+    }
+  }
+
   window.SheetsSync = {
+    recordVisit,
     SPREADSHEET_ID,
     SHEET_URL: `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/edit`,
     getWebAppUrl,
