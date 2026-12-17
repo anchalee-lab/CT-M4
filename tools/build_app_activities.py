@@ -193,7 +193,7 @@ def build(p):
     s = rep(s, '<span class="eyebrow">' + p["eyebrow_old"] + '</span>',
             '<a class="u2back" href="../../unit2-4-1-automatic-lighting.html">← 2.4.1 ระบบส่องสว่างอัตโนมัติ</a>\n'
             '    <span class="eyebrow">หน่วยที่ 2 · 2.4 ระบบสมองกลฝังตัว · 2.4.1 ระบบส่องสว่างอัตโนมัติ · ครั้งที่ ' + part + ' (กิจกรรม 2.1#' + part + ')</span>')
-    s = rep(s, '<nav class="steps" id="steps"', '<div class="stem" id="stembar" aria-label="กระบวนการ STEM 6 ขั้น">' + stem + '</div>\n    <nav class="steps" id="steps"')
+    # (ครูสั่ง 2026-12-17) ไม่แสดงแถบ STEM 6 ขั้นซ้ำ ใช้แถบขั้นตอนของกิจกรรมอย่างเดียว
     # 8) ใช้ 1 คนต่อ 1 เครื่อง: ไม่ต้องมีข้อความเตือนและปุ่ม "เริ่มใหม่สำหรับคนถัดไป"
     s, n = re.subn(r'\n  <p class="note">คำตอบบันทึกไว้ในเบราว์เซอร์[^\n]*\n  <div class="actions"><span></span><button class="ghost" id="reset">[^\n]*\n  <div id="resetbox"[^\n]*</div>`;', '`;', s)
     assert n == 1, "reset ui"
