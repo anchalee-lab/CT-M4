@@ -74,29 +74,17 @@
   }
 
   /* ---------------- Kamome (นกนางนวล) ---------------- */
-  const BIT_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <circle cx="47" cy="15" r="9" fill="#dc2626" opacity=".9"/>
-    <g fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round">
-      <path d="M2 60 q6 -7 12 0 q6 -7 12 0 q6 -7 12 0 q6 -7 12 0 q6 -7 12 0"/>
-      <path d="M5 60 q3 -3.5 6 0 M17 60 q3 -3.5 6 0 M29 60 q3 -3.5 6 0 M41 60 q3 -3.5 6 0 M53 60 q3 -3.5 6 0" stroke-width="1.3"/>
-    </g>
-    <g stroke="#1c1917" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M28 51 L28 57 M25 57 L31 57 M36 51 L36 57 M33 57 L39 57" stroke="#ea580c" stroke-width="2.2"/>
-      <path d="M20 33 C12 36 9 45 13 52 L17 50 C19 46 21 41 22 37Z" fill="#d6d3d1" stroke-width="2"/>
-      <path d="M44 33 C52 36 55 45 51 52 L47 50 C45 46 43 41 42 37Z" fill="#d6d3d1" stroke-width="2"/>
-      <path d="M13 52 L17 50 L16 54Z M51 52 L47 50 L48 54Z" fill="#1c1917" stroke-width="1.2"/>
-      <ellipse cx="32" cy="41" rx="13.5" ry="12" fill="#ffffff" stroke-width="2.6"/>
-      <circle cx="32" cy="22" r="11.5" fill="#ffffff" stroke-width="2.6"/>
-      <path d="M24.5 16.5 Q27 15 29.5 16.5 M34.5 16.5 Q37 15 39.5 16.5" fill="none" stroke-width="1.5"/>
-      <path d="M28.5 25 L35.5 25 L32 31.5Z" fill="#fbbf24" stroke-width="1.6"/>
-    </g>
-    <circle class="bit-eye" cx="27.3" cy="21" r="2.2" fill="#1c1917"/>
-    <circle class="bit-eye" cx="36.7" cy="21" r="2.2" fill="#1c1917"/>
-    <circle cx="28" cy="20.2" r=".75" fill="#fff"/><circle cx="37.4" cy="20.2" r=".75" fill="#fff"/>
-    <circle cx="23.5" cy="26" r="2" fill="#fda4af" opacity=".75"/><circle cx="40.5" cy="26" r="2" fill="#fda4af" opacity=".75"/>
-    <circle cx="32" cy="29.6" r="1" fill="#dc2626"/>
-    <path d="M27 40 q5 3 10 0" stroke="#d6d3d1" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-  </svg>`;
+  const BIT_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs>
+<radialGradient id="kbbg" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#7dd3fc"/></radialGradient>
+<radialGradient id="kbw" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#f1f5f9"/><stop offset="1" stop-color="#cbd5e1"/></radialGradient>
+<radialGradient id="kbg" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#e2e8f0"/><stop offset=".7" stop-color="#94a3b8"/><stop offset="1" stop-color="#64748b"/></radialGradient>
+<linearGradient id="kbk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+<radialGradient id="kbe" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#0f172a"/></radialGradient>
+<linearGradient id="kbo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+<linearGradient id="kbn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+<linearGradient id="kbr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#b91c1c"/></linearGradient>
+<filter id="kbs" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.2"/></filter>
+</defs><circle cx="32" cy="32" r="32" fill="url(#kbbg)"/><ellipse cx="32" cy="57" rx="17" ry="3" fill="#0c4a6e" opacity=".28" filter="url(#kbs)"/><ellipse cx="26" cy="55" rx="4.5" ry="2" fill="url(#kbo)"/><ellipse cx="38" cy="55" rx="4.5" ry="2" fill="url(#kbo)"/><path d="M17 34 C10 37 8 45 11 51 C15 50 19 45 20 39Z" fill="url(#kbg)"/><path d="M11 51 C10 48 10.5 46 12 45 L14 49Z" fill="#334155"/><path d="M47 34 C54 37 56 45 53 51 C49 50 45 45 44 39Z" fill="url(#kbg)"/><path d="M53 51 C54 48 53.5 46 52 45 L50 49Z" fill="#334155"/><ellipse cx="32" cy="42" rx="14" ry="12.5" fill="url(#kbw)"/><circle cx="32" cy="24" r="12.5" fill="url(#kbw)"/><ellipse class="bit-eye" cx="27" cy="23" rx="2.3400000000000003" ry="2.6" fill="url(#kbe)"/><circle cx="26.22" cy="21.96" r="0.9880000000000001" fill="#fff"/><circle cx="27.91" cy="23.91" r="0.41600000000000004" fill="#fff" opacity=".85"/><ellipse class="bit-eye" cx="37" cy="23" rx="2.3400000000000003" ry="2.6" fill="url(#kbe)"/><circle cx="36.22" cy="21.96" r="0.9880000000000001" fill="#fff"/><circle cx="37.91" cy="23.91" r="0.41600000000000004" fill="#fff" opacity=".85"/><circle cx="27" cy="23" r="4.4" fill="#fff" fill-opacity=".15" stroke="#7c2d12" stroke-width="1.2"/><circle cx="37" cy="23" r="4.4" fill="#fff" fill-opacity=".15" stroke="#7c2d12" stroke-width="1.2"/><path d="M31.4 23 Q32 22 32.6 23" stroke="#7c2d12" stroke-width="1.1" fill="none"/><ellipse cx="23" cy="29" rx="3" ry="1.8" fill="#fb7185" opacity=".45"/><ellipse cx="41" cy="29" rx="3" ry="1.8" fill="#fb7185" opacity=".45"/><path d="M27.5 28 Q32 26.4 36.5 28 Q33.5 33.5 32 34 Q30.5 33.5 27.5 28Z" fill="url(#kbk)"/><circle cx="32" cy="32.4" r=".9" fill="#dc2626"/><ellipse cx="30.4" cy="28.6" rx="1.4" ry=".6" fill="#fff" opacity=".7"/><path d="M20 13 L32 8 L44 13 L32 18Z" fill="#1e293b"/><path d="M25 15 L25 18 Q32 21 39 18 L39 15 L32 18Z" fill="#334155"/><path d="M44 13 L44 19" stroke="#facc15" stroke-width="1.2"/><circle cx="44" cy="20" r="1.4" fill="#facc15"/></svg>`;
 
   const TIPS = {
     "index.html": [],
