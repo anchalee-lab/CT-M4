@@ -1,0 +1,832 @@
+<title>กิจกรรม 2.3 ส่วนที่ 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Sarabun:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a lab notebook — sticky step rail on top (power rail stripe), one step card at a time, record fields styled like a worksheet */
+:root{
+  --bg:#EEF2F4; --panel:#FFFFFF; --ink:#18232E; --muted:#56657A; --line:#CBD5DE;
+  --wire:#2152C9; --wire-soft:#E1E9FB; --rail:#C8402F;
+  --ok:#1E8E4E; --ok-soft:#DFF3E7; --bad:#C23A2B; --bad-soft:#FBE3DF; --warn-soft:#FFF4D6; --warn:#A86B00;
+  --code-bg:#14202B; --code-fg:#DCE6F0; --code-cm:#7F95AB; --code-kw:#FF9E7A; --code-fn:#8EC5FF;
+  --f-display:"Mitr","Sarabun",system-ui,sans-serif; --f-body:"Sarabun",system-ui,sans-serif; --f-code:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161D; --panel:#18212B; --ink:#E6EDF3; --muted:#9AA9B8; --line:#2C3A48;
+  --wire:#7EA3FF; --wire-soft:#1D2B4A; --rail:#FF7A66;
+  --ok:#5FD38D; --ok-soft:#163324; --bad:#FF8A7A; --bad-soft:#3A1D1A; --warn-soft:#3A2F12; --warn:#F2C14E;
+  --code-bg:#0B1117; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161D; --panel:#18212B; --ink:#E6EDF3; --muted:#9AA9B8; --line:#2C3A48;
+  --wire:#7EA3FF; --wire-soft:#1D2B4A; --rail:#FF7A66;
+  --ok:#5FD38D; --ok-soft:#163324; --bad:#FF8A7A; --bad-soft:#3A1D1A; --warn-soft:#3A2F12; --warn:#F2C14E;
+  --code-bg:#0B1117; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--f-display);font-weight:500;line-height:1.3;text-wrap:balance;margin:0}
+h1{font-size:1.7rem} h2{font-size:1.3rem} h3{font-size:1.08rem}
+p{margin:0}
+.muted{color:var(--muted)} .note{font-size:.92rem;color:var(--muted)}
+.eyebrow{font-family:var(--f-display);font-size:.85rem;letter-spacing:.04em;color:var(--wire)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 10px;display:flex;flex-direction:column;gap:8px}
+.rail{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--rail) 0 50%,var(--wire) 50% 100%)}
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.step{flex:0 0 auto;font-family:var(--f-display);font-size:.85rem;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted);background:var(--panel);cursor:pointer}
+.step.on{border-color:var(--wire);color:var(--wire);background:var(--wire-soft)}
+.step.done{border-color:var(--ok);color:var(--ok)}
+.step:disabled{cursor:not-allowed;opacity:.55}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px} .row>*{min-width:0}
+label.field{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;font-weight:600}
+input[type=text],input[type=number],textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--wire);outline-offset:2px}
+button,.btn{font-family:var(--f-display);font-size:1rem;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;background:var(--wire);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button.ghost,.btn.ghost{background:transparent;color:var(--wire);border:1.5px solid var(--wire)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.checks{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:4px;accent-color:var(--wire);flex:0 0 auto}
+ol.do{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.code{font-variant-ligatures:none;background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:14px;font-family:var(--f-code);font-size:.86rem;line-height:1.55;overflow-x:auto;white-space:pre;margin:0}
+.code .c{color:var(--code-cm)} .code .k{color:var(--code-kw)} .code .f{color:var(--code-fn)}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tip{border-radius:10px;padding:10px 12px;background:var(--warn-soft);border:1px solid var(--warn)}
+.fb{border-radius:10px;padding:10px 12px}
+.fb.ok{background:var(--ok-soft);border:1px solid var(--ok)} .fb.no{background:var(--bad-soft);border:1px solid var(--bad)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{background:transparent;color:var(--ink);border-radius:0;padding:6px 14px;font-family:var(--f-body)}
+.seg button.sel{background:var(--wire);color:#fff}
+.rec{display:grid;grid-template-columns:1fr;gap:12px}
+.rec .card{border:1.5px dashed var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.led{display:inline-block;width:14px;height:14px;border-radius:50%;background:#B9C3CC;vertical-align:-2px}
+.led.on{background:#FFD84D;box-shadow:0 0 8px #FFD84D}
+.led.red{background:#E5484D;box-shadow:0 0 8px #E5484D}.led.green{background:#30A46C;box-shadow:0 0 8px #30A46C}
+.kt{width:100%;border-collapse:collapse;font-size:.95rem}.kt th,.kt td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.kt th{background:var(--wire-soft)}
+.pins{margin:0;padding-left:1.2em}
+.sum dl{display:grid;grid-template-columns:minmax(120px,30%) 1fr;gap:6px 12px;margin:0}
+.sum dt{color:var(--muted)} .sum dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.rec .card label.field{flex:none}
+.shot{margin:4px 0 0 30px}
+.shot summary{cursor:pointer;color:var(--wire);font-family:var(--f-display);font-size:.92rem;width:fit-content}
+.shot figure{margin:8px 0 0;display:flex;flex-direction:column;gap:4px}
+.shot img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.shot figcaption{font-size:.88rem;color:var(--muted)}
+.idea{display:flex;gap:8px} .idea input{flex:1}
+@media (max-width:480px){.sum dl{grid-template-columns:1fr}.sum dd{margin-bottom:6px}}
+.scn{border-left:5px solid var(--rail);background:var(--bg);border-radius:0 10px 10px 0;padding:12px 14px}
+.hint{font-weight:400}
+.hint summary{cursor:pointer;color:var(--wire);font-family:var(--f-display);font-size:.88rem;width:fit-content}
+.hint p{margin-top:4px;font-size:.92rem;color:var(--muted)}
+.ipo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ipo label.field{flex:none}
+.tag{display:inline-block;font-family:var(--f-code);font-size:.78rem;padding:1px 8px;border-radius:6px;background:var(--wire-soft);color:var(--wire);margin-right:6px}
+.prompt{background:var(--bg);border:1.5px solid var(--wire);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word}
+.prompt mark{background:var(--wire-soft);color:var(--wire);border-radius:4px;padding:0 3px;font-weight:600}
+.prompt mark.empty{background:var(--bad-soft);color:var(--bad)}
+.helper{border:1.5px solid var(--warn);border-radius:12px;padding:10px 12px;background:var(--warn-soft)}
+.helper>summary{cursor:pointer;font-family:var(--f-display);color:var(--warn)}
+.helper[open]>summary{margin-bottom:10px}
+.helper .inner{display:flex;flex-direction:column;gap:10px}
+.helper img,.ex img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.ex{margin:0;display:flex;flex-direction:column;gap:4px}
+.ex figcaption{font-size:.88rem;color:var(--muted)}
+.plan{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.plan li{display:flex;gap:8px;align-items:center} .plan li span{font-family:var(--f-display);width:1.4em;text-align:right;color:var(--muted)} .plan input{flex:1}
+.sub{display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.gq{display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.item{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--panel)}
+.item.right{border-color:var(--ok);background:var(--ok-soft)} .item.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-family:var(--f-body);font-size:.95rem;text-align:left}
+.chip.sel{background:var(--wire);color:#fff;border-color:var(--wire)}
+.chip.right{outline:2.5px solid var(--ok);outline-offset:1px}
+.chip.pick.right{border-color:var(--ok)} .chip.pick.wrong{border-color:var(--bad);outline:2.5px solid var(--bad);outline-offset:1px}
+.chip:disabled,.opt:disabled{opacity:1;cursor:default}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{color:var(--ink);font-family:var(--f-body);text-align:left;justify-content:flex-start;cursor:pointer}
+.opt.sel{border-color:var(--wire);background:var(--wire-soft)}
+.ord{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ord li{flex-direction:row;align-items:center}
+.ord .n{font-family:var(--f-display);color:var(--muted);width:1.4em;flex:0 0 auto}
+.ord .t{flex:1}
+.ord .mv{display:flex;gap:4px;flex:0 0 auto}
+.ord .mv button{padding:4px 10px}
+.score{font-family:var(--f-display);font-size:1.2rem} .score b{font-size:2rem;color:var(--wire)}
+.other{max-width:260px}
+.seg button{white-space:nowrap}
+.ipo textarea{min-height:8.5em}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="rail" aria-hidden="true"></div>
+    <span class="eyebrow">วิทยาการคำนวณ ม.4 · หน่วยที่ 2 · กิจกรรมที่ 2.3 ส่วนที่ 1</span>
+    <h1>ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย</h1>
+    <nav class="steps" id="steps" aria-label="ขั้นตอน"></nav>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+/* ===== ตั้งค่าของครู (สร้างจาก tools/activity_scenarios.py) ===== */
+const SC = {
+ "act": "2.3#1",
+ "folder": "a23-1",
+ "key": "act23p1-draft",
+ "eyebrow": "วิทยาการคำนวณ ม.4 · หน่วยที่ 2 · กิจกรรมที่ 2.3 ส่วนที่ 1",
+ "name": "ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย",
+ "links": {
+  "pretest": "",
+  "wokwiNew": "https://wokwi.com/projects/new/arduino-uno",
+  "wokwi": "",
+  "clip": ""
+ },
+ "code": "//------------- ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย -------------\nconst int TRIG_PIN = 9;       // ขา Trig ของ HC-SR04 (ส่งคลื่นเสียง)\nconst int ECHO_PIN = 10;      // ขา Echo ของ HC-SR04 (รับเสียงสะท้อน)\nconst int LED_PIN = 12;       // LED แดง = เตือน\nconst int BUZZER_PIN = 8;     // Buzzer\nconst int DANGER_CM = 50;     // ระยะอันตราย (cm)\n\n// วัดระยะทางด้วย HC-SR04 แล้วคืนค่าเป็นเซนติเมตร\nlong readDistanceCM()\n{\n  digitalWrite(TRIG_PIN, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG_PIN, HIGH);        // ส่งคลื่นเสียง 10 ไมโครวินาที\n  delayMicroseconds(10);\n  digitalWrite(TRIG_PIN, LOW);\n\n  long duration = pulseIn(ECHO_PIN, HIGH, 30000);  // เวลาไป-กลับของเสียง (ไมโครวินาที)\n  if (duration == 0) return 999;       // ไม่มีเสียงสะท้อนกลับ = ไม่มีวัตถุในระยะ\n  return duration * 0.034 / 2;         // ระยะ = เวลา × ความเร็วเสียง (0.034 cm/µs) ÷ 2\n}\n\nvoid setup()\n{\n  Serial.begin(9600);\n  pinMode(TRIG_PIN, OUTPUT);\n  pinMode(ECHO_PIN, INPUT);\n  pinMode(LED_PIN, OUTPUT);\n  pinMode(BUZZER_PIN, OUTPUT);\n}\n\nvoid loop()\n{\n  long distance = readDistanceCM();\n\n  Serial.print(\"Distance = \");\n  Serial.print(distance);\n  Serial.println(\" cm\");\n\n  if (distance < DANGER_CM)\n  {\n    digitalWrite(LED_PIN, HIGH);       // เข้าใกล้เกินไป: LED แดงติด\n    tone(BUZZER_PIN, 1000);            // Buzzer ดังเสียง 1000 Hz\n  }\n  else\n  {\n    digitalWrite(LED_PIN, LOW);        // ระยะปลอดภัย: LED ดับ\n    noTone(BUZZER_PIN);                // Buzzer เงียบ\n  }\n\n  delay(200);                          // วัดใหม่ทุก 0.2 วินาที\n}",
+ "codeNote": "คัดลอกไปวางในแท็บ sketch.ino ของ Wokwi ได้ทันที (ไม่ต้องเพิ่มไลบรารี)",
+ "game": {
+  "title": "อุ่นเครื่องก่อนสร้างระบบแจ้งเตือนพื้นที่อันตราย",
+  "next": "เริ่มขั้นที่ 1",
+  "intro": "ทบทวนแนวคิดเชิงคำนวณจากกิจกรรม 2.1–2.2 และเรียนรู้เซนเซอร์วัดระยะทาง 6 ข้อ",
+  "outro": "ระบบนี้ยังใช้รูปแบบเดิม (วัดค่า → เปรียบเทียบเกณฑ์ → สั่งแสดงผล) ต่างกันที่เซนเซอร์วัดระยะทาง HC-SR04 และมี Buzzer ส่งเสียงเตือน",
+  "rounds": [
+   {
+    "title": "แนวคิดเชิงคำนวณ",
+    "story": "ตู้ไฟฟ้าหลังโรงอาหารเป็นพื้นที่อันตราย ต้องการระบบเตือนเมื่อมีคนเข้าใกล้",
+    "parts": [
+     {
+      "type": "mcq",
+      "q": "ระบบแจ้งเตือนพื้นที่อันตรายมีรูปแบบเหมือนระบบในกิจกรรม 2.1 และ 2.2 อย่างไร",
+      "opts": [
+       "ใช้เซนเซอร์ชนิดเดียวกัน",
+       "วัดค่าจากเซนเซอร์ → เปรียบเทียบกับค่าเกณฑ์ → สั่งอุปกรณ์แสดงผล",
+       "ทำงานเฉพาะเวลากลางวัน"
+      ],
+      "ans": 1,
+      "why": "นี่คือการหารูปแบบ เมื่อเห็นรูปแบบเดิม ก็นำโครงโปรแกรมเดิมมาปรับใช้ได้ เปลี่ยนแค่เซนเซอร์ ค่าเกณฑ์ และอุปกรณ์แสดงผล"
+     },
+     {
+      "type": "mcq",
+      "q": "ข้อใดคือ Input ของระบบนี้",
+      "opts": [
+       "เสียงจาก Buzzer",
+       "ระยะห่างระหว่างคนกับตู้ไฟที่วัดด้วย HC-SR04",
+       "ไฟ LED สีแดง"
+      ],
+      "ans": 1,
+      "why": "Input คือข้อมูลที่ระบบรับเข้ามา ส่วน Buzzer และ LED คือ Output"
+     }
+    ]
+   },
+   {
+    "title": "เซนเซอร์วัดระยะทาง HC-SR04",
+    "parts": [
+     {
+      "type": "mcq",
+      "q": "HC-SR04 วัดระยะทางได้อย่างไร",
+      "opts": [
+       "วัดความสว่างที่สะท้อนจากวัตถุ",
+       "ส่งคลื่นเสียงความถี่สูงออกไป แล้วจับเวลาที่เสียงสะท้อนกลับมา",
+       "วัดอุณหภูมิของวัตถุ"
+      ],
+      "ans": 1,
+      "why": "ขา Trig ส่งคลื่นอัลตราโซนิก ขา Echo รับเสียงสะท้อน เวลาไป-กลับยิ่งนาน แปลว่าวัตถุยิ่งไกล"
+     },
+     {
+      "type": "mcq",
+      "q": "ทำไมสูตรคำนวณระยะทางต้องหารด้วย 2 (ระยะ = เวลา × ความเร็วเสียง ÷ 2)",
+      "opts": [
+       "เพราะเสียงเดินทางไปถึงวัตถุแล้วสะท้อนกลับ เวลาที่วัดได้จึงเป็นระยะไป-กลับ",
+       "เพื่อให้ตัวเลขเล็กลง",
+       "เพราะเซนเซอร์มี 2 ตา"
+      ],
+      "ans": 0,
+      "why": "เวลาที่ pulseIn() วัดได้คือเวลาที่เสียงเดินทางไปและกลับ ระยะถึงวัตถุจึงเป็นครึ่งหนึ่ง"
+     }
+    ]
+   },
+   {
+    "title": "เงื่อนไขและเสียงเตือน",
+    "parts": [
+     {
+      "type": "mcq",
+      "q": "เงื่อนไข “เข้าใกล้กว่า 50 cm ให้เตือน” เขียนเป็นโค้ดได้อย่างไร",
+      "opts": [
+       "if (distance > 50)",
+       "if (distance < 50)",
+       "if (distance == 50)"
+      ],
+      "ans": 1,
+      "why": "ใกล้กว่า 50 cm คือระยะน้อยกว่า 50 จึงใช้ <"
+     },
+     {
+      "type": "mcq",
+      "q": "คำสั่งใดทำให้ Buzzer ที่ขา 8 ดัง",
+      "opts": [
+       "tone(8, 1000);",
+       "noTone(8);",
+       "pinMode(8, INPUT);"
+      ],
+      "ans": 0,
+      "why": "tone(ขา, ความถี่) สั่งให้ Buzzer ส่งเสียง ส่วน noTone(ขา) สั่งให้เงียบ"
+     }
+    ]
+   }
+  ]
+ },
+ "scn": "หลังโรงอาหารมีตู้ไฟฟ้าแรงสูงตั้งอยู่ใกล้ทางเดิน นักเรียนบางคนเดินเข้าไปใกล้หรือพิงตู้ไฟโดยไม่ทันระวัง ซึ่งอาจเกิดอันตรายจากไฟฟ้ารั่วได้ โรงเรียนต้องการระบบที่ส่งเสียงและแสงเตือนทันทีเมื่อมีคนเข้าใกล้ตู้ไฟในระยะอันตราย",
+ "think": "ถ้าต้องสร้างระบบเตือนเมื่อมีคนเข้าใกล้ตู้ไฟ ระบบต้องรู้อะไร ใช้อุปกรณ์อะไรวัด และควรเตือนด้วยวิธีใด",
+ "hints": {
+  "first": "นึกถึงสิ่งที่ระบบต้องรู้ (ระยะห่าง) และวิธีเตือนที่คนสังเกตได้ทันที",
+  "problem": "ใครเจออันตราย เพราะอะไร",
+  "goal": "ระบบต้องทำอะไรได้",
+  "benefit": "ใครได้ประโยชน์ ได้อย่างไร",
+  "inp": "ระบบรับข้อมูลอะไรเข้ามา",
+  "proc": "ระบบต้องคำนวณหรือเปรียบเทียบอะไร",
+  "out": "ระบบแสดงผลอย่างไร",
+  "cond": "ระยะเท่าใดจึงเตือน",
+  "need": "เซนเซอร์ คำสั่ง และสูตรที่ต้องรู้เพิ่ม"
+ },
+ "predict": "ถ้าเสียงใช้เวลาเดินทางไป-กลับ 2,900 ไมโครวินาที วัตถุอยู่ห่างประมาณกี่เซนติเมตร และระบบจะเตือนหรือไม่ (คำตอบ: 2,900 × 0.034 ÷ 2 ≈ 49 cm น้อยกว่า 50 cm ระบบจึงเตือน)",
+ "prompt": [
+  "ช่วยออกแบบระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตรายด้วย Arduino Uno ให้หน่อย\nข้อมูลอินพุต: ",
+  {
+   "k": "inp"
+  },
+  "\nสิ่งที่ต้องประมวลผล: ",
+  {
+   "k": "proc"
+  },
+  "\nผลลัพธ์: ",
+  {
+   "k": "out"
+  },
+  "\nเงื่อนไข: ",
+  {
+   "k": "cond"
+  },
+  "\nขอวงจรที่ใช้จำลองใน Wokwi ได้ บอกการต่อขาของแต่ละอุปกรณ์ และโค้ด Arduino ที่มีคำอธิบายภาษาไทยทุกบรรทัด และแสดงค่าระยะทางใน Serial Monitor"
+ ],
+ "askMore": [
+  "เซนเซอร์อัลตราโซนิก HC-SR04 วัดระยะทางได้อย่างไร ขา Trig กับ Echo ทำหน้าที่อะไร",
+  "คำสั่ง pulseIn() ทำงานอย่างไร และทำไมต้องหารด้วย 2 เมื่อคำนวณระยะทาง",
+  "คำสั่ง tone() และ noTone() ใช้สั่ง Buzzer อย่างไร"
+ ],
+ "devices": [
+  "เซนเซอร์ (Input) คือ",
+  "อุปกรณ์แสดงผล (Output) ได้แก่",
+  "บอร์ดควบคุม คือ",
+  "อุปกรณ์อื่น ๆ"
+ ],
+ "q23": {
+  "label": "HC-SR04 วัดระยะทางได้อย่างไร ขา Trig และ Echo ทำหน้าที่อะไร",
+  "hint": "ถาม AI ต่อ แล้วสรุปด้วยคำพูดของตนเอง"
+ },
+ "q24": {
+  "label": "คำสั่ง pulseIn() และสูตรคำนวณระยะทางในโค้ดทำงานอย่างไร",
+  "hint": "ดูบรรทัด duration * 0.034 / 2 ในโค้ด"
+ },
+ "know": {
+  "title": "ความรู้เพิ่มเติม: เซนเซอร์อัลตราโซนิก HC-SR04",
+  "html": "<table class=\"kt\"><tr><th>ขา</th><th>หน้าที่</th><th>ต่อกับ</th></tr><tr><td>VCC</td><td>ไฟเลี้ยง</td><td>5V</td></tr><tr><td>Trig</td><td>รับสัญญาณสั่งให้ส่งคลื่นเสียง</td><td>ขา 9 (OUTPUT)</td></tr><tr><td>Echo</td><td>ส่งสัญญาณกลับเท่ากับเวลาที่เสียงเดินทางไป-กลับ</td><td>ขา 10 (INPUT)</td></tr><tr><td>GND</td><td>กราวด์</td><td>GND</td></tr></table><p>วัดได้ประมาณ 2–400 cm · เสียงเดินทาง 343 m/s = 0.034 cm ต่อไมโครวินาที · ระยะ (cm) = เวลา (µs) × 0.034 ÷ 2</p>"
+ },
+ "planEx": [
+  "เริ่มต้น กำหนดขา Trig 9, Echo 10, LED 12, Buzzer 8 และค่าระยะอันตราย 50 cm",
+  "ส่งคลื่นเสียงจาก Trig แล้ววัดเวลาที่เสียงสะท้อนกลับด้วย pulseIn() ที่ขา Echo",
+  "คำนวณระยะทาง = เวลา × 0.034 ÷ 2 แล้วแสดงใน Serial Monitor",
+  "ถ้าระยะน้อยกว่า 50 cm ให้ LED แดงติดและ Buzzer ดัง ถ้าไม่ใช่ ให้ LED ดับและ Buzzer เงียบ",
+  "รอ 0.2 วินาที แล้วกลับไปวัดใหม่ (ทำซ้ำตลอดเวลา)"
+ ],
+ "planHint": "เริ่มจากกำหนดขา → วัดเวลา → คำนวณระยะ → ตัดสินใจด้วยเงื่อนไข → ทำซ้ำ",
+ "t4": [
+  {
+   "t": "4.1.1 สร้างโปรเจกต์ Arduino Uno ใน Wokwi แล้วเพิ่มอุปกรณ์ด้วยปุ่ม + (HC-SR04, LED, Resistor, Buzzer) ต่อวงจรตามที่ได้จาก AI หรือตามรายการขา: Trig → 9, Echo → 10, LED แดง → ตัวต้านทาน → 12, Buzzer + → 8"
+  },
+  {
+   "t": "4.1.2 คัดลอกโปรแกรมมาวางในแท็บ sketch.ino (ลบโค้ดเดิมออกก่อน) วงจรนี้ไม่ต้องเพิ่มไลบรารี"
+  },
+  {
+   "t": "4.1.3 กด ▶ เริ่มจำลอง แล้วคลิกที่ HC-SR04 จะมีแถบเลื่อนระยะทาง (Distance) ให้ปรับ ดูค่าใน Serial Monitor ด้านล่าง"
+  }
+ ],
+ "t4fix": [
+  "ขา Trig และ Echo ของ HC-SR04 ต่อสลับกันหรือไม่ (Trig → ขา 9, Echo → ขา 10) และต่อ VCC → 5V, GND → GND แล้วหรือยัง",
+  "ใน setup() มี pinMode(TRIG_PIN, OUTPUT) และ pinMode(ECHO_PIN, INPUT) หรือไม่",
+  "Serial Monitor แสดงค่า Distance หรือไม่ ถ้าขึ้น 999 ตลอด แปลว่าไม่ได้รับเสียงสะท้อน ให้ตรวจสาย Echo",
+  "เครื่องหมายเปรียบเทียบในเงื่อนไขถูกต้องหรือไม่ (< กับ <=, > กับ >=) และค่าระยะในโค้ดตรงกับโจทย์หรือไม่",
+  "ขา LED ถูกขั้วหรือไม่ (ขายาวคือขั้วบวก ต่อผ่านตัวต้านทานไปที่ขาของบอร์ด ขาสั้นต่อ GND) และ Buzzer ขา + ต่อขา 8 ขา − ต่อ GND"
+ ],
+ "pins": [
+  "HC-SR04: VCC → 5V, Trig → ขา 9, Echo → ขา 10, GND → GND",
+  "LED แดง: ขายาว (A) → ตัวต้านทาน 220 Ω → ขา 12, ขาสั้น (C) → GND",
+  "Buzzer: ขา + → ขา 8, ขา − → GND"
+ ],
+ "circuitImg": null,
+ "test": {
+  "intro": "ปรับแถบระยะทางของ HC-SR04 ใน Wokwi ให้ได้ 2 กรณี แล้วบันทึกระยะที่ Serial Monitor แสดงและสิ่งที่ระบบทำ",
+  "valLabel": "ระยะทางใน Serial Monitor (cm)",
+  "outLabel": "ระบบ",
+  "outs": [
+   "เตือน (LED แดง + Buzzer)",
+   "เงียบ (LED ดับ)"
+  ],
+  "unit": "cm",
+  "range": [
+   2,
+   400
+  ],
+  "rangeMsg": "HC-SR04 วัดได้ 2–400 cm ตรวจตัวเลขอีกครั้ง",
+  "howto": "คลิกที่ HC-SR04 ระหว่างจำลอง จะมีแถบ Distance ให้เลื่อน",
+  "cases": [
+   {
+    "label": "มีคนเข้าใกล้ (น้อยกว่า 50 cm)",
+    "min": 2,
+    "max": 49.99,
+    "need": "ระยะน้อยกว่า 50 cm",
+    "want": "เตือน (LED แดง + Buzzer)"
+   },
+   {
+    "label": "อยู่ในระยะปลอดภัย (50 cm ขึ้นไป)",
+    "min": 50,
+    "max": 400,
+    "need": "ระยะตั้งแต่ 50 cm ขึ้นไป",
+    "want": "เงียบ (LED ดับ)"
+   }
+  ]
+ },
+ "prefill": {
+  "first": "ระบบต้องรู้ว่าคนอยู่ห่างจากตู้ไฟเท่าไร จึงต้องใช้เซนเซอร์วัดระยะทาง และเตือนด้วยเสียงกับแสงพร้อมกัน เพราะบางคนอาจไม่ได้มองหรือไม่ได้ยิน",
+  "problem": "นักเรียนเดินเข้าใกล้หรือพิงตู้ไฟฟ้าหลังโรงอาหารโดยไม่ทันระวัง อาจได้รับอันตรายจากไฟฟ้ารั่ว",
+  "goal": "สร้างระบบที่วัดระยะห่างระหว่างคนกับตู้ไฟ และส่งเสียงพร้อมไฟเตือนทันทีเมื่อเข้าใกล้กว่า 50 cm",
+  "benefit": "นักเรียนรู้ตัวและถอยห่างจากตู้ไฟทันที ลดโอกาสเกิดอุบัติเหตุจากไฟฟ้า ครูและภารโรงไม่ต้องเฝ้าตลอดเวลา",
+  "inp": "ระยะห่างระหว่างคนกับตู้ไฟ วัดด้วยเซนเซอร์อัลตราโซนิก HC-SR04 (เวลาที่เสียงสะท้อนกลับ)",
+  "proc": "คำนวณระยะทาง (cm) จากเวลาที่เสียงสะท้อนกลับ แล้วเปรียบเทียบกับระยะอันตราย 50 cm",
+  "out": "Buzzer ส่งเสียงเตือน และ LED สีแดงติด (ถ้าปลอดภัย LED ดับ Buzzer เงียบ)",
+  "cond": "ถ้าระยะน้อยกว่า 50 cm ให้เตือน ถ้า 50 cm ขึ้นไป ไม่ต้องเตือน",
+  "need": "หลักการทำงานของ HC-SR04 การต่อขา Trig/Echo คำสั่ง pulseIn() สูตรคำนวณระยะทาง และคำสั่ง tone()/noTone() สำหรับ Buzzer",
+  "ai": "Claude",
+  "aiOther": "",
+  "dev": {
+   "0": "เซนเซอร์อัลตราโซนิก HC-SR04",
+   "1": "Buzzer และ LED สีแดง",
+   "2": "Arduino Uno",
+   "3": "ตัวต้านทาน 220 Ω, เบรดบอร์ด, สายจัมเปอร์"
+  },
+  "q23": "HC-SR04 ส่งคลื่นเสียงความถี่สูงออกทางขา Trig เมื่อเสียงกระทบวัตถุจะสะท้อนกลับมาที่ตัวรับ ขา Echo จะส่งสัญญาณ HIGH นานเท่ากับเวลาที่เสียงเดินทางไป-กลับ วัตถุยิ่งไกล เวลายิ่งนาน",
+  "q24": "pulseIn(ECHO_PIN, HIGH) จับเวลาที่ขา Echo เป็น HIGH ได้เป็นไมโครวินาที นำไปคูณความเร็วเสียง 0.034 cm/µs แล้วหาร 2 เพราะเป็นระยะไป-กลับ จะได้ระยะถึงวัตถุเป็นเซนติเมตร",
+  "aiSolve": "ได้",
+  "aiSrc": "หนังสือเรียนวิทยาการคำนวณ และเอกสารข้อมูล (datasheet) ของ HC-SR04",
+  "plan": [
+   "เริ่มต้น กำหนดขา Trig 9, Echo 10, LED 12, Buzzer 8 และระยะอันตราย 50 cm",
+   "ส่งคลื่นเสียงจากขา Trig แล้ววัดเวลาที่เสียงสะท้อนกลับด้วย pulseIn() ที่ขา Echo",
+   "คำนวณระยะทาง = เวลา × 0.034 ÷ 2 และแสดงค่าใน Serial Monitor",
+   "ถ้าระยะน้อยกว่า 50 cm ให้ LED แดงติดและ Buzzer ดัง ถ้าไม่ใช่ ให้ LED ดับและ Buzzer เงียบ",
+   "รอ 0.2 วินาที แล้วกลับไปวัดใหม่ซ้ำตลอดเวลา"
+  ],
+  "t4": {
+   "0": true,
+   "1": true,
+   "2": true
+  },
+  "tv": {
+   "0": "30",
+   "1": "120"
+  },
+  "to": {
+   "0": "เตือน (LED แดง + Buzzer)",
+   "1": "เงียบ (LED ดับ)"
+  },
+  "link": "",
+  "c1": "ข้อมูลจาก AI ทำงานได้ถูกต้อง เมื่อปรับระยะเป็น 30 cm ระบบเตือนทั้งเสียงและแสง เมื่อปรับเป็น 120 cm ระบบเงียบ แต่ต้องตรวจเลขขาในโค้ดให้ตรงกับวงจร และเปลี่ยนค่าระยะเป็น 50 cm ตามโจทย์",
+  "c2": "การระบุ Input (ระยะทาง) Output (Buzzer + LED) และเงื่อนไข (น้อยกว่า 50 cm) ให้ชัดเจนในขั้นที่ 1 ทำให้พรอมท์ชัด AI จึงตอบวงจรและโค้ดได้ตรงโจทย์ ถ้าไม่บอกระยะเตือน AI อาจเลือกค่าเกณฑ์เองซึ่งไม่ตรงกับปัญหา"
+ }
+};
+const LINKS = SC.links;
+const FORM = { url:"", fields:{} };
+const CODE = SC.code;
+
+const STEPS = ["เข้าสู่ระบบ","เกมทบทวน","ขั้นที่ 1 ระบุปัญหา","ขั้นที่ 2 รวบรวมข้อมูล (AI)","ขั้นที่ 3 ออกแบบ","ขั้นที่ 4 จำลองใน Wokwi","บทสรุป","ส่งงาน"];
+const app = document.getElementById("app"), nav = document.getElementById("steps");
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "act23p1-draft";
+let D = Object.assign({ step:0, maxStep:0, room:"", no:"", name:"", partner:"", pretest:false,
+  first:"", problem:"", goal:"", benefit:"", inp:"", proc:"", out:"", cond:"", need:"",
+  ai:null, aiOther:"", dev:{}, q23:"", q24:"", aiSolve:null, aiSrc:"",
+  plan:["","","","",""], t4:{}, tv:{}, to:{}, link:"",
+  helpCircuit:false, helpCode:false, c1:"", c2:"" }, JSON.parse(JSON.stringify(SC.prefill||{})));
+const D0 = JSON.parse(JSON.stringify(D));
+try{ Object.assign(D, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} };
+const filled = (s,n=3) => String(s||"").trim().length>=n;
+const GAME = SC.game;
+/* ครูเติมคำตอบตัวอย่างไว้ให้ (กิจกรรมศึกษานอกเวลาเรียน) */
+const PRE = !!SC.prefill;
+const preNote = () => PRE ? `<div class="tip"><b>กิจกรรมนี้ให้ศึกษาด้วยตนเองนอกเวลาเรียน</b> ครูเติมคำตอบตัวอย่างไว้ในทุกช่องแล้ว อ่านทำความเข้าใจทีละข้อ ปรับเป็นคำพูดของตนเองได้ แล้วกดไปขั้นต่อไปจนถึงส่งงาน</div>` : "";
+/* ===== เกมทบทวนความรู้ (ต้องเล่นให้จบก่อนเริ่มกิจกรรม) ===== */
+const GNEW = () => ({ r:0, ans:{}, chk:{}, score:{}, done:false, first:null, tries:0 });
+const G = () => (D.game && typeof D.game==="object") ? D.game : (D.game = GNEW());
+const gMax = p => p.type==="mcq" ? 1 : (p.items||p.rows).length;
+const roundMax = r => GAME.rounds[r].parts.reduce((s,p)=>s+gMax(p),0);
+const gameMax = () => GAME.rounds.reduce((s,_,r)=>s+roundMax(r),0);
+const gameTotal = () => Object.values(G().score).reduce((a,b)=>a+b,0);
+function shuffled(n){ let a; do{ a=[...Array(n).keys()].sort(()=>Math.random()-.5); }while(a.every((v,i)=>v===i)); return a; }
+function gAns(r,k){ const key=r+"-"+k, p=GAME.rounds[r].parts[k];
+  if(!(key in G().ans)) G().ans[key] = p.type==="order" ? shuffled(p.items.length) : p.type==="mcq" ? null : (p.items||p.rows).map(()=>p.type==="select"?false:null);
+  return G().ans[key]; }
+function gScore(p,a){
+  if(p.type==="mcq") return a===p.ans?1:0;
+  if(p.type==="order") return a.filter((v,i)=>v===i).length;
+  if(p.type==="select") return p.items.filter((it,i)=>!!a[i]===!!it.ok).length;
+  return (p.items||p.rows).filter((it,i)=>a[i]===it.a).length;
+}
+function gAnswered(p,a){
+  if(p.type==="mcq") return a!==null;
+  if(p.type==="order") return true;
+  if(p.type==="select") return a.some(Boolean);
+  return a.every(x=>x!==null);
+}
+function gPart(r,k,checked){
+  const p=GAME.rounds[r].parts[k], a=gAns(r,k), dis=checked?"disabled":"";
+  let h=`<div class="gq"><p><b>${esc(p.q)}</b>${p.sub?`<br><span class="note">${esc(p.sub)}</span>`:""}</p>`;
+  if(p.type==="classify"||p.type==="predict"){
+    const list=p.items||p.rows, opts=p.cats||p.choices;
+    h+=list.map((it,i)=>{ const st=checked?(a[i]===it.a?"right":"wrong"):"";
+      return `<div class="item ${st}"><span>${esc(it.t)}</span><div class="chips">${opts.map((c,j)=>{ const v=p.type==="predict"?c:j;
+        return `<button class="chip ${a[i]===v?"sel":""} ${checked&&it.a===v?"right":""}" data-act="pick" data-k="${k}" data-i="${i}" data-v="${esc(v)}" ${dis}>${esc(c)}</button>`; }).join("")}</div>
+        ${checked&&a[i]!==it.a?`<span class="note">คำตอบที่ถูก: <b>${esc(p.type==="predict"?it.a:opts[it.a])}</b>${it.why?" · "+esc(it.why):""}</span>`:checked&&it.why?`<span class="note">${esc(it.why)}</span>`:""}</div>`; }).join("");
+  }
+  if(p.type==="select"){
+    h+=`<div class="chips">${p.items.map((it,i)=>{ const st=checked?(!!a[i]===!!it.ok?"right":"wrong"):"";
+      return `<button class="chip pick ${a[i]?"sel":""} ${st}" data-act="tog" data-k="${k}" data-i="${i}" aria-pressed="${!!a[i]}" ${dis}>${a[i]?"✓ ":""}${esc(it.t)}</button>`; }).join("")}</div>`;
+    if(checked) h+=`<p class="note">ข้อมูลที่ควรเลือก: ${p.items.filter(it=>it.ok).map(it=>esc(it.t)).join(" · ")}</p>`;
+  }
+  if(p.type==="order"){
+    h+=`<ol class="ord">${a.map((v,pos)=>{ const st=checked?(v===pos?"right":"wrong"):"";
+      return `<li class="item ${st}"><span class="n">${pos+1}</span><span class="t">${esc(p.items[v])}</span>${checked?"":`<span class="mv"><button class="ghost" data-act="mv" data-k="${k}" data-i="${pos}" data-v="-1" ${pos===0?"disabled":""} aria-label="เลื่อนขึ้น">↑</button><button class="ghost" data-act="mv" data-k="${k}" data-i="${pos}" data-v="1" ${pos===a.length-1?"disabled":""} aria-label="เลื่อนลง">↓</button></span>`}</li>`; }).join("")}</ol>`;
+    if(checked && gScore(p,a)<p.items.length) h+=`<p class="note">ลำดับที่ถูก: ${p.items.map((t,i)=>`${i+1}) ${esc(t)}`).join(" ")}</p>`;
+  }
+  if(p.type==="mcq"){
+    h+=`<div class="opts">${p.opts.map((o,i)=>{ const st=checked?(i===p.ans?"right":i===a?"wrong":""):"";
+      return `<button class="item opt ${a===i?"sel":""} ${st}" data-act="mcq" data-k="${k}" data-v="${i}" ${dis}>${esc(o)}</button>`; }).join("")}</div>`;
+  }
+  if(checked && p.why) h+=`<div class="fb ${gScore(p,a)===gMax(p)?"ok":"no"}">${esc(p.why)}</div>`;
+  return h+`</div>`;
+}
+function pretestBox(){ return LINKS.pretest?`<div class="tip"><b>ก่อนเริ่ม: แบบทดสอบก่อนเรียน 20 ข้อ (20 นาที)</b><br>เข้าด้วยบัญชี @hatyaiwit.ac.th ของตนเอง ส่งได้ 1 ครั้ง ทำด้วยตนเอง ไม่ใช้ AI ไม่เป็นไรถ้ายังตอบไม่ได้
+  <div style="margin-top:8px">${link(LINKS.pretest,"เปิดแบบทดสอบก่อนเรียน",true)}</div>
+  <label style="display:flex;gap:8px;margin-top:8px;font-weight:600"><input type="checkbox" id="pretestchk" ${D.pretest?"checked":""}> ทำแบบทดสอบก่อนเรียนแล้ว</label></div>`:""; }
+document.addEventListener("change",e=>{ if(e.target&&e.target.id==="pretestchk"){ D.pretest=e.target.checked; save(); } });
+function sGame(){
+  const g=G();
+  if(g.done){
+    const t=gameTotal(), m=gameMax();
+    app.innerHTML=`<section class="panel">
+      <span class="eyebrow">เกมทบทวน · สรุปคะแนน</span>
+      <h2>${esc(GAME.title)}</h2>
+      <div class="score"><b>${t}</b> / ${m} คะแนน</div>
+      <ul class="checks">${GAME.rounds.map((rd,r)=>`<li>รอบที่ ${r+1} ${esc(rd.title)}: ${g.score[r]} / ${roundMax(r)}</li>`).join("")}</ul>
+      ${g.first!==null&&g.tries>1?`<p class="note">คะแนนครั้งแรก ${g.first} / ${m} · เล่นแล้ว ${g.tries} ครั้ง</p>`:""}
+      <div class="fb ok">${esc(GAME.outro)}</div>
+      <div><button class="ghost" id="replay">เล่นอีกครั้ง</button></div>
+    </section>${footer(GAME.next)}`;
+    document.getElementById("replay").onclick=()=>{ const keep={first:g.first,firstRounds:g.firstRounds,tries:g.tries}; D.game=Object.assign(GNEW(),keep); save(); render(); window.scrollTo({top:0}); };
+    bindFooter(); return;
+  }
+  const r=g.r, rd=GAME.rounds[r], checked=!!g.chk[r];
+  app.innerHTML=`<section class="panel" id="game">
+    <span class="eyebrow">เกมทบทวน · รอบที่ ${r+1} จาก ${GAME.rounds.length}</span>
+    <h2>${esc(rd.title)}</h2>
+    ${r===0?pretestBox()+`<p class="scn">${esc(GAME.intro)}</p>`:""}
+    ${rd.story?`<p class="muted">${esc(rd.story)}</p>`:""}
+    ${rd.parts.map((_,k)=>gPart(r,k,checked)).join("")}
+    <div id="gmsg"></div>
+    ${checked?`<div class="fb ${g.score[r]===roundMax(r)?"ok":"no"}"><b>รอบนี้ได้ ${g.score[r]} จาก ${roundMax(r)} คะแนน</b></div>`:""}
+    <div class="actions"><span></span>${checked?`<button id="gnext">${r+1<GAME.rounds.length?"ไปรอบที่ "+(r+2):"ดูสรุปคะแนน"}</button>`:`<button id="gchk">ตรวจคำตอบ</button>`}</div>
+  </section>${footer("")}`;
+  const box=document.getElementById("game");
+  box.onclick=e=>{ const b=e.target.closest("[data-act]"); if(!b||b.disabled||g.chk[r]) return;
+    const k=+b.dataset.k, a=gAns(r,k), i=+b.dataset.i, act=b.dataset.act;
+    if(act==="pick"){ const p=rd.parts[k]; a[i]=p.type==="predict"?b.dataset.v:+b.dataset.v; }
+    if(act==="tog") a[i]=!a[i];
+    if(act==="mcq") G().ans[r+"-"+k]=+b.dataset.v;
+    if(act==="mv"){ const j=i+(+b.dataset.v); [a[i],a[j]]=[a[j],a[i]]; }
+    save(); const y=window.scrollY; sGame(); window.scrollTo({top:y}); };
+  const c=document.getElementById("gchk");
+  if(c) c.onclick=()=>{
+    if(!rd.parts.every((p,k)=>gAnswered(p,gAns(r,k)))){ document.getElementById("gmsg").innerHTML=`<div class="fb no">ตอบให้ครบทุกข้อก่อนตรวจคำตอบ</div>`; return; }
+    g.chk[r]=true; g.score[r]=rd.parts.reduce((s,p,k)=>s+gScore(p,gAns(r,k)),0); save(); const y=window.scrollY; sGame(); window.scrollTo({top:y}); };
+  const n=document.getElementById("gnext");
+  if(n) n.onclick=()=>{ if(r+1<GAME.rounds.length){ g.r++; } else { g.done=true; g.tries=(g.tries||0)+1; if(g.first===null){ g.first=gameTotal(); g.firstRounds=GAME.rounds.map((_,i)=>g.score[i]); } } save(); render(); window.scrollTo({top:0}); };
+  bindFooter();
+}
+const gameRounds = () => { const g=G(), fr=g.firstRounds||GAME.rounds.map((_,i)=>g.score[i]); return GAME.rounds.map((_,i)=>fr[i]==null?"-":fr[i]+"/"+roundMax(i)); };
+const gameText = () => { const g=G(); if(!g.done) return "เกมทบทวน: ยังไม่จบ"; const rs=gameRounds();
+  return `เกมทบทวน (ครั้งแรก) ${rs.map((x,i)=>`รอบ ${i+1}: ${x}`).join(", ")} · รวม ${g.first!==null?g.first:gameTotal()}/${gameMax()}${g.tries>1?` · เล่น ${g.tries} ครั้ง ล่าสุด ${gameTotal()}/${gameMax()}`:""}`; };
+/* ส่งคะแนนเกมเข้าช่องของฟอร์ม (ถ้าครูเพิ่มคำถามไว้): gameTotal, gameR1, gameR2, ... */
+function putGame(put){ const rs=gameRounds(); put("gameTotal",`${G().first!==null?G().first:gameTotal()}/${gameMax()}`); rs.forEach((x,i)=>put("gameR"+(i+1),x)); }
+
+function highlight(code){
+  return esc(code).split("\n").map(line=>{
+    let i=line.indexOf("//"); let head=i>=0?line.slice(0,i):line, tail=i>=0?line.slice(i):"";
+    head=head.replace(/(#include|#define)/g,'<span class="k">$1</span>').replace(/\b(void|int|long|float|const|if|else|return)\b/g,'<span class="k">$1</span>').replace(/\b(pinMode|digitalWrite|delayMicroseconds|delay|pulseIn|tone|noTone|readDistanceCM|isnan|dht\.begin|dht\.readTemperature|Serial\.begin|Serial\.print|Serial\.println)\b/g,'<span class="f">$1</span>');
+    return head+(tail?'<span class="c">'+tail+'</span>':"");
+  }).join("\n");
+}
+async function copyText(text, msgEl, selectEl, okMsg){
+  try{ await navigator.clipboard.writeText(text); msgEl.textContent=okMsg||"คัดลอกแล้ว"; }
+  catch(e){ const r=document.createRange(); r.selectNodeContents(selectEl); const s=getSelection(); s.removeAllRanges(); s.addRange(r); msgEl.textContent="เลือกข้อความไว้แล้ว กด Ctrl+C"; }
+}
+function hint(text){ return `<details class="hint"><summary>คำใบ้</summary><p>${text}</p></details>`; }
+function field(id,label,hintText,opts={}){
+  const tag=opts.tag?`<span class="tag">${opts.tag}</span>`:"";
+  const input=opts.area?`<textarea id="${id}" placeholder="${esc(opts.ph||"")}">${esc(D[id])}</textarea>`
+    :`<input type="${opts.type||"text"}" id="${id}" value="${esc(D[id])}" placeholder="${esc(opts.ph||"")}" ${opts.type==="number"?'inputmode="numeric"':""}>`;
+  return `<label class="field">${tag?`<span>${tag}${label}</span>`:label}${input}${hintText?hint(hintText):""}</label>`;
+}
+function bindFields(ids,cb){ ids.forEach(k=>{ const el=document.getElementById(k); if(el) el.oninput=e=>{ D[k]=e.target.value; save(); cb&&cb(k); refreshNext(); }; }); }
+function seg(name,opts,val){
+  return `<span class="seg" role="group">${opts.map(o=>`<button type="button" data-seg="${name}" data-v="${esc(o)}" class="${val===o?"sel":""}">${esc(o)}</button>`).join("")}</span>`;
+}
+function bindSeg(cb){
+  app.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{ D[b.dataset.seg]=b.dataset.v; save();
+    app.querySelectorAll(`[data-seg="${b.dataset.seg}"]`).forEach(x=>x.classList.toggle("sel",x===b)); cb&&cb(b.dataset.seg); refreshNext(); });
+}
+function link(href,text,ghost){ return href?`<a class="btn ${ghost?"ghost":""}" href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`:""; }
+function ex(f,cap){ return `<figure class="ex"><a href="img/${f}" target="_blank" rel="noopener"><img src="img/${f}" alt="${esc(cap)}" loading="lazy"></a><figcaption>${esc(cap)} · แตะภาพเพื่อดูขนาดเต็ม</figcaption></figure>`; }
+function checks(group,items){
+  return `<ul class="checks">${items.map((it,i)=>{ const t=typeof it==="string"?it:it.t, imgs=typeof it==="string"?[]:(it.img||[]);
+    return `<li><label><input type="checkbox" data-g="${group}" data-i="${i}" ${D[group][i]?"checked":""}><span>${t}</span></label>${imgs.length?`<details class="shot"><summary>ภาพตัวอย่าง</summary>${imgs.map(([f,cap])=>`<figure><a href="img/${f}" target="_blank" rel="noopener"><img src="img/${f}" alt="${esc(cap)}" loading="lazy"></a><figcaption>${esc(cap)} · แตะภาพเพื่อดูขนาดเต็ม</figcaption></figure>`).join("")}</details>`:""}</li>`; }).join("")}</ul>`;
+}
+function bindChecks(){ app.querySelectorAll("input[type=checkbox][data-g]").forEach(c=>c.onchange=()=>{ D[c.dataset.g][c.dataset.i]=c.checked; save(); refreshNext(); }); }
+/* ตัวช่วย: เปิดครั้งแรกจะถูกบันทึกในผลงาน */
+function helper(key,title,inner){
+  return `<details class="helper" data-help="${key}" ${D[key]?"open":""}><summary>${title}${D[key]?" (เปิดใช้แล้ว)":""}</summary><div class="inner">${inner}</div></details>`;
+}
+function bindHelpers(){ app.querySelectorAll("[data-help]").forEach(d=>d.ontoggle=()=>{ if(d.open && !D[d.dataset.help]){ D[d.dataset.help]=true; save(); d.querySelector("summary").textContent+=" (เปิดใช้แล้ว)"; } }); }
+
+
+/* ---------- ข้อมูลขั้นที่ 4 ---------- */
+const T4 = SC.t4;
+const T4FIX = SC.t4fix;
+const TEST = SC.test;
+const numOk = v => v!=="" && v!=null && !isNaN(Number(v));
+function testValid(){
+  const msgs=[];
+  if(!TEST.cases.every((_,i)=>numOk(D.tv[i])&&D.to[i])) return {ok:false,msgs:["บันทึกค่าที่อ่านได้และผลที่เห็นให้ครบทุกกรณี"]};
+  TEST.cases.forEach((c,i)=>{ const v=Number(D.tv[i]);
+    if(!(v>=TEST.range[0]&&v<=TEST.range[1])) msgs.push(`กรณีที่ ${i+1}: ${TEST.rangeMsg}`);
+    else if(!(v>=c.min&&v<=c.max)) msgs.push(`กรณีที่ ${i+1} ต้องปรับให้ ${c.need}`);
+    else if(D.to[i]!==c.want) msgs.push(`กรณีที่ ${i+1} (${v} ${TEST.unit}) ระบบควรเป็น “${c.want}” ถ้าในการจำลองไม่เป็นแบบนี้ ให้ตรวจตามรายการด้านล่าง`); });
+  return {ok:msgs.length===0,msgs};
+}
+const linkOk = () => /^https?:\/\/(www\.)?wokwi\.com\/projects\/\d{6,}/i.test((D.link||"").trim());
+const linkPass = () => linkOk() || (PRE && !(D.link||"").trim());
+const aiName = () => D.ai==="อื่น ๆ" ? (D.aiOther.trim()||"อื่น ๆ") : (D.ai||"");
+
+function canGo(i){
+  if(i<=0) return true;
+  if(i>=1 && !(D.room&&D.no&&D.name)) return false;
+  if(i>=2 && !G().done) return false;
+  if(i>=3 && !["first","problem","goal","benefit","inp","proc","out","cond","need"].every(k=>filled(D[k]))) return false;
+  if(i>=4 && !(D.ai && (D.ai!=="อื่น ๆ"||filled(D.aiOther,2)) && SC.devices.slice(0,3).every((_,k)=>filled(D.dev[k],2)) && filled(D.q23,5)&&filled(D.q24,5) && D.aiSolve && filled(D.aiSrc,2))) return false;
+  if(i>=5 && !D.plan.every(x=>filled(x))) return false;
+  if(i>=6 && !(T4.every((_,k)=>D.t4[k]) && testValid().ok && linkPass())) return false;
+  if(i>=7 && !(filled(D.c1,5)&&filled(D.c2,5))) return false;
+  return true;
+}
+function missing4(){ const m=[]; const n=T4.filter((_,k)=>!D.t4[k]).length;
+  if(n) m.push(`ติ๊กช่องข้อ 4.1.1–4.1.${T4.length} อีก ${n} ข้อ`); const tv=testValid(); if(!tv.ok) m.push("ข้อ 4.1.4: "+tv.msgs.join(" / ")); if(!linkPass()) m.push("วางลิงก์ Wokwi ที่บันทึกแล้ว"); return m; }
+
+function renderNav(){
+  nav.innerHTML = STEPS.map((t,i)=>`<button class="step ${i===D.step?"on":i<D.step||i<=D.maxStep&&canGo(i+1)?"done":""}" data-s="${i}" ${i<=D.maxStep?"":"disabled"}>${t}</button>`).join("");
+  nav.querySelectorAll(".step").forEach(b=>b.onclick=()=>go(+b.dataset.s));
+}
+function go(i){ D.step=i; D.maxStep=Math.max(D.maxStep,i); save(); render(); window.scrollTo({top:0}); }
+function footer(nextLabel,why){
+  const ok=canGo(D.step+1);
+  return `<div class="actions">${D.step>0?`<button class="ghost" id="back">ย้อนกลับ</button>`:"<span></span>"}
+    ${nextLabel?`<button id="next" ${ok?"":"disabled"}>${nextLabel}</button>`:""}</div>
+    ${why?`<p class="note" id="why" style="text-align:right" ${ok?"hidden":""}>${why}</p>`:""}`;
+}
+function bindFooter(){
+  const b=document.getElementById("back"); if(b) b.onclick=()=>go(D.step-1);
+  const n=document.getElementById("next"); if(n) n.onclick=()=>{ if(canGo(D.step+1)) go(D.step+1); };
+}
+function refreshNext(){ const ok=canGo(D.step+1); const n=document.getElementById("next"); if(n) n.disabled=!ok; const w=document.getElementById("why"); if(w){ w.hidden=ok; if(D.step===5&&!ok) w.textContent="ยังไปบทสรุปไม่ได้: "+missing4().join(" · "); } renderNav(); }
+
+/* ---------- 0 เข้าสู่ระบบ ---------- */
+function s0(){
+  app.innerHTML=`<section class="panel">
+    <h2>ข้อมูลผู้เรียน</h2>
+    <p class="muted">ทำร่วมกับเพื่อนคู่ ช่วยกันคิดและทดลอง แต่ละคนส่งผลงานของตัวเอง</p>
+    <div class="row">
+      <label class="field">ห้อง<input type="text" id="room" value="${esc(D.room)}" placeholder="เช่น 4/12"></label>
+      <label class="field" style="flex:0 1 120px">เลขที่<input type="number" id="no" inputmode="numeric" value="${esc(D.no)}"></label>
+    </div>
+    <label class="field">ชื่อ-สกุล<input type="text" id="name" value="${esc(D.name)}"></label>
+    <label class="field">เลขที่ของเพื่อนคู่<input type="text" id="partner" value="${esc(D.partner)}" placeholder="เช่น 15"></label>
+  </section>${footer("เริ่มเกมทบทวน","กรอกห้อง เลขที่ และชื่อ-สกุลก่อน")}`;
+  ["room","no","name","partner"].forEach(k=>document.getElementById(k).oninput=e=>{ D[k]=e.target.value.trim(); save(); refreshNext(); });
+  bindFooter();
+}
+
+/* ---------- 1 ขั้นที่ 1 ---------- */
+function s1(){
+  const H=SC.hints;
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 1 ระบุปัญหา · สถานการณ์ปัญหา</span>
+    ${preNote()}
+    <p class="scn">${esc(SC.scn)}</p>
+    <p class="muted"><b>คำถามชวนคิด:</b> ${esc(SC.think)}</p>
+    ${field("first","ความคิดแรกของฉัน (คุยกับเพื่อนคู่ก่อน แล้วเขียนด้วยคำพูดของตนเอง)",H.first,{area:1})}
+  </section>
+  <section class="panel">
+    <span class="eyebrow">ขั้นที่ 1</span>
+    <h2>ระบุและวิเคราะห์ปัญหา</h2>
+    ${field("problem","1.1 ปัญหาที่พบ คือ อะไร",H.problem,{area:1})}
+    ${field("goal","1.2 เป้าหมายของระบบ คือ อะไร",H.goal,{area:1})}
+    ${field("benefit","1.3 ประโยชน์ที่จะได้รับ คือ อะไร",H.benefit,{area:1})}
+    <div class="sub">
+      <h3>1.4 วิเคราะห์ปัญหา</h3>
+      <div class="ipo">
+        ${field("inp","ข้อมูลอินพุต คือ",H.inp,{tag:"Input",area:PRE})}
+        ${field("proc","สิ่งที่ต้องประมวลผล คือ",H.proc,{tag:"Process",area:PRE})}
+        ${field("out","ผลลัพธ์ คือ",H.out,{tag:"Output",area:PRE})}
+        ${field("cond","เงื่อนไขการตัดสินใจ",H.cond,{tag:"Condition",area:PRE})}
+      </div>
+      <p class="note">คำตอบข้อ 1.4 จะถูกนำไปเติมในพรอมท์ของขั้นที่ 2 ให้อัตโนมัติ</p>
+    </div>
+    ${field("need","1.5 สิ่งที่ต้องรู้เพิ่มเติมก่อนสร้างระบบนี้ คือ อะไร",H.need,{area:1})}
+    ${SC.predict?`<div class="tip"><b>คาดการณ์ก่อนลงมือ:</b> ${esc(SC.predict)} <span class="note">(ตรวจคำตอบในขั้นที่ 2 และขั้นที่ 4)</span></div>`:""}
+  </section>${footer("ไปขั้นที่ 2","ตอบให้ครบทุกข้อก่อน")}`;
+  bindFields(["first","problem","goal","benefit","inp","proc","out","cond","need"]); bindFooter();
+}
+/* ---------- 2 ขั้นที่ 2 ---------- */
+function promptParts(){
+  const m=(v,ph)=>v.trim()?{t:v.trim(),e:false}:{t:ph,e:true};
+  const PH={inp:"(ระบุข้อมูลอินพุต)",proc:"(สิ่งที่ต้องประมวลผล)",out:"(ผลลัพธ์)",cond:"(เงื่อนไขการตัดสินใจ)"};
+  return SC.prompt.map(x=>typeof x==="string"?x:m(D[x.k],PH[x.k]));
+}
+const promptText = () => promptParts().map(p=>typeof p==="string"?p:p.t).join("");
+function s2(){
+  const html=promptParts().map(p=>typeof p==="string"?esc(p):`<mark class="${p.e?"empty":""}">${esc(p.t)}</mark>`).join("");
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 2</span>
+    <h2>รวบรวมข้อมูลและแนวคิดที่เกี่ยวข้อง โดยใช้ AI เป็นผู้ช่วยการเรียนรู้</h2>
+    ${preNote()}
+    <h3>พรอมท์ของนักเรียน</h3>
+    <p class="muted">ส่วนที่ไฮไลต์มาจากคำตอบข้อ 1.4 ถ้าอยากแก้ ให้กลับไปแก้ที่ขั้นที่ 1</p>
+    <div class="prompt" id="ptext">${html}</div>
+    <div><button class="ghost" id="cpp">คัดลอกพรอมท์</button> <span class="note" id="cppm"></span></div>
+    <p class="note">นำพรอมท์ไปวางใน AI ที่ใช้ (ครูแนะนำ claude.ai เลือกใช้ AI อื่นได้) แล้วถามต่อ:</p>
+    <ul class="pins">${SC.askMore.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <div class="tip"><b>กติกาการใช้ AI</b> ตรวจสอบคำตอบกับหนังสือเรียนหรือเว็บผู้ผลิต · สรุปด้วยคำพูดของตนเอง ไม่คัดลอกทั้งหมด · ไม่ใช้โค้ดที่ยังไม่เข้าใจ และระบุชื่อ AI ที่ใช้</div>
+  </section>
+  <section class="panel">
+    <div class="field" style="font-weight:600">2.1 นักเรียนใช้ AI ชื่ออะไร<span>${seg("ai",["Claude","ChatGPT","Gemini","อื่น ๆ"],D.ai)}</span></div>
+    <input type="text" id="aiOther" class="other" value="${esc(D.aiOther)}" placeholder="ระบุชื่อ AI" ${D.ai==="อื่น ๆ"?"":"hidden"}>
+    <div class="sub">
+      <h3>2.2 ข้อมูลที่ได้จาก AI: วงจรนี้ใช้อุปกรณ์อะไรบ้าง</h3>
+      <div class="ipo">${SC.devices.map((l,k)=>`<label class="field">${esc(l)}<input type="text" data-dev="${k}" value="${esc(D.dev[k]||"")}" ${k===3?'placeholder="(ไม่บังคับ)"':""}></label>`).join("")}</div>
+      ${hint("ดูชื่ออุปกรณ์จากคำอธิบายหรือรายการอุปกรณ์ที่ AI ตอบมา ถ้า AI ไม่ได้บอก ให้ถาม AI ต่อว่า “วงจรนี้ใช้อุปกรณ์อะไรบ้าง”")}
+    </div>
+    <div class="sub">
+      ${field("q23","2.3 "+SC.q23.label,SC.q23.hint,{area:1})}
+      ${field("q24","2.4 "+SC.q24.label,SC.q24.hint,{area:1})}
+    </div>
+    <div class="sub">
+      <div class="field" style="font-weight:600">2.5 ข้อมูลที่ได้จาก AI สามารถแก้ปัญหาได้หรือไม่<span>${seg("aiSolve",["ได้","ได้บางส่วน","ไม่ได้"],D.aiSolve)}</span></div>
+      ${field("aiSrc","ตรวจสอบคำตอบของ AI กับแหล่งใด","เช่น หนังสือเรียน เว็บผู้ผลิตเซนเซอร์ หรือเอกสารคำสั่งของ Arduino")}
+    </div>
+    <details class="hint"><summary>${esc(SC.know.title)} (เปิดดูหลังตอบเองแล้ว)</summary><div style="margin-top:8px">${SC.know.html}</div></details>
+  </section>${footer("ไปขั้นที่ 3","ตอบข้อ 2.1–2.5 ให้ครบ")}`;
+  document.getElementById("cpp").onclick=()=>copyText(promptText(),document.getElementById("cppm"),document.getElementById("ptext"),"คัดลอกแล้ว นำไปวางใน AI");
+  bindFields(["q23","q24","aiSrc","aiOther"]);
+  app.querySelectorAll("[data-dev]").forEach(x=>x.oninput=()=>{ D.dev[x.dataset.dev]=x.value; save(); refreshNext(); });
+  bindSeg(k=>{ if(k==="ai") document.getElementById("aiOther").hidden=D.ai!=="อื่น ๆ"; });
+  bindFooter();
+}
+/* ---------- 3 ขั้นที่ 3 ---------- */
+function s3(){
+  const done=D.plan.every(x=>filled(x));
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 3</span>
+    <h2>ออกแบบวิธีการแก้ปัญหา</h2>
+    ${preNote()}
+    <p>เขียนขั้นตอนการทำงานของระบบ (อัลกอริทึม) 5 ขั้น</p>
+    <ol class="plan">${D.plan.map((v,i)=>`<li><span>${i+1}.</span><input type="text" data-plan="${i}" value="${esc(v)}" aria-label="ขั้นตอนที่ ${i+1}"></li>`).join("")}</ol>
+    ${hint(SC.planHint)}
+    <details class="hint" id="planex" ${done?"":"hidden"}><summary>เทียบกับตัวอย่างของครู (เปิดได้เมื่อเขียนครบ 5 ขั้นแล้ว)</summary>
+      <ol class="do" style="margin-top:6px">${SC.planEx.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>
+  </section>${footer("ไปขั้นที่ 4","เขียนให้ครบ 5 ขั้นตอน")}`;
+  app.querySelectorAll("[data-plan]").forEach(x=>x.oninput=()=>{ D.plan[+x.dataset.plan]=x.value; save(); document.getElementById("planex").hidden=!D.plan.every(y=>filled(y)); refreshNext(); });
+  bindFooter();
+}
+/* ---------- 4 ขั้นที่ 4 ---------- */
+function s4(){
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 4 วางแผนและดำเนินการแก้ปัญหา · 4.1 จำลอง</span>
+    <h2>ดำเนินการแก้ปัญหาด้วย Online Simulation (Wokwi)</h2>
+    ${preNote()}
+    ${checks("t4",T4)}
+    <div class="links">${link(LINKS.wokwiNew,"เปิด Wokwi (Arduino Uno)",true)}</div>
+    <p class="note">ถ้าวงจรหรือโค้ดจาก AI ใช้ไม่ได้ เปิดตัวช่วยด้านล่างได้ การเปิดตัวช่วยจะถูกบันทึกในผลงาน</p>
+    ${helper("helpCircuit","ตัวช่วย: ศึกษาการต่อวงจรด้วยตนเอง",`${SC.circuitImg?ex(SC.circuitImg[0],SC.circuitImg[1]):""}
+      <ul class="pins">${SC.pins.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="links">${link(LINKS.clip,"ดูคลิปสาธิตการต่อวงจรทีละขั้น",true)}${link(LINKS.wokwi,"เปิดวงจรต้นแบบใน Wokwi",true)}</div>`)}
+    ${helper("helpCode","ตัวช่วย: โค้ดของครู",`<div class="codehead"><span class="note">${esc(SC.codeNote)}</span><span><button class="ghost" id="cpc">คัดลอกโค้ด</button> <span class="note" id="cpcm"></span></span></div><pre class="code" id="code">${highlight(CODE)}</pre>`)}
+  </section>
+  <section class="panel">
+    <h2>4.1.4 ทดสอบให้ครบทุกกรณี และบันทึกผล</h2>
+    <p class="note">${esc(TEST.intro)}</p>
+    <div class="rec">${TEST.cases.map((c,i)=>`<div class="card"><b>กรณีที่ ${i+1} ${esc(c.label)}</b>
+        <label class="field">${esc(TEST.valLabel)}<input type="number" data-tv="${i}" inputmode="decimal" value="${esc(D.tv[i]??"")}"></label>
+        <div>${esc(TEST.outLabel)} ${seg("to:"+i,TEST.outs,D.to[i])}</div></div>`).join("")}</div>
+    <p class="note">${esc(TEST.howto)}</p>
+    <div id="tfb"></div>
+    <details id="fixbox"><summary><b>ผลไม่เป็นไปตามที่คาด ตรวจตรงนี้</b></summary><div class="tip" style="margin-top:8px"><ul class="checks">${T4FIX.map(x=>`<li>• ${esc(x)}</li>`).join("")}</ul></div></details>
+  </section>
+  <section class="panel">
+    <h2>ภาระงาน: ลิงก์งาน Wokwi ของนักเรียน${PRE?" (ไม่บังคับ)":""}</h2>
+    <label class="field">วางลิงก์งานใน Wokwi<input type="text" id="link" value="${esc(D.link)}" placeholder="https://wokwi.com/projects/..."></label>
+    <p class="note">กดปุ่ม Save (ต้องเข้าสู่ระบบ Wokwi ก่อน) แล้วคัดลอกลิงก์จากแถบที่อยู่ ลิงก์ที่บันทึกแล้วจะมีตัวเลขต่อท้าย เช่น wokwi.com/projects/123456789…${PRE?" ถ้าได้ลองต่อวงจรใน Wokwi ด้วยตนเอง ให้วางลิงก์ไว้ ครูจะดูเป็นผลงานเพิ่มเติม":""}</p>
+    <div id="lfb"></div>
+  </section>${footer("ไปบทสรุป","ติ๊กข้อ 4.1.1–4.1."+T4.length+" ให้ครบ บันทึกผล 4.1.4 ให้ถูกต้อง"+(PRE?"":" และวางลิงก์ Wokwi"))}`;
+  const fb=()=>{ const v=testValid(), el=document.getElementById("tfb");
+    const any=TEST.cases.some((_,i)=>numOk(D.tv[i]));
+    el.innerHTML = !any ? "" : v.ok ? `<div class="fb ok">บันทึกผลถูกต้อง: ${TEST.cases.map((c,i)=>`${esc(D.tv[i])} ${esc(TEST.unit)} → ${esc(c.want)}`).join(" · ")} ระบบทำงานตามเงื่อนไขทุกกรณี</div>`
+      : `<div class="fb no">${v.msgs.map(esc).join("<br>")}</div>`;
+    if(!v.ok && TEST.cases.every((_,i)=>numOk(D.tv[i])&&D.to[i])) document.getElementById("fixbox").open=true; };
+  const lfb=()=>{ document.getElementById("lfb").innerHTML = !D.link ? "" : linkOk() ? `<div class="fb ok">เป็นลิงก์งาน Wokwi แล้ว ก่อนไปต่อ ให้กด <a href="${esc(D.link)}" target="_blank" rel="noopener">เปิดลิงก์นี้</a> ดูว่าเห็นวงจรของตัวเองจริง</div>` : `<div class="fb no">ลิงก์ต้องเป็นงานที่บันทึกแล้วใน wokwi.com/projects/ ตามด้วยตัวเลข (ลิงก์ projects/new ยังไม่ได้บันทึก)</div>`; };
+  app.querySelectorAll("[data-tv]").forEach(x=>x.oninput=()=>{ D.tv[x.dataset.tv]=x.value; save(); fb(); refreshNext(); });
+  app.querySelectorAll('[data-seg^="to:"]').forEach(b=>b.onclick=()=>{ const i=b.dataset.seg.split(":")[1]; D.to[i]=b.dataset.v; save();
+    app.querySelectorAll(`[data-seg="${b.dataset.seg}"]`).forEach(x=>x.classList.toggle("sel",x===b)); fb(); refreshNext(); });
+  document.getElementById("link").oninput=e=>{ D.link=e.target.value.trim(); save(); lfb(); refreshNext(); };
+  bindChecks(); bindHelpers();
+  document.getElementById("cpc").onclick=()=>copyText(CODE,document.getElementById("cpcm"),document.getElementById("code"),"คัดลอกแล้ว นำไปวางใน Wokwi");
+  fb(); lfb(); bindFooter(); refreshNext();
+}
+/* ---------- 5 บทสรุป ---------- */
+function s5(){
+  app.innerHTML=`<section class="panel">
+    <h2>บทสรุปก่อนส่งงาน</h2>
+    ${preNote()}
+    ${field("c1","1. ข้อมูลที่ได้จาก AI ทำงานได้ถูกต้องหรือไม่ ต้องแก้ไขอะไรบ้าง","ตอบว่าถูกหรือไม่ แล้วยกหลักฐานจากผลการทดสอบข้อ 4.1.4 ถ้าต้องแก้ บอกว่าแก้อะไร (เช่น ขา เงื่อนไข หรือค่าเกณฑ์)",{area:1})}
+    ${field("c2","2. การวิเคราะห์ปัญหาในขั้นที่ 1 มีผลต่อพรอมท์และคำตอบของ AI อย่างไร","ย้อนดูคำตอบข้อ 1.4 และพรอมท์ในขั้นที่ 2 ถ้า Input, Output หรือค่าเกณฑ์ไม่ชัด คำตอบของ AI จะเป็นอย่างไร",{area:1})}
+  </section>${footer("ไปส่งงาน","ตอบบทสรุปทั้ง 2 ข้อ")}`;
+  bindFields(["c1","c2"]); bindFooter();
+}
+/* ---------- 6 ส่งงาน ---------- */
+function s6(){
+  const who=`เลขที่ ${D.no} ${D.name} (คู่กับเลขที่ ${D.partner||"-"})`;
+  const step1=`ความคิดแรก: ${D.first.trim()}\n1.1 ปัญหา: ${D.problem.trim()}\n1.2 เป้าหมาย: ${D.goal.trim()}\n1.3 ประโยชน์: ${D.benefit.trim()}\n1.4 Input: ${D.inp.trim()} | Process: ${D.proc.trim()} | Output: ${D.out.trim()} | เงื่อนไข: ${D.cond.trim()}\n1.5 สิ่งที่ต้องรู้เพิ่ม: ${D.need.trim()}`;
+  const step2=`2.1 AI ที่ใช้: ${aiName()}\n2.2 ${SC.devices.map((l,k)=>`${l.replace(/ คือ$| ได้แก่$/,"")}: ${(D.dev[k]||"-").trim()}`).join(" | ")}\n2.3 ${D.q23.trim()}\n2.4 ${D.q24.trim()}\n2.5 ข้อมูลจาก AI แก้ปัญหา: ${D.aiSolve} · ตรวจสอบกับ: ${D.aiSrc.trim()}`;
+  const step3=D.plan.map((x,i)=>`${i+1}. ${x.trim()}`).join("\n");
+  const step4=TEST.cases.map((c,i)=>`กรณีที่ ${i+1} ${c.label}: ${D.tv[i]} ${TEST.unit} → ${D.to[i]}`).join("; ");
+  const pre=!LINKS.pretest?"-":D.pretest?"ทำแล้ว":"ยังไม่ได้ยืนยัน";
+  const mode=PRE?"ศึกษานอกเวลา (ครูเติมคำตอบตัวอย่าง)":"ทำในคาบ";
+  const helperTxt=[D.helpCircuit?"การต่อวงจรของครู":"",D.helpCode?"โค้ดของครู":""].filter(Boolean).join(", ")||"ไม่ใช้";
+  const concl=`1) ${D.c1.trim()}\n2) ${D.c2.trim()}`;
+  let href="";
+  if(FORM.url){ const f=FORM.fields, p=new URLSearchParams({usp:"pp_url"}); const put=(k,v)=>{ if(f[k]) p.set(f[k],v); };
+    put("name",who); put("room",D.room); put("mode",mode); put("step1",(FORM.fields.gameTotal?"":gameText()+"\n")+step1); put("step2",step2); put("step3",step3); put("step4",step4); put("wokwi",D.link||"-"); put("pretest",pre); put("conclusion",concl); put("helper",helperTxt); putGame(put);
+    href=FORM.url.split("?")[0]+"?"+p.toString(); }
+  const all=[`ห้อง ${D.room}`,who,"รูปแบบ: "+mode,"แบบทดสอบก่อนเรียน: "+pre,gameText(),"ขั้นที่ 1\n"+step1,"ขั้นที่ 2\n"+step2,"ขั้นที่ 3\n"+step3,"ขั้นที่ 4: "+step4,"ลิงก์ Wokwi: "+(D.link||"-"),"ตัวช่วยที่ใช้: "+helperTxt,"บทสรุป\n"+concl].join("\n\n");
+  app.innerHTML=`<section class="panel sum">
+    <h2>ตรวจผลงานก่อนส่ง</h2>
+    <dl><dt>ผู้เรียน</dt><dd>ห้อง ${esc(D.room)} · ${esc(who)}</dd>
+      <dt>แบบทดสอบก่อนเรียน</dt><dd>${esc(pre)}</dd>
+      <dt>เกมทบทวน</dt><dd>${esc(gameText())}</dd>
+      <dt>ขั้นที่ 1</dt><dd>${esc(step1)}</dd><dt>ขั้นที่ 2</dt><dd>${esc(step2)}</dd>
+      <dt>ขั้นที่ 3</dt><dd>${esc(step3)}</dd><dt>ขั้นที่ 4</dt><dd>${esc(step4)}</dd>
+      <dt>ลิงก์ Wokwi</dt><dd>${D.link?`<a href="${esc(D.link)}" target="_blank" rel="noopener">${esc(D.link)}</a>`:"-"}</dd>
+      <dt>ตัวช่วยที่ใช้</dt><dd>${esc(helperTxt)}</dd><dt>บทสรุป</dt><dd>${esc(concl)}</dd></dl>
+  </section>
+  <section class="panel">
+    <h2>ส่งงาน</h2>
+    <ol class="do"><li>ตรวจคำตอบด้านบน ถ้าต้องแก้ กดชื่อขั้นที่แถบด้านบนเพื่อกลับไปแก้</li>
+      <li>กดปุ่มส่งงาน แบบฟอร์มจะกรอกคำตอบไว้ให้แล้ว</li><li>ตรวจอีกครั้งในแบบฟอร์ม แล้วกด “ส่ง”</li></ol>
+    ${href?`<div>${link(href,"ส่งงาน")}</div>`:`<p class="tip">ครูยังไม่ได้เชื่อมแบบฟอร์มส่งงาน ให้คัดลอกผลงานด้านล่างไปส่งตามช่องทางที่ครูกำหนด</p>`}
+    <details ${href?"":"open"}><summary class="note">คัดลอกผลงานทั้งหมดเป็นข้อความ</summary>
+      <pre class="code" id="allt" style="white-space:pre-wrap;margin-top:8px">${esc(all)}</pre>
+      <button class="ghost" id="cpall">คัดลอก</button> <span class="note" id="cpm"></span></details>
+  </section>${footer("")}
+  <p class="note">คำตอบบันทึกไว้ในเบราว์เซอร์นี้ระหว่างทำ ถ้าปิดหน้าแล้วเปิดใหม่บนเครื่องเดิมจะทำต่อได้ แต่เครื่องในห้องปฏิบัติการอาจล้างข้อมูลเมื่อปิดเครื่อง ถ้าทำไม่เสร็จในคาบแรก ให้คัดลอกผลงานเก็บไว้ก่อน</p>
+  <div class="actions"><span></span><button class="ghost" id="reset">เริ่มใหม่สำหรับคนถัดไป</button></div>
+  <div id="resetbox" hidden class="tip">ล้างคำตอบทั้งหมดในเครื่องนี้? <button id="resetyes">ล้างข้อมูล</button> <button class="ghost" id="resetno">ยกเลิก</button></div>`;
+  document.getElementById("cpall").onclick=()=>copyText(all,document.getElementById("cpm"),document.getElementById("allt"));
+  document.getElementById("reset").onclick=()=>document.getElementById("resetbox").hidden=false;
+  document.getElementById("resetno").onclick=()=>document.getElementById("resetbox").hidden=true;
+  document.getElementById("resetyes").onclick=()=>{ try{localStorage.removeItem(KEY);}catch(e){} D=JSON.parse(JSON.stringify(D0)); render(); window.scrollTo({top:0}); };
+  bindFooter();
+}
+function render(){ renderNav(); [s0,sGame,s1,s2,s3,s4,s5,s6][D.step](); }
+if(D.step>0 && !canGo(D.step)) D.step=0;
+render();
+</script>

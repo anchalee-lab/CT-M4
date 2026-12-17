@@ -1,0 +1,1002 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>กิจกรรม 2.4 ครั้งที่ 2 · ระบบช่วยจอดรถในพื้นที่จำกัด</title><style>[hidden]{display:none!important}img{max-width:100%}body{margin:0}</style></head><body>
+<script src="../../assets/js/activity-sync.js"></script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Sarabun:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a lab notebook — sticky step rail on top (power rail stripe), one step card at a time, record fields styled like a worksheet */
+:root{
+  --bg:#EEF2F4; --panel:#FFFFFF; --ink:#18232E; --muted:#56657A; --line:#CBD5DE;
+  --wire:#2152C9; --wire-soft:#E1E9FB; --rail:#C8402F;
+  --ok:#1E8E4E; --ok-soft:#DFF3E7; --bad:#C23A2B; --bad-soft:#FBE3DF; --warn-soft:#FFF4D6; --warn:#A86B00;
+  --code-bg:#14202B; --code-fg:#DCE6F0; --code-cm:#7F95AB; --code-kw:#FF9E7A; --code-fn:#8EC5FF;
+  --f-display:"Mitr","Sarabun",system-ui,sans-serif; --f-body:"Sarabun",system-ui,sans-serif; --f-code:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161D; --panel:#18212B; --ink:#E6EDF3; --muted:#9AA9B8; --line:#2C3A48;
+  --wire:#7EA3FF; --wire-soft:#1D2B4A; --rail:#FF7A66;
+  --ok:#5FD38D; --ok-soft:#163324; --bad:#FF8A7A; --bad-soft:#3A1D1A; --warn-soft:#3A2F12; --warn:#F2C14E;
+  --code-bg:#0B1117; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161D; --panel:#18212B; --ink:#E6EDF3; --muted:#9AA9B8; --line:#2C3A48;
+  --wire:#7EA3FF; --wire-soft:#1D2B4A; --rail:#FF7A66;
+  --ok:#5FD38D; --ok-soft:#163324; --bad:#FF8A7A; --bad-soft:#3A1D1A; --warn-soft:#3A2F12; --warn:#F2C14E;
+  --code-bg:#0B1117; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--f-display);font-weight:500;line-height:1.3;text-wrap:balance;margin:0}
+h1{font-size:1.7rem} h2{font-size:1.3rem} h3{font-size:1.08rem}
+p{margin:0}
+.muted{color:var(--muted)} .note{font-size:.92rem;color:var(--muted)}
+.eyebrow{font-family:var(--f-display);font-size:.85rem;letter-spacing:.04em;color:var(--wire)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 10px;display:flex;flex-direction:column;gap:8px}
+.rail{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--rail) 0 50%,var(--wire) 50% 100%)}
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.step{flex:0 0 auto;font-family:var(--f-display);font-size:.85rem;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted);background:var(--panel);cursor:pointer}
+.step.on{border-color:var(--wire);color:var(--wire);background:var(--wire-soft)}
+.step.done{border-color:var(--ok);color:var(--ok)}
+.step:disabled{cursor:not-allowed;opacity:.55}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px} .row>*{min-width:0}
+label.field{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;font-weight:600}
+input[type=text],input[type=number],textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--wire);outline-offset:2px}
+button,.btn{font-family:var(--f-display);font-size:1rem;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;background:var(--wire);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button.ghost,.btn.ghost{background:transparent;color:var(--wire);border:1.5px solid var(--wire)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.checks{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:4px;accent-color:var(--wire);flex:0 0 auto}
+ol.do{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.code{font-variant-ligatures:none;background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:14px;font-family:var(--f-code);font-size:.86rem;line-height:1.55;overflow-x:auto;white-space:pre;margin:0}
+.code .c{color:var(--code-cm)} .code .k{color:var(--code-kw)} .code .f{color:var(--code-fn)}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tip{border-radius:10px;padding:10px 12px;background:var(--warn-soft);border:1px solid var(--warn)}
+.fb{border-radius:10px;padding:10px 12px}
+.fb.ok{background:var(--ok-soft);border:1px solid var(--ok)} .fb.no{background:var(--bad-soft);border:1px solid var(--bad)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{background:transparent;color:var(--ink);border-radius:0;padding:6px 14px;font-family:var(--f-body)}
+.seg button.sel{background:var(--wire);color:#fff}
+.rec{display:grid;grid-template-columns:1fr;gap:12px}
+.rec .card{border:1.5px dashed var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.led{display:inline-block;width:14px;height:14px;border-radius:50%;background:#B9C3CC;vertical-align:-2px}
+.led.on{background:#FFD84D;box-shadow:0 0 8px #FFD84D}
+.sum dl{display:grid;grid-template-columns:minmax(120px,30%) 1fr;gap:6px 12px;margin:0}
+.sum dt{color:var(--muted)} .sum dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.rec .card label.field{flex:none}
+.shot{margin:4px 0 0 30px}
+.shot summary{cursor:pointer;color:var(--wire);font-family:var(--f-display);font-size:.92rem;width:fit-content}
+.shot figure{margin:8px 0 0;display:flex;flex-direction:column;gap:4px}
+.shot img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.shot figcaption{font-size:.88rem;color:var(--muted)}
+.gq{display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.item{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--panel)}
+.item.right{border-color:var(--ok);background:var(--ok-soft)} .item.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-family:var(--f-body);font-size:.95rem;text-align:left}
+.chip.sel{background:var(--wire);color:#fff;border-color:var(--wire)}
+.chip.right{outline:2.5px solid var(--ok);outline-offset:1px}
+.chip.pick.right{border-color:var(--ok)} .chip.pick.wrong{border-color:var(--bad);outline:2.5px solid var(--bad);outline-offset:1px}
+.chip:disabled,.opt:disabled{opacity:1;cursor:default}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{color:var(--ink);font-family:var(--f-body);text-align:left;justify-content:flex-start;cursor:pointer}
+.opt.sel{border-color:var(--wire);background:var(--wire-soft)}
+.ord{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ord li{flex-direction:row;align-items:center}
+.ord .n{font-family:var(--f-display);color:var(--muted);width:1.4em;flex:0 0 auto}
+.ord .t{flex:1}
+.ord .mv{display:flex;gap:4px;flex:0 0 auto}
+.ord .mv button{padding:4px 10px}
+.score{font-family:var(--f-display);font-size:1.2rem} .score b{font-size:2rem;color:var(--wire)}
+.scn{border-left:5px solid var(--rail);background:var(--bg);border-radius:0 10px 10px 0;padding:12px 14px}
+.rubric{display:flex;flex-direction:column;gap:10px}
+.rb{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:10px}
+.rb>div{flex:1 1 220px;min-width:0}
+.rb .seg button{padding:6px 10px;font-size:.92rem}
+.idea{display:flex;gap:8px} .idea input{flex:1}
+@media (max-width:480px){.sum dl{grid-template-columns:1fr}.sum dd{margin-bottom:6px}}
+.pins{margin:0;padding-left:1.2em}
+.kt{width:100%;border-collapse:collapse;font-size:.95rem}.kt th,.kt td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.kt th{background:var(--wire-soft)}
+.seg button{white-space:nowrap}
+
+.u2back{font-family:var(--f-display);font-size:.9rem;color:var(--wire);text-decoration:none;width:fit-content}
+.u2back:hover{text-decoration:underline}
+.stem{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.stem span{font-size:.8rem;padding:3px 9px;border-radius:999px;border:1px solid var(--line,#ccd);opacity:.55}
+.stem span.on{opacity:1;font-weight:600;border-color:var(--wire);color:var(--wire)}
+.actmsg{margin-top:10px}
+.btn.disabled{opacity:.5}
+#steps .step[data-s="0"]{display:none}
+.whobar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--wire-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:.95rem}
+.whobar b{font-family:var(--f-display)}
+.whobar label{display:flex;align-items:center;gap:6px;font-weight:600;margin:0}
+.whobar input,.whobar select{width:auto;max-width:9em;padding:4px 8px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+html.embed .u2back{display:none}
+html.embed body{padding-top:0}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="rail" aria-hidden="true"></div>
+    <a class="u2back" href="../../unit2-4-4-parking-assist.html">← 2.4.4 ระบบช่วยจอดรถในพื้นที่จำกัด</a>
+    <span class="eyebrow">หน่วยที่ 2 · 2.4 ระบบสมองกลฝังตัว · 2.4.4 ระบบช่วยจอดรถในพื้นที่จำกัด · ครั้งที่ 2 (กิจกรรม 2.4#2)</span>
+    <h1>ระบบช่วยจอดรถในพื้นที่จำกัด</h1>
+    <nav class="steps" id="steps" aria-label="ขั้นตอน"></nav>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+const SC = {
+ "act": "2.4#2",
+ "folder": "a24-2",
+ "key": "act24p2-draft",
+ "eyebrow": "วิทยาการคำนวณ ม.4 · หน่วยที่ 2 · กิจกรรมที่ 2.4 ส่วนที่ 2",
+ "name": "ระบบช่วยจอดรถในพื้นที่จำกัด",
+ "photo": false,
+ "links": {
+  "posttest": "",
+  "clip": ""
+ },
+ "code": "//------------- ระบบช่วยจอดรถในพื้นที่จำกัด -------------\nconst int TRIG_PIN = 9;       // ขา Trig ของ HC-SR04\nconst int ECHO_PIN = 10;      // ขา Echo ของ HC-SR04\nconst int GREEN_LED = 5;      // เขียว = ยังไกล\nconst int YELLOW_LED = 6;     // เหลือง = เริ่มใกล้\nconst int RED_LED = 7;        // แดง = ใกล้มาก\nconst int BUZZER_PIN = 8;     // Buzzer\n\n// วัดระยะทางด้วย HC-SR04 แล้วคืนค่าเป็นเซนติเมตร\nlong readDistanceCM()\n{\n  digitalWrite(TRIG_PIN, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG_PIN, HIGH);        // ส่งคลื่นเสียง 10 ไมโครวินาที\n  delayMicroseconds(10);\n  digitalWrite(TRIG_PIN, LOW);\n\n  long duration = pulseIn(ECHO_PIN, HIGH, 30000);  // เวลาไป-กลับของเสียง (ไมโครวินาที)\n  if (duration == 0) return 999;       // ไม่มีเสียงสะท้อนกลับ = ไม่มีวัตถุในระยะ\n  return duration * 0.034 / 2;         // ระยะ = เวลา × ความเร็วเสียง (0.034 cm/µs) ÷ 2\n}\n\n// เปิด/ปิด LED ทั้ง 3 ดวงพร้อมกัน\nvoid setLeds(int g, int y, int r)\n{\n  digitalWrite(GREEN_LED, g);\n  digitalWrite(YELLOW_LED, y);\n  digitalWrite(RED_LED, r);\n}\n\nvoid setup()\n{\n  Serial.begin(9600);\n  pinMode(TRIG_PIN, OUTPUT);\n  pinMode(ECHO_PIN, INPUT);\n  pinMode(GREEN_LED, OUTPUT);\n  pinMode(YELLOW_LED, OUTPUT);\n  pinMode(RED_LED, OUTPUT);\n  pinMode(BUZZER_PIN, OUTPUT);\n}\n\nvoid loop()\n{\n  long distance = readDistanceCM();\n\n  Serial.print(\"Distance = \");\n  Serial.print(distance);\n  Serial.println(\" cm\");\n\n  if (distance > 100)                              // ไกลกว่า 100 cm\n  {\n    setLeds(HIGH, LOW, LOW);                       // เขียว\n    noTone(BUZZER_PIN);                            // เงียบ\n    delay(200);\n  }\n  else if (distance >= 50 && distance <= 100)      // 50–100 cm\n  {\n    setLeds(LOW, HIGH, LOW);                       // เหลือง\n    tone(BUZZER_PIN, 1000, 100);                   // ปี๊บสั้น\n    delay(600);                                    // เว้นนาน = เสียงช้า\n  }\n  else if (distance >= 20 && distance < 50)        // 20–49 cm\n  {\n    setLeds(LOW, LOW, HIGH);                       // แดง\n    tone(BUZZER_PIN, 1000, 100);                   // ปี๊บสั้น\n    delay(200);                                    // เว้นสั้น = เสียงถี่\n  }\n  else                                             // น้อยกว่า 20 cm\n  {\n    setLeds(LOW, LOW, HIGH);                       // แดง\n    tone(BUZZER_PIN, 1000);                        // เสียงยาวต่อเนื่อง = หยุด!\n    delay(200);\n  }\n}",
+ "codeNote": "โค้ดเดียวกับครั้งที่ 1 ใช้กับวงจรจริงได้ทันที ไม่ต้องติดตั้งไลบรารี",
+ "game": {
+  "title": "อุ่นเครื่องก่อนต่อวงจรจริง",
+  "next": "เริ่มเตรียมอุปกรณ์",
+  "intro": "ทบทวนเงื่อนไขหลายช่วงของระบบช่วยจอดรถจากครั้งที่ 1 จำนวน 4 ข้อ",
+  "outro": "วันนี้จะนำโค้ดเดียวกันไปใช้กับวงจรจริง แล้วทดสอบด้วยกล่องหรือสมุดแทนกำแพง",
+  "rounds": [
+   {
+    "title": "อ่านเงื่อนไขในโค้ด",
+    "parts": [
+     {
+      "type": "mcq",
+      "q": "ระยะ 100 cm พอดี ระบบแสดงผลอย่างไร",
+      "opts": [
+       "เขียว เงียบ",
+       "เหลือง ปี๊บช้า",
+       "แดง ปี๊บถี่"
+      ],
+      "ans": 1,
+      "why": "100 > 100 เป็นเท็จ แต่ 100 >= 50 && 100 <= 100 เป็นจริง จึงได้ไฟเหลือง"
+     },
+     {
+      "type": "mcq",
+      "q": "ระยะ 20 cm พอดี ระบบแสดงผลอย่างไร",
+      "opts": [
+       "แดง ปี๊บถี่",
+       "แดง เสียงยาว",
+       "เหลือง ปี๊บช้า"
+      ],
+      "ans": 0,
+      "why": "20 >= 20 && 20 < 50 เป็นจริง จึงเป็นไฟแดงปี๊บถี่ ต้องน้อยกว่า 20 จึงเป็นเสียงยาว"
+     }
+    ]
+   },
+   {
+    "title": "เสียงและการแก้ปัญหา",
+    "parts": [
+     {
+      "type": "mcq",
+      "q": "ในช่วง 50–100 cm ใช้ tone(BUZZER_PIN, 1000, 100) แล้ว delay(600) เสียงจะเป็นอย่างไร",
+      "opts": [
+       "ดังยาวต่อเนื่อง",
+       "ปี๊บสั้น 0.1 วินาที เว้นช่วงยาว จึงได้ยินช้า",
+       "ไม่มีเสียง"
+      ],
+      "ans": 1,
+      "why": "tone() แบบมีระยะเวลา 100 ms ดังสั้น ๆ แล้วหยุด delay(600) ทำให้ปี๊บครั้งถัดไปห่างออกไป"
+     },
+     {
+      "type": "mcq",
+      "q": "ไฟเหลืองไม่ติดเลย แต่ไฟเขียวและแดงติดได้ ควรตรวจอะไรก่อน",
+      "opts": [
+       "เปลี่ยนเซนเซอร์ HC-SR04",
+       "ขั้ว LED เหลืองและสายที่ต่อขา 6",
+       "เปลี่ยนค่า delay()"
+      ],
+      "ans": 1,
+      "why": "เมื่อสีอื่นทำงานได้ เซนเซอร์และโปรแกรมส่วนใหญ่ถูกแล้ว ให้ตรวจเฉพาะ Output ที่มีปัญหา คือ LED เหลืองและขา 6"
+     }
+    ]
+   }
+  ]
+ },
+ "goal": "ต่อวงจรจริงด้วย HC-SR04, LED 3 สี และ Buzzer อัปโหลดโปรแกรมจากครั้งที่ 1 แล้วทดสอบให้ระบบแสดงผลครบ 4 ช่วงระยะ: ไกลกว่า 100 cm เขียวเงียบ, 50–100 cm เหลืองปี๊บช้า, 20–49 cm แดงปี๊บถี่, น้อยกว่า 20 cm แดงเสียงยาว",
+ "mat": [
+  "บอร์ด Arduino Uno พร้อมสาย USB 1 ชุด",
+  "เซนเซอร์อัลตราโซนิก HC-SR04 1 ตัว",
+  "LED สีเขียว เหลือง แดง อย่างละ 1 ดวง",
+  "ตัวต้านทาน 220 Ω 3 ตัว",
+  "Buzzer 1 ตัว",
+  "เบรดบอร์ด 1 แผ่น และสายจัมเปอร์",
+  "ตลับเมตรหรือไม้บรรทัด และกล่อง/สมุด (แทนกำแพง)"
+ ],
+ "pins": [
+  "HC-SR04: VCC → 5V, Trig → ขา 9, Echo → ขา 10, GND → GND",
+  "LED เขียว → ตัวต้านทาน 220 Ω → ขา 5 · LED เหลือง → ขา 6 · LED แดง → ขา 7 (ขาสั้นทุกดวงต่อ GND)",
+  "Buzzer: ขา + (ขายาว) → ขา 8, ขา − → GND"
+ ],
+ "build": [
+  {
+   "t": "ต่อวงจรบนเบรดบอร์ดตามรายการขาด้านบน (เหมือนที่จำลองใน Wokwi)",
+   "img": [
+    [
+     "led-polarity.png",
+     "ขั้ว LED: ขายาว = ขั้วบวก"
+    ]
+   ]
+  },
+  {
+   "t": "เปิด Arduino IDE เลือก File → New Sketch แล้วลบโค้ดเดิมออก",
+   "img": [
+    [
+     "new-sketch.png",
+     "สร้าง Sketch ใหม่"
+    ]
+   ]
+  },
+  {
+   "t": "กดปุ่ม “คัดลอกโค้ด” ด้านล่าง แล้ววางใน Arduino IDE"
+  },
+  {
+   "t": "ต่อสาย USB เลือกบอร์ด Arduino Uno และ Port ที่ขึ้น (เช่น COM3)",
+   "img": [
+    [
+     "board-port.png",
+     "เลือกบอร์ดและ Port"
+    ]
+   ]
+  },
+  {
+   "t": "กด Upload (ลูกศรขวา) รอจนขึ้น Done uploading",
+   "img": [
+    [
+     "upload-done.png",
+     "อัปโหลดสำเร็จ"
+    ]
+   ]
+  },
+  {
+   "t": "เปิด Serial Monitor (ไอคอนแว่นขยายมุมขวาบน) ตั้งค่า 9600 baud แล้วดูค่าที่อ่านได้",
+   "img": [
+    [
+     "serial-button.png",
+     "ปุ่มเปิด Serial Monitor"
+    ]
+   ]
+  }
+ ],
+ "buildFix": [
+  "ขา Trig และ Echo ของ HC-SR04 ต่อสลับกันหรือไม่ (Trig → ขา 9, Echo → ขา 10) และต่อ VCC → 5V, GND → GND แล้วหรือยัง",
+  "ใน setup() มี pinMode(TRIG_PIN, OUTPUT) และ pinMode(ECHO_PIN, INPUT) หรือไม่",
+  "Serial Monitor แสดงค่า Distance หรือไม่ ถ้าขึ้น 999 ตลอด แปลว่าไม่ได้รับเสียงสะท้อน ให้ตรวจสาย Echo",
+  "LED บางสีไม่ติด: ตรวจขั้ว LED และขา 5/6/7 ให้ตรงกับโค้ด",
+  "Upload ไม่ผ่าน: เลือกบอร์ด Arduino Uno และ Port ใหม่ ลองถอดสาย USB เสียบใหม่"
+ ],
+ "buildCheck": "Serial Monitor แสดง Distance = … cm ค่าเปลี่ยนเมื่อขยับวัตถุ และไฟเปลี่ยนสีตามระยะ ใช่หรือไม่",
+ "buildQ": {
+  "q": "ถ้าต้องการให้เสียงในช่วง 20–49 cm ถี่ขึ้นอีก ควรแก้อย่างไร",
+  "opts": [
+   "เปลี่ยน delay(200) เป็น delay(100) ในช่วงนั้น",
+   "เปลี่ยนความถี่ 1000 เป็น 500",
+   "เปลี่ยนขา Buzzer"
+  ],
+  "ans": 0,
+  "why": "ความถี่ของการปี๊บขึ้นกับช่วงเว้นระหว่างเสียง delay สั้นลง เสียงก็ถี่ขึ้น ส่วนความถี่ 1000 Hz คือระดับเสียงสูงต่ำ"
+ },
+ "test": {
+  "intro": "วางกล่องหรือสมุดแทนกำแพง ขยับเข้าหาเซนเซอร์ให้ครบ 4 ช่วงระยะ แล้วบันทึกระยะที่ Serial Monitor แสดงและสิ่งที่ระบบทำ",
+  "valLabel": "ระยะทางใน Serial Monitor (cm)",
+  "outLabel": "ระบบ",
+  "outs": [
+   "เขียว เงียบ",
+   "เหลือง ปี๊บช้า",
+   "แดง ปี๊บถี่",
+   "แดง เสียงยาว"
+  ],
+  "unit": "cm",
+  "range": [
+   2,
+   400
+  ],
+  "rangeMsg": "HC-SR04 วัดได้ประมาณ 2–400 cm ตรวจตัวเลขอีกครั้ง",
+  "howto": "ถือวัตถุให้นิ่งและตั้งฉากกับเซนเซอร์ รอให้ค่าใน Serial Monitor คงที่ก่อนบันทึก",
+  "cases": [
+   {
+    "label": "ไกล (มากกว่า 100 cm)",
+    "min": 100.01,
+    "max": 400,
+    "need": "ระยะมากกว่า 100 cm",
+    "want": "เขียว เงียบ"
+   },
+   {
+    "label": "เริ่มใกล้ (50–100 cm)",
+    "min": 50,
+    "max": 100,
+    "need": "ระยะ 50–100 cm",
+    "want": "เหลือง ปี๊บช้า"
+   },
+   {
+    "label": "ใกล้ (20–49 cm)",
+    "min": 20,
+    "max": 49.99,
+    "need": "ระยะ 20–49 cm",
+    "want": "แดง ปี๊บถี่"
+   },
+   {
+    "label": "ใกล้มาก (น้อยกว่า 20 cm)",
+    "min": 2,
+    "max": 19.99,
+    "need": "ระยะน้อยกว่า 20 cm",
+    "want": "แดง เสียงยาว"
+   }
+  ]
+ },
+ "testFix": [
+  "Serial Monitor แสดงค่า Distance หรือไม่ ถ้าขึ้น 999 หรือ 0 ตลอด ให้ตรวจสาย Trig/Echo และ VCC/GND ของ HC-SR04",
+  "หน้าเซนเซอร์ไม่มีอะไรบัง และวัตถุที่ใช้ทดสอบมีผิวเรียบ ตั้งฉากกับเซนเซอร์ (ผ้าหรือวัตถุนุ่มสะท้อนเสียงได้ไม่ดี)",
+  "LED ไม่ติด: ตรวจขั้ว LED ตัวต้านทาน และเลขขาในโค้ด",
+  "Buzzer ไม่ดัง: ตรวจขา + ต่อขา 8 ขา − ต่อ GND",
+  "Upload ไม่ผ่าน: ตรวจบอร์ดและ Port ที่เลือก แล้วลองถอดสาย USB เสียบใหม่",
+  "ช่วงระยะไม่ตรง: ตรวจเงื่อนไข >= / > / < และลำดับ if – else if ในโค้ด"
+ ],
+ "chal": [
+  [
+   "ถ้าต้องการแสดงระยะเป็นตัวเลขให้ผู้ขับเห็น ต้องเพิ่มอุปกรณ์อะไร และแก้โปรแกรมอย่างไร",
+   "เช่น เพิ่มจอ LCD I2C 16×2 ต่อขา SDA/SCL แล้วสั่งแสดงค่า distance ทุกครั้งที่วัด"
+  ],
+  [
+   "รถแต่ละคันยาวไม่เท่ากัน ถ้าต้องการให้ผู้ใช้ตั้งระยะหยุดเองได้ ต้องเพิ่มอุปกรณ์หรือแก้โปรแกรมอย่างไร",
+   "เช่น เพิ่มปุ่มกดบันทึกระยะปัจจุบันเป็นระยะหยุดใหม่ แทนค่าคงที่ 20 cm"
+  ]
+ ],
+ "extra": [
+  [
+   "ทดสอบความแม่นยำ: วางวัตถุที่ระยะจริง 20, 50 และ 100 cm ตามตลับเมตร ระบบเปลี่ยนสีตรงช่วงหรือไม่ คลาดเคลื่อนกี่ cm",
+   "เช่น ที่ 50 cm อ่านได้ 51 cm ไฟเหลือง ตรงช่วง คลาดเคลื่อน 1 cm"
+  ],
+  [
+   "ปรับปรุงระบบ: ถ้าติดตั้งจริงที่ที่จอดรถชิดกำแพง ควรติดเซนเซอร์ตรงไหน ช่วงระยะเหมาะสมหรือไม่ ควรปรับอย่างไร",
+   "เช่น ติดที่กำแพงระดับกันชน และเพิ่มระยะหยุดเป็น 30 cm เพราะรถเบรกไม่ทันทันที"
+  ]
+ ],
+ "self": [
+  [
+   "การต่อวงจรจริง",
+   "ต่อ HC-SR04, LED และ Buzzer ถูกขา ระบบอ่านระยะทางใน Serial Monitor ได้"
+  ],
+  [
+   "การทำงานตามเงื่อนไข",
+   "ไฟและเสียงเปลี่ยนถูกต้องครบ 4 ช่วงระยะ: เขียว/เหลือง/แดงถี่/แดงยาว"
+  ],
+  [
+   "การบันทึกผลการทดสอบ",
+   "บันทึกระยะทางและสิ่งที่ระบบแสดงครบทุกกรณี ตรงกับที่เห็นจริง"
+  ],
+  [
+   "การตอบโจทย์ท้าทาย",
+   "อธิบายได้ทั้งสิ่งที่ต้องเพิ่มในวงจรและสิ่งที่ต้องแก้ในโปรแกรม"
+  ],
+  [
+   "ผลงานเทียบกับแผนในครั้งที่ 1",
+   "ผลงานจริงทำงานตรงกับ IPO อัลกอริทึม และการคาดการณ์ที่วางไว้ (4 ช่วงระยะ)"
+  ]
+ ],
+ "refl": [
+  [
+   "บทบาทของ AI ในกิจกรรมนี้ ช่วยอะไรได้บ้าง และมีข้อจำกัดอะไร",
+   "เช่น AI ช่วยอธิบายการทำงานของเซนเซอร์ แต่ต้องตรวจเลขขาให้ตรงกับวงจรจริงเอง"
+  ],
+  [
+   "ผลการจำลองใน Wokwi ต่างจากการต่อวงจรจริงอย่างไร",
+   "เช่น ใน Wokwi ปรับระยะได้ตรง แต่ของจริงค่าแกว่ง ต้องวัดหลายครั้ง"
+  ],
+  [
+   "การแบ่งปัญหาเป็นหลายช่วงระยะ (if – else if – else) ช่วยให้ระบบดีขึ้นกว่าการเตือนแบบเดียวในกิจกรรม 2.3 อย่างไร",
+   "เช่น ผู้ขับรู้ล่วงหน้าว่ากำลังใกล้ จึงชะลอได้ทัน ไม่ต้องรอจนใกล้มาก"
+  ]
+ ],
+ "vclip": [
+  "แนะนำตัว: ห้อง เลขที่ และชื่อของสมาชิกในกลุ่ม",
+  "ถ่ายให้เห็นวงจรจริงชัดเจน และชี้บอกว่าอุปกรณ์ใดเป็น Input (HC-SR04) และ Output (LED 3 สี, Buzzer)",
+  "สาธิตการทำงาน: เลื่อนวัตถุเข้าหาเซนเซอร์ให้เห็นไฟและเสียงเปลี่ยนครบ 4 ช่วง พร้อมให้เห็นค่าใน Serial Monitor",
+  "บรรยายหลักการทำงาน: วัดระยะด้วย HC-SR04 แล้วตรวจช่วงระยะด้วย if – else if – else และ && สั่งไฟและเสียงตามช่วง",
+  "เสียงบรรยายชัดเจน ความยาวประมาณ 1–3 นาที"
+ ],
+ "ideasIntro": "ปัญหาที่พบจริงในโรงเรียน บ้าน หรือชุมชน ที่ใช้ความรู้เรื่องการวัดระยะและเงื่อนไขหลายช่วงแก้ได้ อย่างน้อย 2 ปัญหา",
+ "ideasPh": [
+  "เช่น นับจำนวนรถที่เข้า-ออกลานจอด",
+  "เช่น ไม้กั้นทางเข้าโรงเรียนที่ต้องยกด้วยมือ",
+  "เช่น แจ้งระดับน้ำในถังเก็บน้ำ (ไม่บังคับ)"
+ ],
+ "ideaPlanPh": "เช่น ไม้กั้นอัตโนมัติ: ใช้ HC-SR04 ตรวจจับรถที่ระยะน้อยกว่า 50 cm แล้วสั่งเซอร์โวมอเตอร์ยกไม้กั้น",
+ "prefill": {
+  "mat": {
+   "0": true,
+   "1": true,
+   "2": true,
+   "3": true,
+   "4": true,
+   "5": true,
+   "6": true
+  },
+  "build": {
+   "0": true,
+   "1": true,
+   "2": true,
+   "3": true,
+   "4": true,
+   "5": true
+  },
+  "buildOk": "ใช่",
+  "tv": {
+   "0": "130",
+   "1": "70",
+   "2": "30",
+   "3": "12"
+  },
+  "to": {
+   "0": "เขียว เงียบ",
+   "1": "เหลือง ปี๊บช้า",
+   "2": "แดง ปี๊บถี่",
+   "3": "แดง เสียงยาว"
+  },
+  "ch1": "เพิ่มจอ LCD I2C 16×2 ต่อขา VCC → 5V, GND → GND, SDA → A4, SCL → A5 ติดตั้งไลบรารี LiquidCrystal_I2C แล้วใน loop() สั่ง lcd.setCursor(0,0) และ lcd.print(distance) ตามด้วย \" cm\" ทุกครั้งที่วัดระยะ",
+  "ch2": "เพิ่มปุ่มกด 1 ปุ่มที่ขา 2 เมื่อผู้ใช้จอดรถในตำแหน่งที่ต้องการแล้วกดปุ่ม ให้โปรแกรมเก็บระยะปัจจุบันไว้ในตัวแปร stopCM แล้วใช้ stopCM แทนค่า 20 ในเงื่อนไข ช่วงอื่นคำนวณต่อจาก stopCM เช่น stopCM + 30",
+  "ex1": "วางกล่องที่ระยะจริง 20, 50 และ 100 cm อ่านได้ 21, 51 และ 99 cm ระบบเปลี่ยนสีตรงตามช่วง คลาดเคลื่อนประมาณ 1 cm ยกเว้นที่ระยะใกล้ขอบช่วงพอดี ไฟอาจสลับไปมา",
+  "ex2": "ควรติดเซนเซอร์ที่กำแพงระดับความสูงกันชนรถ หันออกไปทางที่รถถอยเข้ามา และเพิ่มระยะหยุดเป็น 30 cm เพราะผู้ขับต้องใช้เวลาเหยียบเบรก",
+  "r1": "ต่อ LED 3 สีและ Buzzer ได้ถูกขา และทดสอบได้ครบ 4 ช่วงระยะ เพราะใช้ตลับเมตรวัดระยะจริงเทียบกับค่าใน Serial Monitor",
+  "r2": "ไฟเหลืองไม่ติด ตรวจแล้วพบว่าเสียบ LED กลับขั้ว จึงกลับขาใหม่ให้ขายาวอยู่ฝั่งตัวต้านทาน",
+  "r4": "ครั้งต่อไปจะตรวจขั้ว LED ทุกดวงก่อนเสียบสาย USB และทดสอบที่ระยะขอบช่วงพอดี (20, 50, 100 cm) ด้วย",
+  "rq": {
+   "0": "AI ช่วยเขียนเงื่อนไข if – else if – else และอธิบาย && ได้ชัดเจน แต่ต้องตรวจขอบช่วงระยะเอง เพราะ AI อาจใช้ > กับ >= ไม่ตรงกับเงื่อนไขที่กำหนด",
+   "1": "ใน Wokwi เลื่อนระยะได้ทีละ cm ค่าตรง แต่ของจริงค่าแกว่ง ทำให้ไฟสลับไปมาที่ขอบช่วง และเสียง Buzzer จริงดังกว่าที่คิด",
+   "2": "ผู้ขับรู้ล่วงหน้าว่ากำลังเข้าใกล้กำแพงตั้งแต่ไฟเหลือง จึงชะลอได้ทัน และรู้ชัดว่าต้องหยุดเมื่อได้ยินเสียงยาว ต่างจาก 2.3 ที่เตือนแค่แบบเดียว"
+  },
+  "ideas": [
+   "ลานจอดรถของโรงเรียนไม่รู้ว่ามีที่ว่างกี่ช่อง ต้องนับจำนวนรถเข้า-ออก",
+   "ไม้กั้นทางเข้าโรงเรียนต้องให้ยามยกด้วยมือทุกครั้ง",
+   "ไม่รู้ระดับน้ำในถังเก็บน้ำบนอาคาร"
+  ],
+  "ideaPlan": "ไม้กั้นอัตโนมัติ: ใช้ HC-SR04 ตรวจจับรถที่ระยะน้อยกว่า 50 cm เหมือนกิจกรรมนี้ เพิ่มเซอร์โวมอเตอร์ยกไม้กั้น และใช้ไฟเขียว/แดงบอกให้ผ่านหรือรอ ต้องเรียนรู้การสั่งเซอร์โวมอเตอร์เพิ่ม",
+  "video": "",
+  "vchk": {}
+ }
+};
+const LINKS = SC.links;
+const FORM = { url:"", fields:{} };
+const CODE1 = SC.code, CODE2 = SC.code;
+const STEPS = ["เข้าสู่ระบบ","เกมทบทวน","ขั้นที่ 4 เตรียมอุปกรณ์","ขั้นที่ 4 ต่อวงจรจริง","ขั้นที่ 4 ทดสอบระบบ","ท้าทาย (เสริม)","ขั้นที่ 5 ทดสอบ ประเมินและสะท้อนคิด","ขั้นที่ 6 นำเสนอผลงาน","ส่งผลงาน"];
+const app = document.getElementById("app"), nav = document.getElementById("steps");
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "ctm4app-act24p2-draft";
+let D = Object.assign({ step:0, maxStep:0, room:"", no:"", name:"", partner:"", role:"",
+  thr:(SC.test.thr?String(SC.test.thr.def):""), mat:{}, build:{}, buildOk:null, bfix:{}, bq:null, tv:{}, to:{}, tfix:{},
+  ch1:"", ch2:"", ex1:"", ex2:"", ideas:["","",""], self:{}, team:{}, r1:"", r2:"", r4:"", rq:{}, ideaPlan:"", video:"", vchk:{}, posttest:false },
+  JSON.parse(JSON.stringify(SC.prefill||{})));
+const D0 = JSON.parse(JSON.stringify(D));
+try{ Object.assign(D, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} };
+const filled = (s,n=2) => String(s||"").trim().length>=n;
+const GAME = SC.game;
+const PRE = !!SC.prefill;
+const preNote = () => PRE ? `<div class="tip"><b>กิจกรรมนี้ให้ศึกษาด้วยตนเองนอกเวลาเรียน</b> ครูเติมคำตอบตัวอย่างไว้ในทุกช่องแล้ว อ่านทำความเข้าใจทีละข้อ ปรับเป็นคำพูดของตนเองได้ ถ้ามีอุปกรณ์ ลองต่อวงจรจริงตามขั้นตอน แล้วกดไปขั้นต่อไปจนถึงส่งผลงาน</div>` : "";
+/* ===== เกมทบทวนความรู้ (ต้องเล่นให้จบก่อนเริ่มกิจกรรม) ===== */
+const GNEW = () => ({ r:0, ans:{}, chk:{}, score:{}, done:false, first:null, tries:0 });
+const G = () => (D.game && typeof D.game==="object") ? D.game : (D.game = GNEW());
+const gMax = p => p.type==="mcq" ? 1 : (p.items||p.rows).length;
+const roundMax = r => GAME.rounds[r].parts.reduce((s,p)=>s+gMax(p),0);
+const gameMax = () => GAME.rounds.reduce((s,_,r)=>s+roundMax(r),0);
+const gameTotal = () => Object.values(G().score).reduce((a,b)=>a+b,0);
+function shuffled(n){ let a; do{ a=[...Array(n).keys()].sort(()=>Math.random()-.5); }while(a.every((v,i)=>v===i)); return a; }
+function gAns(r,k){ const key=r+"-"+k, p=GAME.rounds[r].parts[k];
+  if(!(key in G().ans)) G().ans[key] = p.type==="order" ? shuffled(p.items.length) : p.type==="mcq" ? null : (p.items||p.rows).map(()=>p.type==="select"?false:null);
+  return G().ans[key]; }
+function gScore(p,a){
+  if(p.type==="mcq") return a===p.ans?1:0;
+  if(p.type==="order") return a.filter((v,i)=>v===i).length;
+  if(p.type==="select") return p.items.filter((it,i)=>!!a[i]===!!it.ok).length;
+  return (p.items||p.rows).filter((it,i)=>a[i]===it.a).length;
+}
+function gAnswered(p,a){
+  if(p.type==="mcq") return a!==null;
+  if(p.type==="order") return true;
+  if(p.type==="select") return a.some(Boolean);
+  return a.every(x=>x!==null);
+}
+function gPart(r,k,checked){
+  const p=GAME.rounds[r].parts[k], a=gAns(r,k), dis=checked?"disabled":"";
+  let h=`<div class="gq"><p><b>${esc(p.q)}</b>${p.sub?`<br><span class="note">${esc(p.sub)}</span>`:""}</p>`;
+  if(p.type==="classify"||p.type==="predict"){
+    const list=p.items||p.rows, opts=p.cats||p.choices;
+    h+=list.map((it,i)=>{ const st=checked?(a[i]===it.a?"right":"wrong"):"";
+      return `<div class="item ${st}"><span>${esc(it.t)}</span><div class="chips">${opts.map((c,j)=>{ const v=p.type==="predict"?c:j;
+        return `<button class="chip ${a[i]===v?"sel":""} ${checked&&it.a===v?"right":""}" data-act="pick" data-k="${k}" data-i="${i}" data-v="${esc(v)}" ${dis}>${esc(c)}</button>`; }).join("")}</div>
+        ${checked&&a[i]!==it.a?`<span class="note">คำตอบที่ถูก: <b>${esc(p.type==="predict"?it.a:opts[it.a])}</b>${it.why?" · "+esc(it.why):""}</span>`:checked&&it.why?`<span class="note">${esc(it.why)}</span>`:""}</div>`; }).join("");
+  }
+  if(p.type==="select"){
+    h+=`<div class="chips">${p.items.map((it,i)=>{ const st=checked?(!!a[i]===!!it.ok?"right":"wrong"):"";
+      return `<button class="chip pick ${a[i]?"sel":""} ${st}" data-act="tog" data-k="${k}" data-i="${i}" aria-pressed="${!!a[i]}" ${dis}>${a[i]?"✓ ":""}${esc(it.t)}</button>`; }).join("")}</div>`;
+    if(checked) h+=`<p class="note">ข้อมูลที่ควรเลือก: ${p.items.filter(it=>it.ok).map(it=>esc(it.t)).join(" · ")}</p>`;
+  }
+  if(p.type==="order"){
+    h+=`<ol class="ord">${a.map((v,pos)=>{ const st=checked?(v===pos?"right":"wrong"):"";
+      return `<li class="item ${st}"><span class="n">${pos+1}</span><span class="t">${esc(p.items[v])}</span>${checked?"":`<span class="mv"><button class="ghost" data-act="mv" data-k="${k}" data-i="${pos}" data-v="-1" ${pos===0?"disabled":""} aria-label="เลื่อนขึ้น">↑</button><button class="ghost" data-act="mv" data-k="${k}" data-i="${pos}" data-v="1" ${pos===a.length-1?"disabled":""} aria-label="เลื่อนลง">↓</button></span>`}</li>`; }).join("")}</ol>`;
+    if(checked && gScore(p,a)<p.items.length) h+=`<p class="note">ลำดับที่ถูก: ${p.items.map((t,i)=>`${i+1}) ${esc(t)}`).join(" ")}</p>`;
+  }
+  if(p.type==="mcq"){
+    h+=`<div class="opts">${p.opts.map((o,i)=>{ const st=checked?(i===p.ans?"right":i===a?"wrong":""):"";
+      return `<button class="item opt ${a===i?"sel":""} ${st}" data-act="mcq" data-k="${k}" data-v="${i}" ${dis}>${esc(o)}</button>`; }).join("")}</div>`;
+  }
+  if(checked && p.why) h+=`<div class="fb ${gScore(p,a)===gMax(p)?"ok":"no"}">${esc(p.why)}</div>`;
+  return h+`</div>`;
+}
+function sGame(){
+  const g=G();
+  if(g.done){
+    const t=gameTotal(), m=gameMax();
+    app.innerHTML=`<section class="panel">
+      <span class="eyebrow">เกมทบทวน · สรุปคะแนน</span>
+      <h2>${esc(GAME.title)}</h2>
+      <div class="score"><b>${t}</b> / ${m} คะแนน</div>
+      <ul class="checks">${GAME.rounds.map((rd,r)=>`<li>รอบที่ ${r+1} ${esc(rd.title)}: ${g.score[r]} / ${roundMax(r)}</li>`).join("")}</ul>
+      ${g.first!==null&&g.tries>1?`<p class="note">คะแนนครั้งแรก ${g.first} / ${m} · เล่นแล้ว ${g.tries} ครั้ง</p>`:""}
+      <div class="fb ok">${esc(GAME.outro)}</div>
+      <div><button class="ghost" id="replay">เล่นอีกครั้ง</button></div>
+    </section>${footer(GAME.next)}`;
+    document.getElementById("replay").onclick=()=>{ const keep={first:g.first,firstRounds:g.firstRounds,tries:g.tries}; D.game=Object.assign(GNEW(),keep); save(); render(); window.scrollTo({top:0}); };
+    bindFooter(); return;
+  }
+  const r=g.r, rd=GAME.rounds[r], checked=!!g.chk[r];
+  app.innerHTML=`<section class="panel" id="game">
+    <span class="eyebrow">เกมทบทวน · รอบที่ ${r+1} จาก ${GAME.rounds.length}</span>
+    <h2>${esc(rd.title)}</h2>
+    ${r===0?`<p class="scn">${esc(GAME.intro)}</p>`:""}
+    ${rd.story?`<p class="muted">${esc(rd.story)}</p>`:""}
+    ${rd.parts.map((_,k)=>gPart(r,k,checked)).join("")}
+    <div id="gmsg"></div>
+    ${checked?`<div class="fb ${g.score[r]===roundMax(r)?"ok":"no"}"><b>รอบนี้ได้ ${g.score[r]} จาก ${roundMax(r)} คะแนน</b></div>`:""}
+    <div class="actions"><span></span>${checked?`<button id="gnext">${r+1<GAME.rounds.length?"ไปรอบที่ "+(r+2):"ดูสรุปคะแนน"}</button>`:`<button id="gchk">ตรวจคำตอบ</button>`}</div>
+  </section>${footer("")}`;
+  const box=document.getElementById("game");
+  box.onclick=e=>{ const b=e.target.closest("[data-act]"); if(!b||b.disabled||g.chk[r]) return;
+    const k=+b.dataset.k, a=gAns(r,k), i=+b.dataset.i, act=b.dataset.act;
+    if(act==="pick"){ const p=rd.parts[k]; a[i]=p.type==="predict"?b.dataset.v:+b.dataset.v; }
+    if(act==="tog") a[i]=!a[i];
+    if(act==="mcq") G().ans[r+"-"+k]=+b.dataset.v;
+    if(act==="mv"){ const j=i+(+b.dataset.v); [a[i],a[j]]=[a[j],a[i]]; }
+    save(); const y=window.scrollY; sGame(); window.scrollTo({top:y}); };
+  const c=document.getElementById("gchk");
+  if(c) c.onclick=()=>{
+    if(!rd.parts.every((p,k)=>gAnswered(p,gAns(r,k)))){ document.getElementById("gmsg").innerHTML=`<div class="fb no">ตอบให้ครบทุกข้อก่อนตรวจคำตอบ</div>`; return; }
+    g.chk[r]=true; g.score[r]=rd.parts.reduce((s,p,k)=>s+gScore(p,gAns(r,k)),0); save(); const y=window.scrollY; sGame(); window.scrollTo({top:y}); };
+  const n=document.getElementById("gnext");
+  if(n) n.onclick=()=>{ if(r+1<GAME.rounds.length){ g.r++; } else { g.done=true; g.tries=(g.tries||0)+1; if(g.first===null){ g.first=gameTotal(); g.firstRounds=GAME.rounds.map((_,i)=>g.score[i]); } } save(); render(); window.scrollTo({top:0}); };
+  bindFooter();
+}
+const gameRounds = () => { const g=G(), fr=g.firstRounds||GAME.rounds.map((_,i)=>g.score[i]); return GAME.rounds.map((_,i)=>fr[i]==null?"-":fr[i]+"/"+roundMax(i)); };
+const gameText = () => { const g=G(); if(!g.done) return "เกมทบทวน: ยังไม่จบ"; const rs=gameRounds();
+  return `เกมทบทวน (ครั้งแรก) ${rs.map((x,i)=>`รอบ ${i+1}: ${x}`).join(", ")} · รวม ${g.first!==null?g.first:gameTotal()}/${gameMax()}${g.tries>1?` · เล่น ${g.tries} ครั้ง ล่าสุด ${gameTotal()}/${gameMax()}`:""}`; };
+/* ส่งคะแนนเกมเข้าช่องของฟอร์ม (ถ้าครูเพิ่มคำถามไว้): gameTotal, gameR1, gameR2, ... */
+function putGame(put){ const rs=gameRounds(); put("gameTotal",`${G().first!==null?G().first:gameTotal()}/${gameMax()}`); rs.forEach((x,i)=>put("gameR"+(i+1),x)); }
+
+function highlight(code){
+  return esc(code).split("\n").map(line=>{
+    let i=line.indexOf("//"); let head=i>=0?line.slice(0,i):line, tail=i>=0?line.slice(i):"";
+    head=head.replace(/(#include|#define)/g,'<span class="k">$1</span>').replace(/\b(void|int|long|float|const|if|else|return)\b/g,'<span class="k">$1</span>').replace(/\b(pinMode|digitalWrite|delayMicroseconds|delay|pulseIn|tone|noTone|readDistanceCM|isnan|dht\.begin|dht\.readTemperature|analogRead|Serial\.begin|Serial\.print|Serial\.println)\b/g,'<span class="f">$1</span>');
+    return head+(tail?'<span class="c">'+tail+'</span>':"");
+  }).join("\n");
+}
+function codeBlock(id,title,code){
+  return `<div class="codehead"><h3>${esc(title)}</h3><span><button class="ghost" data-copy="${id}">คัดลอกโค้ด</button> <span class="note" id="cm-${id}"></span></span></div>
+  <pre class="code" id="code-${id}">${highlight(code)}</pre>`;
+}
+function bindCopy(){
+  app.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.copy, text=id==="1"?CODE1:CODE2, msg=document.getElementById("cm-"+id);
+    try{ await navigator.clipboard.writeText(text); msg.textContent="คัดลอกแล้ว นำไปวางใน Arduino IDE"; }
+    catch(e){ const r=document.createRange(); r.selectNodeContents(document.getElementById("code-"+id)); const s=getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent="เลือกโค้ดไว้แล้ว กด Ctrl+C"; }
+  });
+}
+function checks(group,items){
+  return `<ul class="checks">${items.map((it,i)=>{ const t=typeof it==="string"?it:it.t, imgs=typeof it==="string"?[]:(it.img||[]);
+    return `<li><label><input type="checkbox" data-g="${group}" data-i="${i}" ${D[group][i]?"checked":""}><span>${t}</span></label>${imgs.length?`<details class="shot"><summary>ดูภาพ${imgs.length>1?` (${imgs.length} ภาพ)`:""}</summary>${imgs.map(([f,cap])=>`<figure><a href="img/${f}" target="_blank" rel="noopener"><img src="img/${f}" alt="${esc(cap)}" loading="lazy"></a><figcaption>${esc(cap)} · แตะภาพเพื่อดูขนาดเต็ม</figcaption></figure>`).join("")}</details>`:""}</li>`; }).join("")}</ul>`;
+}
+function bindChecks(onchange){
+  app.querySelectorAll("input[type=checkbox][data-g]").forEach(c=>c.onchange=()=>{ D[c.dataset.g][c.dataset.i]=c.checked; save(); onchange&&onchange(); });
+}
+function seg(name,opts,val){
+  return `<span class="seg" role="group">${opts.map(o=>`<button type="button" data-seg="${name}" data-v="${esc(o)}" class="${val===o?"sel":""}">${esc(o)}</button>`).join("")}</span>`;
+}
+function bindSeg(cb){
+  app.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{ D[b.dataset.seg]=b.dataset.v; save();
+    app.querySelectorAll(`[data-seg="${b.dataset.seg}"]`).forEach(x=>x.classList.toggle("sel",x===b)); cb&&cb(b.dataset.seg); });
+}
+function link(href,text,ghost){ return href?`<a class="btn ${ghost?"ghost":""}" href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`:""; }
+
+
+function area(id,label,ph){ return `<label class="field">${label}<textarea id="${id}" placeholder="${esc(ph||"")}">${esc(D[id])}</textarea></label>`; }
+function bindAreas(ids){ ids.forEach(k=>{ const el=document.getElementById(k); if(el) el.oninput=e=>{ D[k]=e.target.value; save(); refreshNext(); }; }); }
+
+/* ---------- เงื่อนไขผ่านแต่ละขั้น ---------- */
+const MAT = SC.mat, BUILD = SC.build, BFIX = SC.buildFix, TEST = SC.test, TFIX = SC.testFix;
+const numOk = v => v!=="" && v!=null && !isNaN(Number(v));
+const thrVal = () => TEST.thr ? Number(D.thr) : NaN;
+function testValid(){
+  const msgs=[];
+  if(!TEST.cases.every((_,i)=>numOk(D.tv[i])&&D.to[i])) return {ok:false,msgs:["บันทึกค่าที่อ่านได้และผลที่เห็นให้ครบทุกกรณี"]};
+  const t=thrVal();
+  if(TEST.thr && !(numOk(D.thr)&&t>=TEST.thr.min&&t<=TEST.thr.max)) return {ok:false,msgs:[TEST.thr.msg]};
+  TEST.cases.forEach((c,i)=>{ const v=Number(D.tv[i]);
+    const inCase = c.rel==="le" ? v<=t : c.rel==="gt" ? v>t : (v>=c.min&&v<=c.max);
+    if(!(v>=TEST.range[0]&&v<=TEST.range[1])) msgs.push(`กรณีที่ ${i+1}: ${TEST.rangeMsg}`);
+    else if(!inCase) msgs.push(`กรณีที่ ${i+1} ต้องทำให้ ${String(c.need).replace("{t}",t)}`);
+    else if(D.to[i]!==c.want) msgs.push(`กรณีที่ ${i+1} (${v} ${TEST.unit}) ตามโปรแกรมควรเป็น “${c.want}” ถ้าของจริงไม่เป็นแบบนี้ ให้ตรวจตามรายการด้านล่าง`); });
+  return {ok:msgs.length===0,msgs};
+}
+const SELF = SC.self;
+const LEVELS = [["3","ดีมาก"],["2","ดี"],["1","ควรปรับปรุง"]];
+const LEVEL_HINT = "3 ดีมาก = ทำได้ครบและถูกต้องด้วยตนเอง · 2 ดี = ทำได้ แต่ต้องแก้หลายครั้งหรือมีคนช่วย · 1 ควรปรับปรุง = ยังทำไม่สำเร็จ";
+const TEAM = ["แบ่งหน้าที่กันชัดเจน และทำหน้าที่ของตนครบ","ช่วยกันหาสาเหตุและแก้ปัญหาเมื่อวงจรหรือโปรแกรมไม่ทำงาน","สื่อสาร รับฟังความคิดเห็นของกันและกัน"];
+const didChal = () => !!(D.ch1.trim()||D.ch2.trim());
+const CHAL_I = SELF.findIndex(x=>x[0]==="การตอบโจทย์ท้าทาย");
+const selfIdx = () => SELF.map((_,i)=>i).filter(i=>i!==CHAL_I||didChal());
+const selfMax = () => selfIdx().length*3;
+const selfAll = () => selfIdx().every(i=>D.self[i]);
+const selfScore = () => selfIdx().reduce((a,i)=>a+(+D.self[i]||0),0);
+const selfLevel = sc => { const r=sc/selfMax(); return r>=0.85?"ดีมาก":r>=0.6?"ดี":"ควรปรับปรุง"; };
+const evalDone = () => filled(D.ex1,5) && filled(D.ex2,5) && selfAll() && TEAM.every((_,i)=>D.team[i]) && filled(D.r1) && filled(D.r2) && filled(D.r4)
+    && SC.refl.every((_,i)=>filled(D.rq[i],5)) && D.ideas.filter(x=>x.trim()).length>=2 && filled(D.ideaPlan);
+function selfText(){ return selfIdx().map(i=>`${SELF[i][0]}: ${D.self[i]||"-"}`).join("; ")+` · รวม ${selfScore()}/${selfMax()} (${selfLevel(selfScore())})`; }
+function reflectText(){ return `ทำได้ดี: ${D.r1.trim()}\nปัญหาและวิธีแก้: ${D.r2.trim()}\n${SC.refl.map((q,i)=>`${q[0]}: ${(D.rq[i]||"").trim()}`).join("\n")}\nการทำงานร่วมกัน: ${TEAM.map((t,i)=>`${i+1}) ${D.team[i]||"-"}`).join(" ")}\nข้อเสนอแนะครั้งต่อไป: ${D.r4.trim()}`; }
+const VSHARE = [
+  "เปิด Google Drive ของนักเรียน (drive.google.com) กด ใหม่ → อัปโหลดไฟล์ แล้วเลือกคลิป",
+  "คลิกขวาที่คลิป → แชร์ → แชร์",
+  "ที่ “การเข้าถึงทั่วไป” เปลี่ยนจาก “จำกัด” เป็น “ทุกคนที่มีลิงก์” (Anyone with the link) และบทบาทเป็น “ผู้มีสิทธิ์อ่าน” (Viewer)",
+  "กด คัดลอกลิงก์ แล้ววางในช่องด้านล่าง"];
+function videoCheck(u){
+  u=(u||"").trim(); if(!u) return {ok:false,msg:""};
+  if(!/^https:\/\/(drive|docs)\.google\.com\//.test(u)) return {ok:false,msg:"ลิงก์ต้องเป็นลิงก์จาก Google Drive ขึ้นต้นด้วย https://drive.google.com/"};
+  if(!/\/file\/d\/[\w-]{10,}|[?&]id=[\w-]{10,}/.test(u)) return {ok:false,msg:"ลิงก์นี้ยังไม่ใช่ลิงก์ของไฟล์คลิป ให้คลิกขวาที่ไฟล์คลิป → แชร์ → คัดลอกลิงก์"};
+  return {ok:true,msg:""};
+}
+const presentDone = () => (PRE && !(D.video||"").trim()) || (SC.vclip.every((_,i)=>D.vchk[i]) && videoCheck(D.video).ok && D.vchk.shared);
+function ideasText(){ return D.ideas.filter(x=>x.trim()).map((x,i)=>`${i+1}. ${x.trim()}`).join("\n")+`\nแนวคิดต่อยอด: ${D.ideaPlan.trim()}`; }
+function canGo(i){
+  if(i<=0) return true;
+  if(i>=1 && !(D.room&&D.no&&D.name)) return false;
+  if(i>=2 && !G().done) return false;
+  if(i>=3 && MAT.some((_,k)=>!D.mat[k])) return false;
+  if(i>=4 && !(BUILD.every((_,k)=>D.build[k]) && D.buildOk==="ใช่")) return false;
+  if(i>=5 && !testValid().ok) return false;
+  if(i>=7 && !evalDone()) return false;
+  if(i>=8 && !presentDone()) return false;
+  return true;
+}
+function renderNav(){
+  nav.innerHTML = STEPS.map((t,i)=>`<button class="step ${i===D.step?"on":i<D.step||i<=D.maxStep&&canGo(i+1)?"done":""}" data-s="${i}" ${i<=D.maxStep?"":"disabled"}>${i+1}. ${t}</button>`).join("");
+  nav.querySelectorAll(".step").forEach(b=>b.onclick=()=>go(+b.dataset.s));
+}
+function go(i){ D.step=i; D.maxStep=Math.max(D.maxStep,i); save(); render(); window.scrollTo({top:0}); }
+function footer(nextLabel,why){
+  const ok=canGo(D.step+1);
+  return `<div class="actions">${D.step>0?`<button class="ghost" id="back">ย้อนกลับ</button>`:"<span></span>"}
+    ${nextLabel?`<button id="next" ${ok?"":"disabled"}>${nextLabel}</button>`:""}</div>
+    ${why?`<p class="note" id="why" style="text-align:right" ${ok?"hidden":""}>${why}</p>`:""}`;
+}
+function bindFooter(){
+  const b=document.getElementById("back"); if(b) b.onclick=()=>go(D.step-1);
+  const n=document.getElementById("next"); if(n) n.onclick=()=>{ if(canGo(D.step+1)) go(D.step+1); };
+}
+function refreshNext(){ const ok=canGo(D.step+1); const n=document.getElementById("next"); if(n) n.disabled=!ok; const w=document.getElementById("why"); if(w) w.hidden=ok; renderNav(); }
+/* ---------- 0 เข้าสู่ระบบ ---------- */
+function s0(){
+  app.innerHTML=`<section class="panel">
+    <h2>ข้อมูลผู้เรียน</h2>
+    <p class="muted">จับคู่กับเพื่อนคนเดิม คนหนึ่งต่อวงจร อีกคนเขียนโปรแกรม แต่ละคนส่งผลงานของตัวเอง</p>
+    <div class="row">
+      <label class="field">ห้อง<input type="text" id="room" value="${esc(D.room)}" placeholder="เช่น 4/12"></label>
+      <label class="field" style="flex:0 1 120px">เลขที่<input type="number" id="no" inputmode="numeric" value="${esc(D.no)}"></label>
+    </div>
+    <label class="field">ชื่อ-สกุล<input type="text" id="name" value="${esc(D.name)}"></label>
+    <div class="row">
+      <label class="field">เลขที่ของคู่ (กรณีทำกิจกรรมเป็นคู่)<input type="text" id="partner" value="${esc(D.partner)}" placeholder="เช่น 15"></label>
+      <div class="field" style="font-weight:600">หน้าที่ของฉัน<span>${seg("role",["ต่อวงจร","เขียนโปรแกรม"],D.role)}</span></div>
+    </div>
+  </section>${footer("เริ่มเกมทบทวน")}`;
+  ["room","no","name","partner"].forEach(k=>document.getElementById(k).oninput=e=>{ D[k]=e.target.value.trim(); save(); refreshNext(); });
+  bindSeg(); bindFooter();
+}
+/* ---------- 2 เตรียมอุปกรณ์ ---------- */
+function s1(){
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 4 วางแผนและดำเนินการแก้ปัญหา · 4.2 สร้างชิ้นงานจริง</span>
+    <h2>ผลลัพธ์ที่ต้องทำให้ได้</h2>
+    ${preNote()}
+    <p class="scn">${esc(SC.goal)}</p>
+    ${LINKS.clip?`<div class="links">${link(LINKS.clip,"ดูคลิปผลลัพธ์/สาธิตการต่อวงจร",true)}</div>`:""}
+  </section>
+  <section class="panel">
+    <h2>ตรวจวัสดุอุปกรณ์ (ต่อ 1 คู่)</h2>
+    <p class="muted">ติ๊กเมื่อได้รับครบ ต้องครบทุกข้อจึงไปขั้นต่อไปได้</p>
+    ${checks("mat",MAT)}
+  </section>${footer("ไปต่อวงจรจริง","ติ๊กอุปกรณ์ให้ครบทุกข้อ")}`;
+  bindChecks(refreshNext); bindFooter();
+}
+/* ---------- 3 ต่อวงจรจริง ---------- */
+function s2(){
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 4 · 4.2 ต่อวงจรจริงและอัปโหลดโปรแกรม</span>
+    <h2>ทำตามขั้นตอน</h2>
+    ${preNote()}
+    <ul class="pins">${SC.pins.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    ${checks("build",BUILD)}
+    ${codeBlock("1","โค้ดสำหรับวงจรจริง",CODE1)}
+    <p class="note">${esc(SC.codeNote)}</p>
+  </section>
+  <section class="panel">
+    <h2>สังเกตผล</h2>
+    <p>${esc(SC.buildCheck)}</p>
+    <div>${seg("buildOk",["ใช่","ยังไม่ใช่"],D.buildOk)}</div>
+    <div id="fix1" ${D.buildOk==="ยังไม่ใช่"?"":"hidden"} class="tip"><b>ตรวจทีละจุด Input → Process → Output แล้วกด Upload ใหม่</b>${checks("bfix",BFIX)}</div>
+    <div id="q1" ${D.buildOk==="ใช่"?"":"hidden"} style="display:flex;flex-direction:column;gap:8px">
+      <h3>ลองคิด: ${esc(SC.buildQ.q)}</h3>
+      <div>${seg("bq",SC.buildQ.opts,D.bq)}</div>
+      <div id="q1fb"></div>
+    </div>
+  </section>${footer("ไปทดสอบระบบ","ติ๊กขั้นตอนให้ครบ และระบบต้องทำงานได้ (ตอบ “ใช่”)")}`;
+  const fb=()=>{ const el=document.getElementById("q1fb"); if(!D.bq){el.innerHTML="";return;}
+    el.innerHTML = D.bq===SC.buildQ.opts[SC.buildQ.ans] ? `<div class="fb ok">ถูกต้อง ${esc(SC.buildQ.why)}</div>` : `<div class="fb no">ยังไม่ใช่ ${esc(SC.buildQ.why)}</div>`; };
+  bindChecks(refreshNext); bindCopy(); fb();
+  bindSeg(k=>{ if(k==="buildOk"){ document.getElementById("fix1").hidden=D.buildOk!=="ยังไม่ใช่"; document.getElementById("q1").hidden=D.buildOk!=="ใช่"; } if(k==="bq") fb(); refreshNext(); });
+  bindFooter();
+}
+/* ---------- 4 ทดสอบระบบ ---------- */
+function s3(){
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 4 · ทดสอบระบบจริงให้ครบทุกกรณี</span>
+    <h2>ทดสอบและบันทึกผล</h2>
+    ${preNote()}
+    <p class="muted">${esc(TEST.intro)}</p>
+    ${TEST.thr?`<label class="field" style="flex:none;max-width:320px">${esc(TEST.thr.label)}<input type="number" id="thr" inputmode="decimal" value="${esc(D.thr??"")}"></label>`:""}
+    <div class="rec">${TEST.cases.map((c,i)=>`<div class="card"><b>กรณีที่ ${i+1} ${esc(c.label)}</b>
+        <label class="field">${esc(TEST.valLabel)}<input type="number" data-tv="${i}" inputmode="decimal" value="${esc(D.tv[i]??"")}"></label>
+        <div>${esc(TEST.outLabel)} ${seg("to:"+i,TEST.outs,D.to[i])}</div></div>`).join("")}</div>
+    <p class="note">${esc(TEST.howto)}</p>
+    <div id="tfb"></div>
+    <details ${Object.values(D.tfix||{}).some(Boolean)?"open":""} id="fixbox"><summary><b>ระบบไม่ทำงานตามโปรแกรม ตรวจตรงนี้</b></summary><div class="tip" style="margin-top:8px">${checks("tfix",TFIX)}</div></details>
+  </section>${footer("ไปโจทย์ท้าทาย","บันทึกผลทุกกรณีให้ถูกต้องตามโปรแกรม")}`;
+  const fb=()=>{ const v=testValid(), el=document.getElementById("tfb"); const any=TEST.cases.some((_,i)=>numOk(D.tv[i]));
+    el.innerHTML = !any ? "" : v.ok ? `<div class="fb ok">บันทึกผลถูกต้องตามโปรแกรม: ${TEST.cases.map((c,i)=>`${esc(D.tv[i])} ${esc(TEST.unit)} → ${esc(c.want)}`).join(" · ")}</div>`
+      : `<div class="fb no">${v.msgs.map(esc).join("<br>")}</div>`; refreshNext(); };
+  app.querySelectorAll("[data-tv]").forEach(x=>x.oninput=()=>{ D.tv[x.dataset.tv]=x.value; save(); fb(); });
+  const th=document.getElementById("thr"); if(th) th.oninput=e=>{ D.thr=e.target.value; save(); fb(); };
+  app.querySelectorAll('[data-seg^="to:"]').forEach(b=>b.onclick=()=>{ const i=b.dataset.seg.split(":")[1]; D.to[i]=b.dataset.v; save();
+    app.querySelectorAll(`[data-seg="${b.dataset.seg}"]`).forEach(x=>x.classList.toggle("sel",x===b)); fb(); });
+  bindChecks(); fb(); bindFooter();
+}
+/* ---------- 5 ท้าทาย ---------- */
+function s4(){
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ส่วนเสริม · ไม่บังคับ</span>
+    <h2>โจทย์ท้าทาย: ต่อยอดระบบให้ฉลาดขึ้น</h2>
+    <p class="tip">สำหรับคนที่ทำงานหลักเสร็จแล้วและยังมีเวลาเหลือ ถ้าไม่ทำ กดปุ่ม “ข้าม” ได้เลย ถ้าทำ ข้อนี้จะถูกนำไปประเมินตนเองในขั้นที่ 5 ด้วย</p>
+    ${area("ch1","1) "+SC.chal[0][0],SC.chal[0][1])}
+    ${area("ch2","2) "+SC.chal[1][0],SC.chal[1][1])}
+  </section>${footer("ข้าม ไปประเมินและสะท้อนคิด")}`;
+  const lab=()=>{ const n=document.getElementById("next"); if(n) n.textContent=didChal()?"ไปประเมินและสะท้อนคิด":"ข้าม ไปประเมินและสะท้อนคิด"; };
+  ["ch1","ch2"].forEach(k=>document.getElementById(k).oninput=e=>{ D[k]=e.target.value; save(); refreshNext(); lab(); });
+  lab(); bindFooter();
+}
+/* ---------- 6 ขั้นที่ 5 ทดสอบ ประเมินและสะท้อนคิด ---------- */
+function s5(){
+  const lv=(name,val)=>`<span class="seg" role="group">${LEVELS.map(([v,l])=>`<button type="button" data-lv="${name}" data-v="${v}" class="${String(val)===v?"sel":""}">${v} ${l}</button>`).join("")}</span>`;
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 5 · ทดสอบ ประเมินผล และปรับปรุงแก้ไข</span>
+    <h2>ก. ระบบของเราแม่นยำแค่ไหน</h2>
+    ${preNote()}
+    ${area("ex1",SC.extra[0][0],SC.extra[0][1])}
+    ${area("ex2",SC.extra[1][0],SC.extra[1][1])}
+  </section>
+  <section class="panel">
+    <h2>ข. ประเมินผลงานตนเอง</h2>
+    <p class="note">${LEVEL_HINT}</p>
+    <div class="rubric">${selfIdx().map((i,n)=>{ const [t,d]=SELF[i]; return `<div class="rb"><div><b>${n+1}. ${t}</b><div class="note">${d}</div></div>${lv("self:"+i,D.self[i])}</div>`; }).join("")}</div>
+    <p id="selfsum" class="fb ok" ${selfAll()?"":"hidden"}></p>
+  </section>
+  <section class="panel">
+    <h2>ค. สะท้อนคิด</h2>
+    ${area("r1","1) สิ่งที่กลุ่มของเราทำได้ดีในกิจกรรมนี้","เช่น ต่อวงจรตามแบบได้ถูกตั้งแต่ครั้งแรก เพราะ...")}
+    ${area("r2","2) ปัญหาหรืออุปสรรคที่พบ และกลุ่มแก้ไขอย่างไร","เช่น ระบบไม่ทำงาน ตรวจแล้วพบว่า... จึงแก้โดย...")}
+    ${SC.refl.map((q,i)=>`<label class="field">${i+3}) ${esc(q[0])}<textarea data-rq="${i}" placeholder="${esc(q[1])}">${esc(D.rq[i]||"")}</textarea></label>`).join("")}
+    <div class="field" style="font-weight:600">${SC.refl.length+3}) การทำงานร่วมกันของกลุ่ม</div>
+    <div class="rubric">${TEAM.map((t,i)=>`<div class="rb"><div>${t}</div>${lv("team:"+i,D.team[i])}</div>`).join("")}</div>
+    ${area("r4",(SC.refl.length+4)+") ข้อเสนอแนะเพื่อปรับปรุงการทำงานครั้งต่อไป","เช่น ครั้งหน้าจะตรวจขาและ Port ก่อนกด Upload ทุกครั้ง")}
+  </section>
+  <section class="panel">
+    <h2>ง. บันทึกแนวคิดเพื่อต่อยอดสู่โครงงานเทคโนโลยี</h2>
+    <p class="muted">${esc(SC.ideasIntro)}</p>
+    ${D.ideas.map((v,i)=>`<div class="idea"><span>${i+1}.</span><input type="text" data-idea="${i}" value="${esc(v)}" placeholder="${esc(SC.ideasPh[i]||"")}"></div>`).join("")}
+    ${area("ideaPlan","เลือก 1 ปัญหาที่อยากพัฒนาเป็นโครงงาน แล้วบอกแนวคิด: ระบบจะทำงานอย่างไร ใช้ความรู้อะไรจากกิจกรรมนี้ และต้องเพิ่มอุปกรณ์หรือความรู้อะไร",SC.ideaPlanPh)}
+  </section>${footer("ไปนำเสนอผลงาน","ตอบให้ครบทุกข้อ (ก–ง) และเขียนปัญหาอย่างน้อย 2 ข้อ")}`;
+  const sum=()=>{ const el=document.getElementById("selfsum"); const all=selfAll(); el.hidden=!all;
+    if(all) el.textContent=`คะแนนประเมินตนเอง ${selfScore()} จาก ${selfMax()} · ระดับ ${selfLevel(selfScore())}`; };
+  app.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const [g,i]=b.dataset.lv.split(":"); D[g][i]=b.dataset.v; save();
+    app.querySelectorAll(`[data-lv="${b.dataset.lv}"]`).forEach(x=>x.classList.toggle("sel",x===b)); sum(); refreshNext(); });
+  bindAreas(["ex1","ex2","r1","r2","r4","ideaPlan"]);
+  app.querySelectorAll("[data-rq]").forEach(x=>x.oninput=()=>{ D.rq[x.dataset.rq]=x.value; save(); refreshNext(); });
+  app.querySelectorAll("[data-idea]").forEach(x=>x.oninput=()=>{ D.ideas[+x.dataset.idea]=x.value; save(); refreshNext(); });
+  sum(); bindFooter();
+}
+/* ---------- 7 ขั้นที่ 6 นำเสนอผลงาน ---------- */
+function s6(){
+  app.innerHTML=`<section class="panel">
+    <span class="eyebrow">ขั้นที่ 6 · นำเสนอวิธีการและผลการแก้ปัญหา</span>
+    <h2>อัดคลิปนำเสนอ 1–3 นาที${PRE?" (ไม่บังคับ)":""}</h2>
+    ${PRE?`<div class="tip">กิจกรรมนี้ศึกษานอกเวลาเรียน การส่งคลิปไม่บังคับ ถ้าได้ต่อวงจรจริงหรือใน Wokwi แล้ว อัดคลิปส่งได้ ครูจะดูเป็นผลงานเพิ่มเติม ถ้าไม่ส่ง กด “ไปส่งผลงาน” ได้เลย</div>`:`<p class="muted">อัดคลิปแสดงการทำงานของระบบที่กลุ่มสร้างขึ้น พร้อมเสียงบรรยายหลักการทำงาน ครูจะดูคลิปและประเมินภายหลัง และสุ่ม 2–3 คู่นำเสนอหน้าชั้น</p>`}
+    <h3>ในคลิปต้องมี (ติ๊กเมื่อมีครบ)</h3>
+    ${checks("vchk",SC.vclip)}
+  </section>
+  <section class="panel">
+    <h2>อัปโหลดและแชร์ลิงก์จาก Google Drive</h2>
+    <ol class="do">${VSHARE.map(t=>`<li>${t}</li>`).join("")}</ol>
+    <label class="field" style="flex:none">ลิงก์คลิปจาก Google Drive<input type="text" id="video" inputmode="url" value="${esc(D.video)}" placeholder="https://drive.google.com/file/d/..."></label>
+    <div id="vfb"></div>
+    <ul class="checks"><li><label><input type="checkbox" id="vshared" ${D.vchk.shared?"checked":""}><span>ตั้งค่าแชร์เป็น <b>ทุกคนที่มีลิงก์ (Anyone with the link) · ผู้มีสิทธิ์อ่าน</b> แล้ว</span></label></li></ul>
+    <p class="tip">ตรวจก่อนส่ง: กดปุ่มเปิดลิงก์ด้านล่าง ถ้าขึ้นว่า “ต้องได้รับสิทธิ์เข้าถึง” แสดงว่ายังไม่ได้เปลี่ยนการแชร์ ครูจะเปิดดูคลิปไม่ได้</p>
+    <div id="vopen"></div>
+  </section>${footer("ไปส่งผลงาน",PRE?"ถ้าวางลิงก์คลิป ต้องติ๊กรายการในคลิปและการแชร์ให้ครบ":"ติ๊กรายการในคลิปให้ครบ วางลิงก์คลิป และยืนยันการแชร์")}`;
+  const fb=()=>{ const v=videoCheck(D.video);
+    document.getElementById("vfb").innerHTML = v.msg?`<div class="fb no">${esc(v.msg)}</div>`:v.ok?`<div class="fb ok">รูปแบบลิงก์ถูกต้อง</div>`:"";
+    document.getElementById("vopen").innerHTML = v.ok?link(D.video.trim(),"เปิดลิงก์คลิปเพื่อตรวจ",true):""; refreshNext(); };
+  document.getElementById("video").oninput=e=>{ D.video=e.target.value.trim(); save(); fb(); };
+  document.getElementById("vshared").onchange=e=>{ D.vchk.shared=e.target.checked; save(); refreshNext(); };
+  bindChecks(refreshNext); fb(); bindFooter();
+}
+/* ---------- 8 ส่งผลงาน ---------- */
+function s7(){
+  const who=`เลขที่ ${D.no} ${D.name} (คู่กับเลขที่ ${D.partner||"-"}, หน้าที่${D.role||"-"})`;
+  const mode=PRE?"ศึกษานอกเวลา (ครูเติมคำตอบตัวอย่าง)":"ทำในคาบ";
+  const part1=`ต่อวงจรและอัปโหลดสำเร็จ: ${D.buildOk}; คำถามลองคิด: ${D.bq||"-"}`;
+  const part2=(TEST.thr?`ค่าเกณฑ์ในโค้ด ${D.thr} ${TEST.unit}; `:"")+TEST.cases.map((c,i)=>`กรณีที่ ${i+1} ${c.label}: ${D.tv[i]} ${TEST.unit} → ${D.to[i]}`).join("; ");
+  const chal=didChal()?`1) ${D.ch1.trim()||"-"}\n2) ${D.ch2.trim()||"-"}`:"ไม่ได้ทำ (ส่วนเสริม)";
+  const extra=`ทดสอบเพิ่มเติม: ${D.ex1.trim()}\nปรับปรุง: ${D.ex2.trim()}`;
+  const ideas=ideasText(), selfT=selfText(), reflT=reflectText();
+  const vid=(D.video||"").trim()||"-";
+  let href="";
+  ACT.pay={}; if(true){ const put=(k,v)=>{ ACT.pay[k]=v; };
+    put("name",who); put("room",D.room); put("mode",mode); put("part1",(FORM.fields.gameTotal?"":gameText()+"; ")+part1); put("part2",part2); put("extraTest",extra); put("challenge",chal); put("ideas",ideas); put("selfEval",selfT); put("reflect",reflT); put("video",vid); putGame(put);
+    href=(window.ActivitySync&&ActivitySync.isConfigured())?"#act-send":""; }
+  const all=[`ห้อง ${D.room}`,who,"รูปแบบ: "+mode,gameText(),"ต่อวงจรจริง: "+part1,"ทดสอบ: "+part2,"ขั้นที่ 5 ก.\n"+extra,"โจทย์ท้าทาย:\n"+chal,"ประเมินตนเอง: "+selfT,"สะท้อนคิด:\n"+reflT,"คลิปนำเสนอ: "+vid,"แนวคิดต่อยอดสู่โครงงาน:\n"+ideas].join("\n");
+  app.innerHTML=`<section class="panel sum">
+    <h2>ตรวจผลงานก่อนส่ง</h2>
+    <dl><dt>ผู้เรียน</dt><dd>ห้อง ${esc(D.room)} · ${esc(who)}</dd>
+      <dt>เกมทบทวน</dt><dd>${esc(gameText())}</dd>
+      <dt>ต่อวงจรจริง</dt><dd>${esc(part1)}</dd><dt>ทดสอบ</dt><dd>${esc(part2)}</dd><dt>ขั้นที่ 5 ก.</dt><dd>${esc(extra)}</dd>
+      <dt>โจทย์ท้าทาย</dt><dd>${esc(chal)}</dd><dt>ประเมินตนเอง</dt><dd>${esc(selfT)}</dd><dt>สะท้อนคิด</dt><dd>${esc(reflT)}</dd><dt>คลิปนำเสนอ</dt><dd>${vid!=="-"?`<a href="${esc(vid)}" target="_blank" rel="noopener">${esc(vid)}</a>`:"-"}</dd><dt>แนวคิดต่อยอด</dt><dd>${esc(ideas)}</dd></dl>
+  </section>
+  <section class="panel">
+    <h2>ส่งผลงาน</h2>
+    <ol class="do">${SC.photo?`<li>ถ่ายรูปวงจรจริงที่ระบบทำงานได้ 1 รูป อัปโหลดไว้ใน Google Drive แล้วแชร์ “ทุกคนที่มีลิงก์ดูได้”</li>
+      <li>วางลิงก์รูปในช่องด้านล่าง แล้วกดปุ่ม “ส่งผลงาน”</li>`:`<li>ตรวจคำตอบด้านบน แล้วกดปุ่ม “ส่งผลงาน”</li>`}<li>รอข้อความ “ส่งสำเร็จ” ถ้าส่งไม่สำเร็จ ให้กดอีกครั้ง หรือคัดลอกผลงานส่งครู</li></ol>
+    ${href?`<div>${link(href,"ส่งผลงาน")}</div>`:`<p class="tip">ครูยังไม่ได้เชื่อมระบบส่งงาน ให้คัดลอกผลงานด้านล่างไปส่งตามช่องทางที่ครูกำหนด</p>`}
+    <details><summary class="note">คัดลอกผลงานทั้งหมดเป็นข้อความ</summary>
+      <pre class="code" id="allt" style="white-space:pre-wrap;margin-top:8px">${esc(all)}</pre>
+      <button class="ghost" id="cpall">คัดลอก</button> <span class="note" id="cpm"></span></details>
+  </section>
+  ${LINKS.posttest?`<section class="panel"><h2>แบบทดสอบหลังเรียน 20 ข้อ (20 นาที)</h2>
+    <p>กดส่งผลงานด้านบนให้เรียบร้อยก่อน แล้วทำแบบทดสอบด้วยตนเอง ไม่ใช้ AI ใช้บัญชี @hatyaiwit.ac.th บัญชีเดิม ส่งได้ 1 ครั้ง</p>
+    <div>${link(LINKS.posttest,"เปิดแบบทดสอบหลังเรียน",true)}</div>
+    <label style="display:flex;gap:8px;font-weight:600"><input type="checkbox" id="postchk" ${D.posttest?"checked":""}> ทำแบบทดสอบหลังเรียนแล้ว</label></section>`:""}
+  ${footer("")}`;
+  document.getElementById("cpall").onclick=async()=>{ const m=document.getElementById("cpm");
+    try{ await navigator.clipboard.writeText(all); m.textContent="คัดลอกแล้ว"; }catch(e){ const r=document.createRange(); r.selectNodeContents(document.getElementById("allt")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); m.textContent="เลือกข้อความไว้แล้ว กด Ctrl+C"; } };
+  const pc=document.getElementById("postchk"); if(pc) pc.onchange=e=>{ D.posttest=e.target.checked; save(); };
+  bindFooter();
+}
+function render(){ renderNav(); [s0,sGame,s1,s2,s3,s4,s5,s6,s7][D.step](); }
+if(D.step>0 && !canGo(D.step)) D.step=0;
+
+/* ===== เชื่อมกับแอปรวม CT-M4 (สร้างโดย tools/build_app_activities.py) ===== */
+const ACT_ID = "2.4#2", ACT_PHOTO = false, ACT = { pay:{} };
+(function(){ const u = window.ActivitySync && ActivitySync.getUser(); if(!u) return;
+  const norm=r=>String(r||"").replace(/[^0-9/]/g,"");
+  if((D.name&&D.name!==u.name)||(D.room&&u.room&&norm(D.room)!==norm(u.room))) { D=JSON.parse(JSON.stringify(D0)); }
+  if(u.room) D.room=u.room; if(u.no) D.no=u.no; if(u.name) D.name=u.name; save();
+})();
+function actRecord(more){ if(!window.ActivitySync) return;
+  ActivitySync.record(ACT_ID, D.room, D.no, Object.assign({ step:D.step, maxStep:D.maxStep, steps:STEPS.length,
+    gameDone:!!(G()&&G().done), gameFirst:G()?G().first:null }, more||{})); }
+/* ===== ฝังในหน้าแอปหลัก (iframe) ===== */
+const ACT_WRAP = "activity-2-4-2.html";
+const EMBED = (function(){ try{ return window.top!==window && window.parent.location.host===location.host; }catch(e){ return false; } })();
+if(!EMBED && window.top===window && !/[?&]standalone=1/.test(location.search)) { location.replace("../../"+ACT_WRAP); }
+if(EMBED){
+  document.documentElement.classList.add("embed");
+  const b=document.createElement("base"); b.target="_top"; document.head.appendChild(b);
+  const P=window.parent, fr=()=>{ const f=window.frameElement; const nav=parseInt(P.getComputedStyle(P.document.documentElement).getPropertyValue("--nav-height"))||72;
+    return f ? f.getBoundingClientRect().top + P.scrollY - nav - 12 : 0; };
+  try{ Object.defineProperty(window,"scrollY",{configurable:true,get(){ return Math.max(0,P.scrollY-fr()); }}); }catch(e){}
+  window.scrollTo=function(o){ const t=(o&&typeof o==="object")?(o.top||0):(arguments[1]||0); const y=fr()+t; if(t===0 && P.scrollY<=y) return; P.scrollTo({top:Math.max(0,y)}); };
+}
+/* นักเรียนที่เข้าสู่ระบบแล้ว ไม่ต้องผ่านหน้ากรอกข้อมูล: ข้ามขั้น 0 และแสดงแถบชื่อ + เลขที่ของคู่ ด้านบน */
+(function(){ const u=window.ActivitySync&&ActivitySync.getUser(); if(u&&D.step===0&&D.room&&D.no&&D.name){ D.step=1; D.maxStep=Math.max(D.maxStep,1); save(); } })();
+function actWho(){ if(D.step===0) return; const u=window.ActivitySync&&ActivitySync.getUser(); if(!u) return;
+  const bar=document.createElement("div"); bar.className="whobar";
+  const role = (typeof seg==="function" && "role" in D) ? `<label>หน้าที่ของฉัน<select id="whorole"><option value="">เลือก</option>${["ต่อวงจร","เขียนโปรแกรม"].map(r=>`<option ${D.role===r?"selected":""}>${r}</option>`).join("")}</select></label>` : "";
+  bar.innerHTML=`<span>👤 <b>${esc(D.name)}</b> ห้อง ${esc(D.room)} เลขที่ ${esc(D.no)}</span>
+    <label>เลขที่ของคู่ (กรณีทำกิจกรรมเป็นคู่)<input type="text" id="whopartner" inputmode="numeric" placeholder="เช่น 15" value="${esc(D.partner||"")}"></label>${role}`;
+  app.prepend(bar);
+  bar.querySelector("#whopartner").oninput=e=>{ D.partner=e.target.value.trim(); save(); };
+  const r=bar.querySelector("#whorole"); if(r) r.onchange=e=>{ D.role=e.target.value; save(); };
+}
+function actLogin(){ if(D.step!==0||document.getElementById("actlogin")) return;
+  const u = window.ActivitySync && ActivitySync.getUser(); const box=document.createElement("div"); box.id="actlogin";
+  if(u){ box.className="tip"; box.innerHTML=`เข้าสู่ระบบแล้ว: <b>${esc(u.name)}</b> ห้อง ${esc(u.room||"-")} เลขที่ ${esc(u.no||"-")} · กรอกเฉพาะข้อมูลที่ยังว่าง`;
+    ["room","no","name"].forEach(k=>{ const el=document.getElementById(k); if(el&&D[k]) el.readOnly=true; }); }
+  else { box.className="tip"; box.innerHTML=`ยังไม่ได้เข้าสู่ระบบ ควร <a href="../../login.html?next=${encodeURIComponent(location.pathname.split("/").filter(Boolean).slice(-2).join("/")+"/")}" target="_self">เข้าสู่ระบบด้วย Gmail โรงเรียน</a> ก่อน แล้วกลับมาที่หน้านี้ ครูจะได้รับงานพร้อมรหัสนักเรียน`; }
+  const panel=app.querySelector(".panel"); if(panel) panel.prepend(box); }
+function actSendUI(){
+  const a=app.querySelector('a[href="#act-send"]'); if(!a) return;
+  a.removeAttribute("target"); a.id="actsend";
+  const wrap=a.parentElement; const msg=document.createElement("div"); msg.className="actmsg note"; msg.id="actmsg"; wrap.after(msg);
+  if(ACT_PHOTO){ const f=document.createElement("label"); f.className="field";
+    f.innerHTML=`ลิงก์รูปถ่ายวงจรจริง (อัปโหลดรูปไว้ใน Google Drive แล้วแชร์ “ทุกคนที่มีลิงก์ดูได้”)<input type="text" inputmode="url" id="actphoto" placeholder="https://drive.google.com/..." value="${esc(D.photo||"")}">`;
+    wrap.before(f); const inp=f.querySelector("input");
+    const chk=()=>{ const ok=/^https:\/\/(drive|docs)\.google\.com\//.test((D.photo||"").trim()); a.classList.toggle("disabled",!ok); a.setAttribute("aria-disabled",ok?"false":"true"); return ok; };
+    inp.oninput=e=>{ D.photo=e.target.value.trim(); save(); chk(); }; chk(); }
+  const rec=ActivitySync.getProgress(ActivitySync.whoKey(D.room,D.no))[ACT_ID];
+  if(rec&&rec.submitted) msg.innerHTML=`<span class="fb ok">ส่งแล้วเมื่อ ${new Date(rec.submittedAt).toLocaleString("th-TH")} · ส่งซ้ำได้ ครูจะใช้ครั้งล่าสุด</span>`;
+}
+async function actSend(a){
+  const msg=document.getElementById("actmsg");
+  if(ACT_PHOTO && !/^https:\/\/(drive|docs)\.google\.com\//.test((D.photo||"").trim())){ msg.textContent="วางลิงก์รูปถ่ายวงจรจริงจาก Google Drive ก่อนส่ง"; return; }
+  const fields=Object.assign({}, ACT.pay); if(ACT_PHOTO) fields.photo=D.photo.trim(); if(fields.name!=null){ fields.who=fields.name; delete fields.name; } delete fields.room;
+  a.classList.add("disabled"); msg.textContent="กำลังส่ง...";
+  const r=await ActivitySync.submit(ACT_ID, {room:D.room,no:D.no,name:D.name,partner:D.partner||""}, fields);
+  a.classList.remove("disabled");
+  if(r.ok){ actRecord({submitted:true, submittedAt:Date.now(), confirmed:!!r.confirmed});
+    msg.innerHTML = r.confirmed ? `<span class="fb ok"><b>ส่งสำเร็จ</b> ครูได้รับคำตอบแล้ว (${new Date().toLocaleString("th-TH")})</span>`
+      : `<span class="fb ok"><b>ส่งแล้ว</b> แต่เครือข่ายนี้ยืนยันผลไม่ได้ ถ้าไม่แน่ใจ ให้คัดลอกผลงานด้านล่างเก็บไว้</span>`; }
+  else msg.innerHTML = r.reason==="not_configured" ? "ครูยังไม่ได้เชื่อมระบบส่งงาน ให้คัดลอกผลงานด้านล่างส่งครู"
+      : `<span class="fb no">ส่งไม่สำเร็จ (${esc(r.reason||"")}) ลองกดส่งอีกครั้ง ถ้ายังไม่ได้ ให้คัดลอกผลงานด้านล่างส่งครู</span>`;
+}
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest('a[href="#act-send"]'); if(!a) return; e.preventDefault(); if(a.classList.contains("disabled")&&!ACT_PHOTO) return; actSend(a); },true);
+function actStem(){ const el=document.getElementById("stembar"); if(!el) return; const lab=STEPS[D.step]||""; const m=lab.match(/ขั้นที่ (\d)/);
+  el.querySelectorAll("span").forEach(s=>s.classList.toggle("on", !!m && s.dataset.n===m[1])); }
+/* กิจกรรมย่อยครั้งที่ 2 ต้องส่งครั้งที่ 1 ก่อน */
+const ACT_REQ = "2.4#1";
+const ACT_CAN = !!(window.ActivitySync && (ActivitySync.getUser() || (ActivitySync.isTeacher && ActivitySync.isTeacher())));
+let ACT_LOCK = !ACT_CAN ? "nologin" : ACT_REQ ? "check" : "open";
+async function actCheckLock(){
+  if(!ACT_REQ || ACT_LOCK==="nologin") return;
+  const S=window.ActivitySync, u=S&&S.getUser();
+  const loc=S?S.getProgress(S.whoKey(D.room,D.no))[ACT_REQ]:null;
+  if(loc&&loc.submitted){ ACT_LOCK="open"; render(); return; }
+  if(!u){ ACT_LOCK="login"; render(); return; }
+  const sv=await S.fetchStatus(u.id);
+  ACT_LOCK = (sv===null || sv[ACT_REQ]) ? "open" : "locked"; render();
+}
+function actLockPanel(){
+  nav.innerHTML="";
+  const here = location.pathname.replace(/\/index\.html$/,"/").split("/").filter(Boolean).slice(-2).join("/") + "/";
+  const t = ACT_LOCK==="nologin" ? `<b>กรุณาเข้าสู่ระบบก่อนทำกิจกรรม</b><br>กิจกรรมนี้บันทึกคำตอบและคะแนนของนักเรียนแต่ละคน จึงต้องเข้าสู่ระบบด้วย Gmail และรหัสนักเรียนก่อน<br><a class="btn" href="../../login.html?next=${encodeURIComponent(here)}">เข้าสู่ระบบ</a>`
+    : ACT_LOCK==="check" ? "กำลังตรวจสอบว่าส่งงานครั้งที่ 1 แล้วหรือยัง..."
+    : ACT_LOCK==="login" ? `กิจกรรมนี้ต้องส่งงาน <b>${ACT_REQ.replace("#"," ครั้งที่ ")}</b> ก่อน กรุณา <a href="../../login.html?next=${encodeURIComponent(here)}">เข้าสู่ระบบ</a> เพื่อให้ระบบตรวจสอบ แล้วกลับมาที่หน้านี้`
+    : `ยังทำครั้งนี้ไม่ได้ ต้องส่งงาน <b>${ACT_REQ.replace("#"," ครั้งที่ ")}</b> ให้เรียบร้อยก่อน<br><a class="btn" href="../../activity-${ACT_REQ.replace(".","-").replace("#","-")}.html" target="_top">ไปทำ ${ACT_REQ.replace("#"," ครั้งที่ ")}</a><p class="note">ถ้าส่งแล้วแต่ยังเข้าไม่ได้ ให้แจ้งครู</p>`;
+  app.innerHTML=`<section class="panel"><div class="tip">${t}</div></section>`;
+}
+const actBase=render; render=function(){ if(ACT_LOCK!=="open"){ actLockPanel(); return; } actBase(); actRecord(); actLogin(); actWho(); actSendUI(); actStem(); };
+actCheckLock();
+render();
+</script>
+
+</body></html>

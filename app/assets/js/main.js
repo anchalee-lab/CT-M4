@@ -124,13 +124,13 @@
           { href: "activity-2-1-2.html", level: 3, label: isTh ? "ครั้งที่ 2 (2.1#2)" : "Session 2 (2.1#2)" },
           { href: "unit2-4-2-temperature-alert.html", level: 2, label: isTh ? "2.4.2 ระบบแจ้งเตือนอุณหภูมิห้องเรียน" : "2.4.2 Classroom Temperature Alert" },
           { href: "activity-2-2-1.html", level: 3, label: isTh ? "ครั้งที่ 1 (2.2#1)" : "Session 1 (2.2#1)" },
-          { soon: true, level: 3, label: isTh ? "ครั้งที่ 2 (2.2#2)" : "Session 2 (2.2#2)" },
+          { href: "activity-2-2-2.html", level: 3, label: isTh ? "ครั้งที่ 2 (2.2#2)" : "Session 2 (2.2#2)" },
           { href: "unit2-4-3-danger-zone-alert.html", level: 2, label: isTh ? "2.4.3 ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย" : "2.4.3 Danger Zone Alert" },
-          { soon: true, level: 3, label: isTh ? "ครั้งที่ 1 (2.3#1)" : "Session 1 (2.3#1)" },
-          { soon: true, level: 3, label: isTh ? "ครั้งที่ 2 (2.3#2)" : "Session 2 (2.3#2)" },
+          { href: "activity-2-3-1.html", level: 3, label: isTh ? "ครั้งที่ 1 (2.3#1)" : "Session 1 (2.3#1)" },
+          { href: "activity-2-3-2.html", level: 3, label: isTh ? "ครั้งที่ 2 (2.3#2)" : "Session 2 (2.3#2)" },
           { href: "unit2-4-4-parking-assist.html", level: 2, label: isTh ? "2.4.4 ระบบช่วยจอดรถในพื้นที่จำกัด" : "2.4.4 Parking Assist" },
-          { soon: true, level: 3, label: isTh ? "ครั้งที่ 1 (2.4#1)" : "Session 1 (2.4#1)" },
-          { soon: true, level: 3, label: isTh ? "ครั้งที่ 2 (2.4#2)" : "Session 2 (2.4#2)" }
+          { href: "activity-2-4-1.html", level: 3, label: isTh ? "ครั้งที่ 1 (2.4#1)" : "Session 1 (2.4#1)" },
+          { href: "activity-2-4-2.html", level: 3, label: isTh ? "ครั้งที่ 2 (2.4#2)" : "Session 2 (2.4#2)" }
         ]
       },
       {
