@@ -1,13 +1,13 @@
 /* ==========================================================================
    ส่วนเสริมทุกหน้า
-   (4) น้องบิต ตัวละครผู้ช่วย: ทักทายด้วยชื่อ ให้คำใบ้ตามบทเรียน และฉลองเมื่อผ่าน
+   (4) Kamome นกนางนวลผู้นำบทเรียน: ทักทายด้วยชื่อ ให้คำใบ้ตามบทเรียน และฉลองเมื่อผ่าน
        พร้อมพลุกระดาษ (confetti)
    (8) เมนูด้านล่างจอสำหรับมือถือ
    ========================================================================== */
 (function () {
   "use strict";
 
-  const BUDDY_HIDE_KEY = "ct_m4_buddy_hide_v1"; // sessionStorage: ปิดน้องบิตชั่วคราวในรอบนี้
+  const BUDDY_HIDE_KEY = "ct_m4_buddy_hide_v1"; // sessionStorage: ปิด Kamome ชั่วคราวในรอบนี้
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function esc(s) {
@@ -73,17 +73,19 @@
     requestAnimationFrame(frame);
   }
 
-  /* ---------------- น้องบิต ---------------- */
+  /* ---------------- Kamome (นกนางนวล) ---------------- */
   const BIT_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <line x1="32" y1="4" x2="32" y2="13" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="32" cy="5" r="4" fill="#f59e0b"/>
-    <rect x="10" y="13" width="44" height="34" rx="12" fill="#fb923c" stroke="#9a3412" stroke-width="2.5"/>
-    <rect x="16" y="20" width="32" height="18" rx="8" fill="#fff7ed"/>
-    <circle class="bit-eye" cx="25" cy="29" r="3.6" fill="#1e293b"/>
-    <circle class="bit-eye" cx="39" cy="29" r="3.6" fill="#1e293b"/>
-    <path d="M27 34 Q32 38 37 34" stroke="#1e293b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    <rect x="18" y="47" width="28" height="11" rx="5" fill="#2563eb"/>
-    <circle cx="32" cy="52.5" r="2.5" fill="#facc15"/>
+    <ellipse cx="32" cy="58" rx="15" ry="2.6" fill="#0369a1" opacity=".18"/>
+    <path d="M24 52 l-3 6 M24 52 l1 6 M38 52 l-1 6 M38 52 l3 6" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M14 38 C14 24 22 16 32 16 C43 16 51 25 51 37 C51 48 43 54 32 54 C21 54 14 48 14 38Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+    <path d="M40 30 C50 30 57 36 59 44 C52 45 45 44 39 40Z" fill="#94a3b8" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M44 34 C50 35 54 38 56 42" stroke="#1e293b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M18 18 C22 10 30 6 36 9 C30 9 25 12 22 18Z" fill="#cbd5e1"/>
+    <circle cx="20" cy="38" r="3.2" fill="#fda4af" opacity=".7"/>
+    <circle class="bit-eye" cx="26" cy="29" r="3.4" fill="#1e293b"/>
+    <circle cx="27.2" cy="27.8" r="1.1" fill="#fff"/>
+    <path d="M14 32 L2 35 L14 38 Z" fill="#facc15" stroke="#d97706" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="7" cy="36" r="1.2" fill="#ef4444"/>
   </svg>`;
 
   const TIPS = {
@@ -117,7 +119,7 @@
       box = document.createElement("div");
       box.id = "bit-buddy";
       box.className = "bit-buddy";
-      box.innerHTML = `<button type="button" class="bit-avatar" aria-label="น้องบิต ผู้ช่วย">${BIT_SVG}</button>
+      box.innerHTML = `<button type="button" class="bit-avatar" aria-label="Kamome ผู้ช่วย">${BIT_SVG}</button>
         <div class="bit-bubble" role="status" aria-live="polite"><button type="button" class="bit-close" aria-label="ปิด">×</button><div class="bit-text"></div></div>`;
       document.body.appendChild(box);
       box.querySelector(".bit-close").addEventListener("click", () => {
@@ -152,7 +154,7 @@
       } else if (t) {
         say(`สวัสดีค่ะ <b>คุณครู</b> 👋 นักเรียนจะเห็นแผนที่ภารกิจและเหรียญของตัวเองหลังเข้าสู่ระบบ`);
       } else {
-        say("สวัสดี! เราชื่อ <b>น้องบิต</b> 🤖 เข้าสู่ระบบด้วยบัญชีโรงเรียนก่อน แล้วไปเก็บ XP ด้วยกันนะ");
+        say("สวัสดี! เราชื่อ <b>Kamome</b> นกนางนวลผู้นำบทเรียน 🐦 เข้าสู่ระบบด้วยบัญชีโรงเรียนก่อน แล้วไปเก็บ XP ด้วยกันนะ");
       }
       return;
     }
