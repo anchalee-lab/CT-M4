@@ -2842,3 +2842,49 @@ a.qn:hover .qn-dot { transform: scale(1.1); }
 .act-hero h1 { font-size: clamp(1.3rem, 2.6vw, 1.9rem); margin: .4rem 0 0; }
 .act-embed-main { padding-block: 1rem 2.5rem; }
 .act-frame { display: block; width: 100%; min-height: 600px; border: 0; border-radius: 16px; background: transparent; }
+
+/* ==========================================================================
+   แถบหัวด้านบนสุด แบบโดดเด่น (ไล่สีน้ำเงิน→ฟ้า + เส้นสีประจำหน่วย)
+   ========================================================================== */
+.site-header {
+  background: linear-gradient(100deg, #1e3a8a 0%, #2563eb 45%, #0ea5e9 80%, #06b6d4 100%);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  border-bottom: 0;
+  box-shadow: 0 6px 20px rgba(30, 58, 138, 0.28);
+}
+.site-header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+  background: linear-gradient(90deg, #3b82f6 0 25%, #22c55e 25% 50%, #f97316 50% 75%, #a855f7 75% 100%);
+}
+[data-theme="dark"] .site-header {
+  background: linear-gradient(100deg, #0b1533 0%, #1e3a8a 50%, #0e7490 100%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+.site-header .brand { color: #ffffff; text-shadow: 0 1px 2px rgba(15, 23, 42, 0.25); }
+.site-header .brand-sub { color: rgba(255, 255, 255, 0.85); }
+.site-header .brand-icon {
+  background: linear-gradient(135deg, #fbbf24 0%, #f97316 55%, #ec4899 100%);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 4px 12px rgba(15, 23, 42, 0.3);
+}
+.site-header .nav-links a { color: rgba(255, 255, 255, 0.88); }
+.site-header .nav-links a:hover,
+.site-header .nav-links a.active { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+.site-header .icon-btn {
+  background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.35); color: #ffffff;
+}
+.site-header .icon-btn:hover { background: rgba(255, 255, 255, 0.3); border-color: #ffffff; color: #ffffff; }
+.site-header .icon-btn.is-active { background: #ffffff; border-color: #ffffff; color: #1d4ed8; }
+.site-header .lang-switcher { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.35); }
+.site-header .lang-btn { color: rgba(255, 255, 255, 0.85); }
+.site-header .lang-btn.active,
+[data-theme="dark"] .site-header .lang-btn.active { background: #ffffff; color: #1d4ed8; }
+.site-header .ct-account-chip {
+  background: rgba(255, 255, 255, 0.95); border-color: transparent; color: #0f172a;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+}
+.site-header .ct-account-chip:hover,
+.site-header .ct-account.open .ct-account-chip { background: #ffffff; border-color: #fde68a; }
+.site-header .ct-account-chip .student-avatar { background: linear-gradient(135deg, #f97316, #ec4899); color: #ffffff; }
+.site-header .ct-account-pts { background: #fef3c7; color: #b45309; }
+.site-header .ct-account-login { background: #ffffff; color: #1d4ed8; border-color: #ffffff; }
+.site-header .ct-account-menu { color: var(--text-primary); text-shadow: none; }
