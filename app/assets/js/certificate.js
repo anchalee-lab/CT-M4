@@ -31,12 +31,20 @@
     return location.origin + location.pathname + "?no=" + encodeURIComponent(no);
   }
 
+  function signBlock(name, title) {
+    return `<div class="cert-sign">
+          <div class="cert-sign-line"></div>
+          <div class="cert-sign-name">${name ? "(" + esc(name) + ")" : "(.................................................)"}</div>
+          <div class="cert-sign-title">${esc(title || "")}</div>
+        </div>`;
+  }
+
   function certHTML(c) {
     const s = c.settings || {};
     const termLine = [s.term ? "ภาคเรียนที่ " + s.term : "", s.year ? "ปีการศึกษา " + s.year : ""].filter(Boolean).join(" ");
     return `<article class="cert-paper" aria-label="เกียรติบัตร ${esc(c.name)}">
       <div class="cert-border">
-        <div class="cert-seal" aria-hidden="true">🏅</div>
+        <img class="cert-logo" src="assets/images/school-logo.png" alt="ตราโรงเรียน" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'cert-seal',textContent:'🏅'}))">
         <div class="cert-school">${esc(s.school || "")}</div>
         <h2 class="cert-title">เกียรติบัตร</h2>
         <div class="cert-line">ฉบับนี้ให้ไว้เพื่อแสดงว่า</div>
@@ -45,14 +53,12 @@
         <div class="cert-line">ได้ร่วมนำเสนอผลงานโครงงาน เรื่อง</div>
         <div class="cert-project">“${esc(c.project || "-")}”</div>
         ${c.members ? `<div class="cert-meta">ร่วมกับ ${esc(c.members)}</div>` : ""}
-        <div class="cert-line">รายวิชาวิทยาการคำนวณ (ว31192) หน่วยการเรียนรู้ที่ 3 การพัฒนาโครงงาน</div>
-        ${termLine ? `<div class="cert-line">${esc(termLine)}</div>` : ""}
+        ${s.event ? `<div class="cert-line">ในกิจกรรม “${esc(s.event)}”${termLine ? " " + esc(termLine) : ""}</div>` : termLine ? `<div class="cert-line">${esc(termLine)}</div>` : ""}
         <div class="cert-line">ขอให้มีความมุ่งมั่นในการสร้างสรรค์นวัตกรรมเพื่อแก้ปัญหาต่อไป</div>
         <div class="cert-date">ให้ไว้ ณ วันที่ ${esc(thaiDate(c.date))}</div>
-        <div class="cert-sign">
-          <div class="cert-sign-line"></div>
-          <div class="cert-sign-name">${s.signer ? "(" + esc(s.signer) + ")" : "(.................................................)"}</div>
-          <div class="cert-sign-title">${esc(s.signerTitle || "ครูผู้สอน")}</div>
+        <div class="cert-signs">
+          ${signBlock(s.signer, s.signerTitle || "ครูผู้สอน")}
+          ${s.signer2 || s.signerTitle2 ? signBlock(s.signer2, s.signerTitle2) : ""}
         </div>
         <div class="cert-foot">เลขที่ ${esc(c.certNo)} · ตรวจสอบได้ที่ ${esc(verifyUrl(c.certNo))}</div>
       </div>
@@ -88,7 +94,7 @@
             <ol>
               <li>เปิดชีต data-CT-M4 แล้วไปที่แท็บ <b>Certificates</b> (ระบบสร้างให้แล้ว)</li>
               <li>หนึ่งแถวต่อนักเรียนหนึ่งคน ให้ใส่ <b>อีเมลนักเรียน</b> · <b>ชื่อโครงงาน</b> · <b>วันที่นำเสนอ</b> ส่วนสมาชิกกลุ่มจะใส่หรือไม่ก็ได้</li>
-              <li>แก้ชื่อผู้ลงนาม ตำแหน่ง ภาคเรียน และปีการศึกษาได้ที่แท็บ <b>Certificate_Settings</b></li>
+              <li>แก้ชื่อกิจกรรม ภาคเรียน ปีการศึกษา และผู้ลงนาม (ใส่ได้ 2 คน เช่น ครูผู้สอนกับผู้อำนวยการ) ได้ที่แท็บ <b>Certificate_Settings</b> เปลี่ยนเมื่อไรก็ได้ เกียรติบัตรทุกใบจะเปลี่ยนตาม</li>
               <li>นักเรียนเข้าสู่ระบบแล้วเปิดหน้านี้ จะเห็นเกียรติบัตรของตัวเองทันที และพิมพ์หรือบันทึกเป็น PDF ได้</li>
             </ol>
             <p class="cert-hint">เลขที่เกียรติบัตร (CTM4-P-xxxx) ตั้งตามแถวในชีต จึงไม่ควรลบหรือสลับแถวหลังจากออกเกียรติบัตรไปแล้ว ถ้าจะยกเลิก ให้ลบเฉพาะอีเมลออก</p>
@@ -120,7 +126,7 @@
 
   async function loadSettings(S) {
     const r = S && (await S.apiGet("certificate", { email: "" }));
-    return (r && r.settings) || { school: "โรงเรียนหาดใหญ่วิทยาลัย", term: "2", year: "2569", signer: "", signerTitle: "ครูผู้สอนรายวิชาวิทยาการคำนวณ" };
+    return (r && r.settings) || { school: "โรงเรียนหาดใหญ่วิทยาลัย", event: "เปิดโลกเทคโนโลยี", term: "2", year: "2569", signer: "", signerTitle: "ครูผู้สอน", signer2: "", signerTitle2: "" };
   }
 
   document.addEventListener("DOMContentLoaded", init);

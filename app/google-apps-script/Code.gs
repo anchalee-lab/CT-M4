@@ -42,10 +42,13 @@ const CERT_HEADERS = ["อีเมลนักเรียน", "ชื่อ�
 const CERT_SETTINGS_SHEET_NAME = "Certificate_Settings";
 const CERT_SETTINGS_DEFAULT = [
   ["ชื่อโรงเรียน", "โรงเรียนหาดใหญ่วิทยาลัย"],
+  ["ชื่อกิจกรรม", "เปิดโลกเทคโนโลยี"],
   ["ภาคเรียน", "2"],
   ["ปีการศึกษา", "2569"],
   ["ชื่อผู้ลงนาม", ""],
-  ["ตำแหน่งผู้ลงนาม", "ครูผู้สอนรายวิชาวิทยาการคำนวณ"]
+  ["ตำแหน่งผู้ลงนาม", "ครูผู้สอน"],
+  ["ชื่อผู้ลงนามคนที่ 2 (ถ้ามี)", ""],
+  ["ตำแหน่งผู้ลงนามคนที่ 2", ""]
 ];
 const SHOWCASE_SHEET_NAME = "Showcase";
 const SHOWCASE_HEADERS = ["แสดง (TRUE/FALSE)", "ชื่อผลงาน", "ผู้จัดทำ", "ห้อง", "กิจกรรม/หน่วย", "ลิงก์คลิป Google Drive", "คำอธิบายสั้น"];       // อีเมล | เข้าครั้งแรก | เข้าล่าสุด | จำนวนครั้ง
@@ -606,6 +609,10 @@ function ensureCertSheets_(ss) {
     set.getRange(2, 1, CERT_SETTINGS_DEFAULT.length, 2).setValues(CERT_SETTINGS_DEFAULT);
     set.getRange("B:B").setNumberFormat("@");
     set.autoResizeColumns(1, 2);
+  } else {
+    // เติมรายการตั้งค่าใหม่ที่ยังไม่มี (ไม่แก้ค่าที่ครูกรอกไว้)
+    const have = set.getDataRange().getValues().map((r) => String(r[0]).trim());
+    CERT_SETTINGS_DEFAULT.forEach((kv) => { if (have.indexOf(kv[0]) === -1) set.appendRow(kv); });
   }
   return { certs: certs, set: set };
 }
@@ -617,8 +624,11 @@ function certSettings_(setSheet) {
     school: out["ชื่อโรงเรียน"] || "",
     term: out["ภาคเรียน"] || "",
     year: out["ปีการศึกษา"] || "",
+    event: out["ชื่อกิจกรรม"] || "",
     signer: out["ชื่อผู้ลงนาม"] || "",
-    signerTitle: out["ตำแหน่งผู้ลงนาม"] || ""
+    signerTitle: out["ตำแหน่งผู้ลงนาม"] || "",
+    signer2: out["ชื่อผู้ลงนามคนที่ 2 (ถ้ามี)"] || "",
+    signerTitle2: out["ตำแหน่งผู้ลงนามคนที่ 2"] || ""
   };
 }
 

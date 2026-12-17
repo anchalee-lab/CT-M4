@@ -2643,7 +2643,9 @@ a.qn:hover .qn-dot { transform: scale(1.1); }
 .cert-meta { font-size: 1.45cqw; line-height: 1.4; color: #475569; margin-bottom: .3cqw; }
 .cert-project { font-family: var(--font-heading); font-size: 2.3cqw; line-height: 1.3; color: #b45309; font-weight: 600; margin: .2cqw 0 .3cqw; max-width: 90%; }
 .cert-date { font-size: 1.6cqw; margin-top: .5cqw; }
-.cert-sign { margin-top: auto; display: flex; flex-direction: column; align-items: center; min-width: 30cqw; }
+.cert-logo { height: 7.5cqw; width: auto; object-fit: contain; }
+.cert-signs { margin-top: auto; display: flex; justify-content: center; gap: 8cqw; width: 100%; }
+.cert-sign { display: flex; flex-direction: column; align-items: center; min-width: 28cqw; }
 .cert-sign-line { width: 24cqw; border-bottom: 1px solid #334155; height: 2.6cqw; }
 .cert-sign-name { font-size: 1.55cqw; line-height: 1.4; margin-top: .3cqw; }
 .cert-sign-title { font-size: 1.45cqw; line-height: 1.4; color: #475569; }
