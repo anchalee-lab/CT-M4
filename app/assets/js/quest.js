@@ -231,9 +231,45 @@
       ${cont}
       <div class="quest-zones">${zonesHtml}</div>
       ${badgesHtml}
+      <div class="quest-rooms" id="quest-rooms"></div>
       <p class="quest-note">XP: ผ่านบทเรียน +${XP.check} · ผ่านแบบทดสอบท้ายหน่วย +${XP.quiz} (เต็ม +${XP.quizPerfect}) · ส่งกิจกรรม +${XP.act} · ห้องทดลองจำลอง +${XP.sim}</p>`;
 
     if (ctx.st) celebrateNew(badges, ctx.st.id);
+    renderRooms(ctx);
+  }
+
+  /* ---------------- (5) ความคืบหน้าเฉลี่ยของแต่ละห้อง (ไม่ระบุชื่อ) ---------------- */
+  let roomCache = null;
+  function renderRooms(ctx) {
+    const host = document.getElementById("quest-rooms");
+    if (!host) return;
+    if (!roomCache || !roomCache.rooms || !roomCache.rooms.length) { host.innerHTML = ""; return; }
+    const norm = (r) => String(r || "").replace(/[^0-9/]/g, "");
+    const mine = ctx.st ? norm(ctx.st.room) : "";
+    const rows = roomCache.rooms.slice().sort((a, b) => b.avgPct - a.avgPct);
+    const top = rows[0] ? rows[0].avgPct : 0;
+    host.innerHTML = `<div class="qr-head"><h3>🏁 ความคืบหน้าของแต่ละห้อง</h3><span>เฉลี่ยจากนักเรียนทุกคนในห้อง ไม่แสดงชื่อรายคน</span></div>
+      <ol class="qr-list">${rows.map((r, i) => `<li class="qr-row ${norm(r.room) === mine ? "mine" : ""}">
+        <span class="qr-rank">${i === 0 && r.avgPct > 0 ? "🥇" : i === 1 && r.avgPct > 0 ? "🥈" : i === 2 && r.avgPct > 0 ? "🥉" : i + 1}</span>
+        <span class="qr-room">ม.${esc(r.room)}${norm(r.room) === mine ? " <em>ห้องของฉัน</em>" : ""}</span>
+        <span class="qr-track"><span class="qr-fill" style="width:${Math.max(2, r.avgPct)}%"></span></span>
+        <span class="qr-pct">${r.avgPct}%</span>
+        <span class="qr-active">${r.active}/${r.students} คนเริ่มเรียนแล้ว</span></li>`).join("")}</ol>
+      ${mine && rows.length && top > 0 ? `<p class="qr-cheer">${(() => {
+        const m = rows.find((r) => norm(r.room) === mine);
+        if (!m) return "";
+        if (m.avgPct >= top) return "ห้องของเรานำอยู่! รักษาตำแหน่งไว้นะ 💪";
+        return `ห้องของเราตามห้องที่นำอยู่ ${top - m.avgPct}% ช่วยกันผ่านบทเรียนเพิ่มอีกนิด แซงได้แน่นอน 🚀`;
+      })()}</p>` : ""}`;
+  }
+
+  async function loadRooms() {
+    if (!window.SheetsSync || !window.SheetsSync.apiGet) return;
+    const r = await window.SheetsSync.apiGet("roomStats");
+    if (r && r.ok && Array.isArray(r.rooms)) {
+      roomCache = r;
+      renderRooms(getContext(serverCache));
+    }
   }
 
   function celebrateNew(badges, sid) {
@@ -244,6 +280,7 @@
     seenAll[sid] = badges.filter((b) => b.got).map((b) => b.id);
     try { localStorage.setItem(SEEN_BADGES_KEY, JSON.stringify(seenAll)); } catch (_) {}
     if (firstTime || !fresh.length) return;
+    if (window.CTBuddy) window.CTBuddy.confetti();
     const toast = document.createElement("div");
     toast.className = "quest-toast";
     toast.setAttribute("role", "status");
@@ -257,6 +294,7 @@
   async function init() {
     if (!document.getElementById("quest-map")) return;
     render(serverCache);
+    loadRooms();
     const A = window.ActivitySync;
     const u = A && A.getUser && A.getUser();
     if (u && A.fetchStatus) {
@@ -267,5 +305,11 @@
 
   document.addEventListener("DOMContentLoaded", init);
   window.addEventListener("ct:studentchange", () => render(serverCache));
-  window.CTQuest = { render: () => render(serverCache), ZONES, simMissionsDone };
+  window.CTQuest = {
+    render: () => render(serverCache), ZONES, simMissionsDone,
+    next: () => {
+      const n = nextNode(getContext(serverCache));
+      return n ? (n.node.type === "check" ? n.node.label + " " + n.node.title : n.node.title) : "";
+    }
+  };
 })();

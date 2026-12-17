@@ -15,6 +15,10 @@
  *  - ?action=googleLogin&credential=<Google ID token>  (แอปรวม v2)
  *  - ?action=getRooms
  *  - ?action=getRoster&room=4/12
+ *  - ?action=roomStats  ความคืบหน้าเฉลี่ยรายห้อง (ไม่ระบุชื่อ)
+ *  - ?action=certificate&email=...  เกียรติบัตรผู้นำเสนอโครงงาน (แท็บ Certificates + Certificate_Settings)
+ *  - ?action=verifyCert&no=CTM4-P-0001  ตรวจสอบเลขที่เกียรติบัตร
+ *  - ?action=showcase  แกลเลอรีผลงานที่ครูเลือก (แท็บ Showcase)
  *  - ?action=visit&count=1&user=<อีเมล>  นับผู้เข้าใช้เว็บ (แท็บ Visit_Stats + Visitors สร้างให้อัตโนมัติ)
  *
  * รองรับ POST actions:
@@ -32,7 +36,19 @@ const ROSTER_SHEET_NAME = "Students_Roster";
 const TEACHERS_SHEET_NAME = "Teachers";
 const VISIT_STATS_SHEET_NAME = "Visit_Stats"; // วันที่ | จำนวนครั้งที่เข้าเว็บ | จำนวนคนที่เข้าสู่ระบบในวันนั้น
 const SIM_LOG_SHEET_NAME = "Sim_Lab_Logs";   // ผลห้องทดลอง Arduino จำลอง (ทุกครั้งที่ลอง)
-const VISITORS_SHEET_NAME = "Visitors";       // อีเมล | เข้าครั้งแรก | เข้าล่าสุด | จำนวนครั้ง
+const VISITORS_SHEET_NAME = "Visitors";
+const CERT_SHEET_NAME = "Certificates";
+const CERT_HEADERS = ["อีเมลนักเรียน", "ชื่อโครงงาน", "วันที่นำเสนอ", "สมาชิกกลุ่ม (ถ้ามี)", "หมายเหตุ"];
+const CERT_SETTINGS_SHEET_NAME = "Certificate_Settings";
+const CERT_SETTINGS_DEFAULT = [
+  ["ชื่อโรงเรียน", "โรงเรียนหาดใหญ่วิทยาลัย"],
+  ["ภาคเรียน", "2"],
+  ["ปีการศึกษา", "2569"],
+  ["ชื่อผู้ลงนาม", ""],
+  ["ตำแหน่งผู้ลงนาม", "ครูผู้สอนรายวิชาวิทยาการคำนวณ"]
+];
+const SHOWCASE_SHEET_NAME = "Showcase";
+const SHOWCASE_HEADERS = ["แสดง (TRUE/FALSE)", "ชื่อผลงาน", "ผู้จัดทำ", "ห้อง", "กิจกรรม/หน่วย", "ลิงก์คลิป Google Drive", "คำอธิบายสั้น"];       // อีเมล | เข้าครั้งแรก | เข้าล่าสุด | จำนวนครั้ง
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const ALLOWED_TUTOR_MODELS = [
   "gemini-3.5-flash-lite",
@@ -409,6 +425,22 @@ function doGet(e) {
     const params = (e && e.parameter) ? e.parameter : {};
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
+    // 01) ความคืบหน้าเฉลี่ยรายห้อง
+    if (params.action === "roomStats") {
+      return jsonResponse_(roomStats_(ss));
+    }
+    // 02) เกียรติบัตร / ตรวจสอบเกียรติบัตร
+    if (params.action === "certificate") {
+      return jsonResponse_(certificatesFor_(ss, params.email));
+    }
+    if (params.action === "verifyCert") {
+      return jsonResponse_(verifyCertificate_(ss, params.no));
+    }
+    // 03) แกลเลอรีผลงาน
+    if (params.action === "showcase") {
+      return jsonResponse_(showcaseList_(ss));
+    }
+
     // 00) นับผู้เข้าใช้เว็บ (count=1 นับครั้งเข้าเว็บ+ผู้ใช้, count=u นับเฉพาะผู้ใช้ที่เพิ่งเข้าสู่ระบบ, count=0 อ่านสถิติอย่างเดียว)
     if (params.action === "visit") {
       return jsonResponse_(recordVisit_(ss, params.count === "1", params.count === "1" || params.count === "u", params.user));
@@ -527,6 +559,128 @@ function doGet(e) {
   }
 }
 
+/* ---------------- ความคืบหน้าเฉลี่ยรายห้อง (ไม่ระบุชื่อ) ---------------- */
+function roomStats_(ss) {
+  const roster = ss.getSheetByName(ROSTER_SHEET_NAME);
+  const summary = ss.getSheetByName(SUMMARY_SHEET_NAME);
+  const norm = (r) => String(r || "").replace(/[^0-9/]/g, "");
+  const rooms = {};
+  const idRoom = {};
+  if (roster) {
+    const rv = roster.getDataRange().getValues();
+    for (let i = 1; i < rv.length; i++) {
+      const id = String(rv[i][0] || "").trim();
+      const room = norm(rv[i][1]);
+      const active = String(rv[i][7] || "TRUE").trim().toUpperCase() !== "FALSE";
+      if (!id || !room || !active) continue;
+      rooms[room] = rooms[room] || { room: room, students: 0, active: 0, sumPct: 0 };
+      rooms[room].students++;
+      idRoom[id] = room;
+    }
+  }
+  if (summary) {
+    const sv = summary.getDataRange().getValues();
+    for (let i = 1; i < sv.length; i++) {
+      const id = String(sv[i][0] || "").trim();
+      const room = idRoom[id];
+      if (!room) continue;
+      const pct = Number(String(sv[i][6] || "0").replace("%", "")) || 0;
+      rooms[room].active++;
+      rooms[room].sumPct += Math.max(0, Math.min(100, pct));
+    }
+  }
+  const list = Object.keys(rooms).map((k) => {
+    const r = rooms[k];
+    return { room: r.room, students: r.students, active: r.active, avgPct: r.students ? Math.round(r.sumPct / r.students) : 0 };
+  }).sort((a, b) => a.room.localeCompare(b.room, undefined, { numeric: true }));
+  return { ok: true, rooms: list, updatedAt: new Date().toISOString() };
+}
+
+/* ---------------- เกียรติบัตรผู้นำเสนอโครงงาน (หน่วยที่ 3) ---------------- */
+function ensureCertSheets_(ss) {
+  const certs = ensureSheetWithHeaders_(ss, CERT_SHEET_NAME, CERT_HEADERS);
+  let set = ss.getSheetByName(CERT_SETTINGS_SHEET_NAME);
+  if (!set) {
+    set = ss.insertSheet(CERT_SETTINGS_SHEET_NAME);
+    set.getRange(1, 1, 1, 2).setValues([["รายการ", "ค่า"]]).setFontWeight("bold");
+    set.getRange(2, 1, CERT_SETTINGS_DEFAULT.length, 2).setValues(CERT_SETTINGS_DEFAULT);
+    set.getRange("B:B").setNumberFormat("@");
+    set.autoResizeColumns(1, 2);
+  }
+  return { certs: certs, set: set };
+}
+
+function certSettings_(setSheet) {
+  const out = {};
+  setSheet.getDataRange().getValues().slice(1).forEach((r) => { if (r[0]) out[String(r[0]).trim()] = String(r[1] == null ? "" : r[1]).trim(); });
+  return {
+    school: out["ชื่อโรงเรียน"] || "",
+    term: out["ภาคเรียน"] || "",
+    year: out["ปีการศึกษา"] || "",
+    signer: out["ชื่อผู้ลงนาม"] || "",
+    signerTitle: out["ตำแหน่งผู้ลงนาม"] || ""
+  };
+}
+
+function certNo_(rowIndex) {
+  return "CTM4-P-" + ("0000" + rowIndex).slice(-4);
+}
+
+function certFromRow_(ss, row, rowIndex, settings) {
+  const st = findStudentByEmail_(ss, row[0]);
+  if (!st) return null;
+  const d = row[2] instanceof Date ? row[2].toISOString() : String(row[2] || "");
+  return {
+    certNo: certNo_(rowIndex), name: st.name, room: st.room, no: st.no,
+    project: String(row[1] || "").trim(), date: d, members: String(row[3] || "").trim(), settings: settings
+  };
+}
+
+function certificatesFor_(ss, emailRaw) {
+  const email = String(emailRaw || "").trim().toLowerCase();
+  const sh = ensureCertSheets_(ss);
+  const settings = certSettings_(sh.set);
+  if (!email) return { ok: true, certificates: [], settings: settings };
+  const v = sh.certs.getDataRange().getValues();
+  const list = [];
+  for (let i = 1; i < v.length; i++) {
+    if (String(v[i][0] || "").trim().toLowerCase() !== email) continue;
+    const c = certFromRow_(ss, v[i], i, settings);
+    if (c) list.push(c);
+  }
+  return { ok: true, certificates: list, settings: settings };
+}
+
+function verifyCertificate_(ss, noRaw) {
+  const m = String(noRaw || "").trim().toUpperCase().match(/^CTM4-P-(\d{1,6})$/);
+  if (!m) return { ok: true, found: false };
+  const idx = Number(m[1]);
+  const sh = ensureCertSheets_(ss);
+  const v = sh.certs.getDataRange().getValues();
+  if (idx < 1 || idx >= v.length || !String(v[idx][0] || "").trim()) return { ok: true, found: false };
+  const c = certFromRow_(ss, v[idx], idx, certSettings_(sh.set));
+  return c ? { ok: true, found: true, certificate: c } : { ok: true, found: false };
+}
+
+/* ---------------- แกลเลอรีผลงานที่ครูคัดเลือก ---------------- */
+function showcaseList_(ss) {
+  const sh = ensureSheetWithHeaders_(ss, SHOWCASE_SHEET_NAME, SHOWCASE_HEADERS);
+  const v = sh.getDataRange().getValues();
+  const items = [];
+  for (let i = 1; i < v.length; i++) {
+    const show = String(v[i][0]).trim().toUpperCase();
+    if (show !== "TRUE" && show !== "ใช่") continue;
+    const link = String(v[i][5] || "").trim();
+    const m = link.match(/\/d\/([A-Za-z0-9_-]{10,})/) || link.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+    if (!m) continue;
+    items.push({
+      title: String(v[i][1] || "").trim(), by: String(v[i][2] || "").trim(), room: String(v[i][3] || "").trim(),
+      unit: String(v[i][4] || "").trim(), fileId: m[1], desc: String(v[i][6] || "").trim()
+    });
+  }
+  return { ok: true, items: items };
+}
+
 /**
  * บันทึกผลห้องทดลอง Arduino จำลอง 1 แถวต่อการลอง 1 ครั้ง
  * รับเฉพาะอีเมลที่อยู่ใน Students_Roster (ข้อมูลห้อง/เลขที่/ชื่อ ใช้จากชีต)
@@ -555,8 +709,10 @@ function appendSimLog_(ss, payload) {
  * คืนค่า { ok, total, today, users, usersToday }
  */
 function recordVisit_(ss, doCount, doUser, userRaw) {
+  // ใช้ tryLock สั้น ๆ เพื่อไม่ให้การนับผู้เข้าชมไปแย่งคิวกับการบันทึกคะแนน
+  // ถ้าคิวแน่น (นักเรียนเข้าพร้อมกันทั้งห้อง) จะข้ามการนับครั้งนั้นไป
   const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  if (!lock.tryLock(1500)) return { ok: false, error: "busy" };
   try {
     const tz = "Asia/Bangkok";
     const now = new Date();

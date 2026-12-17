@@ -137,7 +137,8 @@
           { href: "unit3-1-problem-scope.html", label: isTh ? "3.1 ปัญหา วัตถุประสงค์ & ขอบเขต" : "3.1 Problem & Scope" },
           { href: "unit3-2-integration.html", label: isTh ? "3.2 การบูรณาการข้ามวิชา" : "3.2 Integration" },
           { href: "unit3-3-planning-execution.html", label: isTh ? "3.3 การวางแผนและดำเนินงาน" : "3.3 Planning & Execution" },
-          { href: "unit3-4-testing-report.html", label: isTh ? "3.4 การทดสอบ & รายงาน 5 บท" : "3.4 Testing & 5-Ch Report" }
+          { href: "unit3-4-testing-report.html", label: isTh ? "3.4 การทดสอบ & รายงาน 5 บท" : "3.4 Testing & 5-Ch Report" },
+          { href: "certificate.html", label: isTh ? "🏅 เกียรติบัตรผู้นำเสนอโครงงาน" : "🏅 Project Certificate" }
         ]
       }
     ];
@@ -206,6 +207,12 @@
           </a>
         </li>
         ${groupsHtml}
+        <li>
+          <a href="gallery.html" class="sidebar-link ${curFile === "gallery.html" ? "active" : ""}">
+            <span aria-hidden="true">🎬</span>
+            <span>${isTh ? "แกลเลอรีผลงาน" : "Showcase Gallery"}</span>
+          </a>
+        </li>
         <li>
           <a href="tutor.html" class="sidebar-link ${curFile === "tutor.html" ? "active" : ""}">
             <span aria-hidden="true">🎓</span>
@@ -506,7 +513,7 @@
      - นักเรียน: ชิปชื่อ/คะแนน + เมนู (สรุปผล, ออกจากระบบ)
      - ครู: เพิ่มปุ่มส่งขึ้น Google Sheet / ส่งออก CSV / ตั้งค่า
      - ยังไม่เข้าสู่ระบบ: ดูได้เฉพาะหน้าหลัก หน้าอื่นแสดงกล่องให้เข้าสู่ระบบ */
-  const OPEN_PAGES = ["index.html", "login.html", ""];
+  const OPEN_PAGES = ["index.html", "login.html", "certificate.html", ""];
 
   function getTeacher() {
     const t = window.SheetsSync && window.SheetsSync.getTeacherSession && window.SheetsSync.getTeacherSession();

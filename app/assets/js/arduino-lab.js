@@ -324,7 +324,7 @@ void loop() {
       const fresh = markDone(sc, m.id);
       box.classList.add("done");
       box.querySelector(".lm-no").textContent = "✓";
-      if (fresh) toast("ภารกิจสำเร็จ! " + countDone() + "/12 ภารกิจ");
+      if (fresh) { toast("ภารกิจสำเร็จ! " + countDone() + "/12 ภารกิจ"); if (window.CTBuddy) window.CTBuddy.celebrate("เงื่อนไขถูกต้องทุกกรณีทดสอบ เก่งมาก!"); }
       updateProgress();
     }
   }

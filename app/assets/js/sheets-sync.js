@@ -249,7 +249,22 @@
     }
   }
 
+  /** เรียก GET action ทั่วไปของ Code.gs แล้วคืน JSON (null ถ้าเชื่อมต่อไม่ได้) */
+  async function apiGet(action, params) {
+    const url = getWebAppUrl();
+    if (!url || !url.startsWith("https://script.google.com/")) return null;
+    const q = new URLSearchParams(Object.assign({ action: action }, params || {})).toString();
+    try {
+      const resp = await fetch(url + (url.includes("?") ? "&" : "?") + q);
+      if (!resp.ok) return null;
+      return await resp.json();
+    } catch (_) {
+      return null;
+    }
+  }
+
   window.SheetsSync = {
+    apiGet,
     logSimAttempt,
     recordVisit,
     SPREADSHEET_ID,
