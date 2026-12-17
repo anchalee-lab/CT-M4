@@ -314,6 +314,7 @@ void loop() {
       return { v, exp, got, ok: got === exp };
     });
     const pass = rows.every((r) => r.ok);
+    logAttempt(sc, m, ruleText(sc), rows.map((r) => `${fmt(r.v, S.sensor).trim()}: ${outText(sc, r.got)} ${r.ok ? "✓" : "✗"}`).join(" | "), pass);
     const res = box.querySelector(".lm-result");
     res.hidden = false;
     res.innerHTML = `<table class="lab-test"><thead><tr><th>${esc(S.sensor.short)}</th><th>ผลที่ต้องการ</th><th>ผลจากเงื่อนไขของฉัน</th><th></th></tr></thead><tbody>${rows.map((r) =>
@@ -325,6 +326,26 @@ void loop() {
       box.querySelector(".lm-no").textContent = "✓";
       if (fresh) toast("ภารกิจสำเร็จ! " + countDone() + "/12 ภารกิจ");
       updateProgress();
+    }
+  }
+
+  const attempts = {};
+  function ruleText(sc) {
+    const S = SCENARIOS[sc];
+    const r = state.rules[sc];
+    if (S.kind === "multi") return `if (${S.sensor.var} < ${r.red}) แดง+เสียง; else if (${S.sensor.var} < ${r.yellow}) เหลือง; else เขียว`;
+    return `if (${S.sensor.var} ${r.op} ${r.th}) ${sc === "light" ? "ไฟติด" : "เตือน"}; else ${sc === "light" ? "ไฟดับ" : "ปกติ"}`;
+  }
+  function logAttempt(sc, m, answer, result, passed) {
+    const key = sc + "|" + m.id;
+    attempts[key] = (attempts[key] || 0) + 1;
+    const S = SCENARIOS[sc];
+    if (window.SheetsSync && window.SheetsSync.logSimAttempt) {
+      window.SheetsSync.logSimAttempt({
+        scenario: S.ref + " " + S.tab.replace(/^\S+\s/, ""),
+        mission: m.text, type: m.type === "predict" ? "ทำนาย" : "ตั้งเงื่อนไข",
+        answer, result, passed, attempt: attempts[key]
+      });
     }
   }
 
@@ -350,7 +371,7 @@ void loop() {
     const el = $("#lab-progress");
     if (!el) return;
     const n = countDone();
-    el.innerHTML = `ภารกิจที่ผ่านแล้ว <strong>${n}/12</strong> · ผ่าน 2 ภารกิจ ด่านห้องทดลองในแผนที่ภารกิจจะเป็นสีเขียว · ผ่าน 4 ภารกิจ ได้เหรียญ 🔬 นักทดลองวงจร`;
+    el.innerHTML = `ภารกิจที่ผ่านแล้ว <strong>${n}/12</strong> · ผ่าน 2 ภารกิจ ด่านห้องทดลองในแผนที่ภารกิจจะเป็นสีเขียว · ผ่าน 4 ภารกิจ ได้เหรียญ 🔬 นักทดลองวงจร<br>📤 ทุกครั้งที่ทดสอบหรือทำนาย ระบบส่งผลให้ครูอัตโนมัติเป็นหลักฐานการเรียนรู้`;
     document.querySelectorAll(".lab-tab").forEach((b) => {
       const d = readDone()[b.dataset.sc] || {};
       const k = Object.keys(d).filter((x) => d[x]).length;
@@ -446,8 +467,10 @@ void loop() {
         const k = Number(b.dataset.k);
         const res = box.querySelector(".lm-result");
         res.hidden = false;
+        logAttempt(sc, m, "ตอบ: " + m.options[k], k === m.answer ? "ถูก" : "ผิด (คำตอบที่ถูกคือ " + m.options[m.answer] + ")", k === m.answer);
         if (k === m.answer) {
           res.innerHTML = "✅ ถูกต้อง! " + esc(m.explain) + " ลองเลื่อนค่าเซนเซอร์ดูผลจริงได้เลย";
+          box.querySelectorAll(".lm-opt").forEach((x) => { x.disabled = true; });
           const fresh = markDone(sc, m.id);
           box.classList.add("done");
           box.querySelector(".lm-no").textContent = "✓";

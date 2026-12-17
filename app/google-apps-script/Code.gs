@@ -20,6 +20,7 @@
  * รองรับ POST actions:
  *  - (default / syncProgress) บันทึกคะแนนนักเรียน
  *  - action="addTeacher" (Admin only) เพิ่มครูผู้สอนลงแท็บ Teachers
+ *  - action="simLog" บันทึกผลห้องทดลอง Arduino จำลอง ลงแท็บ Sim_Lab_Logs (สร้างอัตโนมัติ)
  *  - action="addStudent" (Admin only) เพิ่มนักเรียนลง Students_Roster + Student_Summary
  * ============================================================================
  */
@@ -30,6 +31,7 @@ const LOG_SHEET_NAME = "Quiz_Logs";
 const ROSTER_SHEET_NAME = "Students_Roster";
 const TEACHERS_SHEET_NAME = "Teachers";
 const VISIT_STATS_SHEET_NAME = "Visit_Stats"; // วันที่ | จำนวนครั้งที่เข้าเว็บ | จำนวนคนที่เข้าสู่ระบบในวันนั้น
+const SIM_LOG_SHEET_NAME = "Sim_Lab_Logs";   // ผลห้องทดลอง Arduino จำลอง (ทุกครั้งที่ลอง)
 const VISITORS_SHEET_NAME = "Visitors";       // อีเมล | เข้าครั้งแรก | เข้าล่าสุด | จำนวนครั้ง
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const ALLOWED_TUTOR_MODELS = [
@@ -264,6 +266,11 @@ function doPost(e) {
     }
 
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+    // 0.5) บันทึกผลห้องทดลอง Arduino จำลอง (หลักฐานการเรียนรู้)
+    if (payload.action === "simLog") {
+      return jsonResponse_(appendSimLog_(ss, payload));
+    }
 
     // 1) Admin Action: Add Teacher
     if (payload.action === "addTeacher") {
@@ -518,6 +525,29 @@ function doGet(e) {
   } catch (err) {
     return jsonResponse_({ ok: false, error: String(err) });
   }
+}
+
+/**
+ * บันทึกผลห้องทดลอง Arduino จำลอง 1 แถวต่อการลอง 1 ครั้ง
+ * รับเฉพาะอีเมลที่อยู่ใน Students_Roster (ข้อมูลห้อง/เลขที่/ชื่อ ใช้จากชีต)
+ */
+function appendSimLog_(ss, payload) {
+  const st = findStudentByEmail_(ss, payload.email);
+  if (!st) return { ok: false, error: "not_registered" };
+  let sh = ss.getSheetByName(SIM_LOG_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SIM_LOG_SHEET_NAME);
+    sh.appendRow(["เวลา", "รหัสนักเรียน", "ชื่อ-สกุล", "ห้อง", "เลขที่", "อีเมล", "สถานการณ์", "ภารกิจ", "ประเภท", "เงื่อนไขที่ตั้ง / คำตอบ", "ผลการทดสอบ", "ผ่าน", "ครั้งที่"]);
+    sh.setFrozenRows(1);
+  }
+  const clip = (v, n) => String(v == null ? "" : v).slice(0, n || 500);
+  sh.appendRow([
+    new Date(), st.id, st.name, st.room, st.no, st.email,
+    clip(payload.scenario, 80), clip(payload.mission, 300), clip(payload.type, 20),
+    clip(payload.answer, 300), clip(payload.result, 800),
+    payload.passed ? "ผ่าน" : "ไม่ผ่าน", Number(payload.attempt || 1)
+  ]);
+  return { ok: true };
 }
 
 /**
