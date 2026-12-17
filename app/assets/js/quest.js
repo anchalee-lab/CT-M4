@@ -45,10 +45,10 @@
     {
       id: "unit3", icon: "📙", title: "หน่วยที่ 3 พัฒนาโครงงาน", color: "#d97706",
       nodes: [
-        { type: "check", id: "u3-c1", label: "3.1", title: "ปัญหา วัตถุประสงค์ & ขอบเขต", href: "unit3-1-problem-scope.html" },
-        { type: "check", id: "u3-c2", label: "3.2", title: "การบูรณาการข้ามวิชา", href: "unit3-2-integration.html" },
-        { type: "check", id: "u3-c3", label: "3.3", title: "การวางแผนและดำเนินงาน", href: "unit3-3-planning-execution.html" },
-        { type: "check", id: "u3-c4", label: "3.4", title: "การทดสอบ & รายงาน 5 บท", href: "unit3-4-testing-report.html" },
+        { type: "check", id: "u3-c1", label: "ข.1", title: "ขั้นที่ 1 ระบุปัญหา", href: "unit3-step1-identify-problem.html" },
+        { type: "check", id: "u3-c2", label: "ข.2", title: "ขั้นที่ 2 รวบรวมข้อมูลและแนวคิด", href: "unit3-step2-gather-ideas.html" },
+        { type: "check", id: "u3-c3", label: "ข.4", title: "ขั้นที่ 3–4 ออกแบบ วางแผน และดำเนินการ", href: "unit3-step4-plan-build.html" },
+        { type: "check", id: "u3-c4", label: "ข.6", title: "ขั้นที่ 5–6 ทดสอบ ปรับปรุง และนำเสนอ", href: "unit3-step6-present.html" },
         { type: "quiz", unit: "unit3", label: "🏆", title: "แบบทดสอบท้ายหน่วยที่ 3", href: "unit3-project-development.html#unit-quiz", boss: true }
       ]
     }

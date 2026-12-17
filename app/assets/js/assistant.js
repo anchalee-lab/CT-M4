@@ -400,22 +400,22 @@
       link: { href: "unit2-algorithms.html", th: "ไปหน้าหน่วยที่ 2 →", en: "Go to Unit 2 →" }
     },
     {
-      keywords: ["โครงงาน", "5 ขั้นตอน", "พัฒนาโครงงาน", "วงจร", "project", "lifecycle", "ความเป็นไปได้", "ขอบเขต", "วัตถุประสงค์"],
-      th: "การพัฒนาโครงงานมี 5 ขั้นตอน: 1. กำหนดปัญหาและศึกษาความเป็นไปได้ 2. ออกแบบและวางแผน (ตั้งวัตถุประสงค์ที่วัดผลได้และขอบเขต) 3. ดำเนินงานและพัฒนา 4. ทดสอบ ปรับปรุง และประเมินผล 5. เขียนรายงาน 5 บทและนำเสนอ",
-      en: "Project Development follows 5 stages: (1) Problem Definition & Feasibility, (2) Design & Planning (measurable objectives & scope), (3) Implementation, (4) Testing & Refinement, and (5) 5-Chapter Report & Presentation.",
-      link: { href: "unit3-1-problem-scope.html", th: "อ่านบทที่ 3.1: ปัญหาและขอบเขต →", en: "Read Lesson 3.1: Problem & Scope →" }
+      keywords: ["โครงงาน", "5 ขั้นตอน", "6 ขั้น", "stem", "พัฒนาโครงงาน", "วงจร", "project", "lifecycle", "ความเป็นไปได้", "ขอบเขต", "วัตถุประสงค์"],
+      th: "หน่วยที่ 3 พัฒนาโครงงานตามกระบวนการ STEM 6 ขั้น: 1. ระบุปัญหา 2. รวบรวมข้อมูลและแนวคิดที่เกี่ยวข้องกับปัญหา 3. ออกแบบวิธีการแก้ปัญหา 4. วางแผนและดำเนินการแก้ปัญหา 5. ทดสอบ ประเมินผล และปรับปรุงแก้ไข 6. นำเสนอวิธีการแก้ปัญหา ผลการแก้ปัญหาหรือชิ้นงาน",
+      en: "Unit 3 follows the 6-step STEM process: (1) Identify the problem, (2) Gather information & ideas, (3) Design the solution, (4) Plan & build, (5) Test, evaluate & improve, (6) Present the solution and results.",
+      link: { href: "unit3-step1-identify-problem.html", th: "เริ่มขั้นที่ 1 ระบุปัญหา →", en: "Start Step 1: Identify the Problem →" }
     },
     {
       keywords: ["บูรณาการ", "วิชาอื่น", "ตัวอย่างโครงงาน", "รดน้ำ", "ไมโครคอนโทรลเลอร์", "ออมเงิน", "ขยะ", "integration", "cross-subject", "iot"],
       th: "ตัวอย่างโครงงานบูรณาการบนเว็บไซต์นี้: (1) วิทยาศาสตร์/เกษตร: ระบบรดน้ำแปลงผักอัตโนมัติด้วยไมโครคอนโทรลเลอร์ (2) คณิตศาสตร์/เศรษฐศาสตร์: เว็บแอปวางแผนออมเงินและดอกเบี้ยทบต้น (3) สุขศึกษา/สังคม: ระบบคัดแยกขยะและเก็บสถิติลดขยะพลาสติก",
       en: "Sample cross-subject projects on this site: (1) Science/Agriculture: Automated microcontroller plant watering system, (2) Math/Economics: Savings & compound interest web app, (3) Health/Social Studies: School waste sorting & plastic tracker.",
-      link: { href: "unit3-2-integration.html", th: "อ่านบทที่ 3.2: การบูรณาการข้ามวิชา →", en: "Read Lesson 3.2: Integration →" }
+      link: { href: "unit3-step2-gather-ideas.html#s2-2", th: "อ่านขั้นที่ 2.2 บูรณาการความรู้ข้ามวิชา →", en: "Read Step 2.2: Integration →" }
     },
     {
       keywords: ["รายงาน", "5 บท", "บทที่", "report", "chapter"],
       th: "โครงสร้างรายงานโครงงาน 5 บท: บทที่ 1 บทนำ (ที่มา วัตถุประสงค์ ขอบเขต) • บทที่ 2 เอกสารและงานวิจัยที่เกี่ยวข้อง • บทที่ 3 วิธีดำเนินงาน (อุปกรณ์ อัลกอริทึม/ผังงาน การทดสอบ) • บทที่ 4 ผลการดำเนินงาน • บทที่ 5 สรุปผล อภิปรายผล และข้อเสนอแนะ",
       en: "Standard 5-Chapter Report: Ch.1 Introduction (rationale, objectives, scope) • Ch.2 Related Theory & Literature • Ch.3 Methodology (tools, flowcharts, testing) • Ch.4 Results • Ch.5 Conclusion & Recommendations.",
-      link: { href: "unit3-4-testing-report.html", th: "อ่านบทที่ 3.4: รายงาน 5 บท →", en: "Read Lesson 3.4: 5-Chapter Report →" }
+      link: { href: "unit3-step6-present.html#s6-1", th: "อ่านขั้นที่ 6.1 รายงาน 5 บท →", en: "Read Step 6.1: 5-Chapter Report →" }
     },
     {
       keywords: ["quiz", "แบบทดสอบ", "checklist", "คะแนน", "อ่านออกเสียง", "dark mode", "โหมดมืด", "เปลี่ยนภาษา"],

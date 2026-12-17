@@ -135,15 +135,35 @@
       },
       {
         label: isTh ? "หน่วยที่ 3 พัฒนาโครงงาน" : "Unit 3: Project Development",
-        short: isTh ? "หน่วยที่ 3" : "Unit 3", sub: isTh ? "พัฒนาโครงงาน" : "Project Development",
+        short: isTh ? "หน่วยที่ 3" : "Unit 3", sub: isTh ? "พัฒนาโครงงาน · STEM 6 ขั้น" : "Project Dev · STEM 6 Steps",
         unit: "unit3", color: "#d97706",
         href: "unit3-project-development.html",
         icon: "🚀",
         children: [
-          { href: "unit3-1-problem-scope.html", label: isTh ? "3.1 ปัญหา วัตถุประสงค์ & ขอบเขต" : "3.1 Problem & Scope" },
-          { href: "unit3-2-integration.html", label: isTh ? "3.2 การบูรณาการข้ามวิชา" : "3.2 Integration" },
-          { href: "unit3-3-planning-execution.html", label: isTh ? "3.3 การวางแผนและดำเนินงาน" : "3.3 Planning & Execution" },
-          { href: "unit3-4-testing-report.html", label: isTh ? "3.4 การทดสอบ & รายงาน 5 บท" : "3.4 Testing & 5-Ch Report" },
+          { href: "unit3-step1-identify-problem.html", label: isTh ? "🔍 ขั้นที่ 1 ระบุปัญหา" : "🔍 Step 1: Identify the Problem" },
+          { href: "unit3-step1-identify-problem.html#s1-1", level: 2, label: "1.1 สำรวจปัญหาใกล้ตัว" },
+          { href: "unit3-step1-identify-problem.html#s1-2", level: 2, label: "1.2 วิเคราะห์สาเหตุและความเป็นไปได้" },
+          { href: "unit3-step1-identify-problem.html#s1-3", level: 2, label: "1.3 กำหนดวัตถุประสงค์และขอบเขต" },
+          { href: "unit3-step2-gather-ideas.html", label: isTh ? "📚 ขั้นที่ 2 รวบรวมข้อมูลและแนวคิด" : "📚 Step 2: Gather Info & Ideas" },
+          { href: "unit3-step2-gather-ideas.html#s2-1", level: 2, label: "2.1 สืบค้นข้อมูลอย่างรู้เท่าทัน" },
+          { href: "unit3-step2-gather-ideas.html#s2-2", level: 2, label: "2.2 บูรณาการความรู้ข้ามวิชา" },
+          { href: "unit3-step2-gather-ideas.html#s2-3", level: 2, label: "2.3 เทคโนโลยีและอุปกรณ์ที่เกี่ยวข้อง" },
+          { href: "unit3-step3-design-solution.html", label: isTh ? "📐 ขั้นที่ 3 ออกแบบวิธีการแก้ปัญหา" : "📐 Step 3: Design the Solution" },
+          { href: "unit3-step3-design-solution.html#s3-1", level: 2, label: "3.1 สร้างทางเลือกและตัดสินใจ" },
+          { href: "unit3-step3-design-solution.html#s3-2", level: 2, label: "3.2 ออกแบบระบบและวงจร" },
+          { href: "unit3-step3-design-solution.html#s3-3", level: 2, label: "3.3 ออกแบบอัลกอริทึม" },
+          { href: "unit3-step4-plan-build.html", label: isTh ? "🛠️ ขั้นที่ 4 วางแผนและดำเนินการ" : "🛠️ Step 4: Plan & Build" },
+          { href: "unit3-step4-plan-build.html#s4-1", level: 2, label: "4.1 แบ่งหน้าที่และทำแผนงาน" },
+          { href: "unit3-step4-plan-build.html#s4-2", level: 2, label: "4.2 ลงมือสร้างชิ้นงาน" },
+          { href: "unit3-step4-plan-build.html#s4-3", level: 2, label: "4.3 บันทึกการทำงาน (Logbook)" },
+          { href: "unit3-step5-test-improve.html", label: isTh ? "🧪 ขั้นที่ 5 ทดสอบและปรับปรุง" : "🧪 Step 5: Test & Improve" },
+          { href: "unit3-step5-test-improve.html#s5-1", level: 2, label: "5.1 วางแผนการทดสอบ" },
+          { href: "unit3-step5-test-improve.html#s5-2", level: 2, label: "5.2 ประเมินผลตามวัตถุประสงค์" },
+          { href: "unit3-step5-test-improve.html#s5-3", level: 2, label: "5.3 ปรับปรุงแก้ไขและทดสอบซ้ำ" },
+          { href: "unit3-step6-present.html", label: isTh ? "🎤 ขั้นที่ 6 นำเสนอผลงาน" : "🎤 Step 6: Present" },
+          { href: "unit3-step6-present.html#s6-1", level: 2, label: "6.1 เขียนรายงานโครงงาน 5 บท" },
+          { href: "unit3-step6-present.html#s6-2", level: 2, label: "6.2 เตรียมสื่อและนำเสนอ" },
+          { href: "unit3-step6-present.html#s6-3", level: 2, label: "6.3 เผยแพร่และรับเกียรติบัตร" },
           { href: "certificate.html", label: isTh ? "🏅 เกียรติบัตรผู้นำเสนอโครงงาน" : "🏅 Project Certificate" }
         ]
       }
@@ -928,10 +948,10 @@
     "u2-c1": "unit2-1-problem-solving-ipo.html",
     "u2-c2": "unit2-2-pseudocode.html",
     "u2-c3": "unit2-3-flowchart.html",
-    "u3-c1": "unit3-1-problem-scope.html",
-    "u3-c2": "unit3-2-integration.html",
-    "u3-c3": "unit3-3-planning-execution.html",
-    "u3-c4": "unit3-4-testing-report.html"
+    "u3-c1": "unit3-step1-identify-problem.html",
+    "u3-c2": "unit3-step2-gather-ideas.html",
+    "u3-c3": "unit3-step4-plan-build.html",
+    "u3-c4": "unit3-step6-present.html"
   };
 
   /* ------------------------------------------------------------------------

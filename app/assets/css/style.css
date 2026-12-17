@@ -2942,3 +2942,42 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .case-pager[hidden] { display: none; }
 .case-pager-count { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
 .case-pager .btn:disabled { opacity: 0.4; cursor: default; }
+
+/* ===== หน่วยที่ 3: STEM 6 ขั้น (tools/build_unit3_pages.py) ===== */
+.u3-page { --u3: #d97706; --u3-bg: #fff7ed; }
+[data-theme="dark"] .u3-page { --u3: #fbbf24; --u3-bg: rgba(251,191,36,.08); }
+.u3-stepper { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.4rem; margin: 0 0 1.1rem; counter-reset: none; }
+.u3-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.6rem 0.3rem 0.55rem; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-surface); text-decoration: none; color: var(--text-secondary); text-align: center; font-size: 0.8rem; line-height: 1.25; transition: transform .15s, box-shadow .15s; }
+.u3-step:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.u3-step-no { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-heading); font-weight: 700; font-size: 0.8rem; background: color-mix(in srgb, var(--u3) 15%, transparent); color: var(--u3); flex: none; }
+.u3-step-ico { font-size: 1.25rem; }
+.u3-step-name { font-weight: 600; }
+.u3-step.is-done { border-color: color-mix(in srgb, var(--u3) 35%, transparent); }
+.u3-step.is-active { background: var(--u3); border-color: var(--u3); color: #fff; box-shadow: 0 6px 18px color-mix(in srgb, var(--u3) 35%, transparent); }
+.u3-step.is-active .u3-step-no { background: #fff; color: var(--u3); }
+.u3-submenu { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; padding: 0.75rem 0.9rem; margin: 0 0 1.4rem; border-radius: 14px; background: var(--u3-bg); border: 1px dashed color-mix(in srgb, var(--u3) 45%, transparent); position: sticky; top: 70px; z-index: 5; }
+.u3-submenu-label { font-weight: 700; color: var(--u3); font-size: 0.85rem; margin-right: 0.3rem; }
+.u3-chip { padding: 0.3rem 0.8rem; border-radius: 999px; background: var(--bg-surface); border: 1px solid color-mix(in srgb, var(--u3) 40%, transparent); color: var(--text-primary); text-decoration: none; font-size: 0.86rem; font-weight: 600; }
+.u3-chip:hover { background: var(--u3); color: #fff; }
+.u3-sec { scroll-margin-top: 140px; }
+.u3-sec h2 .num-pill, .u3-deliver h2 .num-pill { background: var(--u3); color: #fff; }
+.u3-template { margin: 1rem 0; border-radius: 12px; border: 1px solid var(--border-color); overflow: hidden; }
+.u3-template-head { padding: 0.5rem 0.9rem; background: var(--u3-bg); font-weight: 700; color: var(--u3); font-size: 0.9rem; }
+.u3-template pre { margin: 0; padding: 0.9rem; font-family: var(--font-body, inherit); white-space: pre-wrap; font-size: 0.95rem; line-height: 1.7; background: var(--bg-surface); }
+.u3-flow { margin: 0.6rem 0 0; padding-left: 1.3rem; }
+.u3-flow li { margin-bottom: 0.45rem; }
+.u3-deliver { background: var(--u3-bg); border: 1px solid color-mix(in srgb, var(--u3) 30%, transparent); }
+.u3-check { list-style: none; padding: 0; margin: 0; }
+.u3-check li { position: relative; padding: 0.35rem 0 0.35rem 1.8rem; }
+.u3-check li::before { content: "☐"; position: absolute; left: 0.2rem; top: 0.3rem; color: var(--u3); font-size: 1.05rem; }
+.u3-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+.u3-ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.8rem; }
+.u3-ov-card { border: 1px solid var(--border-color); border-top: 4px solid var(--u3); border-radius: 14px; background: var(--bg-surface); padding: 0.85rem 1rem; }
+.u3-ov-head { display: flex; align-items: center; gap: 0.45rem; font-family: var(--font-heading); font-weight: 700; color: var(--text-primary); text-decoration: none; margin-bottom: 0.4rem; line-height: 1.35; }
+.u3-ov-ico { font-size: 1.2rem; }
+.u3-ov-card ul { margin: 0; padding-left: 2.1rem; font-size: 0.92rem; }
+.u3-ov-card li { margin: 0.15rem 0; }
+@media (max-width: 720px) {
+  .u3-stepper { grid-template-columns: repeat(3, 1fr); }
+  .u3-submenu { position: static; }
+}

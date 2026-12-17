@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หน่วยที่ 3 ขั้นที่ 5 ทดสอบและปรับปรุง | วิทยาการคำนวณ ม.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">CS</span>
+        <span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
+        </span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
+          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
+          <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
+          <li><a href="unit3-project-development.html" class="active" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
+          <li><a href="classroom-tools.html">เครื่องมือห้องเรียน</a></li>
+        </ul>
+      </nav>
+      <div class="nav-controls">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง" aria-pressed="false"></button>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="unit-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html" data-i18n="unit.breadcrumbHome">หน้าหลัก</a>
+        <span>/</span>
+        <a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a>
+        <span>/</span>
+        <span>ขั้นที่ 5</span>
+      </div>
+      <span class="hero-badge">หน่วยที่ 3 • กระบวนการพัฒนาโครงงานแบบ STEM ขั้นที่ 5 จาก 6</span>
+      <h1>🧪 ขั้นที่ 5 ทดสอบ ประเมินผล และปรับปรุงแก้ไข (Test &amp; Improve)</h1>
+      <p>ทดสอบชิ้นงานอย่างเป็นระบบ ทั้งกรณีปกติและกรณีขอบเขต เทียบผลกับวัตถุประสงค์ แล้วปรับปรุงจนใช้งานได้จริง</p>
+    </div>
+  </section>
+
+  <main id="main-content" class="container unit-layout">
+    <aside class="toc-sidebar" aria-label="Unit 3 Navigation">
+      <div class="toc-title">STEM 6 ขั้น</div>
+      <ul class="toc-list">
+        <li><a href="unit3-project-development.html">← ภาพรวมหน่วยที่ 3</a></li>
+        <li><a href="unit3-step1-identify-problem.html">ขั้นที่ 1 ระบุปัญหา</a></li>
+        <li><a href="unit3-step2-gather-ideas.html">ขั้นที่ 2 รวบรวมข้อมูลและแนวคิด</a></li>
+        <li><a href="unit3-step3-design-solution.html">ขั้นที่ 3 ออกแบบวิธีการแก้ปัญหา</a></li>
+        <li><a href="unit3-step4-plan-build.html">ขั้นที่ 4 วางแผนและดำเนินการ</a></li>
+        <li><a href="unit3-step5-test-improve.html" style="font-weight:600; color:var(--brand-primary);">ขั้นที่ 5 ทดสอบและปรับปรุง</a></li>
+        <li><a href="#s5-1" style="padding-left:1.1rem;font-size:.9em">5.1 วางแผนการทดสอบ</a></li>
+        <li><a href="#s5-2" style="padding-left:1.1rem;font-size:.9em">5.2 ประเมินผลตามวัตถุประสงค์</a></li>
+        <li><a href="#s5-3" style="padding-left:1.1rem;font-size:.9em">5.3 ปรับปรุงแก้ไขและทดสอบซ้ำ</a></li>
+        <li><a href="unit3-step6-present.html">ขั้นที่ 6 นำเสนอผลงาน</a></li>
+      </ul>
+    </aside>
+
+    <div class="unit-content u3-page">
+      <nav class="u3-stepper" aria-label="กระบวนการพัฒนาโครงงานแบบ STEM 6 ขั้น"><a href="unit3-step1-identify-problem.html" class="u3-step is-done"><span class="u3-step-no">1</span><span class="u3-step-ico" aria-hidden="true">🔍</span><span class="u3-step-name">ระบุปัญหา</span></a><a href="unit3-step2-gather-ideas.html" class="u3-step is-done"><span class="u3-step-no">2</span><span class="u3-step-ico" aria-hidden="true">📚</span><span class="u3-step-name">รวบรวมข้อมูลและแนวคิด</span></a><a href="unit3-step3-design-solution.html" class="u3-step is-done"><span class="u3-step-no">3</span><span class="u3-step-ico" aria-hidden="true">📐</span><span class="u3-step-name">ออกแบบวิธีการแก้ปัญหา</span></a><a href="unit3-step4-plan-build.html" class="u3-step is-done"><span class="u3-step-no">4</span><span class="u3-step-ico" aria-hidden="true">🛠️</span><span class="u3-step-name">วางแผนและดำเนินการ</span></a><a href="unit3-step5-test-improve.html" class="u3-step is-active" aria-current="step"><span class="u3-step-no">5</span><span class="u3-step-ico" aria-hidden="true">🧪</span><span class="u3-step-name">ทดสอบและปรับปรุง</span></a><a href="unit3-step6-present.html" class="u3-step "><span class="u3-step-no">6</span><span class="u3-step-ico" aria-hidden="true">🎤</span><span class="u3-step-name">นำเสนอผลงาน</span></a></nav>
+      <nav class="u3-submenu" aria-label="เมนูย่อยของขั้นนี้">
+        <span class="u3-submenu-label">เมนูย่อยในขั้นนี้</span>
+        <a href="#s5-1" class="u3-chip">5.1 วางแผนการทดสอบ</a><a href="#s5-2" class="u3-chip">5.2 ประเมินผลตามวัตถุประสงค์</a><a href="#s5-3" class="u3-chip">5.3 ปรับปรุงแก้ไขและทดสอบซ้ำ</a>
+      </nav>
+      <section id="s5-1" class="lesson-block u3-sec">
+        <h2><span class="num-pill">5.1</span><span>วางแผนการทดสอบ</span></h2>
+        <p>ต้องทดสอบทั้ง <strong>กรณีปกติ</strong> และ <strong>กรณีขอบเขต (Edge Cases)</strong> เช่น ค่าที่อยู่บนเกณฑ์พอดี ค่าต่ำสุด–สูงสุด หรือค่าผิดปกติ เพื่อยืนยันว่าระบบทำงานถูกต้องตรงตามวัตถุประสงค์ กำหนดผลที่คาดหวังไว้ก่อนทดสอบเสมอ</p>
+        <div class="table-wrap"><table><thead><tr><th>ครั้งที่</th><th>ข้อมูลที่ใช้ทดสอบ</th><th>ผลที่คาดหวัง</th><th>ผลที่เกิดจริง</th><th>ผ่าน?</th></tr></thead><tbody><tr><td>1</td><td>อุณหภูมิ 25 °C (ปกติ)</td><td>LED เขียว</td><td>LED เขียว</td><td>✔</td></tr><tr><td>2</td><td>อุณหภูมิ 30 °C (บนเกณฑ์พอดี)</td><td>LED เขียว (ยังไม่เกิน)</td><td>LED แดง</td><td>✘</td></tr><tr><td>3</td><td>อุณหภูมิ 34 °C (เกินเกณฑ์)</td><td>LED แดง + Buzzer</td><td>LED แดง + Buzzer</td><td>✔</td></tr><tr><td>4</td><td>ถอดสายเซนเซอร์ (ค่าผิดปกติ)</td><td>แจ้ง Error ไม่เตือนผิด</td><td>แสดง nan</td><td>✘</td></tr></tbody></table></div>
+      </section>
+      <section id="s5-2" class="lesson-block u3-sec">
+        <h2><span class="num-pill">5.2</span><span>ประเมินผลตามวัตถุประสงค์</span></h2>
+        <p>นำผลทดสอบมาเทียบกับตัวชี้วัดในวัตถุประสงค์ (ขั้นที่ 1) แล้วสรุปเป็นตัวเลข</p>
+        <div class="card-grid-2"><div class="pillar-card"><h3>📊 ประสิทธิภาพ</h3><p style="margin:0;">ทำงานถูกต้องกี่ครั้งจากทั้งหมด (เช่น 9/10 = 90%) ตอบสนองเร็วแค่ไหน</p></div><div class="pillar-card"><h3>🙂 ความพึงพอใจของผู้ใช้</h3><p style="margin:0;">ให้ผู้ใช้จริงทดลองแล้วตอบแบบประเมิน 5 ระดับ คำนวณค่าเฉลี่ย</p></div><div class="pillar-card"><h3>🎯 บรรลุวัตถุประสงค์หรือไม่</h3><p style="margin:0;">ถ้ายังไม่ถึงเกณฑ์ ระบุสาเหตุที่เป็นไปได้</p></div><div class="pillar-card"><h3>🪞 สะท้อนคิด</h3><p style="margin:0;">ทีมทำอะไรได้ดี อะไรควรปรับ และได้เรียนรู้อะไร</p></div></div>
+      </section>
+      <section id="s5-3" class="lesson-block u3-sec">
+        <h2><span class="num-pill">5.3</span><span>ปรับปรุงแก้ไขและทดสอบซ้ำ</span></h2>
+        <p>การพัฒนาชิ้นงานเป็นวงจรวนซ้ำ ไม่ใช่ทำครั้งเดียวจบ</p>
+        <ol class="u3-flow">
+          <li><b>หาสาเหตุ</b> เช่น กรณีที่ 2 ใช้ <code>&gt;=</code> แทน <code>&gt;</code> ทำให้เตือนที่ 30 °C พอดี</li>
+          <li><b>แก้ไข</b> ปรับโค้ด ค่าเกณฑ์ วงจร หรือโครงสร้าง ทีละจุด</li>
+          <li><b>ทดสอบซ้ำ</b> ด้วยกรณีเดิมทั้งหมด เพื่อยืนยันว่าแก้แล้วไม่ทำให้ส่วนอื่นเสีย</li>
+          <li><b>บันทึกการเปลี่ยนแปลง</b> ลงใน Logbook (ก่อนแก้ → หลังแก้ → ผล)</li>
+        </ol>
+      </section>
+
+      <section class="lesson-block u3-deliver">
+        <h2><span class="num-pill">📦</span><span>ผลงานที่ต้องได้เมื่อจบขั้นนี้</span></h2>
+        <ul class="u3-check"><li>ตารางการทดสอบ (กรณีปกติ กรณีขอบเขต และค่าผิดปกติ)</li><li>ผลประเมินเทียบกับวัตถุประสงค์ และผลความพึงพอใจของผู้ใช้</li><li>บันทึกการปรับปรุงแก้ไขและผลทดสอบซ้ำ</li></ul>
+      </section>
+
+
+      <nav class="unit-pager" aria-label="Lesson Pagination">
+        <a href="unit3-step4-plan-build.html" class="btn btn-outline">← ขั้นที่ 4 วางแผนและดำเนินการ</a>
+        <a href="unit3-step6-present.html" class="btn btn-primary">ขั้นถัดไป: ขั้นที่ 6 นำเสนอผลงาน →</a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
+        <a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/student-store.js"></script>
+  <script src="assets/js/sheets-sync.js"></script>
+  <script src="assets/js/checklist-quizzes.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/extras.js"></script>
+  <script src="assets/js/assistant.js"></script>
+  <script src="assets/js/classroom-pen.js"></script>
+</body>
+</html>
