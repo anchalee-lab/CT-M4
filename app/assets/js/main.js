@@ -101,8 +101,8 @@
           { href: "unit1-4-abstraction.html", label: isTh ? "1.4 การคิดเชิงนามธรรม" : "1.4 Abstraction" },
           { href: "unit1-5-pattern-recognition.html", label: isTh ? "1.5 การหารูปแบบ" : "1.5 Pattern Recognition" },
           { href: "unit1-6-algorithm.html", label: isTh ? "1.6 อัลกอริทึม" : "1.6 Algorithm" },
-          { href: "unit1-7-case-study.html", label: isTh ? "1.7 กรณีศึกษา (อินโฟกราฟิก)" : "1.7 Case Studies" },
-          { href: "unit1-8-unit-test.html", label: isTh ? "1.8 แบบทดสอบท้ายหน่วยที่ 1 (10 ข้อ)" : "1.8 Unit 1 Test (10 Qs)" }
+          { href: "unit1-7-case-study.html", label: isTh ? "1.7 กรณีศึกษาการประยุกต์ใช้แนวคิดเชิงคำนวณ" : "1.7 Case Studies" },
+          { href: "unit1-8-unit-test.html", label: isTh ? "1.8 แบบทดสอบท้ายหน่วย" : "1.8 Unit 1 Test (10 Qs)" }
         ]
       },
       {
