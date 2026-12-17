@@ -223,7 +223,7 @@ WRAP_BODY = """  <section class="unit-hero act-hero">
   </section>
 
   <main id="main-content" class="container act-embed-main">
-    <iframe id="act-frame" class="act-frame" src="activities/%(folder)s/" title="กิจกรรม %(act)s"></iframe>
+    <iframe id="act-frame" class="act-frame" src="activities/%(folder)s/" title="กิจกรรม %(act)s" scrolling="no" style="display:block;width:100%%;min-height:600px;border:0;border-radius:16px;overflow:hidden"></iframe>
   </main>
   <script>
   (function(){
