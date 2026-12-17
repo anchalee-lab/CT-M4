@@ -12,13 +12,20 @@ STEM = ["ระบุปัญหา", "รวบรวมข้อมูลแ�
 
 PAGES = [
     dict(act="2.1#1", folder="a21-1", wrap="activity-2-1-1.html", req=None, key="act21p1-draft", title="กิจกรรม 2.1 ครั้งที่ 1 · ระบบไฟส่องสว่างอัตโนมัติ",
+         unit="unit2-4-1-automatic-lighting.html", sub="2.4.1 ระบบส่องสว่างอัตโนมัติ", name="ระบบไฟส่องสว่างอัตโนมัติ",
          eyebrow_old="วิทยาการคำนวณ ม.4 · หน่วยที่ 2 · กิจกรรมที่ 2.1 ส่วนที่ 1",
          stem=[1, 2, 3, 4], photo=False,
          steps='["เข้าสู่ระบบ","เกมทบทวน","ขั้นที่ 1 ระบุปัญหา","ขั้นที่ 2 รวบรวมข้อมูล (AI)","ขั้นที่ 3 ออกแบบวิธีแก้ปัญหา","ขั้นที่ 4 จำลองใน Tinkercad","บทสรุป","ส่งงาน"]'),
     dict(act="2.1#2", folder="a21-2", wrap="activity-2-1-2.html", req="2.1#1", key=None, title="กิจกรรม 2.1 ครั้งที่ 2 · ระบบไฟส่องสว่างอัตโนมัติ",
+         unit="unit2-4-1-automatic-lighting.html", sub="2.4.1 ระบบส่องสว่างอัตโนมัติ", name="ระบบไฟส่องสว่างอัตโนมัติ",
          eyebrow_old="วิทยาการคำนวณ ม.4 · หน่วยที่ 2 · กิจกรรมที่ 2.1",
          stem=[4, 5, 6], photo=True,
          steps='["เข้าสู่ระบบ","เกมทบทวน","ขั้นที่ 4 ศึกษาอุปกรณ์","ขั้นที่ 4 ต่อวงจร ตอนที่ 1","ขั้นที่ 4 ต่อวงจร ตอนที่ 2","ท้าทาย (เสริม)","ขั้นที่ 5 ทดสอบ ประเมินและสะท้อนคิด","ขั้นที่ 6 นำเสนอผลงาน","ส่งผลงาน"]'),
+    dict(act="2.2#1", folder="a22-1", wrap="activity-2-2-1.html", req=None, key="act22p1-draft", title="กิจกรรม 2.2 ครั้งที่ 1 · ระบบแจ้งเตือนอุณหภูมิห้องเรียน",
+         unit="unit2-4-2-temperature-alert.html", sub="2.4.2 ระบบแจ้งเตือนอุณหภูมิห้องเรียน", name="ระบบแจ้งเตือนอุณหภูมิห้องเรียน",
+         eyebrow_old="วิทยาการคำนวณ ม.4 · หน่วยที่ 2 · กิจกรรมที่ 2.2 ส่วนที่ 1",
+         stem=[1, 2, 3, 4], photo=False,
+         steps='["เข้าสู่ระบบ","เกมทบทวน","ขั้นที่ 1 ระบุปัญหา","ขั้นที่ 2 รวบรวมข้อมูล (AI)","ขั้นที่ 3 ออกแบบวิธีแก้ปัญหา","ขั้นที่ 4 จำลองใน Wokwi","บทสรุป","ส่งงาน"]'),
 ]
 
 
@@ -167,7 +174,7 @@ def build(p):
             'href=(window.ActivitySync&&ActivitySync.isConfigured())?"#act-send":""; }')
     s = s.replace("ครูยังไม่ได้เชื่อมแบบฟอร์มส่งงาน", "ครูยังไม่ได้เชื่อมระบบส่งงาน")
     s = s.replace("ครูยังไม่ได้เชื่อมแบบฟอร์มส่งผลงาน", "ครูยังไม่ได้เชื่อมระบบส่งงาน")
-    if p["folder"] == "a21-1":
+    if p["folder"].endswith("-1"):
         s = rep(s, "<li>กดปุ่มส่งงาน แบบฟอร์มจะกรอกคำตอบไว้ให้แล้ว</li><li>ตรวจอีกครั้งในแบบฟอร์ม แล้วกด “ส่ง”</li>",
                 "<li>กดปุ่ม “ส่งงาน” ระบบจะส่งคำตอบเข้าชีตของครูทันที</li><li>รอข้อความ “ส่งสำเร็จ” ถ้าส่งไม่สำเร็จ ให้กดอีกครั้ง หรือคัดลอกผลงานด้านล่างส่งครู</li>")
     else:
@@ -187,12 +194,12 @@ def build(p):
         s = rep(s, '<span class="eyebrow">ตอนที่ 1 · ควบคุม LED</span>', '<span class="eyebrow">ขั้นที่ 4 · ต่อวงจรจริง ตอนที่ 1 · ควบคุม LED</span>')
         s = rep(s, '<span class="eyebrow">ตอนที่ 2 · LDR ควบคุม LED</span>', '<span class="eyebrow">ขั้นที่ 4 · ต่อวงจรจริง ตอนที่ 2 · LDR ควบคุม LED</span>')
     # 5) หัวหน้า: ลิงก์กลับ + แถบ STEM 6 ขั้น
-    part = "1" if p["folder"] == "a21-1" else "2"
+    part = p["act"].split("#")[1]
     stem = "".join('<span data-n="%d" title="%s">%d %s</span>' % (i + 1, STEM[i], i + 1, STEM[i]) if (i + 1) in p["stem"] else
                    '<span data-n="%d" style="opacity:.25">%d %s</span>' % (i + 1, i + 1, STEM[i]) for i in range(6))
     s = rep(s, '<span class="eyebrow">' + p["eyebrow_old"] + '</span>',
-            '<a class="u2back" href="../../unit2-4-1-automatic-lighting.html">← 2.4.1 ระบบส่องสว่างอัตโนมัติ</a>\n'
-            '    <span class="eyebrow">หน่วยที่ 2 · 2.4 ระบบสมองกลฝังตัว · 2.4.1 ระบบส่องสว่างอัตโนมัติ · ครั้งที่ ' + part + ' (กิจกรรม 2.1#' + part + ')</span>')
+            '<a class="u2back" href="../../' + p["unit"] + '">← ' + p["sub"] + '</a>\n'
+            '    <span class="eyebrow">หน่วยที่ 2 · 2.4 ระบบสมองกลฝังตัว · ' + p["sub"] + ' · ครั้งที่ ' + part + ' (กิจกรรม ' + p["act"] + ')</span>')
     # (ครูสั่ง 2026-12-17) ไม่แสดงแถบ STEM 6 ขั้นซ้ำ ใช้แถบขั้นตอนของกิจกรรมอย่างเดียว
     # 8) ใช้ 1 คนต่อ 1 เครื่อง: ไม่ต้องมีข้อความเตือนและปุ่ม "เริ่มใหม่สำหรับคนถัดไป"
     s, n = re.subn(r'\n  <p class="note">คำตอบบันทึกไว้ในเบราว์เซอร์[^\n]*\n  <div class="actions"><span></span><button class="ghost" id="reset">[^\n]*\n  <div id="resetbox"[^\n]*</div>`;', '`;', s)
@@ -216,9 +223,9 @@ def build(p):
 WRAP_BODY = """  <section class="unit-hero act-hero">
     <div class="container">
       <div class="breadcrumb">
-        <a href="index.html">หน้าหลัก</a><span>/</span><a href="unit2-algorithms.html">หน่วยที่ 2 อัลกอริทึม</a><span>/</span><a href="unit2-4-embedded-systems.html">2.4 ระบบสมองกลฝังตัว</a><span>/</span><a href="unit2-4-1-automatic-lighting.html">2.4.1 ระบบส่องสว่างอัตโนมัติ</a><span>/</span><span>ครั้งที่ %(part)s</span>
+        <a href="index.html">หน้าหลัก</a><span>/</span><a href="unit2-algorithms.html">หน่วยที่ 2 อัลกอริทึม</a><span>/</span><a href="unit2-4-embedded-systems.html">2.4 ระบบสมองกลฝังตัว</a><span>/</span><a href="%(unit)s">%(sub)s</a><span>/</span><span>ครั้งที่ %(part)s</span>
       </div>
-      <h1>กิจกรรม %(act)s · ระบบไฟส่องสว่างอัตโนมัติ</h1>
+      <h1>กิจกรรม %(act)s · %(name)s</h1>
     </div>
   </section>
 
@@ -239,11 +246,11 @@ WRAP_BODY = """  <section class="unit-hero act-hero">
 
 def wrapper(p):
     # หน้าในแอปหลัก (มีเมนูบน/ซ้ายของแอป) ที่ฝังหน้ากิจกรรมไว้ เปิดในหน้าเดียวกัน ไม่แยกหน้าต่าง
-    base = open(os.path.join(ROOT, "app", "unit2-4-1-automatic-lighting.html"), encoding="utf8").read()
+    base = open(os.path.join(ROOT, "app", p["unit"]), encoding="utf8").read()
     a = base.index('  <section class="unit-hero">'); b = base.index('  <footer class="site-footer">')
-    body = WRAP_BODY % dict(part=p["act"].split("#")[1], act=p["act"], folder=p["folder"])
+    body = WRAP_BODY % dict(part=p["act"].split("#")[1], act=p["act"], folder=p["folder"], unit=p["unit"], sub=p["sub"], name=p["name"])
     html = base[:a] + body + base[b:]
-    html = re.sub(r"<title>.*?</title>", "<title>กิจกรรม " + p["act"] + " ระบบส่องสว่างอัตโนมัติ | วิทยาการคำนวณ ม.4</title>", html, count=1)
+    html = re.sub(r"<title>.*?</title>", "<title>กิจกรรม " + p["act"] + " " + p["sub"].split(" ",1)[1] + " | วิทยาการคำนวณ ม.4</title>", html, count=1)
     open(os.path.join(ROOT, "app", p["wrap"]), "w", encoding="utf8").write(html)
     print("  wrapper -> app/" + p["wrap"])
 

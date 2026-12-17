@@ -33,7 +33,7 @@
         { type: "sim", label: "🔬", title: "ห้องทดลอง Arduino จำลอง", href: "arduino-lab.html", need: 2 },
         { type: "act", act: "2.1#1", label: "💡1", title: "2.4.1 ส่องสว่างอัตโนมัติ ครั้งที่ 1", href: "activity-2-1-1.html" },
         { type: "act", act: "2.1#2", label: "💡2", title: "2.4.1 ส่องสว่างอัตโนมัติ ครั้งที่ 2", href: "activity-2-1-2.html" },
-        { type: "soon", label: "🌡️", title: "2.4.2 แจ้งเตือนอุณหภูมิห้องเรียน" },
+        { type: "act", act: "2.2#1", label: "🌡️1", title: "2.4.2 แจ้งเตือนอุณหภูมิห้องเรียน ครั้งที่ 1", href: "activity-2-2-1.html" },
         { type: "soon", label: "🚨", title: "2.4.3 แจ้งเตือนพื้นที่อันตราย" },
         { type: "soon", label: "🚗", title: "2.4.4 ช่วยจอดรถในพื้นที่จำกัด" },
         { type: "quiz", unit: "unit2", label: "🏆", title: "แบบทดสอบท้ายหน่วยที่ 2", href: "unit2-algorithms.html#unit-quiz", boss: true }
