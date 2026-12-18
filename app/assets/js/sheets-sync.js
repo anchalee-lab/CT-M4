@@ -212,6 +212,97 @@
     }
   }
 
+  /* ---------- Google ID token ของครู (อายุ 1 ชั่วโมง) ----------
+     รายงานครู/admin ต้องแนบ token ที่ยังไม่หมดอายุ ถ้าหมดแล้วจะขอใหม่แบบเงียบ ๆ (auto select)
+     ถ้าขอเงียบไม่ได้ หน้าแดชบอร์ดจะแสดงปุ่ม "ลงชื่อเข้าใช้อีกครั้ง" (renderReauthButton) */
+  function tokenExp(tok) {
+    try {
+      const part = String(tok || "").split(".")[1];
+      const json = JSON.parse(decodeURIComponent(escape(atob(part.replace(/-/g, "+").replace(/_/g, "/")))));
+      return Number(json.exp || 0) * 1000;
+    } catch (_) { return 0; }
+  }
+  function tokenValid(tok) { return tokenExp(tok) - Date.now() > 90 * 1000; }
+
+  let gsiPromise = null;
+  function loadGsi() {
+    if (window.google && window.google.accounts && window.google.accounts.id) return Promise.resolve(true);
+    if (gsiPromise) return gsiPromise;
+    gsiPromise = new Promise((resolve) => {
+      const sc = document.createElement("script");
+      sc.src = "https://accounts.google.com/gsi/client";
+      sc.async = true;
+      sc.onload = () => resolve(true);
+      sc.onerror = () => { gsiPromise = null; resolve(false); };
+      document.head.appendChild(sc);
+    });
+    return gsiPromise;
+  }
+
+  let reauthWaiters = [];
+  function onFreshCredential(resp) {
+    const tok = resp && resp.credential;
+    const t = getTeacherSession();
+    if (tok && t) setTeacherSession(Object.assign({}, t, { idToken: tok, tokenAt: Date.now() }));
+    const w = reauthWaiters; reauthWaiters = [];
+    w.forEach((fn) => fn(tok || null));
+  }
+  let gsiInited = false;
+  async function initGsi() {
+    if (!(await loadGsi())) return false;
+    if (!gsiInited) {
+      const t = getTeacherSession();
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID, callback: onFreshCredential, auto_select: true, ux_mode: "popup",
+        login_hint: t && t.email ? t.email : undefined
+      });
+      gsiInited = true;
+    }
+    return true;
+  }
+
+  /** คืน ID token ของครูที่ยังใช้ได้ (ขอใหม่แบบเงียบถ้าหมดอายุ) หรือ null */
+  async function getFreshIdToken() {
+    const t = getTeacherSession();
+    if (!t) return null;
+    if (tokenValid(t.idToken)) return t.idToken;
+    if (!(await initGsi())) return null;
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (v) => { if (!done) { done = true; resolve(v); } };
+      reauthWaiters.push(finish);
+      try {
+        window.google.accounts.id.prompt((n) => {
+          if (n && (n.isNotDisplayed && n.isNotDisplayed() || n.isSkippedMoment && n.isSkippedMoment())) finish(null);
+        });
+      } catch (_) { finish(null); }
+      setTimeout(() => finish(null), 12000);
+    });
+  }
+
+  /** แสดงปุ่ม Google ให้ครูลงชื่อเข้าใช้อีกครั้งเพื่อต่ออายุ token แล้วเรียก onDone(token) */
+  async function renderReauthButton(el, onDone) {
+    if (!el || !(await initGsi())) return false;
+    reauthWaiters.push((tok) => { if (tok && onDone) onDone(tok); });
+    window.google.accounts.id.renderButton(el, { theme: "filled_blue", size: "large", shape: "pill", text: "signin_with", locale: "th" });
+    return true;
+  }
+
+  /* ---------- โหมดการแสดงผลของครู (ครูสั่ง 2026-12-18) ----------
+     "teacher" = แผงควบคุมครู, "admin" = แผงผู้ดูแลระบบ (เฉพาะ role admin), "student" = ดูหน้าจอแบบนักเรียน */
+  const VIEW_MODE_KEY = "ct_m4_view_mode";
+  function getViewMode() {
+    const t = getTeacherSession();
+    if (!t || (t.role !== "teacher" && t.role !== "admin")) return "student";
+    let m = "";
+    try { m = localStorage.getItem(VIEW_MODE_KEY) || ""; } catch (_) {}
+    if (m === "admin" && t.role !== "admin") m = "teacher";
+    return m === "student" || m === "admin" || m === "teacher" ? m : "teacher";
+  }
+  function setViewMode(m) {
+    try { localStorage.setItem(VIEW_MODE_KEY, m); } catch (_) {}
+  }
+
   /**
    * นับผู้เข้าใช้เว็บ (ส่งไปที่ Code.gs action=visit) แล้วคืนสถิติ
    * count: "1" = นับครั้งเข้าเว็บ (+ผู้ใช้), "u" = นับเฉพาะผู้ใช้ที่เพิ่งเข้าสู่ระบบ, "0" = อ่านอย่างเดียว
@@ -281,6 +372,10 @@
     GOOGLE_CLIENT_ID,
     googleLogin,
     getTeacherSession,
-    setTeacherSession
+    setTeacherSession,
+    getFreshIdToken,
+    renderReauthButton,
+    getViewMode,
+    setViewMode
   };
 })();

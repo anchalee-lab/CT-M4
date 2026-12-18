@@ -22,7 +22,8 @@
 // เว้นว่างไว้ = ไม่ตรวจ (บันทึกทุกการส่ง และใส่ "verified" = no)
 var ROSTER_SPREADSHEET_ID = "1bYYmXNz4Mn5BhfSIo0EFx9XRYD3XH2Iotoa5lRW66BY";
 // ถ้าว่าง ใช้ชีตที่ผูกกับสคริปต์นี้
-var ACTIVITY_SPREADSHEET_ID = "1Zlv5wwCVGSm9fkjF96dgGn_l1xcs23GS1mX6TCnYh7Y";
+// ชีตคำตอบกิจกรรมในบัญชี kru-an@hatyaiwit.ac.th (ย้าย 2026-12-18; ชีตเดิม 1Zlv5ww… ใน Gmail เป็นสำเนาเก่า)
+var ACTIVITY_SPREADSHEET_ID = "1LA-M05gyEWzfiFlkvrHGI1ICD5WpNIR_12B138C0_WI";
 
 var BASE_HEADERS = ["timestamp", "student_id", "email", "room", "no", "name", "partner", "verified"];
 var SUMMARY_SHEET = "Activity_Summary";
@@ -99,6 +100,7 @@ function doPost(e) {
   try {
     var data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     if (String(data.action || "").indexOf("project_") === 0) return json_(projectPost_(data, lock));
+    if (data.action === "grade_activity") return json_(gradeActivity_(data, lock));
     if (data.action !== "submitActivity") return json_({ ok: false, error: "unknown_action" });
     var activity = String(data.activity || "").trim();
     if (!/^\d+\.\d+#\d+$/.test(activity)) return json_({ ok: false, error: "bad_activity" });
@@ -165,6 +167,9 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   if (String(p.action || "").indexOf("project_") === 0) {
     try { return json_(projectGet_(p)); } catch (err) { return json_({ ok: false, error: String(err) }); }
+  }
+  if (p.action === "teacher_activity_report" || p.action === "teacher_activity_detail" || p.action === "admin_activity_stats") {
+    try { return json_(teacherGet_(p)); } catch (err2) { return json_({ ok: false, error: String(err2) }); }
   }
   if (p.action === "status" && p.studentId) {
     var sum = book_().getSheetByName(SUMMARY_SHEET);
@@ -292,7 +297,7 @@ function pTeacher_(idToken) {
   var rows = sh.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
     if (String(rows[i][2] || "").trim().toLowerCase() === email && String(rows[i][5] || "TRUE").toUpperCase() !== "FALSE") {
-      return { email: email, name: String(rows[i][1] || "") };
+      return { email: email, name: String(rows[i][1] || ""), role: String(rows[i][3] || "teacher").trim().toLowerCase() };
     }
   }
   return null;
@@ -642,4 +647,102 @@ function projectPost_(data, lock) {
   }
 
   return { ok: false, error: "unknown_action" };
+}
+
+
+/* ==========================================================================
+ * รายงานสำหรับครู / ผู้ดูแลระบบ (ครูสั่ง 2026-12-18: แยกหน้าจอนักเรียน ครู admin)
+ * --------------------------------------------------------------------------
+ *  GET  action=teacher_activity_report&idToken=…   สรุปการส่งกิจกรรม 2.x#n ทุกคน (ฉบับล่าสุด + จำนวนครั้ง) + ผลการตรวจของครู
+ *  GET  action=teacher_activity_detail&idToken=…&activity=2.1#1&studentId=…   คำตอบฉบับล่าสุดเต็ม (สำหรับตรวจ)
+ *  POST action=grade_activity {idToken, activity, studentId, name, room, score, max, note}  บันทึกผลการตรวจ (แท็บ Activity_Grades)
+ *  GET  action=admin_activity_stats&idToken=…      ปริมาณข้อมูลในชีตนี้ + ไฟล์ที่นักเรียนอัปโหลด (admin เท่านั้น)
+ * ========================================================================== */
+var AG_HEAD = ["timestamp", "activity", "student_id", "name", "room", "score", "max", "note", "teacher"];
+var REPORT_KEEP = ["mode", "gameTotal", "video", "photo", "wokwi", "tinkercad", "partner", "verified"];
+
+function isActivitySheet_(name) { return /^\d+\.\d+#\d+$/.test(name); }
+function aKey_(row) {
+  var id = pStr_(row.student_id);
+  return id || (pStr_(row.room) + "-" + pStr_(row.no));
+}
+
+function teacherGet_(p) {
+  var t = pTeacher_(p.idToken);
+  if (!t) return { ok: false, error: "teacher_only" };
+  var ss = book_();
+  if (p.action === "teacher_activity_report") {
+    var acts = {};
+    ss.getSheets().forEach(function (sh) {
+      var name = sh.getName();
+      if (!isActivitySheet_(name) || sh.getLastRow() < 2) return;
+      var data = pRows_(sh);
+      var per = {};
+      data.rows.forEach(function (r) {
+        var k = aKey_(r);
+        if (!k) return;
+        var cur = per[k] || (per[k] = { n: 0 });
+        cur.n++;
+        cur.at = pIso_(r.timestamp);
+        cur.row = r._row;
+        cur.id = pStr_(r.student_id); cur.room = pStr_(r.room); cur.no = pStr_(r.no); cur.name = pStr_(r.name);
+        REPORT_KEEP.forEach(function (f) { if (r[f] !== undefined && r[f] !== "") cur[f] = pStr_(r[f]).slice(0, 300); });
+      });
+      acts[name] = per;
+    });
+    var grades = {};
+    var gsh = ss.getSheetByName("Activity_Grades");
+    if (gsh && gsh.getLastRow() > 1) {
+      pRows_(gsh).rows.forEach(function (g) {
+        grades[pStr_(g.activity) + "|" + pStr_(g.student_id)] = {
+          score: g.score === "" ? "" : Number(g.score), max: Number(g.max) || "", note: pStr_(g.note), by: pStr_(g.teacher), at: pIso_(g.timestamp)
+        };
+      });
+    }
+    return { ok: true, teacher: t.name, activities: acts, grades: grades };
+  }
+  if (p.action === "teacher_activity_detail") {
+    var act = String(p.activity || "");
+    if (!isActivitySheet_(act)) return { ok: false, error: "bad_activity" };
+    var sh2 = ss.getSheetByName(act);
+    if (!sh2) return { ok: true, found: false };
+    var d = pRows_(sh2), last = null;
+    d.rows.forEach(function (r) { if (aKey_(r) === String(p.studentId || "")) last = r; });
+    if (!last) return { ok: true, found: false };
+    var fields = {};
+    d.head.forEach(function (h) { if (h && last[h] !== "" && last[h] != null) fields[h] = h === "timestamp" ? pIso_(last[h]) : pStr_(last[h]); });
+    return { ok: true, found: true, fields: fields, order: d.head };
+  }
+  if (p.action === "admin_activity_stats") {
+    if (t.role !== "admin") return { ok: false, error: "admin_only" };
+    var sheets = ss.getSheets().map(function (sh) {
+      return { name: sh.getName(), rows: Math.max(0, sh.getLastRow() - 1), cols: sh.getLastColumn(), cells: sh.getMaxRows() * sh.getMaxColumns() };
+    });
+    var files = { count: 0, bytes: 0, folder: "" };
+    try {
+      var fid = PropertiesService.getScriptProperties().getProperty("PROJECT_FOLDER_ID");
+      if (fid) {
+        var folder = DriveApp.getFolderById(fid);
+        files.folder = folder.getUrl();
+        var it = folder.getFiles();
+        while (it.hasNext() && files.count < 5000) { var f = it.next(); files.count++; files.bytes += f.getSize(); }
+      }
+    } catch (e) { files.error = "no_drive_access"; }
+    return { ok: true, spreadsheet: { id: ss.getId(), name: ss.getName(), url: ss.getUrl(), sheets: sheets }, files: files };
+  }
+  return { ok: false, error: "unknown_action" };
+}
+
+function gradeActivity_(data, lock) {
+  var t = pTeacher_(data.idToken);
+  if (!t) return { ok: false, error: "teacher_only" };
+  var act = String(data.activity || "");
+  if (!isActivitySheet_(act) || !data.studentId) return { ok: false, error: "bad_request" };
+  var score = data.score === "" || data.score == null ? "" : Number(data.score);
+  if (score !== "" && (isNaN(score) || score < 0 || score > 1000)) return { ok: false, error: "bad_score" };
+  lock.waitLock(20000);
+  var sh = pSheet_("Activity_Grades", AG_HEAD);
+  sh.appendRow([new Date(), act, "'" + pStr_(data.studentId), clip_(data.name), "'" + pStr_(data.room), score,
+    Number(data.max) || 10, clip_(String(data.note || "").slice(0, 2000)), t.name || t.email]);
+  return { ok: true, at: new Date().toISOString(), by: t.name || t.email };
 }

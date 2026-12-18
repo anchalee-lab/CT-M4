@@ -319,7 +319,7 @@
             const t = res.teacher;
             window.SheetsSync.setTeacherSession({ ...t, idToken: resp.credential, loginAt: Date.now() });
             showStatus("ok", `<strong>เข้าสู่ระบบครูสำเร็จ!</strong> ยินดีต้อนรับ <strong>${t.name}</strong> (สิทธิ์: ${t.role.toUpperCase()})`);
-            setTimeout(() => { window.location.href = new URLSearchParams(location.search).get("next") ? safeNext() : "classroom-tools.html"; }, 900);
+            setTimeout(() => { window.location.href = new URLSearchParams(location.search).get("next") ? safeNext() : "teacher-dashboard.html?as=teacher"; }, 900);
           } else if (res.ok && res.found && res.kind === "student") {
             const st = res.student;
             window.StudentStore.registerOrLogin(st.id, st.name, st.room, st.email, st.no);
@@ -371,7 +371,7 @@
               `<strong>เข้าสู่ระบบครูสำเร็จ!</strong> ยินดีต้อนรับ <strong>${t.name}</strong> (สิทธิ์: ${t.role.toUpperCase()})<br>กำลังพาไปยังหน้าเครื่องมือห้องเรียน...`
             );
             setTimeout(() => {
-              window.location.href = t.role === "admin" ? "classroom-tools.html#admin" : "classroom-tools.html";
+              window.location.href = "teacher-dashboard.html?as=teacher";
             }, 1100);
           } else if (res.ok && !res.found) {
             showStatus("err", "<strong>ไม่พบอีเมลนี้</strong> ในแท็บ <code>Teachers</code>");

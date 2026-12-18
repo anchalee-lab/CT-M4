@@ -170,17 +170,19 @@
       }
     ];
 
+    const viewMode = window.SheetsSync && window.SheetsSync.getViewMode ? window.SheetsSync.getViewMode() : "student";
+    if (isTeacherOrAdmin && (viewMode === "teacher" || viewMode === "admin")) {
+      renderStaffSidebar(viewMode, isAdmin, isTh, curFile, curHash);
+      return;
+    }
+
     if (isTeacherOrAdmin) {
       const toolChildren = [
         { href: "classroom-tools.html#timer", label: isTh ? "⏱ นาฬิกาจับเวลา" : "⏱ Timer & Stopwatch" },
         { href: "classroom-tools.html#wheel", label: isTh ? "🎡 วงล้อสุ่มชื่อ" : "🎡 Random Wheel" },
         { href: "classroom-tools.html#pen", label: isTh ? "✏️ ปากกา & เน้นข้อความ" : "✏️ Pen & Highlighter" },
-        { href: "project-review.html", label: isTh ? "📝 ตรวจข้อเสนอโครงร่าง (หน่วย 3)" : "📝 Review Project Proposals" },
-        { href: "project-team.html", label: isTh ? "📊 ความคืบหน้าโครงงานกลุ่ม" : "📊 Project Team Progress" }
+        { href: "teacher-dashboard.html?as=teacher", label: isTh ? "📊 กลับสู่แผงควบคุมครู" : "📊 Back to Teacher Dashboard" }
       ];
-      if (isAdmin) {
-        toolChildren.push({ href: "classroom-tools.html#admin", label: isTh ? "🔐 จัดการครู & นักเรียน" : "🔐 Admin Manager" });
-      }
       menuGroups.push({
         label: isTh ? "เครื่องมือห้องเรียน (ครู)" : "Classroom Tools (Teacher)",
         short: isTh ? "เครื่องมือครู" : "Teacher Tools", sub: isTh ? "จับเวลา · สุ่มชื่อ · ปากกา" : "Timer · Wheel · Pen",
@@ -303,6 +305,155 @@
     leftSidebarEl.querySelectorAll("a").forEach((a) => {
       a.addEventListener("click", closeLeftSidebar);
     });
+  }
+
+  /* แถบเมนูซ้ายสำหรับโหมดครู / ผู้ดูแลระบบ (ครูสั่ง 2026-12-18: แยกหน้าจอนักเรียน ครู admin ให้ชัดเจน) */
+  function renderStaffSidebar(mode, isAdmin, isTh, curFile, curHash) {
+    const chevronSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+    const teacherGroups = [
+      {
+        short: "แผงควบคุมครู", sub: "รายงานการเรียนของนักเรียน", color: "#1e3a8a", icon: "📊",
+        href: "teacher-dashboard.html",
+        children: [
+          { href: "teacher-dashboard.html#overview", label: "ภาพรวมการเข้าร่วมกิจกรรม" },
+          { href: "teacher-dashboard.html#students", label: "รายบุคคล" },
+          { href: "teacher-dashboard.html#unit1", label: "หน่วยที่ 1 คะแนนรายหัวข้อ" },
+          { href: "teacher-dashboard.html#unit2", label: "หน่วยที่ 2 คะแนน + ตรวจกิจกรรม" },
+          { href: "teacher-dashboard.html#unit3", label: "หน่วยที่ 3 งานรายกลุ่ม" },
+          { href: "teacher-dashboard.html#queue", label: "ภาระงาน · งานรอตรวจ" }
+        ]
+      },
+      {
+        short: "ตรวจงานหน่วยที่ 3", sub: "โครงงานกลุ่ม", color: "#d97706", icon: "🚀",
+        href: "project-review.html",
+        children: [
+          { href: "project-review.html", label: "📝 ตรวจข้อเสนอโครงร่าง" },
+          { href: "project-team.html", label: "👥 ความคืบหน้าและตรวจงานกลุ่ม" }
+        ]
+      },
+      {
+        short: "เครื่องมือห้องเรียน", sub: "จับเวลา · สุ่มชื่อ · ปากกา", color: "#7c3aed", icon: "🧰",
+        href: "classroom-tools.html",
+        children: [
+          { href: "classroom-tools.html#timer", label: "⏱ นาฬิกาจับเวลา" },
+          { href: "classroom-tools.html#wheel", label: "🎡 วงล้อสุ่มชื่อ" },
+          { href: "classroom-tools.html#pen", label: "✏️ ปากกา & เน้นข้อความ" }
+        ]
+      }
+    ];
+    const adminGroups = [
+      {
+        short: "แผงผู้ดูแลระบบ", sub: "การเข้าใช้ · ปริมาณข้อมูล", color: "#be123c", icon: "🛡️",
+        href: "admin-dashboard.html",
+        children: [
+          { href: "admin-dashboard.html#usage", label: "ปริมาณการเข้าใช้งาน" },
+          { href: "admin-dashboard.html#data", label: "ปริมาณข้อมูลในชีต" },
+          { href: "admin-dashboard.html#system", label: "สถานะระบบและการเชื่อมต่อ" }
+        ]
+      },
+      {
+        short: "จัดการบัญชี", sub: "ครู · นักเรียน", color: "#0f766e", icon: "🔐",
+        href: "classroom-tools.html#admin",
+        children: [
+          { href: "classroom-tools.html#admin", label: "เพิ่มครู / นักเรียน" }
+        ]
+      }
+    ];
+    const groups = mode === "admin" ? adminGroups : teacherGroups;
+    const isAct = (href) => {
+      const [f, h] = href.split("#");
+      return curFile === f && (!h || curHash === "#" + h);
+    };
+    const groupsHtml = groups.map((g, idx) => {
+      const current = curFile === g.href.split("#")[0] || g.children.some((c) => c.href.split("#")[0] === curFile);
+      return `
+        <li class="sidebar-group sb-card ${current ? "expanded is-current" : ""}" data-group-idx="${idx}" style="--c:${g.color}">
+          <div class="sidebar-group-row">
+            <a href="${g.href}" class="sidebar-link sb-unit-link ${isAct(g.href) && !curHash ? "active" : ""}">
+              <span class="sb-tile" aria-hidden="true">${g.icon}</span>
+              <span class="sb-text"><span class="sb-title">${g.short}</span><span class="sb-sub">${g.sub}</span></span>
+            </a>
+            <button type="button" class="sidebar-toggle-sub" aria-label="Toggle submenu" aria-expanded="${current ? "true" : "false"}">${chevronSvg}</button>
+          </div>
+          <ul class="sidebar-sublist">
+            ${g.children.map((c) => `<li><a href="${c.href}" class="sidebar-sublink ${isAct(c.href) ? "active" : ""}">${c.label}</a></li>`).join("")}
+          </ul>
+        </li>`;
+    }).join("");
+    const sw = [];
+    if (mode === "admin") sw.push(`<a href="teacher-dashboard.html?as=teacher" class="sb-feature" style="--g1:#1e3a8a;--g2:#2563eb"><span class="sb-feature-icon" aria-hidden="true">📊</span><span class="sb-text"><span class="sb-title">สลับเป็นโหมดครู</span><span class="sb-sub">รายงานการเรียน · ตรวจงาน</span></span></a>`);
+    if (mode === "teacher" && isAdmin) sw.push(`<a href="admin-dashboard.html?as=admin" class="sb-feature" style="--g1:#be123c;--g2:#e11d48"><span class="sb-feature-icon" aria-hidden="true">🛡️</span><span class="sb-text"><span class="sb-title">สลับเป็นโหมดผู้ดูแลระบบ</span><span class="sb-sub">การเข้าใช้ · ปริมาณข้อมูล</span></span></a>`);
+    sw.push(`<a href="index.html?as=student" class="sb-feature" style="--g1:#059669;--g2:#0d9488"><span class="sb-feature-icon" aria-hidden="true">👁️</span><span class="sb-text"><span class="sb-title">ดูหน้าจอแบบนักเรียน</span><span class="sb-sub">เปิดบทเรียนและกิจกรรมแบบที่นักเรียนเห็น</span></span></a>`);
+    leftSidebarEl.innerHTML = `
+      <div class="sidebar-section-label">${mode === "admin" ? "เมนูผู้ดูแลระบบ" : "เมนูครูผู้สอน"}</div>
+      <ul class="sidebar-nav">${groupsHtml}</ul>
+      <div class="sidebar-section-label sb-label-2">สลับมุมมอง</div>
+      <div class="sb-features">${sw.join("")}</div>`;
+    leftSidebarEl.querySelectorAll(".sidebar-toggle-sub").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const li = btn.closest(".sidebar-group");
+        const isOpen = li.classList.toggle("expanded");
+        btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+    });
+    leftSidebarEl.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeLeftSidebar));
+  }
+
+  /* โหมดของครู: ?as=teacher|admin|student ในลิงก์ใช้สลับโหมด
+     หน้าของครู (STAFF_PAGES) ใช้โหมดครู/admin; หน้าบทเรียนใช้โหมดนักเรียน; หน้าหลักในโหมดครูพาไปแผงควบคุม */
+  const STAFF_PAGES = ["teacher-dashboard.html", "admin-dashboard.html", "classroom-tools.html", "project-review.html"];
+  function resolveViewMode() {
+    const SS = window.SheetsSync;
+    if (!SS || !SS.getViewMode) return;
+    const t = SS.getTeacherSession();
+    if (!t || (t.role !== "teacher" && t.role !== "admin")) return;
+    const params = new URLSearchParams(window.location.search);
+    const as = params.get("as");
+    if (as === "teacher" || as === "student" || (as === "admin" && t.role === "admin")) {
+      SS.setViewMode(as);
+      params.delete("as");
+      const q = params.toString();
+      history.replaceState(null, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
+    }
+    const file = getCurrentFileName();
+    let mode = SS.getViewMode();
+    if (file === "admin-dashboard.html" && t.role === "admin") mode = "admin";
+    else if (file === "teacher-dashboard.html" || file === "project-review.html") mode = "teacher";
+    else if (file === "classroom-tools.html" && mode === "student") mode = "teacher";
+    else if (!STAFF_PAGES.includes(file) && file !== "index.html" && file !== "project-team.html" && mode !== "student") mode = "student";
+    SS.setViewMode(mode);
+    if (file === "index.html" && mode !== "student") {
+      window.location.replace(mode === "admin" ? "admin-dashboard.html" : "teacher-dashboard.html");
+      return;
+    }
+    document.body.classList.add("ct-view-" + mode);
+  }
+
+  function renderModeBar() {
+    const SS = window.SheetsSync;
+    const t = getTeacher();
+    let bar = document.getElementById("ct-mode-bar");
+    if (!t || !SS || !SS.getViewMode) { if (bar) bar.remove(); return; }
+    const mode = SS.getViewMode();
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "ct-mode-bar";
+      const header = document.querySelector(".site-header");
+      if (header) header.insertAdjacentElement("afterend", bar);
+      else document.body.prepend(bar);
+    }
+    const label = { teacher: "📊 โหมดครูผู้สอน", admin: "🛡️ โหมดผู้ดูแลระบบ", student: "👁️ กำลังดูหน้าจอแบบนักเรียน" }[mode];
+    const hint = mode === "student" ? "คะแนนที่ทำในโหมดนี้ไม่บันทึกเป็นของนักเรียน" : t.name;
+    const btn = (m, href, txt) => m === mode ? `<span class="ct-mode-btn is-on" aria-current="true">${txt}</span>` : `<a class="ct-mode-btn" href="${href}">${txt}</a>`;
+    bar.className = "ct-mode-bar ct-mode-" + mode;
+    bar.innerHTML = `<div class="container ct-mode-inner">
+        <span class="ct-mode-label"><b>${label}</b><small>${hint}</small></span>
+        <span class="ct-mode-switch" role="group" aria-label="สลับมุมมอง">
+          ${btn("teacher", "teacher-dashboard.html?as=teacher", "ครู")}
+          ${t.role === "admin" ? btn("admin", "admin-dashboard.html?as=admin", "ผู้ดูแลระบบ") : ""}
+          ${btn("student", "index.html?as=student", "มุมมองนักเรียน")}
+        </span>
+      </div>`;
   }
 
   function initMobileNav() {
@@ -644,6 +795,7 @@
 
   function renderStudentBar() {
     applyLoginGate();
+    renderModeBar();
     const controls = document.querySelector(".site-header .nav-controls");
     if (!controls) return;
     if (!accountEl) {
@@ -694,7 +846,11 @@
       : "";
 
     const teacherTools = teacher
-      ? `<div class="ct-account-sep">${isTh ? "สำหรับครูผู้สอน" : "Teacher tools"}</div>
+      ? `<div class="ct-account-sep">${isTh ? "สลับมุมมอง" : "Switch view"}</div>
+         <a class="ct-account-item" href="teacher-dashboard.html?as=teacher">📊 ${isTh ? "แผงควบคุมครู" : "Teacher dashboard"}</a>
+         ${teacher.role === "admin" ? `<a class="ct-account-item" href="admin-dashboard.html?as=admin">🛡️ ${isTh ? "แผงผู้ดูแลระบบ" : "Admin dashboard"}</a>` : ""}
+         <a class="ct-account-item" href="index.html?as=student">👁️ ${isTh ? "ดูหน้าจอแบบนักเรียน" : "View as student"}</a>
+         <div class="ct-account-sep">${isTh ? "สำหรับครูผู้สอน" : "Teacher tools"}</div>
          ${hasStudent ? `<button type="button" class="ct-account-item" data-act="sync">☁️ ${isTh ? "ส่งขึ้น Google Sheet" : "Sync to Google Sheet"}</button>` : ""}
          <button type="button" class="ct-account-item" data-act="csv-all">📄 ${isTh ? "ส่งออกผลทุกคนในเครื่อง (CSV)" : "Export all on device (CSV)"}</button>
          ${hasStudent ? `<button type="button" class="ct-account-item" data-act="csv-me">📄 ${isTh ? "ส่งออกผลผู้เรียนนี้ (CSV)" : "Export this student (CSV)"}</button>` : ""}
@@ -1550,6 +1706,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    resolveViewMode();
     initTheme();
     initMobileNav();
     initLanguageSwitcher();

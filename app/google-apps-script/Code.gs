@@ -20,6 +20,8 @@
  *  - ?action=verifyCert&no=CTM4-P-0001  ตรวจสอบเลขที่เกียรติบัตร
  *  - ?action=showcase  แกลเลอรีผลงานที่ครูเลือก (แท็บ Showcase)
  *  - ?action=visit&count=1&user=<อีเมล>  นับผู้เข้าใช้เว็บ (แท็บ Visit_Stats + Visitors สร้างให้อัตโนมัติ)
+ *  - ?action=teacherReport&idToken=...  รายงานสำหรับครู: รายชื่อ+คะแนนรายหัวข้อ+การเข้าใช้+ประวัติทำแบบประเมิน (ต้องเป็นครู/admin)
+ *  - ?action=adminStats&idToken=...     สถิติผู้ดูแลระบบ: การเข้าใช้งานรายวัน ปริมาณข้อมูลแต่ละแท็บ (ต้องเป็น admin)
  *
  * รองรับ POST actions:
  *  - (default / syncProgress) บันทึกคะแนนนักเรียน
@@ -446,6 +448,16 @@ function doGet(e) {
       return jsonResponse_(recordVisit_(ss, params.count === "1", params.count === "1" || params.count === "u", params.user));
     }
 
+    // 04) รายงานครู / สถิติผู้ดูแลระบบ (ต้องแนบ Google ID token ของครู)
+    if (params.action === "teacherReport" || params.action === "adminStats") {
+      const g = verifyGoogleIdToken_(params.idToken);
+      const who = g ? verifyTeacherCredentials_(ss, g.email, "") : null;
+      if (!who) return jsonResponse_({ ok: false, error: "teacher_only" });
+      if (params.action === "teacherReport") return jsonResponse_(teacherReport_(ss, who));
+      if (who.role !== "admin") return jsonResponse_({ ok: false, error: "admin_only" });
+      return jsonResponse_(adminStats_(ss, who));
+    }
+
     // 0) Sign in with Google (ครูและนักเรียน)
     if (params.action === "googleLogin") {
       if (!getGoogleClientId_()) return jsonResponse_({ ok: false, error: "google_not_configured" });
@@ -785,6 +797,207 @@ function recordVisit_(ss, doCount, doUser, userRaw) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ===========================================================================
+ * รายงานสำหรับครู (ครูสั่ง 2026-12-18: แยกหน้าจอนักเรียน / ครู / ผู้ดูแลระบบ)
+ * อ่านอย่างเดียว ไม่แก้ข้อมูลในชีต
+ * =========================================================================== */
+const REPORT_ITEM_COLS = [
+  // [รหัสหัวข้อ, คอลัมน์ (เริ่มที่ 0)] ตาม SUMMARY_HEADERS + EXTRA_HEADERS
+  ["u1-c1", 7], ["u1-c2", 8], ["u1-c3", 9], ["u1-c4", 10],
+  ["u2-c1", 11], ["u2-c2", 12], ["u2-c3", 13], ["u2-c4", 14],
+  ["u3-c1", 15], ["u3-c2", 16], ["u3-c3", 17], ["u3-c4", 18],
+  ["quiz-unit1", 19], ["quiz-unit2", 20], ["quiz-unit3", 21],
+  ["u1-c5", 23], ["u1-c6", 24], ["u1-c7", 25]
+];
+
+function rStr_(v) { return String(v == null ? "" : v).replace(/^'/, "").trim(); }
+function rDay_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, "Asia/Bangkok", "yyyy-MM-dd");
+  const m = String(v || "").match(/(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[0] : "";
+}
+function rIso_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, "Asia/Bangkok", "yyyy-MM-dd'T'HH:mm:ss'+07:00'");
+  const s = String(v || "").trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+  if (m) return m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":" + (m[6] || "00") + "+07:00";
+  return s;
+}
+/** "3/5 (ผ่าน)" → {s:3,t:5,p:true} ; "-" → null */
+function rCell_(v) {
+  const m = String(v || "").match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  return { s: Number(m[1]), t: Number(m[2]), p: /ผ่าน/.test(String(v)) && !/ไม่ผ่าน|ยังไม่ผ่าน/.test(String(v)) };
+}
+
+function teacherReport_(ss, who) {
+  const tz = "Asia/Bangkok";
+  const out = { ok: true, teacher: { name: who.name, role: who.role }, generatedAt: new Date().toISOString(), students: [], logDaily: {}, rooms: [] };
+  const byId = {};
+  const byEmail = {};
+  const roster = ss.getSheetByName(ROSTER_SHEET_NAME);
+  if (roster) {
+    const rv = roster.getDataRange().getValues();
+    for (let i = 1; i < rv.length; i++) {
+      const r = rv[i];
+      const id = rStr_(r[0]);
+      if (!id) continue;
+      const active = rStr_(r[7] || "TRUE").toUpperCase() !== "FALSE";
+      const st = {
+        id: id, room: rStr_(r[1]), no: rStr_(r[2]),
+        name: (rStr_(r[3]) + rStr_(r[4]) + (rStr_(r[5]) ? " " + rStr_(r[5]) : "")).trim(),
+        email: rStr_(r[6]).toLowerCase(), active: active,
+        items: {}, updated: "", visits: 0, firstSeen: "", lastSeen: "",
+        attempts: 0, lastAttempt: "", activeDays: 0, sim: { n: 0, pass: 0, last: "" }
+      };
+      byId[id] = st;
+      if (st.email) byEmail[st.email] = st;
+      out.students.push(st);
+    }
+  }
+  const summary = ss.getSheetByName(SUMMARY_SHEET_NAME);
+  if (summary && summary.getLastRow() > 1) {
+    const sv = summary.getDataRange().getValues();
+    for (let i = 1; i < sv.length; i++) {
+      const st = byId[rStr_(sv[i][0])];
+      if (!st) continue;
+      REPORT_ITEM_COLS.forEach(function (ic) {
+        const c = rCell_(sv[i][ic[1]]);
+        if (c) st.items[ic[0]] = c;
+      });
+      st.updated = rIso_(sv[i][22]);
+    }
+  }
+  const visitors = ss.getSheetByName(VISITORS_SHEET_NAME);
+  if (visitors && visitors.getLastRow() > 1) {
+    const vv = visitors.getDataRange().getValues();
+    for (let i = 1; i < vv.length; i++) {
+      const st = byEmail[rStr_(vv[i][0]).toLowerCase()];
+      if (!st) continue;
+      st.firstSeen = rDay_(vv[i][1]);
+      st.lastSeen = rDay_(vv[i][2]);
+      st.visits = Number(vv[i][3] || 0);
+    }
+  }
+  const logs = ss.getSheetByName(LOG_SHEET_NAME);
+  if (logs && logs.getLastRow() > 1) {
+    const lv = logs.getRange(2, 1, logs.getLastRow() - 1, 9).getValues();
+    const days = {};
+    lv.forEach(function (r) {
+      const day = rDay_(r[0]);
+      if (day) out.logDaily[day] = (out.logDaily[day] || 0) + 1;
+      const st = byId[rStr_(r[1])];
+      if (!st) return;
+      st.attempts++;
+      const iso = rIso_(r[0]);
+      if (iso > st.lastAttempt) st.lastAttempt = iso;
+      if (day) { days[st.id] = days[st.id] || {}; days[st.id][day] = 1; }
+      const tid = rStr_(r[5]);
+      if (tid && tid !== "summary") {
+        st.tries = st.tries || {};
+        st.tries[tid] = (st.tries[tid] || 0) + 1;
+      }
+    });
+    Object.keys(days).forEach(function (id) { byId[id].activeDays = Object.keys(days[id]).length; });
+  }
+  const sim = ss.getSheetByName(SIM_LOG_SHEET_NAME);
+  if (sim && sim.getLastRow() > 1) {
+    const mv = sim.getRange(2, 1, sim.getLastRow() - 1, 12).getValues();
+    mv.forEach(function (r) {
+      const st = byId[rStr_(r[1])];
+      if (!st) return;
+      st.sim.n++;
+      if (rStr_(r[11]) === "ผ่าน") st.sim.pass++;
+      const iso = rIso_(r[0]);
+      if (iso > st.sim.last) st.sim.last = iso;
+    });
+  }
+  const rooms = {};
+  out.students.forEach(function (s) { if (s.active && s.room) rooms[s.room] = 1; });
+  out.rooms = Object.keys(rooms).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
+  out.today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+  return out;
+}
+
+/** สถิติสำหรับผู้ดูแลระบบ: การเข้าใช้งาน + ปริมาณข้อมูล (จำนวนแถว/เซลล์ของแต่ละแท็บ) */
+function adminStats_(ss, who) {
+  const tz = "Asia/Bangkok";
+  const sheets = ss.getSheets().map(function (sh) {
+    const rows = sh.getLastRow(), cols = sh.getLastColumn();
+    return { name: sh.getName(), rows: Math.max(0, rows - 1), cols: cols, cells: sh.getMaxRows() * sh.getMaxColumns() };
+  });
+  const daily = [];
+  const stats = ss.getSheetByName(VISIT_STATS_SHEET_NAME);
+  if (stats && stats.getLastRow() > 1) {
+    stats.getRange(2, 1, stats.getLastRow() - 1, 3).getValues().forEach(function (r) {
+      const d = rDay_(r[0]) || rStr_(r[0]);
+      if (d) daily.push({ day: d, visits: Number(r[1] || 0), users: Number(r[2] || 0) });
+    });
+  }
+  const teacherEmails = {};
+  const tSheet = ss.getSheetByName(TEACHERS_SHEET_NAME);
+  let teachers = 0, admins = 0;
+  if (tSheet && tSheet.getLastRow() > 1) {
+    tSheet.getRange(2, 1, tSheet.getLastRow() - 1, 6).getValues().forEach(function (r) {
+      if (!rStr_(r[2]) || rStr_(r[5] || "TRUE").toUpperCase() === "FALSE") return;
+      teacherEmails[rStr_(r[2]).toLowerCase()] = 1;
+      if (rStr_(r[3]).toLowerCase() === "admin") admins++; else teachers++;
+    });
+  }
+  const studentEmails = {};
+  const roomCount = {};
+  let students = 0;
+  const roster = ss.getSheetByName(ROSTER_SHEET_NAME);
+  if (roster && roster.getLastRow() > 1) {
+    roster.getRange(2, 1, roster.getLastRow() - 1, 8).getValues().forEach(function (r) {
+      if (!rStr_(r[0]) || rStr_(r[7] || "TRUE").toUpperCase() === "FALSE") return;
+      students++;
+      const room = rStr_(r[1]);
+      roomCount[room] = roomCount[room] || { room: room, students: 0, users: 0, visits: 0 };
+      roomCount[room].students++;
+      if (rStr_(r[6])) studentEmails[rStr_(r[6]).toLowerCase()] = room;
+    });
+  }
+  const today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+  const d7 = Utilities.formatDate(new Date(Date.now() - 6 * 864e5), tz, "yyyy-MM-dd");
+  const d30 = Utilities.formatDate(new Date(Date.now() - 29 * 864e5), tz, "yyyy-MM-dd");
+  const users = { total: 0, students: 0, teachers: 0, other: 0, active7: 0, active30: 0, today: 0 };
+  const visitors = ss.getSheetByName(VISITORS_SHEET_NAME);
+  if (visitors && visitors.getLastRow() > 1) {
+    visitors.getRange(2, 1, visitors.getLastRow() - 1, 4).getValues().forEach(function (r) {
+      const em = rStr_(r[0]).toLowerCase();
+      if (!em) return;
+      users.total++;
+      const last = rDay_(r[2]) || rStr_(r[2]);
+      if (teacherEmails[em]) users.teachers++;
+      else if (studentEmails[em] != null) {
+        users.students++;
+        const rc = roomCount[studentEmails[em]];
+        if (rc) { rc.users++; rc.visits += Number(r[3] || 0); }
+      } else users.other++;
+      if (last >= d7) users.active7++;
+      if (last >= d30) users.active30++;
+      if (last === today) users.today++;
+    });
+  }
+  const logDaily = {};
+  const logs = ss.getSheetByName(LOG_SHEET_NAME);
+  if (logs && logs.getLastRow() > 1) {
+    logs.getRange(2, 1, logs.getLastRow() - 1, 1).getValues().forEach(function (r) {
+      const d = rDay_(r[0]);
+      if (d) logDaily[d] = (logDaily[d] || 0) + 1;
+    });
+  }
+  return {
+    ok: true, admin: who.name, generatedAt: new Date().toISOString(), today: today,
+    spreadsheet: { id: SPREADSHEET_ID, name: ss.getName(), url: ss.getUrl(), sheets: sheets },
+    visitDaily: daily, logDaily: logDaily, users: users,
+    accounts: { students: students, teachers: teachers, admins: admins },
+    rooms: Object.keys(roomCount).map(function (k) { return roomCount[k]; })
+      .sort(function (a, b) { return a.room.localeCompare(b.room, undefined, { numeric: true }); })
+  };
 }
 
 function jsonResponse_(obj) {
