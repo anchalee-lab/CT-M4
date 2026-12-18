@@ -9,16 +9,20 @@
    ========================================================================== */
 (function () {
   "use strict";
-  const m = location.pathname.match(/activities\/(a2\d-1)\//);
+  const m = location.pathname.match(/activities\/(a2\d-[12])\//);
   const ACT = m ? m[1] : "";
   if (!ACT) return;
+  const PART2 = /-2$/.test(ACT); // ครั้งที่ 2: ต่อวงจรจริง ทดสอบ ประเมิน สะท้อนคิด
 
   /* ---------- ความยาวสูงสุดต่อช่อง (ตัวอักษร) ---------- */
   const LIMIT = {
     first: 400, problem: 300, goal: 300, benefit: 300, inp: 200, proc: 250, out: 250, cond: 300, need: 400,
     dSensor: 100, dLight: 100, dOut: 100, dBoard: 100, dOther: 200, aiOther: 40,
-    dhtDiff: 600, dhtRead: 600, q23: 700, q24: 700, aiSrc: 250, c1: 500, c2: 500, link: 200
+    dhtDiff: 600, dhtRead: 600, q23: 700, q24: 700, aiSrc: 250, c1: 500, c2: 500, link: 200,
+    // ครั้งที่ 2 (เพิ่ม 2026-12-18)
+    bq: 400, ex1: 500, ex2: 500, ch1: 500, ch2: 500, r1: 400, r2: 500, r4: 400, ideaPlan: 600
   };
+  const LIMIT_RQ = 400, LIMIT_IDEA = 150;
   const LIMIT_PLAN = 200, LIMIT_DEV = 120, LIMIT_TEXT = 300, LIMIT_AREA = 600;
 
   /* ---------- คำสำคัญตามสถานการณ์: ต้องมีอย่างน้อย 1 คำในแต่ละกลุ่ม ---------- */
@@ -70,6 +74,8 @@
     if (el.id) return el.id;
     if (el.dataset.plan != null) return "plan" + el.dataset.plan;
     if (el.dataset.dev != null) return "dev" + el.dataset.dev;
+    if (el.dataset.rq != null) return "rq" + el.dataset.rq;
+    if (el.dataset.idea != null) return "idea" + el.dataset.idea;
     return "";
   }
   function limitOf(el) {
@@ -77,12 +83,14 @@
     if (LIMIT[k]) return LIMIT[k];
     if (/^plan/.test(k)) return LIMIT_PLAN;
     if (/^dev/.test(k)) return LIMIT_DEV;
+    if (/^rq/.test(k)) return LIMIT_RQ;
+    if (/^idea\d/.test(k)) return LIMIT_IDEA;
     return el.tagName === "TEXTAREA" ? LIMIT_AREA : LIMIT_TEXT;
   }
   function watched(el) {
     if (!el || !(el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && el.type === "text"))) return false;
     const k = keyOf(el);
-    if (!k || ["room", "no", "name", "partner", "link"].includes(k)) return false;
+    if (!k || ["room", "no", "name", "partner", "link", "video", "actphoto", "whopartner"].includes(k)) return false;
     return !el.closest(".hint, .helper, #game, .game");
   }
   /** ปัญหาของช่อง: {block:true|false, msg} หรือ null */
@@ -209,7 +217,7 @@
       const li = document.createElement("li");
       const lab = x.el && x.el.closest("label");
       const k = x.el ? keyOf(x.el) : "";
-      const name = x.name || NAME[k] || (/^plan/.test(k) ? "ขั้นตอนที่ " + (+k.slice(4) + 1) : /^dev/.test(k) ? "อุปกรณ์" : (lab ? lab.textContent.trim().slice(0, 40) : k));
+      const name = x.name || (NAME[k] || /^(plan|dev|rq|idea)\d/.test(k) ? nameOf(k) : (lab ? lab.textContent.trim().slice(0, 40) : k));
       li.textContent = `${name}: ${x.p.msg}`;
       ul.appendChild(li);
     });
@@ -217,22 +225,33 @@
     if (actions) actions.insertAdjacentElement("beforebegin", box); else if (btn && btn.parentElement) btn.parentElement.insertAdjacentElement("beforebegin", box); else panel.appendChild(box);
   }
   /* ตรวจคำตอบที่บันทึกไว้ทั้งหมด (ใช้ตอนกดส่ง ซึ่งหน้าสรุปไม่มีช่องกรอกให้เห็น) */
-  const STEP_OF = (k) => /^(first|problem|goal|benefit|inp|proc|out|cond|need)$/.test(k) ? "ขั้นที่ 1"
+  const STEP_OF = (k) => PART2
+    ? (/^bq$/.test(k) ? "ต่อวงจรจริง" : /^ex/.test(k) ? "ขั้นที่ 5 ทดสอบและปรับปรุง" : /^ch/.test(k) ? "โจทย์ท้าทาย"
+      : /^(r\d|rq)/.test(k) ? "สะท้อนคิด" : "แนวคิดต่อยอด")
+    : /^(first|problem|goal|benefit|inp|proc|out|cond|need)$/.test(k) ? "ขั้นที่ 1"
     : /^plan/.test(k) ? "ขั้นที่ 3" : /^c[12]$/.test(k) ? "บทสรุป" : "ขั้นที่ 2";
   const NAME = { first: "ความคิดแรก", problem: "1.1 ปัญหา", goal: "1.2 เป้าหมาย", benefit: "1.3 ประโยชน์", inp: "Input", proc: "Process",
     out: "Output", cond: "เงื่อนไข", need: "1.5 สิ่งที่ต้องรู้เพิ่ม", dSensor: "เซนเซอร์", dLight: "อุปกรณ์ส่องสว่าง", dOut: "อุปกรณ์แสดงผล",
-    dBoard: "บอร์ด", dOther: "อุปกรณ์อื่น", dhtDiff: "2.3", dhtRead: "2.4", q23: "2.3", q24: "2.4", aiSrc: "แหล่งตรวจสอบ", c1: "บทสรุปข้อ 1", c2: "บทสรุปข้อ 2" };
+    dBoard: "บอร์ด", dOther: "อุปกรณ์อื่น", dhtDiff: "2.3", dhtRead: "2.4", q23: "2.3", q24: "2.4", aiSrc: "แหล่งตรวจสอบ", c1: "บทสรุปข้อ 1", c2: "บทสรุปข้อ 2",
+    bq: "คำถามลองคิด", ex1: "ทดสอบเพิ่มเติม", ex2: "การปรับปรุง", ch1: "ข้อ 1", ch2: "ข้อ 2", r1: "สิ่งที่ทำได้ดี", r2: "ปัญหาและวิธีแก้",
+    r4: "ข้อเสนอแนะครั้งต่อไป", ideaPlan: "แนวคิดต่อยอด" };
+  const nameOf = (k) => NAME[k] || (/^plan(\d)/.test(k) ? "ขั้นตอนที่ " + (+k.slice(4) + 1) : /^dev/.test(k) ? "อุปกรณ์"
+    : /^rq(\d)/.test(k) ? "คำถามสะท้อนคิดข้อ " + (+k.slice(2) + 1) : /^idea(\d)/.test(k) ? "ปัญหาที่พบข้อ " + (+k.slice(4) + 1) : k);
   function dataProblems() {
     let D0 = null;
     try { D0 = typeof D !== "undefined" ? D : null; } catch (e) { D0 = null; } // eslint-disable-line no-undef
     if (!D0) return [];
     const items = [];
-    Object.keys(LIMIT).forEach((k) => { if (k !== "link" && k !== "aiOther" && typeof D0[k] === "string") items.push({ id: k, value: D0[k], tagName: "X", dataset: {} }); });
+    Object.keys(LIMIT).forEach((k) => { if (k !== "link" && k !== "aiOther" && typeof D0[k] === "string") items.push({ id: k, value: D0[k], tagName: PART2 ? "TEXTAREA" : "X", dataset: {} }); });
     const each = (o, fn) => { if (o && typeof o === "object") Object.keys(o).forEach((i) => fn(o[i], i)); };
     each(D0.plan, (v, i) => items.push({ id: "", value: String(v || ""), tagName: "X", dataset: { plan: String(i) } }));
     each(D0.dev, (v, i) => items.push({ id: "", value: String(v || ""), tagName: "X", dataset: { dev: String(i) } }));
+    if (PART2) {
+      each(D0.rq, (v, i) => items.push({ id: "", value: String(v || ""), tagName: "TEXTAREA", dataset: { rq: String(i) } }));
+      each(D0.ideas, (v, i) => items.push({ id: "", value: String(v || ""), tagName: "X", dataset: { idea: String(i) } }));
+    }
     return items.map((el) => ({ el, p: check(el, items) })).filter((x) => x.p && x.p.block)
-      .map((x) => { const k = keyOf(x.el); return { el: null, p: x.p, name: STEP_OF(k) + " · " + (NAME[k] || (/^plan(\d)/.test(k) ? "ขั้นตอนที่ " + (+k.slice(4) + 1) : /^dev/.test(k) ? "อุปกรณ์" : k)) }; });
+      .map((x) => { const k = keyOf(x.el); return { el: null, p: x.p, name: STEP_OF(k) + " · " + nameOf(k) }; });
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest('#next, a[href="#act-send"]');

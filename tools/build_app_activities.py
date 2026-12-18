@@ -238,7 +238,7 @@ def build(p):
     s = rep(s, "\nrender();\n</script>", bridge(p) + "render();\n</script>")
     out = os.path.join(OUT, p["folder"])
     os.makedirs(os.path.join(out, "img"), exist_ok=True)
-    guard = '<script src="../../assets/js/answer-guard.js"></script>\n' if p["folder"].endswith("-1") else ""
+    guard = '<script src="../../assets/js/answer-guard.js"></script>\n'
     page = head(p["title"]) + '<script src="../../assets/js/activity-sync.js"></script>\n' + guard + s + "\n</body></html>\n"
     open(os.path.join(out, "index.html"), "w", encoding="utf8").write(page)
     for f in os.listdir(os.path.join(src, "img")):
