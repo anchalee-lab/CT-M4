@@ -101,6 +101,7 @@ function doPost(e) {
     var data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     if (String(data.action || "").indexOf("project_") === 0) return json_(projectPost_(data, lock));
     if (data.action === "grade_activity") return json_(gradeActivity_(data, lock));
+    if (data.action === "grade_activity_bulk") return json_(gradeActivityBulk_(data, lock));
     if (data.action !== "submitActivity") return json_({ ok: false, error: "unknown_action" });
     var activity = String(data.activity || "").trim();
     if (!/^\d+\.\d+#\d+$/.test(activity)) return json_({ ok: false, error: "bad_activity" });
@@ -179,7 +180,7 @@ function doGet(e) {
       if (String(vals[i][0]).replace(/^'/, "") === String(p.studentId)) {
         var out = {};
         for (var c = 6; c < head.length; c++) if (vals[i][c]) out[head[c]] = new Date(vals[i][c]).toISOString();
-        return json_({ ok: true, submissions: out });
+        return json_({ ok: true, submissions: out, grades: studentGrades_(p.studentId) });
       }
     }
     return json_({ ok: true, submissions: {} });
@@ -659,7 +660,7 @@ function projectPost_(data, lock) {
  *  GET  action=admin_activity_stats&idToken=…      ปริมาณข้อมูลในชีตนี้ + ไฟล์ที่นักเรียนอัปโหลด (admin เท่านั้น)
  * ========================================================================== */
 var AG_HEAD = ["timestamp", "activity", "student_id", "name", "room", "score", "max", "note", "teacher"];
-var REPORT_KEEP = ["mode", "gameTotal", "video", "photo", "wokwi", "tinkercad", "partner", "verified"];
+var REPORT_KEEP = ["mode", "gameTotal", "video", "photo", "wokwi", "tinkercad", "partner", "verified", "ai_score", "review", "ai_feedback"];
 
 function isActivitySheet_(name) { return /^\d+\.\d+#\d+$/.test(name); }
 function aKey_(row) {
@@ -686,7 +687,7 @@ function teacherGet_(p) {
         cur.at = pIso_(r.timestamp);
         cur.row = r._row;
         cur.id = pStr_(r.student_id); cur.room = pStr_(r.room); cur.no = pStr_(r.no); cur.name = pStr_(r.name);
-        REPORT_KEEP.forEach(function (f) { if (r[f] !== undefined && r[f] !== "") cur[f] = pStr_(r[f]).slice(0, 300); });
+        REPORT_KEEP.forEach(function (f) { if (r[f] !== undefined && r[f] !== "") cur[f] = pStr_(r[f]).slice(0, f === "ai_feedback" ? 800 : 300); else delete cur[f]; });
       });
       acts[name] = per;
     });
@@ -733,6 +734,38 @@ function teacherGet_(p) {
   return { ok: false, error: "unknown_action" };
 }
 
+/** ครูยืนยันคะแนนหลายงานพร้อมกัน (เช่น คะแนนจาก AI ของงานที่ "ผ่านเกณฑ์") */
+/** ผลตรวจที่ครูยืนยันแล้ว (ล่าสุดต่อกิจกรรม) ให้นักเรียนเห็นคะแนนและข้อเสนอแนะ */
+function studentGrades_(studentId) {
+  var out = {};
+  try {
+    var sh = book_().getSheetByName("Activity_Grades");
+    if (!sh || sh.getLastRow() < 2) return out;
+    pRows_(sh).rows.forEach(function (g) {
+      if (pStr_(g.student_id) !== String(studentId) || g.score === "") return;
+      out[pStr_(g.activity)] = { score: Number(g.score), max: Number(g.max) || 10, note: pStr_(g.note), at: pIso_(g.timestamp) };
+    });
+  } catch (e) {}
+  return out;
+}
+
+function gradeActivityBulk_(data, lock) {
+  var t = pTeacher_(data.idToken);
+  if (!t) return { ok: false, error: "teacher_only" };
+  var items = (data.items || []).slice(0, 400), out = [], now = new Date();
+  items.forEach(function (it) {
+    var act = String(it.activity || ""), sc = Number(it.score);
+    if (!isActivitySheet_(act) || !it.studentId || isNaN(sc) || sc < 0 || sc > 1000) return;
+    out.push([now, act, "'" + pStr_(it.studentId), clip_(it.name), "'" + pStr_(it.room), sc, Number(it.max) || 10,
+      clip_(String(it.note || "").slice(0, 2000)), (t.name || t.email) + " (ยืนยันผล AI)"]);
+  });
+  if (!out.length) return { ok: false, error: "no_items" };
+  lock.waitLock(20000);
+  var sh = pSheet_("Activity_Grades", AG_HEAD);
+  sh.getRange(sh.getLastRow() + 1, 1, out.length, out[0].length).setValues(out);
+  return { ok: true, saved: out.length, at: now.toISOString(), by: (t.name || t.email) + " (ยืนยันผล AI)" };
+}
+
 function gradeActivity_(data, lock) {
   var t = pTeacher_(data.idToken);
   if (!t) return { ok: false, error: "teacher_only" };
@@ -745,4 +778,331 @@ function gradeActivity_(data, lock) {
   sh.appendRow([new Date(), act, "'" + pStr_(data.studentId), clip_(data.name), "'" + pStr_(data.room), score,
     Number(data.max) || 10, clip_(String(data.note || "").slice(0, 2000)), t.name || t.email]);
   return { ok: true, at: new Date().toISOString(), by: t.name || t.email };
+}
+
+/* ==========================================================================
+ * ตรวจคำตอบกิจกรรม #1 อัตโนมัติ (ครูสั่ง 2026-12-18)
+ * --------------------------------------------------------------------------
+ * ทำงานเป็นรอบทุก 10 นาที (Trigger) ตรวจแถวที่ยังไม่ได้ตรวจในแท็บ 2.1#1, 2.2#1, 2.3#1, 2.4#1
+ *   1) ตรวจตามกฎ: ช่องว่าง/สั้นเกิน ตัวอักษรมั่ว คำตอบไม่เกี่ยวกับสถานการณ์ ช่องที่ตอบซ้ำกัน
+ *      ข้อความยาวผิดปกติหรือมีร่องรอยคัดลอก ลิงก์งานจำลอง และการวางข้อความยาว (จากหน้ากิจกรรม)
+ *   2) เทียบความคล้ายกับคำตอบของนักเรียนคนอื่นในกิจกรรมเดียวกัน (ไม่นับเพื่อนคู่)
+ *   3) ให้ Gemini ตรวจตามรูบริก 5 ด้าน ด้านละ 2 คะแนน (เต็ม 10) และเขียนคำแนะนำถึงนักเรียน
+ *      ส่งเฉพาะคำตอบ ไม่ส่งชื่อ อีเมล หรือรหัสนักเรียน
+ *   ผลลงคอลัมน์ auto_flags, similar_to, ai_score, ai_detail, ai_feedback, review, graded_at
+ *   review = "ผ่านเกณฑ์" หรือ "ควรดู: เหตุผล" ครูยืนยันคะแนนในหน้าครู (แท็บ Activity_Grades) นักเรียนจึงเห็นผล
+ *
+ * ตั้งค่าครั้งเดียว
+ *   1) Project Settings (รูปเฟือง) → Script Properties → Add script property
+ *      GEMINI_API_KEY = (API key ของครู)   (ไม่ต้องใส่ในโค้ด)
+ *      GEMINI_MODEL   = gemini-3.5-flash-lite   (ไม่บังคับ)
+ *   2) เลือกฟังก์ชัน setupAutoGrade แล้วกด Run (อนุญาตสิทธิ์ "เชื่อมต่อบริการภายนอก")
+ *   ตรวจใหม่ทั้งแถว: ลบค่าในคอลัมน์ graded_at ของแถวนั้น รอบถัดไปจะตรวจให้ใหม่
+ * ========================================================================== */
+var AUTO_GRADE_ACTS = ["2.1#1", "2.2#1", "2.3#1", "2.4#1"];
+var AUTO_COLS = ["auto_flags", "similar_to", "ai_score", "ai_detail", "ai_feedback", "review", "graded_at"];
+var GEMINI_MODEL_DEFAULT = "gemini-3.5-flash-lite";
+var GEMINI_FALLBACK = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash"];
+var AUTO_PER_RUN_MS = 4.5 * 60 * 1000;
+var SIMILAR_MIN = 0.72;
+
+var AG_SCENARIO = {
+  "2.1#1": {
+    title: "ระบบไฟส่องสว่างอัตโนมัติ",
+    brief: "ห้องเรียนเปิดไฟทิ้งไว้แม้แสงสว่างเพียงพอ ทำให้เปลืองไฟ ให้ออกแบบระบบด้วย Arduino Uno + LDR (เซนเซอร์วัดแสง) + LED จำลองใน Tinkercad: ค่าแสงจาก LDR น้อยกว่าเกณฑ์ (เช่น 500) ให้ LED ติด ไม่เช่นนั้นให้ดับ",
+    io: "Input = ค่าความสว่างจาก LDR; Process = เปรียบเทียบกับค่าเกณฑ์; Output = เปิด/ปิด LED",
+    words1: ["แสง", "สว่าง", "มืด", "LDR"], words2: ["LDR", "ตัวต้านทานปรับค่าตามแสง", "photoresistor", "เซนเซอร์แสง", "light"],
+    link: /tinkercad\.com|wokwi\.com/i
+  },
+  "2.2#1": {
+    title: "ระบบแจ้งเตือนอุณหภูมิห้องเรียน",
+    brief: "ช่วงบ่ายห้องเรียนร้อน นักเรียนขาดสมาธิ ให้ออกแบบระบบด้วย Arduino Uno + DHT22 (ขา 2) + LED แดง (ขา 9) / LED เขียว (ขา 8) จำลองใน Wokwi: อุณหภูมิสูงกว่าเกณฑ์ 30 °C ให้ LED แดงติด ไม่เช่นนั้นให้ LED เขียวติด",
+    io: "Input = อุณหภูมิจาก DHT22 (°C); Process = เปรียบเทียบกับ 30 °C; Output = LED แดง/เขียว",
+    words1: ["อุณหภูมิ", "ร้อน", "องศา", "°C", "DHT"], words2: ["DHT"],
+    link: /wokwi\.com/i
+  },
+  "2.3#1": {
+    title: "ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย",
+    brief: "มีคนเข้าใกล้พื้นที่อันตรายโดยไม่รู้ตัว ให้ออกแบบระบบด้วย Arduino Uno + HC-SR04 (Trig 9, Echo 10) + LED (12) + Buzzer (8) จำลองใน Wokwi: ระยะน้อยกว่า 50 cm ให้ LED ติดและ Buzzer ดัง ไม่เช่นนั้นให้ดับ/เงียบ",
+    io: "Input = ระยะทางจาก HC-SR04 (cm); Process = เปรียบเทียบกับ 50 cm; Output = LED + Buzzer",
+    words1: ["ระยะ", "ใกล้", "ห่าง", "cm", "ซม", "อัลตรา", "HC-SR04", "SR04"], words2: ["HC-SR04", "SR04", "อัลตรา", "ultrasonic"],
+    link: /wokwi\.com/i
+  },
+  "2.4#1": {
+    title: "ระบบช่วยจอดรถในพื้นที่จำกัด",
+    brief: "จอดรถในพื้นที่แคบกะระยะยาก ให้ออกแบบระบบด้วย Arduino Uno + HC-SR04 + LED เขียว (5) เหลือง (6) แดง (7) จำลองใน Wokwi: ระยะมากกว่า 100 cm เขียว, 50–100 cm เหลือง, 20–49 cm แดง, น้อยกว่า 20 cm แดงกะพริบ/เตือนให้หยุด",
+    io: "Input = ระยะทางจาก HC-SR04 (cm); Process = เปรียบเทียบหลายช่วงระยะ; Output = LED 3 สี",
+    words1: ["ระยะ", "จอด", "ห่าง", "cm", "ซม", "อัลตรา", "HC-SR04", "SR04"], words2: ["HC-SR04", "SR04", "อัลตรา", "ultrasonic"],
+    link: /wokwi\.com/i
+  }
+};
+var AG_PARTS = [["step1", "ขั้นที่ 1 วิเคราะห์ปัญหา"], ["step2", "ขั้นที่ 2 สืบค้นด้วย AI"], ["step3", "ขั้นที่ 3 วางแผน/อัลกอริทึม"],
+  ["step4", "ขั้นที่ 4 จำลองและทดสอบ"], ["conclusion", "บทสรุป"]];
+
+/** กดรันครั้งเดียว: ตรวจ key สร้าง Trigger ทุก 10 นาที แล้วตรวจรอบแรกทันที */
+function setupAutoGrade() {
+  var key = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+  if (!key) throw new Error("ยังไม่ได้ตั้ง GEMINI_API_KEY: Project Settings → Script Properties → Add script property");
+  var test = agGemini_("ตอบเป็น JSON {\"ok\":true}", null);
+  if (!test || test.ok !== true) throw new Error("เรียก Gemini ไม่สำเร็จ ตรวจ API key อีกครั้ง");
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "autoGradePending") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("autoGradePending").timeBased().everyMinutes(10).create();
+  return autoGradePending();
+}
+
+/** หยุดตรวจอัตโนมัติ */
+function stopAutoGrade() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "autoGradePending") ScriptApp.deleteTrigger(t); });
+  return "stopped";
+}
+
+function autoGradePending() {
+  var props = PropertiesService.getScriptProperties();
+  var running = Number(props.getProperty("AG_RUNNING") || 0);
+  if (running && Date.now() - running < 6 * 60 * 1000) return "busy";
+  props.setProperty("AG_RUNNING", String(Date.now()));
+  var start = Date.now(), done = 0, note = "";
+  try {
+    var ss = book_();
+    for (var a = 0; a < AUTO_GRADE_ACTS.length; a++) {
+      var act = AUTO_GRADE_ACTS[a];
+      var sh = ss.getSheetByName(act);
+      if (!sh || sh.getLastRow() < 2) continue;
+      var head = agEnsureCols_(sh);
+      var vals = sh.getRange(1, 1, sh.getLastRow(), head.length).getValues();
+      var rows = [];
+      for (var i = 1; i < vals.length; i++) {
+        var o = { _row: i + 1 };
+        head.forEach(function (h, c) { o[h] = vals[i][c]; });
+        rows.push(o);
+      }
+      var sims = agSimilarity_(rows);
+      for (var k = 0; k < rows.length; k++) {
+        var r = rows[k];
+        if (pStr_(r.graded_at)) continue;
+        if (!pStr_(r.step1) && !pStr_(r.conclusion)) continue;
+        if (Date.now() - start > AUTO_PER_RUN_MS) { note = "time"; break; }
+        var res;
+        try { res = agGradeRow_(act, r, sims[k]); }
+        catch (err) { if (err && err.rate) { note = "rate_limit"; break; } res = { flags: [], aiError: String(err).slice(0, 200) }; }
+        agWrite_(sh, head, r._row, res);
+        done++;
+        Utilities.sleep(1200);
+      }
+      if (note) break;
+    }
+  } finally {
+    props.deleteProperty("AG_RUNNING");
+  }
+  return "graded " + done + (note ? " (" + note + ")" : "");
+}
+
+function agEnsureCols_(sh) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    AUTO_COLS.forEach(function (c) {
+      if (head.indexOf(c) < 0) {
+        head.push(c);
+        sh.getRange(1, head.length).setValue(c).setFontWeight("bold").setBackground("#fef3c7");
+      }
+    });
+    return head;
+  } finally { lock.releaseLock(); }
+}
+
+function agWrite_(sh, head, row, res) {
+  var put = function (col, v) { var c = head.indexOf(col); if (c >= 0) sh.getRange(row, c + 1).setValue(v); };
+  var flags = res.flags || [];
+  put("auto_flags", flags.join(" · ") || "-");
+  put("similar_to", res.similar || "-");
+  if (res.skip) {
+    put("ai_score", ""); put("ai_detail", res.skip); put("ai_feedback", ""); put("review", "ไม่ต้องตรวจ: " + res.skip);
+  } else if (res.ai) {
+    var ai = res.ai;
+    put("ai_score", ai.total);
+    put("ai_detail", ai.detail);
+    put("ai_feedback", clip_(ai.feedback || ""));
+    var why = [];
+    if (flags.length) why.push(flags.length + " ข้อสังเกตจากการตรวจตามกฎ");
+    if (res.similar) why.push("คำตอบคล้ายเพื่อน");
+    if (ai.total < 6) why.push("คะแนน AI ต่ำกว่า 6");
+    if (ai.needs_review) why.push(ai.teacher_note || "AI แนะนำให้ครูดู");
+    put("review", why.length ? "ควรดู: " + why.join(" · ") : "ผ่านเกณฑ์");
+  } else {
+    put("ai_score", ""); put("ai_detail", "AI ตรวจไม่สำเร็จ: " + (res.aiError || "")); put("ai_feedback", "");
+    put("review", "ควรดู: AI ตรวจไม่สำเร็จ" + (flags.length ? " · " + flags.length + " ข้อสังเกต" : ""));
+  }
+  put("graded_at", new Date());
+}
+
+/* ---------- ตรวจตามกฎ ---------- */
+function agNorm_(s) { return pStr_(s).toLowerCase().replace(/\s+/g, " ").trim(); }
+function agHas_(s, words) { var t = agNorm_(s); return words.some(function (w) { return t.indexOf(String(w).toLowerCase()) >= 0; }); }
+function agGibberish_(s) {
+  var t = pStr_(s);
+  if (!t) return false;
+  if (/(.)\1{4,}/.test(t.replace(/[\s.\-=_*•·]/g, ""))) return true;           // ตัวอักษรเดียวซ้ำยาว
+  if (/(.{2,6})\1{3,}/.test(t.replace(/\s/g, ""))) return true;                 // ชุดตัวอักษรซ้ำ เช่น sdfsdfsdfsdf
+  var latin = t.match(/[a-z]{4,}/gi) || [];
+  var mash = latin.filter(function (w) { return !/[aeiouy]/i.test(w) && !/^(html|http|https|ldr|dht|pwm|gnd|vcc|led)$/i.test(w); });
+  if (mash.length >= 2) return true;                                            // คำมั่ว เช่น sdfcxv
+  return false;
+}
+/** ตัดหัวข้อที่หน้ากิจกรรมเติมให้ (เช่น "1.1 ปัญหา:") เพื่อดูเฉพาะคำตอบของนักเรียน */
+function agStripLabels_(s) {
+  return pStr_(s).replace(/(^|\n|\|)\s*(ความคิดแรก|\d\.\d\s*[^:\n|]{0,40}|ขั้นที่\s*\d[^:\n]{0,40}|ai ที่ใช้|input|process|output|เงื่อนไข|สรุปความรู้|ตรวจสอบคำตอบ ai|แก้ปัญหาได้|[0-9])\s*[:.)]/gi, "$1");
+}
+function agRules_(act, r) {
+  var sc = AG_SCENARIO[act], flags = [];
+  AG_PARTS.forEach(function (p) {
+    var raw = pStr_(r[p[0]]), own = agStripLabels_(raw).replace(/[\s\-–|:;.,()]/g, "");
+    if (own.length < 15) flags.push(p[1] + " ไม่สมบูรณ์");
+    else if (agGibberish_(raw)) flags.push(p[1] + " มีตัวอักษรมั่ว/ไม่มีความหมาย");
+    if (raw.length > 2500) flags.push(p[1] + " ยาวผิดปกติ (" + raw.length + " ตัวอักษร)");
+    if (/\$\\|\\(ge|le|times)\b|```|\*\*|^#{1,3} /m.test(raw)) flags.push(p[1] + " มีร่องรอยคัดลอกจาก AI/เว็บ");
+  });
+  if (sc) {
+    if (pStr_(r.step1) && !agHas_(r.step1, sc.words1)) flags.push("ขั้นที่ 1 ไม่ได้พูดถึงสถานการณ์ (" + sc.words1.slice(0, 3).join("/") + ")");
+    var allTxt = AG_PARTS.map(function (p) { return pStr_(r[p[0]]); }).join(" ");
+    if (allTxt && !agHas_(allTxt, sc.words2)) flags.push("ไม่ได้ระบุเซนเซอร์ที่ใช้ (" + sc.words2[0] + ")");
+    var link = pStr_(r.wokwi) || pStr_(r.tinkercad) || pStr_(r.step4);
+    if (!sc.link.test(link)) flags.push("ไม่มีลิงก์งานจำลองที่ใช้ได้");
+  }
+  var seen = {};
+  AG_PARTS.forEach(function (p) {
+    var t = agNorm_(agStripLabels_(r[p[0]]));
+    if (t.length < 15) return;
+    if (seen[t]) flags.push(p[1] + " ตอบเหมือน" + seen[t]); else seen[t] = p[1];
+  });
+  var q = pStr_(r.quality);
+  if (q) { try { var qo = JSON.parse(q); if (qo.paste && qo.paste.n) flags.push("วางข้อความยาว " + qo.paste.n + " ครั้ง (" + qo.paste.fields.join(", ") + ")"); } catch (e) {} }
+  return flags;
+}
+
+/* ---------- ความคล้ายระหว่างนักเรียน ---------- */
+function agGrams_(s) {
+  var t = agStripLabels_(s).toLowerCase().replace(/[^a-z0-9ก-๙]/g, "");
+  var g = {};
+  for (var i = 0; i + 4 <= t.length; i++) g[t.substr(i, 4)] = 1;
+  return g;
+}
+function agSimilarity_(rows) {
+  var sets = rows.map(function (r) { return agGrams_([r.step1, r.step2, r.step3, r.conclusion].join(" ")); });
+  var df = {};
+  sets.forEach(function (g) { Object.keys(g).forEach(function (k) { df[k] = (df[k] || 0) + 1; }); });
+  var common = Math.max(3, Math.ceil(rows.length * 0.3)); // ข้อความที่หลายคนมีเหมือนกัน (หัวข้อ/โจทย์) ไม่นับ
+  var keys = sets.map(function (g) { return Object.keys(g).filter(function (k) { return df[k] < common; }); });
+  return rows.map(function (r, i) {
+    var a = keys[i]; if (a.length < 40) return "";
+    var me = pStr_(r.student_id), best = 0, who = "";
+    var mate = String(pStr_(r.partner)).replace(/\D/g, "");
+    for (var j = 0; j < rows.length; j++) {
+      if (j === i) continue;
+      var o = rows[j];
+      if (pStr_(o.student_id) && pStr_(o.student_id) === me) continue;
+      if (mate && String(pStr_(o.no)) === mate && pStr_(o.room) === pStr_(r.room)) continue; // เพื่อนคู่
+      var b = sets[j], inter = 0;
+      for (var x = 0; x < a.length; x++) if (b[a[x]] && df[a[x]] < common) inter++;
+      var bl = keys[j].length; if (bl < 40) continue;
+      var jac = inter / (a.length + bl - inter);
+      if (jac > best) { best = jac; who = "ห้อง " + pStr_(o.room) + " เลขที่ " + pStr_(o.no) + " " + pStr_(o.name); }
+    }
+    return best >= SIMILAR_MIN ? who + " (" + Math.round(best * 100) + "%)" : "";
+  });
+}
+
+/* ---------- Gemini ---------- */
+function agGradeRow_(act, r, similar) {
+  var flags = agRules_(act, r);
+  if (/ครูเติม/.test(pStr_(r.mode))) return { flags: [], similar: "", skip: "คำตอบตัวอย่างที่ครูเติมให้ (ศึกษานอกเวลา)" };
+  var ai = agAskAI_(act, r);
+  return { flags: flags, similar: similar, ai: ai };
+}
+
+function agPrompt_(act, r) {
+  var sc = AG_SCENARIO[act];
+  var parts = AG_PARTS.map(function (p) { return "### " + p[1] + "\n" + (pStr_(r[p[0]]).slice(0, 3000) || "(ว่าง)"); }).join("\n\n");
+  parts += "\n\n### ลิงก์งานจำลอง\n" + (pStr_(r.wokwi) || pStr_(r.tinkercad) || "-");
+  return [
+    "คุณเป็นครูวิทยาการคำนวณ ม.4 ตรวจใบกิจกรรม \"" + sc.title + "\" (กิจกรรม " + act + ") ตามกระบวนการ STEM ขั้นที่ 1–4",
+    "สถานการณ์: " + sc.brief,
+    "คำตอบที่คาดหวังโดยสรุป: " + sc.io,
+    "",
+    "รูบริก 5 ด้าน ด้านละ 0–2 คะแนน (2 = ครบ ถูกต้อง ตรงสถานการณ์ ด้วยคำพูดของตนเอง, 1 = มีบางส่วน/คลุมเครือ/บางข้อไม่ตรงคำถาม, 0 = ไม่มี ไม่เกี่ยวข้อง หรือมั่ว)",
+    "analyze: ปัญหา เป้าหมาย ประโยชน์ ชัดเจนและตรงสถานการณ์",
+    "ipo: Input, Process, Output และเงื่อนไข (มีค่าเกณฑ์) ถูกต้องตามสถานการณ์",
+    "research: ระบุอุปกรณ์ถูกต้อง สรุปความรู้จาก AI ด้วยคำพูดของตนเอง และบอกวิธีตรวจสอบคำตอบของ AI",
+    "algorithm: ขั้นตอนการทำงานเรียงลำดับสมเหตุสมผล (รับค่า → เปรียบเทียบ → แสดงผล → วนซ้ำ)",
+    "reflect: ผลการจำลอง/กรณีทดสอบสอดคล้องกับเงื่อนไข และบทสรุปตอบคำถามพร้อมเหตุผล",
+    "",
+    "ข้อสังเกต: นักเรียนบางคนพิมพ์คำตอบสลับช่อง ให้พิจารณาคำตอบทั้งหมดรวมกัน ไม่หักคะแนนเพราะอยู่ผิดช่อง",
+    "หักคะแนนเมื่อ: ตอบไม่ตรงคำถาม ตอบกว้าง ๆ ไม่ระบุสิ่งที่สถานการณ์ต้องการ ตัวอักษรมั่ว หรือคัดลอกข้อความยาวจาก AI/เว็บโดยไม่สรุปเอง (เช่น มีสัญลักษณ์ LaTeX/Markdown สำนวนบทความ)",
+    "",
+    "คำตอบของนักเรียน:",
+    parts,
+    "",
+    "ตอบเป็น JSON เท่านั้น ภาษาไทย:",
+    "scores: {analyze, ipo, research, algorithm, reflect} เป็นจำนวนเต็ม 0–2",
+    "off_topic: รายการชื่อขั้น (ภาษาไทย เช่น \"ขั้นที่ 2 สืบค้นด้วย AI\") ที่ตอบไม่ตรงคำถามหรือไม่เกี่ยวข้อง (ว่างได้)",
+    "copied: true ถ้ามีลักษณะคัดลอกข้อความยาวจาก AI/เว็บโดยไม่สรุปเอง",
+    "feedback: คำแนะนำถึงนักเรียน เขียนในฐานะครูผู้หญิง (ลงท้าย ค่ะ/นะคะ ห้ามใช้ ครับ) 2–3 ประโยค สุภาพ ให้กำลังใจ ชมสิ่งที่ทำได้ดี 1 อย่าง และบอกสิ่งที่ควรปรับ 1–2 อย่างแบบเจาะจง ไม่เกิน 350 ตัวอักษร",
+    "teacher_note: ข้อสังเกตสั้น ๆ ถึงครู ไม่เกิน 120 ตัวอักษร",
+    "needs_review: true ถ้าครูควรอ่านงานนี้เอง (ตัดสินยาก คำตอบแปลก หรือสงสัยคัดลอก)"
+  ].join("\n");
+}
+
+var AG_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    scores: { type: "OBJECT", properties: { analyze: { type: "INTEGER" }, ipo: { type: "INTEGER" }, research: { type: "INTEGER" }, algorithm: { type: "INTEGER" }, reflect: { type: "INTEGER" } },
+      required: ["analyze", "ipo", "research", "algorithm", "reflect"] },
+    off_topic: { type: "ARRAY", items: { type: "STRING" } },
+    copied: { type: "BOOLEAN" },
+    feedback: { type: "STRING" },
+    teacher_note: { type: "STRING" },
+    needs_review: { type: "BOOLEAN" }
+  },
+  required: ["scores", "off_topic", "copied", "feedback", "teacher_note", "needs_review"]
+};
+
+function agAskAI_(act, r) {
+  var o = agGemini_(agPrompt_(act, r), AG_SCHEMA);
+  var s = o.scores || {}, names = { analyze: "วิเคราะห์", ipo: "IPO", research: "สืบค้น", algorithm: "อัลกอริทึม", reflect: "ทดสอบ/สรุป" };
+  var total = 0, parts = [];
+  Object.keys(names).forEach(function (k) { var v = Math.max(0, Math.min(2, Math.round(Number(s[k]) || 0))); total += v; parts.push(names[k] + " " + v + "/2"); });
+  var detail = parts.join(" · ");
+  if (o.off_topic && o.off_topic.length) detail += " | ไม่ตรงคำถาม: " + o.off_topic.join(", ");
+  if (o.copied) detail += " | มีลักษณะคัดลอก";
+  if (o.teacher_note) detail += " | " + o.teacher_note;
+  return { total: total, detail: detail, feedback: String(o.feedback || "").slice(0, 600), teacher_note: o.teacher_note || "",
+    needs_review: Boolean(o.needs_review || o.copied || (o.off_topic && o.off_topic.length)) };
+}
+
+function agGemini_(prompt, schema) {
+  var props = PropertiesService.getScriptProperties();
+  var key = props.getProperty("GEMINI_API_KEY");
+  if (!key) throw new Error("no_api_key");
+  var model = props.getProperty("GEMINI_MODEL") || GEMINI_MODEL_DEFAULT;
+  var models = [model].concat(GEMINI_FALLBACK.filter(function (m) { return m !== model; }));
+  var cfg = { temperature: 0.2, responseMimeType: "application/json" };
+  if (schema) cfg.responseSchema = schema;
+  var body = JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: cfg });
+  var res, code = 0;
+  // ระบบ Gemini ตอบ 503 (คนใช้มาก) หรือ 429 (เกินโควตา) เป็นพัก ๆ: ลองซ้ำ/เปลี่ยนรุ่น ก่อนยอมแพ้รอบนี้
+  for (var attempt = 0; attempt < 4; attempt++) {
+    res = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + models[attempt % models.length] + ":generateContent", {
+      method: "post", contentType: "application/json", muteHttpExceptions: true,
+      headers: { "x-goog-api-key": key }, payload: body
+    });
+    code = res.getResponseCode();
+    if (code !== 429 && code !== 503) break;
+    Utilities.sleep(3000 * (attempt + 1));
+  }
+  if (code === 429 || code === 503) { var e = new Error("rate_limit " + code); e.rate = true; throw e; }
+  if (code !== 200) throw new Error("gemini_" + code + " " + res.getContentText().slice(0, 200));
+  var d = JSON.parse(res.getContentText());
+  var text = ((((d.candidates || [])[0] || {}).content || {}).parts || []).map(function (p) { return p.thought ? "" : (p.text || ""); }).join("");
+  return JSON.parse(text.replace(/^```(json)?|```$/g, "").trim());
 }

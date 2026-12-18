@@ -460,7 +460,10 @@
     }).join("");
     const pend = [];
     list.forEach((s) => ACTS.forEach(([a]) => { const x = s.acts[a]; if (x && !(x.grade && x.grade.score !== "")) pend.push({ s, a, x }); }));
-    pend.sort((p1, p2) => String(p1.x.at).localeCompare(String(p2.x.at)));
+    const rank = (x) => (/^ควรดู/.test(x.review || "") ? 0 : x.review ? 2 : 1);
+    pend.sort((p1, p2) => rank(p1.x) - rank(p2.x) || String(p1.x.at).localeCompare(String(p2.x.at)));
+    const okAI = pend.filter((p) => /^ผ่านเกณฑ์/.test(p.x.review || "") && p.x.ai_score !== undefined && p.x.ai_score !== "");
+    const nLook = pend.filter((p) => /^ควรดู/.test(p.x.review || "")).length;
     const gp = [];
     groupsVisible().forEach((g) => P_ITEMS.forEach(([k, l]) => { const it = g.items && g.items[k]; if (it && it.status === "submitted") gp.push({ g, k, l, it }); }));
     gp.sort((a, b) => String(a.it.at).localeCompare(String(b.it.at)));
@@ -475,10 +478,41 @@
         ${gp.length ? `<div class="td-scroll"><table class="td-table"><thead><tr><th>ส่งเมื่อ</th><th>ห้อง</th><th>กลุ่ม</th><th>งาน</th><th>รอบ</th><th></th></tr></thead><tbody>
           ${gp.map((x) => `<tr><td>${fmtDate(x.it.at, true)}</td><td>${esc(normRoom(x.g.room))}</td><td>${esc(x.g.code)} ${esc(x.g.groupName || "")}</td><td>${x.l}</td><td>${x.it.round || 1}</td>
             <td><a class="btn btn-primary btn-sm" href="${x.k === "proposal" ? "project-review.html" : "project-team.html#" + esc(x.g.code)}">ตรวจ →</a></td></tr>`).join("")}</tbody></table></div>` : `<p class="td-mut">ไม่มีงานกลุ่มที่รอตรวจ</p>`}</section>
-      <section class="td-card"><h2>กิจกรรมหน่วยที่ 2 ที่รอตรวจ <small class="td-mut">(${pend.length} · ส่งก่อนแสดงก่อน)</small></h2>
-        ${pend.length ? `<div class="td-scroll"><table class="td-table"><thead><tr><th>ส่งเมื่อ</th><th>ห้อง</th><th>เลขที่</th><th>ชื่อ</th><th>กิจกรรม</th><th>เกมทบทวน</th><th></th></tr></thead><tbody>
+      <section class="td-card"><h2>กิจกรรมหน่วยที่ 2 ที่รอตรวจ <small class="td-mut">(${pend.length} · งาน "ควรดู" แสดงก่อน)</small></h2>
+        <div class="td-ai-bar">🤖 ระบบตรวจเบื้องต้นแล้ว: <b>${okAI.length}</b> งานผ่านเกณฑ์ · <b class="td-warn">${nLook}</b> งานควรดู
+          ${okAI.length ? `<button type="button" class="btn btn-primary btn-sm" data-bulkai="1">✔ ยืนยันคะแนน AI ของงานที่ผ่านเกณฑ์ (${okAI.length} งาน)</button>` : ""}
+          <span class="td-msg" id="td-bulkmsg"></span>
+          <div class="td-mut" style="font-size:.85rem">คะแนนและคำแนะนำจาก AI จะยังไม่ถึงนักเรียนจนกว่าครูจะยืนยัน · งานที่ "ควรดู" ให้กด "ตรวจ" เพื่ออ่านและแก้คะแนนเอง</div></div>
+        ${pend.length ? `<div class="td-scroll"><table class="td-table"><thead><tr><th>ส่งเมื่อ</th><th>ห้อง</th><th>เลขที่</th><th>ชื่อ</th><th>กิจกรรม</th><th>เกมทบทวน</th><th>AI</th><th>ผลตรวจเบื้องต้น</th><th></th></tr></thead><tbody>
           ${pend.slice(0, 300).map((p) => `<tr><td>${fmtDate(p.x.at, true)}</td><td>${esc(p.s.room)}</td><td>${esc(p.s.no)}</td><td>${esc(p.s.name)}</td><td>${p.a}</td><td>${esc(p.x.gameTotal || "–")}</td>
+            <td>${p.x.ai_score !== undefined && p.x.ai_score !== "" ? `<b>${esc(p.x.ai_score)}</b>/10` : "–"}</td><td>${aiChip(p.x.review)}</td>
             <td><button type="button" class="btn btn-primary btn-sm" data-grade="${esc(p.a)}|${esc(p.s.id)}">ตรวจ</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="td-mut">ไม่มีกิจกรรมที่รอตรวจ</p>`}</section>`;
+  }
+
+  function aiChip(review) {
+    const r = String(review || "");
+    if (!r) return `<span class="td-mut" title="ระบบยังไม่ได้ตรวจ (ตรวจทุก 10 นาที)">รอระบบตรวจ</span>`;
+    if (/^ผ่านเกณฑ์/.test(r)) return `<span class="td-chip td-chip-ok">ผ่านเกณฑ์</span>`;
+    if (/^ไม่ต้องตรวจ/.test(r)) return `<span class="td-chip">${esc(r.replace(/^ไม่ต้องตรวจ:\s*/, ""))}</span>`;
+    return `<span class="td-chip td-chip-warn" title="${esc(r)}">ควรดู</span> <small class="td-mut">${esc(r.replace(/^ควรดู:\s*/, "").slice(0, 80))}</small>`;
+  }
+  async function bulkConfirmAI() {
+    const msg = document.getElementById("td-bulkmsg");
+    const items = [];
+    visible().forEach((s) => ACTS.forEach(([a]) => {
+      const x = s.acts[a];
+      if (x && !(x.grade && x.grade.score !== "") && /^ผ่านเกณฑ์/.test(x.review || "") && x.ai_score !== undefined && x.ai_score !== "")
+        items.push({ activity: a, studentId: x.key, name: s.name, room: s.room, score: Number(x.ai_score), max: GRADE_MAX, note: x.ai_feedback || "", s });
+    }));
+    if (!items.length) return;
+    if (!confirm(`ยืนยันคะแนนจาก AI ${items.length} งาน และส่งคำแนะนำให้นักเรียนเห็น?`)) return;
+    msg.textContent = "กำลังบันทึก...";
+    const tok = await window.SheetsSync.getFreshIdToken();
+    if (!tok) { msg.textContent = "การลงชื่อเข้าใช้หมดอายุ กรุณาลงชื่อเข้าใช้อีกครั้ง"; return; }
+    const d = await actPost({ action: "grade_activity_bulk", idToken: tok, items: items.map(({ s, ...it }) => it) });
+    if (!d || !d.ok) { msg.textContent = "บันทึกไม่สำเร็จ" + (d && d.error ? " (" + d.error + ")" : "") + (d && d.error === "unknown_action" ? " · ต้องวาง Activities.gs รุ่นใหม่ก่อน" : ""); return; }
+    items.forEach((it) => { it.s.acts[it.activity].grade = { score: it.score, max: GRADE_MAX, note: it.note, by: d.by, at: d.at }; });
+    render();
   }
 
   /* ---------- หน้าต่างตรวจกิจกรรมหน่วยที่ 2 ---------- */
@@ -489,7 +523,17 @@
     extraTest: "ทดสอบเพิ่มเติม/ปรับปรุง", challenge: "โจทย์ท้าทาย", ideas: "แนวคิดต่อยอดสู่โครงงาน", selfEval: "ประเมินตนเอง",
     reflect: "สะท้อนคิด", video: "คลิปนำเสนอ", photo: "รูปวงจรจริง"
   };
-  const HIDE_FIELDS = ["student_id", "email", "room", "no", "name", "verified"];
+  const HIDE_FIELDS = ["student_id", "email", "room", "no", "name", "verified", "quality", "auto_flags", "similar_to", "ai_score", "ai_detail", "ai_feedback", "review", "graded_at"];
+  function aiBox(f) {
+    if (!f || (!f.review && !f.ai_score)) return `<div class="td-aibox td-mut">🤖 ระบบยังไม่ได้ตรวจงานนี้ (ตรวจอัตโนมัติทุก 10 นาที)</div>`;
+    const row = (label, v) => (v && v !== "-" ? `<div><b>${label}</b> ${esc(v)}</div>` : "");
+    return `<div class="td-aibox">
+      <div class="td-aihead">🤖 ผลตรวจเบื้องต้น ${f.ai_score !== undefined && f.ai_score !== "" ? `<b class="td-aiscore">${esc(f.ai_score)}/10</b>` : ""} ${aiChip(f.review)}</div>
+      ${row("รายด้าน:", f.ai_detail)}${row("ข้อสังเกตจากระบบ:", f.auto_flags)}${row("คล้ายกับ:", f.similar_to)}
+      ${f.ai_feedback ? `<div><b>คำแนะนำที่ร่างให้นักเรียน:</b> ${esc(f.ai_feedback)}</div>` : ""}
+      ${f.quality ? (() => { try { const q = JSON.parse(f.quality); return q.paste && q.paste.n ? `<div><b>วางข้อความยาว:</b> ${q.paste.n} ครั้ง</div>` : ""; } catch (e) { return ""; } })() : ""}
+    </div>`;
+  }
   function viewGrade() {
     const gs = state.grade;
     const s = state.students.find((x) => x.id === gs.id);
@@ -510,10 +554,11 @@
         <button type="button" class="td-x" data-close="1" aria-label="ปิด">✕</button>
         <h3>ตรวจกิจกรรม ${esc(gs.act)} · ${esc(label)}</h3>
         <p class="td-mut">${s ? `ห้อง ${esc(s.room)} เลขที่ ${esc(s.no)} ${esc(s.name)}` : ""}${a ? ` · ส่ง ${a.n} ครั้ง (แสดงฉบับล่าสุด)` : ""}</p>
+        ${gs.fields ? aiBox(gs.fields) : ""}
         ${body}
         <form class="td-gradeform" data-gradeform="1">
-          <label>คะแนน <input type="number" name="score" min="0" max="${GRADE_MAX}" step="0.5" value="${g && g.score !== "" ? esc(g.score) : ""}" required> / ${GRADE_MAX}</label>
-          <label>ข้อเสนอแนะถึงนักเรียน (ถ้ามี)<textarea name="note" rows="2">${g ? esc(g.note) : ""}</textarea></label>
+          <label>คะแนน <input type="number" name="score" min="0" max="${GRADE_MAX}" step="0.5" value="${g && g.score !== "" ? esc(g.score) : gs.fields && gs.fields.ai_score !== undefined && gs.fields.ai_score !== "" ? esc(gs.fields.ai_score) : ""}" required> / ${GRADE_MAX}${!(g && g.score !== "") && gs.fields && gs.fields.ai_score ? ` <small class="td-mut">(เติมจากคะแนน AI แก้ได้)</small>` : ""}</label>
+          <label>ข้อเสนอแนะถึงนักเรียน (ถ้ามี)<textarea name="note" rows="3">${g ? esc(g.note) : gs.fields && gs.fields.ai_feedback ? esc(gs.fields.ai_feedback) : ""}</textarea></label>
           ${g ? `<p class="td-mut">ตรวจล่าสุดโดย ${esc(g.by)} ${fmtDate(g.at, true)}</p>` : ""}
           <div class="td-gact"><button type="submit" class="btn btn-primary">💾 บันทึกผลตรวจ</button>
             <button type="button" class="btn btn-outline" data-next="1">บันทึกแล้วไปงานถัดไป →</button><span class="td-msg" id="td-gmsg"></span></div>
@@ -628,6 +673,7 @@
     if (t) { setTab(t.dataset.tab); return; }
     const r = e.target.closest("[data-room]");
     if (r) { state.room = r.dataset.room; try { sessionStorage.setItem("td_room", state.room); } catch (_) {} setTab("students"); return; }
+    if (e.target.closest("[data-bulkai]")) { bulkConfirmAI(); return; }
     const g = e.target.closest("[data-grade]");
     if (g) { const [act, id] = g.dataset.grade.split("|"); openGrade(act, id); return; }
     const o = e.target.closest("[data-open]");

@@ -103,9 +103,31 @@
     try {
       const r = await fetch(url() + "?action=status&studentId=" + encodeURIComponent(studentId));
       const d = await r.json();
+      if (d && d.ok) { lastGrades = d.grades || {}; setTimeout(showGrades, 0); }
       return d && d.ok ? d.submissions || {} : null;
     } catch (e) { return null; }
   }
 
-  window.ActivitySync = { url, isConfigured, getUser, isTeacher, submit, fetchStatus, record, getProgress, whoKey };
+  /** ผลตรวจที่ครูยืนยันแล้ว (คะแนน + ข้อเสนอแนะ) แสดงใต้สถานะกิจกรรมในหน้าหน่วย */
+  let lastGrades = {};
+  function showGrades() {
+    document.querySelectorAll(".act-status[data-act]").forEach(function (el) {
+      const g = lastGrades[el.dataset.act];
+      const old = el.parentNode && el.parentNode.querySelector(".act-grade[data-for='" + el.dataset.act + "']");
+      if (old) old.remove();
+      if (!g) return;
+      const box = document.createElement("div");
+      box.className = "act-grade";
+      box.dataset.for = el.dataset.act;
+      box.style.cssText = "margin-top:.35rem;padding:.45rem .6rem;border-radius:10px;background:rgba(27,127,59,.08);font-size:.9rem;line-height:1.5";
+      const b = document.createElement("b");
+      b.textContent = "ผลตรวจจากครู: " + g.score + "/" + (g.max || 10);
+      box.appendChild(b);
+      if (g.note) { const p = document.createElement("div"); p.textContent = "💬 " + g.note; box.appendChild(p); }
+      el.insertAdjacentElement("afterend", box);
+    });
+  }
+  function getGrades() { return lastGrades; }
+
+  window.ActivitySync = { url, isConfigured, getUser, isTeacher, submit, fetchStatus, getGrades, record, getProgress, whoKey };
 })();

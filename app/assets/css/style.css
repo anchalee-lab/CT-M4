@@ -3156,3 +3156,12 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .td-msg { font-size: 0.9rem; color: var(--text-secondary); }
 .td-url { font-size: 0.75rem; }
 .td-nowrap td { white-space: nowrap; }
+
+/* ===== ผลตรวจเบื้องต้นจาก AI ในหน้าครู (2026-12-18) ===== */
+.td-ai-bar { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; padding: .7rem .9rem; margin: .4rem 0 .8rem;
+  border-radius: 12px; background: var(--surface-2, rgba(30, 58, 138, .06)); border: 1px solid var(--border-color, #d5dbe6); }
+.td-ai-bar > div { flex-basis: 100%; }
+.td-aibox { border: 1px solid #c7d7fe; background: rgba(59, 130, 246, .07); border-radius: 12px; padding: .7rem .9rem; margin: .6rem 0; line-height: 1.6; font-size: .93rem; }
+.td-aibox > div + div { margin-top: .25rem; }
+.td-aihead { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; font-weight: 600; }
+.td-aiscore { font-size: 1.1rem; color: var(--brand-primary, #1e3a8a); }
