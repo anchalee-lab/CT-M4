@@ -305,13 +305,26 @@ function pTeacher_(idToken) {
   var rows = sh.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
     if (String(rows[i][2] || "").trim().toLowerCase() === email && String(rows[i][5] || "TRUE").toUpperCase() !== "FALSE") {
-      return { email: email, name: String(rows[i][1] || ""), role: String(rows[i][3] || "teacher").trim().toLowerCase() };
+      return { email: email, name: String(rows[i][1] || ""), role: String(rows[i][3] || "teacher").trim().toLowerCase(),
+        rooms: String(rows[i][6] == null ? "" : rows[i][6]).split(/[,;\s]+/).map(pRoomNum_).filter(function (x) { return /\d+\/\d+/.test(x); }) };
     }
   }
   return null;
 }
 
 function pRoomKey_(r) { return pStr_(r).replace(/\s/g, ""); }
+/** ครูสั่ง 2026-12-18: ครูแต่ละคนเห็น/ตรวจได้เฉพาะห้องที่สอน (แท็บ Teachers คอลัมน์ G rooms; ว่าง = ทุกห้อง, admin เห็นทั้งหมด) */
+function pRoomNum_(r) { return pStr_(r).replace(/[^0-9/]/g, ""); }
+function pSees_(t, room) {
+  if (!t || t.role === "admin" || !t.rooms || !t.rooms.length) return true;
+  return t.rooms.indexOf(pRoomNum_(room)) >= 0;
+}
+/** ห้องของนักเรียนจากงานล่าสุดในกิจกรรม (ไม่พบ = ไม่มีสิทธิ์ ยกเว้นครูที่เห็นทุกห้อง) */
+function pSeesStudent_(t, act, studentId) {
+  if (!t || t.role === "admin" || !t.rooms || !t.rooms.length) return true;
+  var last = rvLastRow_(act, studentId);
+  return !!(last && pSees_(t, last.row.room));
+}
 
 /** จำนวนนักเรียนในห้อง (ตาม Students_Roster) ที่ยังไม่มีกลุ่ม */
 function pUngrouped_(room) {
@@ -452,6 +465,7 @@ function projectGet_(p) {
     var evals = pRows_(pSheet_("Project_PeerEval", PE_HEAD)).rows;
     var groups = codes.map(function (c) {
       var v = pGroupView_(c, "");
+      if (!pSees_(t, v.room)) return null;
       // ค่าเฉลี่ยคะแนนที่เพื่อนประเมิน (ไม่รวมประเมินตนเอง) และคะแนนประเมินตนเองล่าสุด ต่อสมาชิก
       v.members.forEach(function (mm) {
         var latest = {};
@@ -468,8 +482,8 @@ function projectGet_(p) {
         mm.self = self;
       });
       return v;
-    });
-    return { ok: true, teacher: t.name, groups: groups };
+    }).filter(Boolean);
+    return { ok: true, teacher: t.name, rooms: t.rooms || [], groups: groups };
   }
   return { ok: false, error: "unknown_action" };
 }
@@ -482,6 +496,7 @@ function projectPost_(data, lock) {
     lock.waitLock(20000);
     var g0 = pGroup_(pStr_(data.code));
     if (!g0) return { ok: false, error: "no_group" };
+    if (!pSees_(t, g0.row.room)) return { ok: false, error: "not_your_room" };
     if (PROJECT_ITEMS.indexOf(data.item) < 0) return { ok: false, error: "bad_item" };
     var status = data.status;
     var crit = data.criteria || null;
@@ -688,7 +703,7 @@ function teacherGet_(p) {
       var per = {};
       data.rows.forEach(function (r) {
         var k = aKey_(r);
-        if (!k) return;
+        if (!k || !pSees_(t, r.room)) return;
         var cur = per[k] || (per[k] = { n: 0 });
         cur.n++;
         cur.at = pIso_(r.timestamp);
@@ -698,10 +713,13 @@ function teacherGet_(p) {
       });
       acts[name] = per;
     });
+    var mine = {}; // คีย์ act|id ที่ครูคนนี้เห็น
+    Object.keys(acts).forEach(function (a) { Object.keys(acts[a]).forEach(function (k) { mine[a + "|" + k] = 1; }); });
     var grades = {};
     var gsh = ss.getSheetByName("Activity_Grades");
     if (gsh && gsh.getLastRow() > 1) {
       pRows_(gsh).rows.forEach(function (g) {
+        if (!mine[pStr_(g.activity) + "|" + pStr_(g.student_id)]) return;
         grades[pStr_(g.activity) + "|" + pStr_(g.student_id)] = {
           score: g.score === "" ? "" : Number(g.score), max: Number(g.max) || "", note: pStr_(g.note), by: pStr_(g.teacher), at: pIso_(g.timestamp)
         };
@@ -711,12 +729,14 @@ function teacherGet_(p) {
     var rq = ss.getSheetByName("Activity_Revise");
     if (rq && rq.getLastRow() > 1) {
       pRows_(rq).rows.forEach(function (q) {
-        var k = pStr_(q.activity) + "|" + pStr_(q.student_id), o = revise[k] || (revise[k] = { used: 0, max: REVISE_MAX, pending: null });
+        var k = pStr_(q.activity) + "|" + pStr_(q.student_id);
+        if (!mine[k]) return;
+        var o = revise[k] || (revise[k] = { used: 0, max: REVISE_MAX, pending: null });
         if (pStr_(q.state) === "submitted") { o.used++; o.lastAt = pIso_(q.submitted_at) || pIso_(q.timestamp); }
         o.pending = pStr_(q.state) === "requested" ? { round: Number(q.round) || 1, parts: pStr_(q.parts).split(",").filter(Boolean), note: pStr_(q.note), at: pIso_(q.timestamp) } : null;
       });
     }
-    return { ok: true, teacher: t.name, activities: acts, grades: grades, revise: revise };
+    return { ok: true, teacher: t.name, rooms: t.rooms || [], activities: acts, grades: grades, revise: revise };
   }
   if (p.action === "teacher_activity_detail") {
     var act = String(p.activity || "");
@@ -726,11 +746,12 @@ function teacherGet_(p) {
     var d = pRows_(sh2), last = null;
     d.rows.forEach(function (r) { if (aKey_(r) === String(p.studentId || "")) last = r; });
     if (!last) return { ok: true, found: false };
+    if (!pSees_(t, last.room)) return { ok: false, error: "not_your_room" };
     var fields = {};
     d.head.forEach(function (h) { if (h && last[h] !== "" && last[h] != null) fields[h] = h === "timestamp" ? pIso_(last[h]) : pStr_(last[h]); });
     var prev = null;
     var fromRow = Number(pStr_(last.revised_from_row));
-    if (fromRow) d.rows.forEach(function (r) { if (r._row === fromRow) { prev = {}; Object.keys(REVISE_PARTS).forEach(function (k) { prev[k] = pStr_(r[k]); }); prev._score = pStr_(r.ai_score); } });
+    if (fromRow) d.rows.forEach(function (r) { if (r._row === fromRow) { prev = {}; Object.keys(rvParts_(act)).forEach(function (k) { prev[k] = pStr_(r[k]); }); prev._score = pStr_(r.ai_score); } });
     var hist = [];
     var gsh2 = ss.getSheetByName("Activity_Grades");
     if (gsh2 && gsh2.getLastRow() > 1) pRows_(gsh2).rows.forEach(function (g) {
@@ -738,7 +759,7 @@ function teacherGet_(p) {
     });
     var rvs = null;
     try { rvs = rvPublic_(p.studentId)[act] || { used: 0, max: REVISE_MAX, pending: null }; } catch (e5) {}
-    return { ok: true, found: true, fields: fields, order: d.head, prev: prev, history: hist, revise: rvs, parts: REVISE_PARTS };
+    return { ok: true, found: true, fields: fields, order: d.head, prev: prev, history: hist, revise: rvs, parts: rvParts_(act) };
   }
   if (p.action === "admin_activity_stats") {
     if (t.role !== "admin") return { ok: false, error: "admin_only" };
@@ -782,6 +803,7 @@ function gradeActivityBulk_(data, lock) {
   items.forEach(function (it) {
     var act = String(it.activity || ""), sc = Number(it.score);
     if (!isActivitySheet_(act) || !it.studentId || isNaN(sc) || sc < 0 || sc > 1000) return;
+    if (!pSeesStudent_(t, act, it.studentId)) return;
     out.push([now, act, "'" + pStr_(it.studentId), clip_(it.name), "'" + pStr_(it.room), sc, Number(it.max) || 10,
       clip_(String(it.note || "").slice(0, 2000)), (t.name || t.email) + " (ยืนยันผล AI)"]);
   });
@@ -799,6 +821,7 @@ function gradeActivity_(data, lock) {
   if (!isActivitySheet_(act) || !data.studentId) return { ok: false, error: "bad_request" };
   var score = data.score === "" || data.score == null ? "" : Number(data.score);
   if (score !== "" && (isNaN(score) || score < 0 || score > 1000)) return { ok: false, error: "bad_score" };
+  if (!pSeesStudent_(t, act, data.studentId)) return { ok: false, error: "not_your_room" };
   lock.waitLock(20000);
   var sh = pSheet_("Activity_Grades", AG_HEAD);
   sh.appendRow([new Date(), act, "'" + pStr_(data.studentId), clip_(data.name), "'" + pStr_(data.room), score,
@@ -825,7 +848,8 @@ function gradeActivity_(data, lock) {
  *   2) เลือกฟังก์ชัน setupAutoGrade แล้วกด Run (อนุญาตสิทธิ์ "เชื่อมต่อบริการภายนอก")
  *   ตรวจใหม่ทั้งแถว: ลบค่าในคอลัมน์ graded_at ของแถวนั้น รอบถัดไปจะตรวจให้ใหม่
  * ========================================================================== */
-var AUTO_GRADE_ACTS = ["2.1#1", "2.2#1", "2.3#1", "2.4#1"];
+var AUTO_GRADE_ACTS = ["2.1#1", "2.2#1", "2.3#1", "2.4#1", "2.1#2", "2.2#2", "2.3#2", "2.4#2"];
+function agIsP2_(act) { return /#2$/.test(String(act)); }
 var AUTO_COLS = ["auto_flags", "similar_to", "ai_score", "ai_detail", "ai_feedback", "review", "graded_at"];
 var GEMINI_MODEL_DEFAULT = "gemini-3.5-flash-lite";
 var GEMINI_FALLBACK = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash"];
@@ -864,6 +888,17 @@ var AG_SCENARIO = {
 };
 var AG_PARTS = [["step1", "ขั้นที่ 1 วิเคราะห์ปัญหา"], ["step2", "ขั้นที่ 2 สืบค้นด้วย AI"], ["step3", "ขั้นที่ 3 วางแผน/อัลกอริทึม"],
   ["step4", "ขั้นที่ 4 จำลองและทดสอบ"], ["conclusion", "บทสรุป"]];
+/* ครั้งที่ 2 (ครูเลือก A+B+C 2026-12-18): ต่อวงจรจริง ทดสอบ ปรับปรุง สะท้อนคิด ต่อยอด
+   ช่องที่ 3 = true คือคำตอบเขียนเองของนักเรียน (ตรวจความสมบูรณ์) ส่วน part1/part2 เป็นข้อความที่หน้ากิจกรรมสรุปให้ */
+var AG_PARTS2 = [["part1", "ขั้นที่ 4 ต่อวงจรจริง", false], ["part2", "ขั้นที่ 4 ผลการทดสอบ", false], ["extraTest", "ขั้นที่ 5 ทดสอบเพิ่มเติม/ปรับปรุง", true],
+  ["reflect", "ขั้นที่ 5 สะท้อนคิด", true], ["ideas", "แนวคิดต่อยอดสู่โครงงาน", true]];
+var AG_HW2 = {
+  "2.1#2": "ต่อวงจรจริงบนบอร์ด: ครั้งแรกทดลอง LED กะพริบ แล้วต่อ LDR วัดแสง ทดสอบในที่มืด/สว่าง ให้ LED ติดเมื่อค่าแสงต่ำกว่าเกณฑ์",
+  "2.2#2": "ต่อวงจรจริงด้วย DHT11 (แทน DHT22 ในการจำลอง) ขา 2, LED แดงขา 9 เขียวขา 8 ตั้ง TEMP_LIMIT เอง ทดสอบกับอุณหภูมิจริง",
+  "2.3#2": "ต่อวงจรจริง HC-SR04 (Trig 9, Echo 10) LED ขา 12 Buzzer ขา 8 ทดสอบระยะใกล้/ไกลกว่า 50 cm",
+  "2.4#2": "ต่อวงจรจริง HC-SR04 + LED เขียว 5 เหลือง 6 แดง 7 ทดสอบหลายช่วงระยะ (>100, 50–100, 20–49, <20 cm)"
+};
+function agParts_(act) { return agIsP2_(act) ? AG_PARTS2 : AG_PARTS; }
 
 /** กดรันครั้งเดียว: ตรวจ key สร้าง Trigger ทุก 10 นาที แล้วตรวจรอบแรกทันที */
 function setupAutoGrade() {
@@ -902,11 +937,11 @@ function autoGradePending() {
         head.forEach(function (h, c) { o[h] = vals[i][c]; });
         rows.push(o);
       }
-      var sims = agSimilarity_(rows);
+      var sims = agSimilarity_(rows, act);
       for (var k = 0; k < rows.length; k++) {
         var r = rows[k];
         if (pStr_(r.graded_at)) continue;
-        if (!pStr_(r.step1) && !pStr_(r.conclusion)) continue;
+        if (agIsP2_(act) ? (!pStr_(r.reflect) && !pStr_(r.extraTest) && !pStr_(r.ideas)) : (!pStr_(r.step1) && !pStr_(r.conclusion))) continue;
         if (Date.now() - start > AUTO_PER_RUN_MS) { note = "time"; break; }
         var res;
         try { res = agGradeRow_(act, r, sims[k]); }
@@ -981,6 +1016,7 @@ function agStripLabels_(s) {
   return pStr_(s).replace(/(^|\n|\|)\s*(ความคิดแรก|\d\.\d\s*[^:\n|]{0,40}|ขั้นที่\s*\d[^:\n]{0,40}|ai ที่ใช้|input|process|output|เงื่อนไข|สรุปความรู้|ตรวจสอบคำตอบ ai|แก้ปัญหาได้|[0-9])\s*[:.)]/gi, "$1");
 }
 function agRules_(act, r) {
+  if (agIsP2_(act)) return agRules2_(act, r);
   var sc = AG_SCENARIO[act], flags = [];
   AG_PARTS.forEach(function (p) {
     var raw = pStr_(r[p[0]]), own = agStripLabels_(raw).replace(/[\s\-–|:;.,()]/g, "");
@@ -1007,6 +1043,35 @@ function agRules_(act, r) {
   return flags;
 }
 
+/** ตรวจตามกฎ ครั้งที่ 2 */
+function agRules2_(act, r) {
+  var flags = [];
+  AG_PARTS2.forEach(function (p) {
+    if (!(p[0] in r)) return; // กิจกรรมนี้ไม่มีช่องนี้ (เช่น 2.1#2 ไม่มี extraTest)
+    var raw = pStr_(r[p[0]]);
+    if (p[2]) {
+      var own = agStripLabels_(raw).replace(/(ทำได้ดี|ปัญหาและวิธีแก้|การทำงานร่วมกัน|ข้อเสนอแนะครั้งต่อไป|ทดสอบเพิ่มเติม|ปรับปรุง|แนวคิดต่อยอด)\s*:/g, "").replace(/[\s\-–|:;.,()0-9]/g, "");
+      if (own.length < 20) flags.push(p[1] + " ไม่สมบูรณ์");
+    }
+    if (agGibberish_(raw)) flags.push(p[1] + " มีตัวอักษรมั่ว/ไม่มีความหมาย");
+    if (raw.length > 2500) flags.push(p[1] + " ยาวผิดปกติ (" + raw.length + " ตัวอักษร)");
+    if (/\$\\|\\(ge|le|times)\b|```|\*\*|^#{1,3} /m.test(raw)) flags.push(p[1] + " มีร่องรอยคัดลอกจาก AI/เว็บ");
+  });
+  if ("photo" in r && !/^https:\/\/(drive|docs)\.google\.com\//.test(pStr_(r.photo))) flags.push("ไม่มีลิงก์รูปวงจรจริงที่ใช้ได้");
+  var v = pStr_(r.video);
+  if ("video" in r && !/^https:\/\/(drive\.google\.com|docs\.google\.com|youtu\.be|(www\.)?youtube\.com)\//.test(v)) flags.push("ไม่มีลิงก์คลิปนำเสนอที่ใช้ได้");
+  var seen = {};
+  AG_PARTS2.forEach(function (p) {
+    if (!p[2]) return;
+    var t = agNorm_(agStripLabels_(r[p[0]]));
+    if (t.length < 15) return;
+    if (seen[t]) flags.push(p[1] + " ตอบเหมือน" + seen[t]); else seen[t] = p[1];
+  });
+  var q = pStr_(r.quality);
+  if (q) { try { var qo = JSON.parse(q); if (qo.paste && qo.paste.n) flags.push("วางข้อความยาว " + qo.paste.n + " ครั้ง (" + qo.paste.fields.join(", ") + ")"); } catch (e) {} }
+  return flags;
+}
+
 /* ---------- ความคล้ายระหว่างนักเรียน ---------- */
 function agGrams_(s) {
   var t = agStripLabels_(s).toLowerCase().replace(/[^a-z0-9ก-๙]/g, "");
@@ -1014,8 +1079,8 @@ function agGrams_(s) {
   for (var i = 0; i + 4 <= t.length; i++) g[t.substr(i, 4)] = 1;
   return g;
 }
-function agSimilarity_(rows) {
-  var sets = rows.map(function (r) { return agGrams_([r.step1, r.step2, r.step3, r.conclusion].join(" ")); });
+function agSimilarity_(rows, act) {
+  var sets = rows.map(function (r) { return agGrams_((agIsP2_(act) ? [r.extraTest, r.reflect, r.ideas, r.challenge] : [r.step1, r.step2, r.step3, r.conclusion]).join(" ")); });
   var df = {};
   sets.forEach(function (g) { Object.keys(g).forEach(function (k) { df[k] = (df[k] || 0) + 1; }); });
   var common = Math.max(3, Math.ceil(rows.length * 0.3)); // ข้อความที่หลายคนมีเหมือนกัน (หัวข้อ/โจทย์) ไม่นับ
@@ -1047,7 +1112,42 @@ function agGradeRow_(act, r, similar) {
   return { flags: flags, similar: similar, ai: ai };
 }
 
+function agPrompt2_(act, r) {
+  var sc = AG_SCENARIO[act.replace("#2", "#1")] || { title: act, brief: "", io: "" };
+  var parts = AG_PARTS2.filter(function (p) { return p[0] in r; }).map(function (p) { return "### " + p[1] + "\n" + (pStr_(r[p[0]]).slice(0, 3000) || "(ว่าง)"); }).join("\n\n");
+  parts += "\n\n### โจทย์ท้าทาย (ส่วนเสริม ไม่บังคับ)\n" + (pStr_(r.challenge) || "-");
+  parts += "\n\n### ประเมินตนเอง\n" + (pStr_(r.selfEval) || "-");
+  parts += "\n\n### ลิงก์รูปวงจรจริง / คลิปนำเสนอ\n" + (pStr_(r.photo) || "-") + " / " + (pStr_(r.video) || "-");
+  return [
+    "คุณเป็นครูวิทยาการคำนวณ ม.4 ตรวจใบกิจกรรมครั้งที่ 2 \"" + sc.title + "\" (กิจกรรม " + act + ") ตามกระบวนการ STEM ขั้นที่ 4 (สร้างจริง) ขั้นที่ 5 (ทดสอบ ประเมิน สะท้อนคิด) และขั้นที่ 6 (นำเสนอ)",
+    "สถานการณ์: " + sc.brief,
+    "ครั้งนี้: " + (AG_HW2[act] || "ต่อวงจรจริงตามที่ออกแบบในครั้งที่ 1"),
+    "",
+    "รูบริก 5 ด้าน ด้านละ 0–2 คะแนน (2 = ครบ ถูกต้อง เจาะจง ด้วยคำพูดของตนเอง, 1 = มีบางส่วน/กว้างเกินไป, 0 = ไม่มี ไม่เกี่ยวข้อง หรือมั่ว)",
+    "build: ต่อวงจรจริงและอัปโหลดโปรแกรมสำเร็จ ตอบคำถามระหว่างต่อวงจรได้ถูกต้อง",
+    "test: ผลทดสอบแต่ละกรณีสอดคล้องกับเงื่อนไขและค่าเกณฑ์ของสถานการณ์",
+    "improve: บอกการทดสอบเพิ่มเติมและสิ่งที่ปรับปรุงได้เจาะจง (ทำอะไร ผลเป็นอย่างไร)",
+    "reflect: สะท้อนคิดบอกสิ่งที่ทำได้ดี ปัญหาที่พบพร้อมวิธีแก้ และข้อเสนอแนะครั้งต่อไป อย่างมีเหตุผล",
+    "ideas: ระบุปัญหาจริงอย่างน้อย 2 ปัญหา และแนวคิดต่อยอดสู่โครงงานที่ใช้ความรู้จากกิจกรรมนี้ได้ชัดเจน",
+    "",
+    "ห้ามหักคะแนนเพราะไม่ได้ทำโจทย์ท้าทาย (เป็นส่วนเสริม) ระบบตรวจลิงก์รูป/คลิปแยกแล้ว ไม่ต้องให้คะแนนคลิป",
+    "หักคะแนนเมื่อ: ตอบไม่ตรงคำถาม ตอบกว้าง ๆ ตัวอักษรมั่ว หรือคัดลอกข้อความยาวจาก AI/เว็บโดยไม่สรุปเอง",
+    "",
+    "คำตอบของนักเรียน:",
+    parts,
+    "",
+    "ตอบเป็น JSON เท่านั้น ภาษาไทย:",
+    "scores: {build, test, improve, reflect, ideas} เป็นจำนวนเต็ม 0–2",
+    "off_topic: รายการชื่อหัวข้อ (ภาษาไทย ตามหัวข้อ ### ด้านบน) ที่ตอบไม่ตรงคำถามหรือไม่เกี่ยวข้อง (ว่างได้)",
+    "copied: true ถ้ามีลักษณะคัดลอกข้อความยาวจาก AI/เว็บโดยไม่สรุปเอง",
+    "feedback: คำแนะนำถึงนักเรียน เขียนในฐานะครูผู้หญิง (ลงท้าย ค่ะ/นะคะ ห้ามใช้ ครับ) 2–3 ประโยค สุภาพ ให้กำลังใจ ชมสิ่งที่ทำได้ดี 1 อย่าง และบอกสิ่งที่ควรปรับ 1–2 อย่างแบบเจาะจง ไม่เกิน 350 ตัวอักษร",
+    "teacher_note: ข้อสังเกตสั้น ๆ ถึงครู ไม่เกิน 120 ตัวอักษร",
+    "needs_review: true ถ้าครูควรอ่านงานนี้เอง (ตัดสินยาก คำตอบแปลก หรือสงสัยคัดลอก)"
+  ].join("\n");
+}
+
 function agPrompt_(act, r) {
+  if (agIsP2_(act)) return agPrompt2_(act, r);
   var sc = AG_SCENARIO[act];
   var parts = AG_PARTS.map(function (p) { return "### " + p[1] + "\n" + (pStr_(r[p[0]]).slice(0, 3000) || "(ว่าง)"); }).join("\n\n");
   parts += "\n\n### ลิงก์งานจำลอง\n" + (pStr_(r.wokwi) || pStr_(r.tinkercad) || "-");
@@ -1093,9 +1193,18 @@ var AG_SCHEMA = {
   required: ["scores", "off_topic", "copied", "feedback", "teacher_note", "needs_review"]
 };
 
+var AG_NAMES1 = { analyze: "วิเคราะห์", ipo: "IPO", research: "สืบค้น", algorithm: "อัลกอริทึม", reflect: "ทดสอบ/สรุป" };
+var AG_NAMES2 = { build: "ต่อวงจร", test: "ทดสอบ", improve: "ปรับปรุง", reflect: "สะท้อนคิด", ideas: "ต่อยอด" };
+function agSchema_(names) {
+  var sc = JSON.parse(JSON.stringify(AG_SCHEMA)), props = {};
+  Object.keys(names).forEach(function (k) { props[k] = { type: "INTEGER" }; });
+  sc.properties.scores = { type: "OBJECT", properties: props, required: Object.keys(names) };
+  return sc;
+}
 function agAskAI_(act, r) {
-  var o = agGemini_(agPrompt_(act, r), AG_SCHEMA);
-  var s = o.scores || {}, names = { analyze: "วิเคราะห์", ipo: "IPO", research: "สืบค้น", algorithm: "อัลกอริทึม", reflect: "ทดสอบ/สรุป" };
+  var names = agIsP2_(act) ? AG_NAMES2 : AG_NAMES1;
+  var o = agGemini_(agPrompt_(act, r), agSchema_(names));
+  var s = o.scores || {};
   var total = 0, parts = [];
   Object.keys(names).forEach(function (k) { var v = Math.max(0, Math.min(2, Math.round(Number(s[k]) || 0))); total += v; parts.push(names[k] + " " + v + "/2"); });
   var detail = parts.join(" · ");
@@ -1148,6 +1257,8 @@ var REVISE_MAX = 2;
 var RQ_HEAD = ["timestamp", "activity", "student_id", "name", "room", "round", "parts", "note", "teacher", "state", "submitted_at"];
 var RV_HEAD = ["timestamp", "activity", "student_id", "name", "room", "round", "part", "before", "after", "from_row", "new_row"];
 var REVISE_PARTS = { step1: "ขั้นที่ 1 วิเคราะห์ปัญหา", step2: "ขั้นที่ 2 สืบค้นด้วย AI", step3: "ขั้นที่ 3 วางแผน/อัลกอริทึม", step4: "ขั้นที่ 4 จำลองและทดสอบ", conclusion: "บทสรุป" };
+var REVISE_PARTS2 = { part2: "ขั้นที่ 4 ผลการทดสอบ", extraTest: "ขั้นที่ 5 ทดสอบเพิ่มเติม/ปรับปรุง", reflect: "ขั้นที่ 5 สะท้อนคิด", ideas: "แนวคิดต่อยอดสู่โครงงาน", challenge: "โจทย์ท้าทาย" };
+function rvParts_(act) { return agIsP2_(act) ? REVISE_PARTS2 : REVISE_PARTS; }
 
 function rvLastRow_(act, studentId) {
   var sh = book_().getSheetByName(act);
@@ -1188,7 +1299,7 @@ function mySubmission_(p) {
   var em = pStr_(last.row.email).toLowerCase();
   if (em && String(p.email || "").trim().toLowerCase() !== em) return { ok: false, error: "email_mismatch" };
   var fields = {};
-  Object.keys(REVISE_PARTS).forEach(function (k) { fields[k] = pStr_(last.row[k]); });
+  Object.keys(rvParts_(act)).forEach(function (k) { if (last.row[k] !== undefined) fields[k] = pStr_(last.row[k]); });
   ["wokwi", "tinkercad", "revision_round"].forEach(function (k) { if (last.row[k] !== undefined) fields[k] = pStr_(last.row[k]); });
   return { ok: true, found: true, fields: fields, at: pIso_(last.row.timestamp), revise: rvPublic_(p.studentId)[act] || { used: 0, max: REVISE_MAX, pending: null } };
 }
@@ -1202,8 +1313,9 @@ function reviseRequest_(data, lock) {
   var cache = {};
   items.forEach(function (it) {
     var act = String(it.activity || ""), id = pStr_(it.studentId);
-    var parts = (it.parts || []).filter(function (k) { return REVISE_PARTS[k]; });
+    var parts = (it.parts || []).filter(function (k) { return rvParts_(act)[k]; });
     if (!isActivitySheet_(act) || !id || !parts.length) { skipped.push(id + ":bad"); return; }
+    if (!pSeesStudent_(t, act, id)) { skipped.push(id + ":not_your_room"); return; }
     var st = cache[id] || (cache[id] = rvState_(id));
     var s = st[act] || { used: 0, pending: null, requests: [] };
     if (s.used >= REVISE_MAX) { skipped.push(id + ":max"); return; }
@@ -1241,7 +1353,7 @@ function reviseActivity_(data, lock) {
     if (h === "student_id") return "'" + pStr_(last.row.student_id);
     if (AUTO_COLS.indexOf(h) >= 0) return "";
     if (h === "revision_round") return round;
-    if (h === "revised_parts") return changed.map(function (k) { return REVISE_PARTS[k]; }).join(", ");
+    if (h === "revised_parts") return changed.map(function (k) { return rvParts_(act)[k]; }).join(", ");
     if (h === "revised_from_row") return last.row._row;
     if (h === "quality") return clip_(data.quality || "");
     if (changed.indexOf(h) >= 0) return clip_(parts[h].trim());
@@ -1252,7 +1364,7 @@ function reviseActivity_(data, lock) {
   var newRow = sh.getLastRow();
   var log = pSheet_("Activity_Revisions", RV_HEAD);
   changed.forEach(function (k) {
-    log.appendRow([now, act, "'" + pStr_(st.id), clip_(pStr_(last.row.name)), "'" + pStr_(last.row.room), round, REVISE_PARTS[k], clip_(pStr_(last.row[k])), clip_(parts[k].trim()), last.row._row, newRow]);
+    log.appendRow([now, act, "'" + pStr_(st.id), clip_(pStr_(last.row.name)), "'" + pStr_(last.row.room), round, rvParts_(act)[k], clip_(pStr_(last.row[k])), clip_(parts[k].trim()), last.row._row, newRow]);
   });
   var rq = book_().getSheetByName("Activity_Revise");
   rq.getRange(pend.row, RQ_HEAD.indexOf("state") + 1, 1, 2).setValues([["submitted", now]]);

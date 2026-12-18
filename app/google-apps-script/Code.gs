@@ -195,6 +195,16 @@ function formatItemCell_(rec) {
   return rec.score + "/" + rec.total + (rec.passed ? " (ผ่าน)" : "");
 }
 
+/** ห้องที่ครูสอน (แท็บ Teachers คอลัมน์ G "rooms" เช่น 4/12,4/13) ว่าง = ทุกห้อง — ครูสั่ง 2026-12-18 */
+function roomKey_(r) { return String(r == null ? "" : r).replace(/^'/, "").replace(/[^0-9/]/g, ""); }
+function teacherRooms_(v) {
+  return String(v == null ? "" : v).split(/[,;\s]+/).map(roomKey_).filter(function (x) { return /\d+\/\d+/.test(x); });
+}
+function teacherSeesRoom_(who, room) {
+  if (!who || who.role === "admin" || !who.rooms || !who.rooms.length) return true;
+  return who.rooms.indexOf(roomKey_(room)) >= 0;
+}
+
 function verifyTeacherCredentials_(ss, email, pin) {
   const cleanEmail = String(email || "").trim().toLowerCase();
   // ครูสั่ง 2026-12-16: ครู/admin ตรวจด้วยอีเมลในแท็บ Teachers อย่างเดียว ไม่ใช้ PIN
@@ -214,7 +224,8 @@ function verifyTeacherCredentials_(ss, email, pin) {
         id: String(row[0] || "").trim(),
         name: String(row[1] || "").trim(),
         email: rEmail,
-        role: String(row[3] || "teacher").trim().toLowerCase()
+        role: String(row[3] || "teacher").trim().toLowerCase(),
+        rooms: teacherRooms_(row[6])
       };
     }
   }
@@ -834,7 +845,7 @@ function rCell_(v) {
 
 function teacherReport_(ss, who) {
   const tz = "Asia/Bangkok";
-  const out = { ok: true, teacher: { name: who.name, role: who.role }, generatedAt: new Date().toISOString(), students: [], logDaily: {}, rooms: [] };
+  const out = { ok: true, teacher: { name: who.name, role: who.role, rooms: who.rooms || [] }, generatedAt: new Date().toISOString(), students: [], logDaily: {}, rooms: [] };
   const byId = {};
   const byEmail = {};
   const roster = ss.getSheetByName(ROSTER_SHEET_NAME);
@@ -845,6 +856,7 @@ function teacherReport_(ss, who) {
       const id = rStr_(r[0]);
       if (!id) continue;
       const active = rStr_(r[7] || "TRUE").toUpperCase() !== "FALSE";
+      if (!teacherSeesRoom_(who, r[1])) continue; // ครูเห็นเฉพาะห้องที่สอน
       const st = {
         id: id, room: rStr_(r[1]), no: rStr_(r[2]),
         name: (rStr_(r[3]) + rStr_(r[4]) + (rStr_(r[5]) ? " " + rStr_(r[5]) : "")).trim(),
@@ -887,9 +899,9 @@ function teacherReport_(ss, who) {
     const days = {};
     lv.forEach(function (r) {
       const day = rDay_(r[0]);
-      if (day) out.logDaily[day] = (out.logDaily[day] || 0) + 1;
       const st = byId[rStr_(r[1])];
       if (!st) return;
+      if (day) out.logDaily[day] = (out.logDaily[day] || 0) + 1;
       st.attempts++;
       const iso = rIso_(r[0]);
       if (iso > st.lastAttempt) st.lastAttempt = iso;

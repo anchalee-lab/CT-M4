@@ -444,8 +444,10 @@
 
   /* ---------- แท็บ: ภาระงาน / งานรอตรวจ ---------- */
   /* ---------- ส่งกลับให้แก้ไข (ครูสั่ง 2026-12-18: แก้ได้ไม่เกิน 2 ครั้ง ใช้คะแนนล่าสุด) ---------- */
-  const REVISE_PARTS = [["step1", "ขั้นที่ 1"], ["step2", "ขั้นที่ 2"], ["step3", "ขั้นที่ 3"], ["step4", "ขั้นที่ 4"], ["conclusion", "บทสรุป"]];
-  const partName = (k) => (REVISE_PARTS.find((x) => x[0] === k) || [, k])[1];
+  const REVISE_PARTS1 = [["step1", "ขั้นที่ 1"], ["step2", "ขั้นที่ 2"], ["step3", "ขั้นที่ 3"], ["step4", "ขั้นที่ 4"], ["conclusion", "บทสรุป"]];
+  const REVISE_PARTS2 = [["part2", "ผลการทดสอบ"], ["extraTest", "ทดสอบเพิ่มเติม/ปรับปรุง"], ["reflect", "สะท้อนคิด"], ["ideas", "แนวคิดต่อยอด"], ["challenge", "โจทย์ท้าทาย"]];
+  const revParts = (act) => (/#2$/.test(act) ? REVISE_PARTS2 : REVISE_PARTS1);
+  const partName = (k) => (REVISE_PARTS1.concat(REVISE_PARTS2).find((x) => x[0] === k) || [, k])[1];
   const isGraded = (x) => !!(x && x.grade && x.grade.score !== "");
   /** ต้องตรวจ: ยังไม่มีคะแนน หรือส่งงานที่แก้ไขหลังครูให้คะแนนครั้งก่อน */
   function needsGrade(x) {
@@ -456,9 +458,17 @@
   }
   const waitingStudent = (x) => !!(x && x.revise && x.revise.pending);
   /** เดาขั้นที่ควรแก้จากผลตรวจเบื้องต้น */
-  function guessParts(x) {
+  function guessParts(x, act) {
     const t = [x.auto_flags, x.ai_detail, x.review].join(" ");
     const out = new Set();
+    if (/#2$/.test(act || "")) {
+      const sc2 = (name) => { const m = t.match(new RegExp(name + " (\\d)/2")); return m ? Number(m[1]) : 2; };
+      if (/ผลการทดสอบ/.test(t) || sc2("ทดสอบ") === 0) out.add("part2");
+      if (/ทดสอบเพิ่มเติม|ปรับปรุง/.test(String(x.auto_flags || "")) || sc2("ปรับปรุง") === 0) out.add("extraTest");
+      if (/สะท้อนคิด/.test(String(x.auto_flags || "")) || sc2("สะท้อนคิด") === 0) out.add("reflect");
+      if (/ต่อยอด/.test(String(x.auto_flags || "")) || sc2("ต่อยอด") === 0) out.add("ideas");
+      return REVISE_PARTS2.map((p) => p[0]).filter((k) => out.has(k));
+    }
     (t.match(/ขั้นที่\s*([1-4])/g) || []).forEach((m) => out.add("step" + m.replace(/\D/g, "")));
     if (/บทสรุป|สรุป [01]\/|ทดสอบ\/สรุป 0/.test(t)) out.add("conclusion");
     const sc = (name) => { const m = t.match(new RegExp(name + " (\\d)/2")); return m ? Number(m[1]) : 2; };
@@ -467,7 +477,7 @@
     if (sc("อัลกอริทึม") === 0) out.add("step3");
     if (sc("ทดสอบ\\/สรุป") === 0) { out.add("step4"); out.add("conclusion"); }
     if (/ไม่มีลิงก์งานจำลอง/.test(t)) out.add("step4");
-    return REVISE_PARTS.map((p) => p[0]).filter((k) => out.has(k));
+    return REVISE_PARTS1.map((p) => p[0]).filter((k) => out.has(k));
   }
   function revTag(x) {
     if (!x) return "";
@@ -498,7 +508,7 @@
       const x = s.acts[a];
       if (!needsGrade(x) || !/^ควรดู/.test(x.review || "") || !(Number(x.ai_score) < 6) || x.ai_score === undefined || x.ai_score === "") return;
       if (x.revise && x.revise.used >= REVISE_MAX) return;
-      const parts = guessParts(x);
+      const parts = guessParts(x, a);
       if (parts.length) items.push({ activity: a, studentId: x.key, name: s.name, room: s.room, parts, note: x.ai_feedback || "", s });
     }));
     if (!items.length) { msg.textContent = "ไม่มีงานที่ระบบระบุขั้นที่ควรแก้ได้"; return; }
@@ -528,7 +538,7 @@
     list.forEach((s) => ACTS.forEach(([a]) => { const x = s.acts[a]; if (needsGrade(x)) pend.push({ s, a, x }); }));
     const waitRv = [];
     list.forEach((s) => ACTS.forEach(([a]) => { const x = s.acts[a]; if (waitingStudent(x)) waitRv.push({ s, a, x }); }));
-    const lowAI = pend.filter((p) => /^ควรดู/.test(p.x.review || "") && p.x.ai_score !== undefined && p.x.ai_score !== "" && Number(p.x.ai_score) < 6 && !(p.x.revise && p.x.revise.used >= REVISE_MAX) && guessParts(p.x).length);
+    const lowAI = pend.filter((p) => /^ควรดู/.test(p.x.review || "") && p.x.ai_score !== undefined && p.x.ai_score !== "" && Number(p.x.ai_score) < 6 && !(p.x.revise && p.x.revise.used >= REVISE_MAX) && guessParts(p.x, p.a).length);
     const rank = (x) => (/^ควรดู/.test(x.review || "") ? 0 : x.review ? 2 : 1);
     pend.sort((p1, p2) => rank(p1.x) - rank(p2.x) || String(p1.x.at).localeCompare(String(p2.x.at)));
     const okAI = pend.filter((p) => /^ผ่านเกณฑ์/.test(p.x.review || "") && p.x.ai_score !== undefined && p.x.ai_score !== "");
@@ -616,10 +626,10 @@
     return `<div class="td-rvbox"><b>✏️ ส่งกลับให้นักเรียนแก้ไข</b> <small class="td-mut">(แก้ไปแล้ว ${rv.used}/${REVISE_MAX} ครั้ง · ใช้คะแนนล่าสุด)</small>${reviseForm(gs, a, rv)}</div>`;
   }
   function reviseForm(gs, a, rv) {
-    const pre = rv.pending ? rv.pending.parts : guessParts(gs.fields || {});
+    const pre = rv.pending ? rv.pending.parts : guessParts(gs.fields || {}, gs.act);
     const note = rv.pending ? rv.pending.note : (gs.fields && gs.fields.ai_feedback) || "";
     return `<form class="td-rvform" data-revform="1">
-      <div class="td-rvparts">${REVISE_PARTS.map(([k, l]) => `<label><input type="checkbox" name="part" value="${k}" ${pre.includes(k) ? "checked" : ""}> ${l}</label>`).join("")}</div>
+      <div class="td-rvparts">${revParts(gs.act).map(([k, l]) => `<label><input type="checkbox" name="part" value="${k}" ${pre.includes(k) ? "checked" : ""}> ${l}</label>`).join("")}</div>
       <label>คำแนะนำถึงนักเรียน (บอกว่าต้องแก้อะไร)<textarea name="rvnote" rows="3">${esc(note)}</textarea></label>
       <div class="td-gact"><button type="button" class="btn btn-outline" data-revsend="1">✏️ ส่งกลับให้แก้ไข</button><span class="td-msg" id="td-rvmsg"></span></div>
       ${!rv.pending && pre.length ? `<div class="td-mut" style="font-size:.85rem">ติ๊กไว้ให้ตามผลตรวจเบื้องต้นของระบบ ปรับได้</div>` : ""}
@@ -763,9 +773,10 @@
       ${state.warn.map((w) => `<div class="callout td-callout" role="alert">⚠️ ${w}</div>`).join("")}
       <div class="td-filters">
         <label>ห้อง <select data-room-select>
-          <option value="">ทุกห้อง (${state.rooms.length})</option>
+          <option value="">${state.R.teacher && state.R.teacher.rooms && state.R.teacher.rooms.length && state.R.teacher.role !== "admin" ? "ห้องที่สอน" : "ทุกห้อง"} (${state.rooms.length})</option>
           ${state.rooms.map((r) => `<option value="${esc(r)}" ${state.room === r ? "selected" : ""}>ม.${esc(r)}</option>`).join("")}</select></label>
         <label class="td-search">ค้นหา <input type="search" data-q value="${esc(state.q)}" placeholder="ชื่อ / เลขที่ / รหัส"></label>
+        ${state.R.teacher && state.R.teacher.rooms && state.R.teacher.rooms.length && state.R.teacher.role !== "admin" ? `<span class="td-mut" title="กำหนดในแท็บ Teachers คอลัมน์ rooms">👩‍🏫 แสดงเฉพาะห้องที่ครูสอน</span>` : ""}
         <span class="td-mut td-upd">ข้อมูล ณ ${fmtDate(state.R.generatedAt, true)} <button type="button" class="td-link" data-reload="1">⟳ โหลดใหม่</button></span>
       </div>
       <nav class="td-tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" class="td-tab ${state.tab === k ? "on" : ""}" aria-selected="${state.tab === k}" data-tab="${k}">${l}${k === "queue" && q.total ? ` <span class="td-badge">${q.total}</span>` : ""}</button>`).join("")}</nav>

@@ -12,7 +12,18 @@
     step4: { name: "ขั้นที่ 4 สร้างและทดสอบในโปรแกรมจำลอง", max: 800 },
     conclusion: { name: "บทสรุป", max: 1000 }
   };
+  const PARTS2 = {
+    part2: { name: "ขั้นที่ 4 ผลการทดสอบวงจรจริง", max: 800 },
+    extraTest: { name: "ขั้นที่ 5 ทดสอบเพิ่มเติมและการปรับปรุง", max: 1100 },
+    reflect: { name: "ขั้นที่ 5 สะท้อนคิด", max: 2000 },
+    ideas: { name: "แนวคิดต่อยอดสู่โครงงาน", max: 1100 },
+    challenge: { name: "โจทย์ท้าทาย", max: 1100 }
+  };
   const ACTS = {
+    "2.1#2": { title: "กิจกรรม 2.1#2 ระบบไฟส่องสว่างอัตโนมัติ (วงจรจริง)", back: "unit2-4-1-automatic-lighting.html", crumb: "2.4.1 ระบบไฟส่องสว่างอัตโนมัติ" },
+    "2.2#2": { title: "กิจกรรม 2.2#2 ระบบแจ้งเตือนอุณหภูมิห้องเรียน (วงจรจริง)", back: "unit2-4-2-temperature-alert.html", crumb: "2.4.2 ระบบแจ้งเตือนอุณหภูมิห้องเรียน" },
+    "2.3#2": { title: "กิจกรรม 2.3#2 ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย (วงจรจริง)", back: "unit2-4-3-danger-zone-alert.html", crumb: "2.4.3 ระบบแจ้งเตือนพื้นที่อันตราย" },
+    "2.4#2": { title: "กิจกรรม 2.4#2 ระบบช่วยจอดรถในพื้นที่จำกัด (วงจรจริง)", back: "unit2-4-4-parking-assist.html", crumb: "2.4.4 ระบบช่วยจอดรถ" },
     "2.1#1": { title: "กิจกรรม 2.1#1 ระบบไฟส่องสว่างอัตโนมัติ", back: "unit2-4-1-automatic-lighting.html", crumb: "2.4.1 ระบบไฟส่องสว่างอัตโนมัติ" },
     "2.2#1": { title: "กิจกรรม 2.2#1 ระบบแจ้งเตือนอุณหภูมิห้องเรียน", back: "unit2-4-2-temperature-alert.html", crumb: "2.4.2 ระบบแจ้งเตือนอุณหภูมิห้องเรียน" },
     "2.3#1": { title: "กิจกรรม 2.3#1 ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย", back: "unit2-4-3-danger-zone-alert.html", crumb: "2.4.3 ระบบแจ้งเตือนพื้นที่อันตราย" },
@@ -30,6 +41,7 @@
   const root = document.getElementById("rv-root");
   const act = new URLSearchParams(location.search).get("act") || "";
   const info = ACTS[act];
+  if (/#2$/.test(act)) Object.keys(PARTS).forEach((k) => delete PARTS[k]), Object.assign(PARTS, PARTS2);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const norm = (s) => String(s || "").replace(/\s+/g, " ").trim();
   let pasted = { n: 0, fields: [] };

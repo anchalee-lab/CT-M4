@@ -110,7 +110,8 @@
 
   /** ผลตรวจที่ครูยืนยันแล้ว (คะแนน + ข้อเสนอแนะ) แสดงใต้สถานะกิจกรรมในหน้าหน่วย */
   let lastGrades = {}, lastRevise = {};
-  const PART_NAME = { step1: "ขั้นที่ 1", step2: "ขั้นที่ 2", step3: "ขั้นที่ 3", step4: "ขั้นที่ 4", conclusion: "บทสรุป" };
+  const PART_NAME = { step1: "ขั้นที่ 1", step2: "ขั้นที่ 2", step3: "ขั้นที่ 3", step4: "ขั้นที่ 4", conclusion: "บทสรุป",
+    part2: "ผลการทดสอบ", extraTest: "ทดสอบเพิ่มเติม/ปรับปรุง", reflect: "สะท้อนคิด", ideas: "แนวคิดต่อยอด", challenge: "โจทย์ท้าทาย" };
   function showGrades() {
     document.querySelectorAll(".act-status[data-act]").forEach(function (el) {
       const act = el.dataset.act;
