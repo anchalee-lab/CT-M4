@@ -409,13 +409,13 @@
       keywords: ["บูรณาการ", "วิชาอื่น", "ตัวอย่างโครงงาน", "รดน้ำ", "ไมโครคอนโทรลเลอร์", "ออมเงิน", "ขยะ", "integration", "cross-subject", "iot"],
       th: "ตัวอย่างโครงงานบูรณาการบนเว็บไซต์นี้: (1) วิทยาศาสตร์/เกษตร: ระบบรดน้ำแปลงผักอัตโนมัติด้วยไมโครคอนโทรลเลอร์ (2) คณิตศาสตร์/เศรษฐศาสตร์: เว็บแอปวางแผนออมเงินและดอกเบี้ยทบต้น (3) สุขศึกษา/สังคม: ระบบคัดแยกขยะและเก็บสถิติลดขยะพลาสติก",
       en: "Sample cross-subject projects on this site: (1) Science/Agriculture: Automated microcontroller plant watering system, (2) Math/Economics: Savings & compound interest web app, (3) Health/Social Studies: School waste sorting & plastic tracker.",
-      link: { href: "unit3-step2-gather-ideas.html#s2-2", th: "อ่านขั้นที่ 2.2 บูรณาการความรู้ข้ามวิชา →", en: "Read Step 2.2: Integration →" }
+      link: { href: "unit3-step2-2.html", th: "อ่านขั้นที่ 2.2 บูรณาการความรู้ข้ามวิชา →", en: "Read Step 2.2: Integration →" }
     },
     {
       keywords: ["รายงาน", "5 บท", "บทที่", "report", "chapter"],
       th: "โครงสร้างรายงานโครงงาน 5 บท: บทที่ 1 บทนำ (ที่มา วัตถุประสงค์ ขอบเขต) • บทที่ 2 เอกสารและงานวิจัยที่เกี่ยวข้อง • บทที่ 3 วิธีดำเนินงาน (อุปกรณ์ อัลกอริทึม/ผังงาน การทดสอบ) • บทที่ 4 ผลการดำเนินงาน • บทที่ 5 สรุปผล อภิปรายผล และข้อเสนอแนะ",
       en: "Standard 5-Chapter Report: Ch.1 Introduction (rationale, objectives, scope) • Ch.2 Related Theory & Literature • Ch.3 Methodology (tools, flowcharts, testing) • Ch.4 Results • Ch.5 Conclusion & Recommendations.",
-      link: { href: "unit3-step6-present.html#s6-1", th: "อ่านขั้นที่ 6.1 รายงาน 5 บท →", en: "Read Step 6.1: 5-Chapter Report →" }
+      link: { href: "unit3-step6-1.html", th: "อ่านขั้นที่ 6.1 รายงาน 5 บท →", en: "Read Step 6.1: 5-Chapter Report →" }
     },
     {
       keywords: ["quiz", "แบบทดสอบ", "checklist", "คะแนน", "อ่านออกเสียง", "dark mode", "โหมดมืด", "เปลี่ยนภาษา"],

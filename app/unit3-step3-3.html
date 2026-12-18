@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หน่วยที่ 3 หัวข้อ 3.3 ออกแบบอัลกอริทึม | วิทยาการคำนวณ ม.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">CS</span>
+        <span>
+          <span data-i18n="brand.title">วิทยาการคำนวณ ม.4</span>
+          <span class="brand-sub" data-i18n="brand.sub">มาตรฐาน ว 4.2 ม.4/1</span>
+        </span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="index.html" data-i18n="nav.home">หน้าหลัก</a></li>
+          <li><a href="unit1-computational-thinking.html" data-i18n="nav.unit1">หน่วยที่ 1 แนวคิดเชิงคำนวณ</a></li>
+          <li><a href="unit2-algorithms.html" data-i18n="nav.unit2">หน่วยที่ 2 อัลกอริทึม</a></li>
+          <li><a href="unit3-project-development.html" class="active" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a></li>
+          <li><a href="classroom-tools.html">เครื่องมือห้องเรียน</a></li>
+        </ul>
+      </nav>
+      <div class="nav-controls">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="tts-toggle" class="icon-btn" data-i18n-aria="nav.toggleTTS" aria-label="เปิด/ปิด ระบบอ่านออกเสียง" aria-pressed="false"></button>
+        <button type="button" id="theme-toggle" class="icon-btn" data-i18n-aria="nav.toggleTheme" aria-label="สลับโหมดสว่าง/มืด" aria-pressed="false"></button>
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" data-i18n-aria="nav.menu" aria-label="เมนูนำทาง" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="unit-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html" data-i18n="unit.breadcrumbHome">หน้าหลัก</a>
+        <span>/</span>
+        <a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a>
+        <span>/</span>
+        <a href="unit3-step3-design-solution.html">ขั้นที่ 3</a>
+        <span>/</span>
+        <span>3.3</span>
+      </div>
+      <span class="hero-badge">หน่วยที่ 3 • ขั้นที่ 3 ออกแบบวิธีการแก้ปัญหา • หัวข้อที่ 3 จาก 3</span>
+      <h1>📐 3.3 ออกแบบอัลกอริทึม</h1>
+      <p>สร้างทางเลือกหลายแบบ เลือกวิธีที่เหมาะสมที่สุด แล้วออกแบบระบบ (IPO) วงจร และอัลกอริทึมก่อนลงมือสร้างจริง</p>
+    </div>
+  </section>
+
+  <main id="main-content" class="container unit-layout">
+    <aside class="toc-sidebar" aria-label="Unit 3 Navigation">
+      <div class="toc-title">STEM 6 ขั้น</div>
+      <ul class="toc-list">
+        <li><a href="unit3-project-development.html">← ภาพรวมหน่วยที่ 3</a></li>
+        <li><a href="project-team.html">👥 โครงงานกลุ่มของฉัน</a></li>
+        <li><a href="unit3-step1-identify-problem.html">ขั้นที่ 1 ระบุปัญหา</a></li>
+        <li><a href="unit3-step2-gather-ideas.html">ขั้นที่ 2 รวบรวมข้อมูลและแนวคิด</a></li>
+        <li><a href="unit3-step3-design-solution.html">ขั้นที่ 3 ออกแบบวิธีการแก้ปัญหา</a></li>
+        <li><a href="unit3-step3-1.html" style="padding-left:1.1rem;font-size:.9em">3.1 สร้างทางเลือกและตัดสินใจ</a></li>
+        <li><a href="unit3-step3-2.html" style="padding-left:1.1rem;font-size:.9em">3.2 ออกแบบระบบและวงจร</a></li>
+        <li><a href="unit3-step3-3.html" style="padding-left:1.1rem;font-size:.9em;font-weight:600;color:var(--brand-primary)">3.3 ออกแบบอัลกอริทึม</a></li>
+        <li><a href="unit3-step4-plan-build.html">ขั้นที่ 4 วางแผนและดำเนินการ</a></li>
+        <li><a href="unit3-step5-test-improve.html">ขั้นที่ 5 ทดสอบและปรับปรุง</a></li>
+        <li><a href="unit3-step6-present.html">ขั้นที่ 6 นำเสนอผลงาน</a></li>
+      </ul>
+    </aside>
+
+    <div class="unit-content u3-page">
+      <nav class="u3-stepper" aria-label="กระบวนการพัฒนาโครงงานแบบ STEM 6 ขั้น"><a href="unit3-step1-identify-problem.html" class="u3-step is-done"><span class="u3-step-no">1</span><span class="u3-step-ico" aria-hidden="true">🔍</span><span class="u3-step-name">ระบุปัญหา</span></a><a href="unit3-step2-gather-ideas.html" class="u3-step is-done"><span class="u3-step-no">2</span><span class="u3-step-ico" aria-hidden="true">📚</span><span class="u3-step-name">รวบรวมข้อมูลและแนวคิด</span></a><a href="unit3-step3-design-solution.html" class="u3-step is-active" aria-current="step"><span class="u3-step-no">3</span><span class="u3-step-ico" aria-hidden="true">📐</span><span class="u3-step-name">ออกแบบวิธีการแก้ปัญหา</span></a><a href="unit3-step4-plan-build.html" class="u3-step "><span class="u3-step-no">4</span><span class="u3-step-ico" aria-hidden="true">🛠️</span><span class="u3-step-name">วางแผนและดำเนินการ</span></a><a href="unit3-step5-test-improve.html" class="u3-step "><span class="u3-step-no">5</span><span class="u3-step-ico" aria-hidden="true">🧪</span><span class="u3-step-name">ทดสอบและปรับปรุง</span></a><a href="unit3-step6-present.html" class="u3-step "><span class="u3-step-no">6</span><span class="u3-step-ico" aria-hidden="true">🎤</span><span class="u3-step-name">นำเสนอผลงาน</span></a></nav>
+      <nav class="u3-submenu" aria-label="เมนูย่อยของขั้นนี้">
+        <span class="u3-submenu-label">เมนูย่อยในขั้นนี้</span>
+        <a href="unit3-step3-1.html" class="u3-chip">3.1 สร้างทางเลือกและตัดสินใจ</a><a href="unit3-step3-2.html" class="u3-chip">3.2 ออกแบบระบบและวงจร</a><a href="unit3-step3-3.html" class="u3-chip on" aria-current="page">3.3 ออกแบบอัลกอริทึม</a>
+      </nav>
+      <section id="s3-3" class="lesson-block u3-sec">
+        <h2><span class="num-pill">3.3</span><span>ออกแบบอัลกอริทึม</span></h2>
+        <p>ออกแบบอัลกอริทึม/ผังงาน <strong>ก่อน</strong> เขียนโค้ดหรือประกอบวงจร เพื่อตรวจหาข้อผิดพลาดของตรรกะตั้งแต่ต้น ลดเวลาแก้ไขภายหลัง</p>
+        <div class="card-grid-2"><div class="pillar-card"><h3>รหัสลำลอง (Pseudocode)</h3><p style="margin:0;">เขียนขั้นตอนเป็นภาษาที่อ่านง่าย ทบทวนได้ที่ <a href="unit2-2-pseudocode.html">บท 2.2</a></p></div><div class="pillar-card"><h3>ผังงาน (Flowchart)</h3><p style="margin:0;">ใช้สัญลักษณ์มาตรฐานแสดงลำดับ เงื่อนไข และการวนซ้ำ ทบทวนได้ที่ <a href="unit2-3-flowchart.html">บท 2.3</a></p></div></div>
+        <div class="u3-template"><div class="u3-template-head">✍️ ตัวอย่างรหัสลำลอง</div><pre>เริ่มต้น
+  วนซ้ำตลอดเวลา
+    อ่านค่า อุณหภูมิ จาก DHT11
+    ถ้า อุณหภูมิ > 30 แล้ว
+      เปิด LED แดง และ Buzzer
+    มิฉะนั้น
+      เปิด LED เขียว ปิด Buzzer
+    รอ 2 วินาที
+จบ</pre></div>
+      </section>
+
+      <section class="lesson-block u3-deliver">
+        <h2><span class="num-pill">📦</span><span>ผลงานที่ต้องได้เมื่อจบขั้นนี้</span></h2>
+        <ul class="u3-check"><li>ตารางเปรียบเทียบทางเลือก และเหตุผลที่เลือกแนวทาง</li><li>แผนภาพ IPO แผนผังวงจร (Wokwi/Tinkercad) และภาพร่างชิ้นงาน</li><li>รหัสลำลองหรือผังงาน และรายการวัสดุ</li></ul>
+        <div class="u3-submit-box">
+          <div class="u3-submit-head">👥 ส่งงานกลุ่มของขั้นนี้</div>
+          <p style="margin:.2rem 0 .6rem;">กรอกหัวข้อ <b>วิธีการดำเนินงาน งบประมาณ แผนปฏิบัติงาน และผลที่คาดว่าจะได้รับ</b> ให้ครบ แล้วอัปโหลดไฟล์ให้ครูตรวจ ครูจะประเมินรายหัวข้อและให้ข้อเสนอแนะ แก้แล้วส่งใหม่ได้หลายรอบจนผ่าน จึงเริ่มขั้นที่ 4 ได้</p>
+          <div class="u3-links"><a href="project-team.html#proposal" class="u3-submit"><span>①</span>ข้อเสนอโครงร่างโครงงาน</a></div>
+        </div>
+      </section>
+
+
+      <nav class="unit-pager" aria-label="Lesson Pagination">
+        <a href="unit3-step3-2.html" class="btn btn-outline">← 3.2 ออกแบบระบบและวงจร</a>
+        <a href="unit3-step4-plan-build.html" class="btn btn-primary">ถัดไป: ขั้นที่ 4 วางแผนและดำเนินการ →</a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer.course">รายวิชาวิทยาการคำนวณ ระดับชั้นมัธยมศึกษาปีที่ 4 (อ้างอิงหลักสูตรแกนกลางฯ สสวท. มาตรฐาน ว 4.2 ม.4/1)</div>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav.home">หน้าหลัก</a>
+        <a href="unit3-project-development.html" data-i18n="nav.unit3">หน่วยที่ 3</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/student-store.js"></script>
+  <script src="assets/js/sheets-sync.js"></script>
+  <script src="assets/js/checklist-quizzes.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/extras.js"></script>
+  <script src="assets/js/assistant.js"></script>
+  <script src="assets/js/classroom-pen.js"></script>
+</body>
+</html>

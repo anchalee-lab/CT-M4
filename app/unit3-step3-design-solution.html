@@ -68,9 +68,9 @@
         <li><a href="unit3-step1-identify-problem.html">ขั้นที่ 1 ระบุปัญหา</a></li>
         <li><a href="unit3-step2-gather-ideas.html">ขั้นที่ 2 รวบรวมข้อมูลและแนวคิด</a></li>
         <li><a href="unit3-step3-design-solution.html" style="font-weight:600; color:var(--brand-primary);">ขั้นที่ 3 ออกแบบวิธีการแก้ปัญหา</a></li>
-        <li><a href="#s3-1" style="padding-left:1.1rem;font-size:.9em">3.1 สร้างทางเลือกและตัดสินใจ</a></li>
-        <li><a href="#s3-2" style="padding-left:1.1rem;font-size:.9em">3.2 ออกแบบระบบและวงจร</a></li>
-        <li><a href="#s3-3" style="padding-left:1.1rem;font-size:.9em">3.3 ออกแบบอัลกอริทึม</a></li>
+        <li><a href="unit3-step3-1.html" style="padding-left:1.1rem;font-size:.9em">3.1 สร้างทางเลือกและตัดสินใจ</a></li>
+        <li><a href="unit3-step3-2.html" style="padding-left:1.1rem;font-size:.9em">3.2 ออกแบบระบบและวงจร</a></li>
+        <li><a href="unit3-step3-3.html" style="padding-left:1.1rem;font-size:.9em">3.3 ออกแบบอัลกอริทึม</a></li>
         <li><a href="unit3-step4-plan-build.html">ขั้นที่ 4 วางแผนและดำเนินการ</a></li>
         <li><a href="unit3-step5-test-improve.html">ขั้นที่ 5 ทดสอบและปรับปรุง</a></li>
         <li><a href="unit3-step6-present.html">ขั้นที่ 6 นำเสนอผลงาน</a></li>
@@ -78,53 +78,30 @@
     </aside>
 
     <div class="unit-content u3-page">
+      <script>(function(){var m=location.hash.match(/^#s(\d)-(\d)$/);if(m)location.replace('unit3-step'+m[1]+'-'+m[2]+'.html');})();</script>
       <nav class="u3-stepper" aria-label="กระบวนการพัฒนาโครงงานแบบ STEM 6 ขั้น"><a href="unit3-step1-identify-problem.html" class="u3-step is-done"><span class="u3-step-no">1</span><span class="u3-step-ico" aria-hidden="true">🔍</span><span class="u3-step-name">ระบุปัญหา</span></a><a href="unit3-step2-gather-ideas.html" class="u3-step is-done"><span class="u3-step-no">2</span><span class="u3-step-ico" aria-hidden="true">📚</span><span class="u3-step-name">รวบรวมข้อมูลและแนวคิด</span></a><a href="unit3-step3-design-solution.html" class="u3-step is-active" aria-current="step"><span class="u3-step-no">3</span><span class="u3-step-ico" aria-hidden="true">📐</span><span class="u3-step-name">ออกแบบวิธีการแก้ปัญหา</span></a><a href="unit3-step4-plan-build.html" class="u3-step "><span class="u3-step-no">4</span><span class="u3-step-ico" aria-hidden="true">🛠️</span><span class="u3-step-name">วางแผนและดำเนินการ</span></a><a href="unit3-step5-test-improve.html" class="u3-step "><span class="u3-step-no">5</span><span class="u3-step-ico" aria-hidden="true">🧪</span><span class="u3-step-name">ทดสอบและปรับปรุง</span></a><a href="unit3-step6-present.html" class="u3-step "><span class="u3-step-no">6</span><span class="u3-step-ico" aria-hidden="true">🎤</span><span class="u3-step-name">นำเสนอผลงาน</span></a></nav>
       <nav class="u3-submenu" aria-label="เมนูย่อยของขั้นนี้">
         <span class="u3-submenu-label">เมนูย่อยในขั้นนี้</span>
-        <a href="#s3-1" class="u3-chip">3.1 สร้างทางเลือกและตัดสินใจ</a><a href="#s3-2" class="u3-chip">3.2 ออกแบบระบบและวงจร</a><a href="#s3-3" class="u3-chip">3.3 ออกแบบอัลกอริทึม</a>
+        <a href="unit3-step3-1.html" class="u3-chip">3.1 สร้างทางเลือกและตัดสินใจ</a><a href="unit3-step3-2.html" class="u3-chip">3.2 ออกแบบระบบและวงจร</a><a href="unit3-step3-3.html" class="u3-chip">3.3 ออกแบบอัลกอริทึม</a>
       </nav>
-      <section id="s3-1" class="lesson-block u3-sec">
-        <h2><span class="num-pill">3.1</span><span>สร้างทางเลือกและตัดสินใจ</span></h2>
-        <p>ระดมความคิดหาวิธีแก้ปัญหาอย่างน้อย 2–3 แนวทาง แล้วเปรียบเทียบด้วยเกณฑ์เดียวกัน (ให้คะแนน 1–3) เลือกแนวทางที่คะแนนรวมสูงและเป็นไปได้จริง</p>
-        <div class="table-wrap"><table><thead><tr><th>เกณฑ์</th><th>แนวทาง A: แจ้งเตือนด้วย LED + Buzzer</th><th>แนวทาง B: เปิดพัดลมอัตโนมัติผ่านรีเลย์</th><th>แนวทาง C: แจ้งเตือนผ่านมือถือ</th></tr></thead><tbody><tr><td>แก้ปัญหาได้ตรงจุด</td><td>2</td><td>3</td><td>2</td></tr><tr><td>ต้นทุนต่ำ / มีอุปกรณ์</td><td>3</td><td>2</td><td>1</td></tr><tr><td>ทีมทำได้ทันเวลา</td><td>3</td><td>2</td><td>1</td></tr><tr><td>ความปลอดภัย</td><td>3</td><td>1 (ไฟบ้าน 220 V)</td><td>3</td></tr><tr><td><b>รวม</b></td><td><b>11 ✔</b></td><td><b>8</b></td><td><b>7</b></td></tr></tbody></table></div>
+      <section class="lesson-block">
+        <h2><span class="num-pill">3</span><span>หัวข้อในขั้นนี้ (3 หน้า)</span></h2>
+        <p>เรียนทีละหัวข้อตามลำดับ กดที่หัวข้อเพื่อเปิดหน้าเรียน</p>
+        <div class="u3-subcards"><a class="u3-subcard" href="unit3-step3-1.html"><span class="u3-subcard-no">3.1</span><span class="u3-subcard-t">สร้างทางเลือกและตัดสินใจ</span><span aria-hidden="true">→</span></a><a class="u3-subcard" href="unit3-step3-2.html"><span class="u3-subcard-no">3.2</span><span class="u3-subcard-t">ออกแบบระบบและวงจร</span><span aria-hidden="true">→</span></a><a class="u3-subcard" href="unit3-step3-3.html"><span class="u3-subcard-no">3.3</span><span class="u3-subcard-t">ออกแบบอัลกอริทึม</span><span aria-hidden="true">→</span></a></div>
       </section>
-      <section id="s3-2" class="lesson-block u3-sec">
-        <h2><span class="num-pill">3.2</span><span>ออกแบบระบบและวงจร</span></h2>
-        <p>ร่างแบบชิ้นงานให้ผู้อื่นเข้าใจได้ ประกอบด้วย</p>
-        <div class="card-grid-2"><div class="pillar-card"><h3>🔁 แผนภาพ IPO</h3><p style="margin:0;">Input (เซนเซอร์ใดวัดอะไร) → Process (เงื่อนไข/ค่าเกณฑ์) → Output (แสดงผลอย่างไร)</p></div><div class="pillar-card"><h3>🔌 แผนผังวงจร</h3><p style="margin:0;">ระบุขาที่ต่อกับบอร์ดทุกเส้น จำลองใน Wokwi หรือ Tinkercad ก่อนต่อจริง</p></div><div class="pillar-card"><h3>✏️ ภาพร่างชิ้นงาน</h3><p style="margin:0;">ขนาด วัสดุ ตำแหน่งติดตั้ง และวิธีที่ผู้ใช้จะใช้งาน</p></div><div class="pillar-card"><h3>📋 รายการวัสดุ (BOM)</h3><p style="margin:0;">ชื่ออุปกรณ์ จำนวน และราคาโดยประมาณ</p></div></div>
-        <div class="u3-template"><div class="u3-template-head">✍️ ตัวอย่าง IPO</div><pre>Input  : DHT11 วัดอุณหภูมิ (°C) ที่ขา 2
-Process: ถ้า อุณหภูมิ > 30 → สถานะ ร้อน  มิฉะนั้น → ปกติ
-Output : ร้อน = LED แดงติด + Buzzer ดัง  |  ปกติ = LED เขียวติด</pre></div>
-      </section>
-      <section id="s3-3" class="lesson-block u3-sec">
-        <h2><span class="num-pill">3.3</span><span>ออกแบบอัลกอริทึม</span></h2>
-        <p>ออกแบบอัลกอริทึม/ผังงาน <strong>ก่อน</strong> เขียนโค้ดหรือประกอบวงจร เพื่อตรวจหาข้อผิดพลาดของตรรกะตั้งแต่ต้น ลดเวลาแก้ไขภายหลัง</p>
-        <div class="card-grid-2"><div class="pillar-card"><h3>รหัสลำลอง (Pseudocode)</h3><p style="margin:0;">เขียนขั้นตอนเป็นภาษาที่อ่านง่าย ทบทวนได้ที่ <a href="unit2-2-pseudocode.html">บท 2.2</a></p></div><div class="pillar-card"><h3>ผังงาน (Flowchart)</h3><p style="margin:0;">ใช้สัญลักษณ์มาตรฐานแสดงลำดับ เงื่อนไข และการวนซ้ำ ทบทวนได้ที่ <a href="unit2-3-flowchart.html">บท 2.3</a></p></div></div>
-        <div class="u3-template"><div class="u3-template-head">✍️ ตัวอย่างรหัสลำลอง</div><pre>เริ่มต้น
-  วนซ้ำตลอดเวลา
-    อ่านค่า อุณหภูมิ จาก DHT11
-    ถ้า อุณหภูมิ > 30 แล้ว
-      เปิด LED แดง และ Buzzer
-    มิฉะนั้น
-      เปิด LED เขียว ปิด Buzzer
-    รอ 2 วินาที
-จบ</pre></div>
-      </section>
-
       <section class="lesson-block u3-deliver">
         <h2><span class="num-pill">📦</span><span>ผลงานที่ต้องได้เมื่อจบขั้นนี้</span></h2>
         <ul class="u3-check"><li>ตารางเปรียบเทียบทางเลือก และเหตุผลที่เลือกแนวทาง</li><li>แผนภาพ IPO แผนผังวงจร (Wokwi/Tinkercad) และภาพร่างชิ้นงาน</li><li>รหัสลำลองหรือผังงาน และรายการวัสดุ</li></ul>
         <div class="u3-submit-box">
           <div class="u3-submit-head">👥 ส่งงานกลุ่มของขั้นนี้</div>
-          <p style="margin:.2rem 0 .6rem;">กรอกส่วน "ขั้นที่ 3" ให้ครบ แล้วกด <b>ส่งให้ครูตรวจ</b> ครูต้องอนุมัติข้อเสนอโครงร่างก่อน กลุ่มจึงเริ่มขั้นที่ 4 ได้</p>
+          <p style="margin:.2rem 0 .6rem;">กรอกหัวข้อ <b>วิธีการดำเนินงาน งบประมาณ แผนปฏิบัติงาน และผลที่คาดว่าจะได้รับ</b> ให้ครบ แล้วอัปโหลดไฟล์ให้ครูตรวจ ครูจะประเมินรายหัวข้อและให้ข้อเสนอแนะ แก้แล้วส่งใหม่ได้หลายรอบจนผ่าน จึงเริ่มขั้นที่ 4 ได้</p>
           <div class="u3-links"><a href="project-team.html#proposal" class="u3-submit"><span>①</span>ข้อเสนอโครงร่างโครงงาน</a></div>
         </div>
       </section>
 
-
       <nav class="unit-pager" aria-label="Lesson Pagination">
-        <a href="unit3-step2-gather-ideas.html" class="btn btn-outline">← ขั้นที่ 2 รวบรวมข้อมูลและแนวคิด</a>
-        <a href="unit3-step4-plan-build.html" class="btn btn-primary">ขั้นถัดไป: ขั้นที่ 4 วางแผนและดำเนินการ →</a>
+        <a href="unit3-step2-3.html" class="btn btn-outline">← 2.3 เทคโนโลยีและอุปกรณ์ที่เกี่ยวข้อง</a>
+        <a href="unit3-step3-1.html" class="btn btn-primary">ถัดไป: 3.1 สร้างทางเลือกและตัดสินใจ →</a>
       </nav>
     </div>
   </main>
