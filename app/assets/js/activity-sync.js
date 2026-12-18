@@ -8,7 +8,7 @@
   /* ===== ตั้งค่าของครู =====
      วาง URL ของ Web App ที่ Deploy จากไฟล์ google-apps-script/Activities.gs (ลงท้ายด้วย /exec)
      ถ้ายังว่าง หน้ากิจกรรมจะแสดงปุ่ม "คัดลอกผลงาน" แทนการส่ง */
-  const ACTIVITY_WEBAPP_URL = "https://script.google.com/macros/s/AKfycby5Awxr9kVNw_a9A7p2M6At892SVFhXjIMCNwC_URWEVtWxe6CtHNWysCI8Bvw2WQ19/exec"; // ชีตคำตอบกิจกรรมในบัญชี kru-an (ย้าย 2026-12-18)
+  const ACTIVITY_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwk4FWKdAOqpz3MeMxXT87cbKhOpkvb_hCtVkODTTimemynedAibqF7Jj0Q9GXAoBCS/exec"; // ชีตคำตอบกิจกรรมในบัญชี kru-an (ย้าย 2026-12-18)
 
   const PROGRESS_KEY = "ctm4app_u2_progress_v1";
   const STUDENTS_KEY = "ct_m4_students_v1";
