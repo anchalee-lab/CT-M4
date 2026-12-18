@@ -204,8 +204,10 @@ function doGet(e) {
  * ========================================================================== */
 
 var PROJECT_ITEMS = ["proposal", "build", "clip", "report", "expo"];
-var PROJECT_MIN_MEMBERS = 2;
-var PROJECT_MAX_MEMBERS = 5;
+// ครูกำหนด 2026-12-18: กลุ่มละ 3 คน ให้มี 4 คนได้เฉพาะเมื่อในห้องเหลือนักเรียนที่ยังไม่มีกลุ่มเพียง 1–2 คน
+var PROJECT_MIN_MEMBERS = 3;
+var PROJECT_BASE_MEMBERS = 3;
+var PROJECT_MAX_MEMBERS = 4;
 // Client ID เดียวกับการลงชื่อเข้าใช้ด้วย Google ในแอป (ใช้ตรวจสิทธิ์ครูตอนอนุมัติงาน)
 var PROJECT_GOOGLE_CLIENT_ID = "170790815313-4gmmlfmptpijvqeras3ebdgps4oo30na.apps.googleusercontent.com";
 
@@ -282,6 +284,24 @@ function pTeacher_(idToken) {
   return null;
 }
 
+function pRoomKey_(r) { return pStr_(r).replace(/\s/g, ""); }
+
+/** จำนวนนักเรียนในห้อง (ตาม Students_Roster) ที่ยังไม่มีกลุ่ม */
+function pUngrouped_(room) {
+  var key = pRoomKey_(room);
+  var inGroup = {};
+  pRows_(pSheet_("Project_Members", PM_HEAD)).rows.forEach(function (m) { inGroup[pStr_(m.student_id)] = true; });
+  var sh = SpreadsheetApp.openById(ROSTER_SPREADSHEET_ID).getSheetByName("Students_Roster");
+  if (!sh) return -1;
+  var rows = sh.getDataRange().getValues(), n = 0, total = 0;
+  for (var i = 1; i < rows.length; i++) {
+    if (pRoomKey_(rows[i][1]) !== key || String(rows[i][7] || "TRUE").toUpperCase() === "FALSE") continue;
+    total++;
+    if (!inGroup[pStr_(rows[i][0])]) n++;
+  }
+  return total ? n : -1; // -1 = หาห้องในรายชื่อไม่พบ (ไม่ตรวจเงื่อนไขคนที่ 4 / การตั้งกลุ่ม)
+}
+
 function pMemberOf_(studentId) {
   var m = pRows_(pSheet_("Project_Members", PM_HEAD));
   for (var i = 0; i < m.rows.length; i++) if (pStr_(m.rows[i].student_id) === studentId) return m.rows[i];
@@ -334,7 +354,7 @@ function pGroupView_(code, viewerId) {
   return {
     code: code, room: pStr_(r.room), groupName: pStr_(r.group_name), projectTitle: pStr_(r.project_title),
     leaderId: pStr_(r.leader_id), members: members, items: items, logbook: logs, peerDone: peerDone,
-    minMembers: PROJECT_MIN_MEMBERS, maxMembers: PROJECT_MAX_MEMBERS
+    minMembers: PROJECT_MIN_MEMBERS, baseMembers: PROJECT_BASE_MEMBERS, maxMembers: PROJECT_MAX_MEMBERS
   };
 }
 
@@ -398,6 +418,9 @@ function projectPost_(data, lock) {
 
   if (a === "project_create") {
     if (mine) return { ok: false, error: "already_in_group", group: pGroupView_(pStr_(mine.group_code), st.id) };
+    // ถ้าในห้องเหลือคนไม่มีกลุ่ม (รวมตัวเอง) ไม่ถึง 3 คน ตั้งกลุ่มใหม่ไม่ได้ ให้เข้าร่วมกลุ่มที่มี 3 คนแทน
+    var free0 = pUngrouped_(st.room);
+    if (free0 >= 0 && free0 < PROJECT_BASE_MEMBERS) return { ok: false, error: "join_existing", ungrouped: free0 };
     var code = pNewCode_();
     var row = PG_HEAD.map(function (h) {
       switch (h) {
@@ -422,6 +445,11 @@ function projectPost_(data, lock) {
     if (pStr_(g.row.room) && st.room && pStr_(g.row.room) !== st.room) return { ok: false, error: "other_room" };
     var view = pGroupView_(jc, st.id);
     if (view.members.length >= PROJECT_MAX_MEMBERS) return { ok: false, error: "group_full" };
+    if (view.members.length >= PROJECT_BASE_MEMBERS) {
+      // คนที่ 4: อนุญาตเมื่อในห้องเหลือคนไม่มีกลุ่ม (รวมตัวเอง) เพียง 1–2 คน
+      var free = pUngrouped_(st.room);
+      if (free > 2) return { ok: false, error: "group_full_3", ungrouped: free };
+    }
     pSheet_("Project_Members", PM_HEAD).appendRow([jc, "'" + st.id, st.email, "'" + st.room, st.no, clip_(st.name), "", now]);
     return { ok: true, group: pGroupView_(jc, st.id) };
   }

@@ -122,11 +122,13 @@
     already_in_group: "คุณอยู่ในกลุ่มแล้ว",
     no_group: "ไม่พบกลุ่มรหัสนี้ ตรวจรหัสอีกครั้ง",
     other_room: "กลุ่มนี้เป็นของห้องอื่น เข้าร่วมได้เฉพาะกลุ่มในห้องเดียวกัน",
-    group_full: "กลุ่มนี้มีสมาชิกครบแล้ว",
+    group_full: "กลุ่มนี้มีสมาชิกครบ 4 คนแล้ว",
+    group_full_3: "กลุ่มนี้มีสมาชิกครบ 3 คนแล้ว (รับคนที่ 4 ได้เฉพาะเมื่อในห้องเหลือคนที่ยังไม่มีกลุ่มเพียง 1–2 คน)",
+    join_existing: "ในห้องเหลือคนที่ยังไม่มีกลุ่มไม่ถึง 3 คน ตั้งกลุ่มใหม่ไม่ได้ ให้ขอรหัสจากกลุ่มที่มี 3 คนแล้วเข้าร่วมเป็นคนที่ 4",
     locked_after_approval: "ครูอนุมัติข้อเสนอโครงร่างแล้ว ออกจากกลุ่มเองไม่ได้ แจ้งครูหากต้องย้ายกลุ่ม",
     proposal_not_approved: "ต้องรอครูอนุมัติข้อเสนอโครงร่างก่อน",
     already_approved: "งานชิ้นนี้ครูอนุมัติแล้ว แก้ไขไม่ได้",
-    too_few_members: "กลุ่มต้องมีสมาชิกอย่างน้อย 2 คนก่อนส่งงาน",
+    too_few_members: "กลุ่มต้องมีสมาชิกครบ 3 คนก่อนส่งงาน",
     empty_log: "กรอก \"สิ่งที่ทำวันนี้\" ก่อนบันทึก",
     teacher_only: "สิทธิ์ครูหมดอายุ (ทุก 1 ชั่วโมง) กรุณาออกจากระบบแล้วลงชื่อเข้าใช้ด้วย Google ใหม่",
     unknown_action: "สคริปต์ในชีตยังเป็นรุ่นเก่า ครูต้องวาง Activities.gs รุ่นใหม่แล้ว Deploy เป็น New version",
@@ -192,7 +194,8 @@
     return `
       <section class="lesson-block">
         <h2><span class="num-pill">👥</span><span>เริ่มต้น: ตั้งกลุ่มหรือเข้าร่วมกลุ่ม</span></h2>
-        <p>โครงงานหน่วยที่ 3 ทำและส่งเป็นกลุ่ม (${2}–${5} คน ห้องเดียวกัน) ให้ <b>หัวหน้ากลุ่ม 1 คน</b> สร้างกลุ่ม แล้วบอก <b>รหัสกลุ่ม</b> ให้เพื่อนกรอกเข้าร่วม</p>
+        <p>โครงงานหน่วยที่ 3 ทำและส่งเป็น <b>กลุ่มละ 3 คน</b> (ห้องเดียวกัน) ให้ <b>หัวหน้ากลุ่ม 1 คน</b> สร้างกลุ่ม แล้วบอก <b>รหัสกลุ่ม</b> ให้เพื่อนอีก 2 คนกรอกเข้าร่วม</p>
+        <p class="pt-muted">กลุ่มมี 4 คนได้เฉพาะกรณีที่ในห้องเหลือคนที่ยังไม่มีกลุ่มเพียง 1–2 คน ให้คนที่เหลือเข้าร่วมกลุ่มที่มี 3 คนแล้วเป็นคนที่ 4 (ระบบตรวจให้อัตโนมัติ)</p>
         <p class="pt-muted">คุณคือ ${esc(u.name)} ห้อง ${esc(u.room)} เลขที่ ${esc(u.no)}</p>
         <div class="card-grid-2">
           <form class="pillar-card pt-form" data-form="create">
@@ -238,14 +241,14 @@
     const roleOpts = (cur) => ['<option value="">— เลือกบทบาท —</option>'].concat(ROLES.map((r) => `<option ${r === cur ? "selected" : ""}>${esc(r)}</option>`)).join("");
     return `
       <form class="lesson-block pt-form" data-form="team">
-        <h2><span class="num-pill">👥</span><span>สมาชิกและบทบาทในทีม (${g.members.length}/${g.maxMembers} คน)</span></h2>
+        <h2><span class="num-pill">👥</span><span>สมาชิกและบทบาทในทีม (${g.members.length} คน)</span></h2>
         <p>สมาชิกแต่ละคนควรมีบทบาทหลักอย่างน้อย 1 บทบาท (ขั้นที่ 4.1) ใครในกลุ่มก็แก้ไขได้ ระบบเก็บค่าล่าสุด</p>
         <label>ชื่อกลุ่ม<input name="groupName" value="${esc(g.groupName)}" maxlength="60"></label>
         <div class="table-wrap"><table>
           <thead><tr><th>เลขที่</th><th>ชื่อ</th><th>บทบาท</th></tr></thead>
           <tbody>${g.members.map((m) => `<tr><td>${esc(m.no)}</td><td>${esc(m.name)}${m.leader ? " 👑" : ""}${m.id === u.id ? " (ฉัน)" : ""}</td><td><select name="role_${esc(m.id)}">${roleOpts(m.role)}</select></td></tr>`).join("")}</tbody>
         </table></div>
-        ${g.members.length < g.minMembers ? `<div class="callout">ตอนนี้มีสมาชิก ${g.members.length} คน ส่งรหัสกลุ่ม <b>${esc(g.code)}</b> ให้เพื่อนเข้าร่วมก่อน (อย่างน้อย ${g.minMembers} คน จึงส่งงานได้)</div>` : ""}
+        ${g.members.length < g.minMembers ? `<div class="callout">ตอนนี้มีสมาชิก ${g.members.length} คน ส่งรหัสกลุ่ม <b>${esc(g.code)}</b> ให้เพื่อนเข้าร่วมก่อน (ต้องครบ ${g.minMembers} คน จึงส่งงานได้)</div>` : ""}
         <div class="pt-actions">
           <button class="btn btn-primary" type="submit">บันทึกชื่อกลุ่มและบทบาท</button>
           ${g.items.proposal.status !== "approved" ? '<button class="btn btn-outline" type="button" data-act="leave">ออกจากกลุ่ม</button>' : ""}
