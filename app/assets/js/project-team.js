@@ -171,8 +171,8 @@
   function errMsg(d) { return ERR[d && d.error] || ("เกิดข้อผิดพลาด: " + ((d && d.error) || "ไม่ทราบสาเหตุ")); }
   async function post(action, extra) {
     const d = await api("POST", Object.assign({ action: action, student: me() }, extra || {}));
-    if (d.ok) { state.group = d.group; toast("บันทึกลงชีตแล้ว ✔"); }
-    else toast(errMsg(d), true);
+    if (d.ok) { state.group = d.group; state.flash = ""; toast("บันทึกลงชีตแล้ว ✔"); }
+    else { state.flash = errMsg(d); toast(state.flash, true); }
     render();
     return d;
   }
@@ -546,7 +546,8 @@
       root.innerHTML = state.teacher ? viewReviewPage() : '<section class="lesson-block"><div class="callout">หน้านี้สำหรับครู นักเรียนดูผลการตรวจได้ที่ <a href="project-team.html#proposal">โครงงานกลุ่มของฉัน → ข้อเสนอโครงร่าง</a></div></section>';
       return;
     }
-    root.innerHTML = state.teacher ? viewTeacher() : viewStudent();
+    root.innerHTML = (state.flash ? `<div class="callout pt-note" role="alert" style="margin-bottom:1rem;border-left-color:#dc2626;"><b>⚠️ ยังไม่สำเร็จ:</b> ${esc(state.flash)}</div>` : "") +
+      (state.teacher ? viewTeacher() : viewStudent());
   }
 
   async function load() {
@@ -556,14 +557,17 @@
     if (t && (t.role === "teacher" || t.role === "admin")) {
       state.teacher = t;
       const d = await api("GET", { action: "project_all", idToken: t.idToken || "" });
-      if (d.ok) state.all = d.groups; else state.error = errMsg(d);
+      if (d.ok && !("groups" in d)) state.error = ERR.unknown_action;
+      else if (d.ok) state.all = d.groups; else state.error = errMsg(d);
       const hc = (location.hash || "").slice(1).toUpperCase();
       if (hc && state.all && state.all.some((g) => g.code === hc)) state.openCode = hc;
     } else if (u && MODE === "review") {
       state.teacher = null;
     } else if (u) {
       const d = await api("GET", { action: "project_my", studentId: u.id, email: u.email });
-      if (d.ok) state.group = d.group; else state.error = errMsg(d);
+      // สคริปต์รุ่นเก่าตอบ ok แต่ไม่มี group → แจ้งให้ครูอัปเดตสคริปต์
+      if (d.ok && !("group" in d)) state.error = ERR.unknown_action;
+      else if (d.ok) state.group = d.group; else state.error = errMsg(d);
       const h = (location.hash || "").slice(1);
       if (h && (h === "team" || h === "log" || h === "peer" || ITEMS.some((it) => it.id === h))) state.tab = h;
     } else {
