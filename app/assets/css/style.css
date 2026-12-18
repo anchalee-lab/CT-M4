@@ -3165,3 +3165,31 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .td-aibox > div + div { margin-top: .25rem; }
 .td-aihead { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; font-weight: 600; }
 .td-aiscore { font-size: 1.1rem; color: var(--brand-primary, #1e3a8a); }
+
+/* ---------- ส่งกลับให้แก้ไขงาน (2026-12-18) ---------- */
+.td-chip-rev { background: rgba(124,58,237,.12); color: #6d28d9; }
+.td-rvbox { margin-top: 1rem; padding: .8rem 1rem; border-radius: 12px; border: 1px dashed rgba(234,88,12,.55); background: rgba(234,88,12,.06); }
+.td-rvparts { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .5rem 0; }
+.td-rvparts label { display: inline-flex; align-items: center; gap: .3rem; font-weight: 500; }
+.td-rvform textarea { width: 100%; margin-top: .25rem; }
+.td-rvhist { margin-top: .8rem; font-size: .9rem; }
+.td-rvhist ol { margin: .3rem 0 0 1.2rem; }
+.td-rvold { margin-top: .35rem; font-size: .9rem; opacity: .85; }
+.td-rvold summary { cursor: pointer; color: #6d28d9; }
+.rv-lead { margin-top: .4rem; }
+.rv-main { padding: 1.5rem 0 3rem; max-width: 900px; }
+.rv-card { background: var(--surface, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 16px; padding: 1rem 1.2rem; margin-bottom: 1rem; }
+.rv-card h2 { font-size: 1.2rem; margin: 0 0 .3rem; }
+.rv-card h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+.rv-teacher { margin-top: .6rem; padding: .6rem .8rem; border-radius: 10px; background: rgba(234,88,12,.1); border: 1px solid rgba(234,88,12,.35); white-space: pre-wrap; }
+.rv-warn { color: #b45309; font-weight: 600; }
+.rv-old pre { white-space: pre-wrap; font-family: inherit; background: rgba(100,116,139,.08); padding: .6rem .8rem; border-radius: 10px; margin: .4rem 0 .8rem; max-height: 280px; overflow: auto; }
+.rv-old summary { cursor: pointer; font-weight: 600; }
+.rv-label { display: block; font-weight: 600; margin-bottom: .3rem; }
+.rv-input { width: 100%; font: inherit; padding: .6rem .7rem; border-radius: 10px; border: 1px solid var(--border, #cbd5e1); }
+.rv-line { font-size: .85rem; margin-top: .25rem; color: #15803d; }
+.rv-line.bad, .rv-out.bad { color: #b91c1c; }
+.rv-out { margin-top: .5rem; }
+.rv-note { padding: .9rem 1rem; border-radius: 12px; background: rgba(100,116,139,.1); }
+.rv-note.ok { background: rgba(22,163,74,.1); }
+.rv-muted { opacity: .7; }

@@ -41,6 +41,7 @@
   const P_ITEMS = [["proposal", "① โครงร่าง"], ["build", "② ชิ้นงาน+แผน"], ["clip", "③ คลิปสาธิต"], ["report", "④ รายงาน 5 บท"], ["expo", "⑤ นำเสนอ"]];
   const P_STATUS = { "": ["ยังไม่ส่ง", "none"], draft: ["ร่าง", "draft"], submitted: ["รอตรวจ", "wait"], approved: ["ผ่าน", "ok"], revise: ["ให้แก้ไข", "fix"] };
   const GRADE_MAX = 10;
+  const REVISE_MAX = 2;
   const TABS = [
     ["overview", "📈 ภาพรวม"], ["students", "👤 รายบุคคล"], ["unit1", "🧠 หน่วยที่ 1"],
     ["unit2", "🤖 หน่วยที่ 2"], ["unit3", "🚀 หน่วยที่ 3 รายกลุ่ม"], ["queue", "📥 ภาระงาน · รอตรวจ"]
@@ -145,7 +146,8 @@
         const st = byId[rec.id] || byRoomNo[normRoom(rec.room) + "-" + String(rec.no)];
         if (!st) return;
         const g = grades[act + "|" + (rec.id || k)];
-        st.acts[act] = Object.assign({ key: rec.id || k, grade: g || null }, rec);
+        const rv = ((state.A && state.A.revise) || {})[act + "|" + (rec.id || k)] || null;
+        st.acts[act] = Object.assign({ key: rec.id || k, grade: g || null, revise: rv }, rec);
         if (rec.at && rec.at > st.lastAny) st.lastAny = rec.at;
       });
     });
@@ -441,10 +443,74 @@
   }
 
   /* ---------- แท็บ: ภาระงาน / งานรอตรวจ ---------- */
+  /* ---------- ส่งกลับให้แก้ไข (ครูสั่ง 2026-12-18: แก้ได้ไม่เกิน 2 ครั้ง ใช้คะแนนล่าสุด) ---------- */
+  const REVISE_PARTS = [["step1", "ขั้นที่ 1"], ["step2", "ขั้นที่ 2"], ["step3", "ขั้นที่ 3"], ["step4", "ขั้นที่ 4"], ["conclusion", "บทสรุป"]];
+  const partName = (k) => (REVISE_PARTS.find((x) => x[0] === k) || [, k])[1];
+  const isGraded = (x) => !!(x && x.grade && x.grade.score !== "");
+  /** ต้องตรวจ: ยังไม่มีคะแนน หรือส่งงานที่แก้ไขหลังครูให้คะแนนครั้งก่อน */
+  function needsGrade(x) {
+    if (!x) return false;
+    if (x.revise && x.revise.pending) return false;
+    if (!isGraded(x)) return true;
+    return !!(x.revision_round && x.at && x.grade.at && String(x.at) > String(x.grade.at));
+  }
+  const waitingStudent = (x) => !!(x && x.revise && x.revise.pending);
+  /** เดาขั้นที่ควรแก้จากผลตรวจเบื้องต้น */
+  function guessParts(x) {
+    const t = [x.auto_flags, x.ai_detail, x.review].join(" ");
+    const out = new Set();
+    (t.match(/ขั้นที่\s*([1-4])/g) || []).forEach((m) => out.add("step" + m.replace(/\D/g, "")));
+    if (/บทสรุป|สรุป [01]\/|ทดสอบ\/สรุป 0/.test(t)) out.add("conclusion");
+    const sc = (name) => { const m = t.match(new RegExp(name + " (\\d)/2")); return m ? Number(m[1]) : 2; };
+    if (sc("วิเคราะห์") === 0 || sc("IPO") === 0) out.add("step1");
+    if (sc("สืบค้น") === 0) out.add("step2");
+    if (sc("อัลกอริทึม") === 0) out.add("step3");
+    if (sc("ทดสอบ\\/สรุป") === 0) { out.add("step4"); out.add("conclusion"); }
+    if (/ไม่มีลิงก์งานจำลอง/.test(t)) out.add("step4");
+    return REVISE_PARTS.map((p) => p[0]).filter((k) => out.has(k));
+  }
+  function revTag(x) {
+    if (!x) return "";
+    const rv = x.revise;
+    if (rv && rv.pending) return `<span class="td-chip td-chip-warn" title="${esc(rv.pending.note || "")}">ส่งกลับแก้ไข ครั้งที่ ${rv.pending.round} รอนักเรียน</span>`;
+    if (x.revision_round) return `<span class="td-chip td-chip-rev">แก้ไขแล้ว ครั้งที่ ${esc(x.revision_round)}${x.revised_parts ? ": " + esc(x.revised_parts) : ""}</span>`;
+    return "";
+  }
+  async function sendRevise(items, msgEl) {
+    const tok = await window.SheetsSync.getFreshIdToken();
+    if (!tok) { msgEl.textContent = "การลงชื่อเข้าใช้หมดอายุ กรุณาลงชื่อเข้าใช้อีกครั้ง"; return null; }
+    msgEl.textContent = "กำลังส่งกลับให้นักเรียนแก้ไข...";
+    const d = await actPost({ action: "revise_request", idToken: tok, items: items.map(({ s, ...it }) => it) });
+    if (!d || !d.ok) { msgEl.textContent = "ส่งไม่สำเร็จ" + (d && d.error ? " (" + d.error + ")" : "") + (d && d.error === "unknown_action" ? " · ต้องวาง Activities.gs รุ่นใหม่ก่อน" : ""); return null; }
+    const skip = new Set((d.skipped || []).map((x) => String(x).split(":")[0]));
+    items.forEach((it) => {
+      if (skip.has(String(it.studentId))) return;
+      const x = it.s.acts[it.activity];
+      const used = (x.revise && x.revise.used) || 0;
+      x.revise = { used, max: REVISE_MAX, pending: { round: used + 1, parts: it.parts, note: it.note, at: d.at } };
+    });
+    return d;
+  }
+  async function bulkRevise() {
+    const msg = document.getElementById("td-bulkmsg");
+    const items = [];
+    visible().forEach((s) => ACTS.forEach(([a]) => {
+      const x = s.acts[a];
+      if (!needsGrade(x) || !/^ควรดู/.test(x.review || "") || !(Number(x.ai_score) < 6) || x.ai_score === undefined || x.ai_score === "") return;
+      if (x.revise && x.revise.used >= REVISE_MAX) return;
+      const parts = guessParts(x);
+      if (parts.length) items.push({ activity: a, studentId: x.key, name: s.name, room: s.room, parts, note: x.ai_feedback || "", s });
+    }));
+    if (!items.length) { msg.textContent = "ไม่มีงานที่ระบบระบุขั้นที่ควรแก้ได้"; return; }
+    if (!confirm(`ส่งกลับให้นักเรียนแก้ไข ${items.length} งาน (คะแนน AI ต่ำกว่า 6) พร้อมคำแนะนำจาก AI?\nนักเรียนแก้ได้ไม่เกิน ${REVISE_MAX} ครั้ง`)) return;
+    const d = await sendRevise(items, msg);
+    if (d) render();
+  }
+
   function queueCounts() {
     const list = visible();
     let u2 = 0;
-    list.forEach((s) => ACTS.forEach(([a]) => { const x = s.acts[a]; if (x && !(x.grade && x.grade.score !== "")) u2++; }));
+    list.forEach((s) => ACTS.forEach(([a]) => { if (needsGrade(s.acts[a])) u2++; }));
     let u3 = 0;
     groupsVisible().forEach((g) => P_ITEMS.forEach(([k]) => { if (g.items && g.items[k] && g.items[k].status === "submitted") u3++; }));
     return { u2, u3, total: u2 + u3 };
@@ -454,12 +520,15 @@
     const q = queueCounts();
     const workload = ACTS.map(([a, label]) => {
       const sub = list.filter((s) => s.acts[a]);
-      const gr = sub.filter((s) => s.acts[a].grade && s.acts[a].grade.score !== "");
+      const gr = sub.filter((s) => !needsGrade(s.acts[a]) && isGraded(s.acts[a]));
       const avg = gr.length ? (gr.reduce((x, s) => x + Number(s.acts[a].grade.score || 0), 0) / gr.length).toFixed(1) : "–";
-      return `<tr><td>${a}</td><td>${label}</td><td>${sub.length}</td><td>${list.length - sub.length}</td><td>${gr.length}</td><td>${sub.length - gr.length ? `<b class="td-warn">${sub.length - gr.length}</b>` : 0}</td><td>${avg}</td><td><a href="${ACT_PAGE[a]}?as=student" class="td-mut">เปิดกิจกรรม</a></td></tr>`;
+      return `<tr><td>${a}</td><td>${label}</td><td>${sub.length}</td><td>${list.length - sub.length}</td><td>${gr.length}</td><td>${sub.filter((s) => needsGrade(s.acts[a])).length ? `<b class="td-warn">${sub.filter((s) => needsGrade(s.acts[a])).length}</b>` : 0}</td><td>${avg}</td><td><a href="${ACT_PAGE[a]}?as=student" class="td-mut">เปิดกิจกรรม</a></td></tr>`;
     }).join("");
     const pend = [];
-    list.forEach((s) => ACTS.forEach(([a]) => { const x = s.acts[a]; if (x && !(x.grade && x.grade.score !== "")) pend.push({ s, a, x }); }));
+    list.forEach((s) => ACTS.forEach(([a]) => { const x = s.acts[a]; if (needsGrade(x)) pend.push({ s, a, x }); }));
+    const waitRv = [];
+    list.forEach((s) => ACTS.forEach(([a]) => { const x = s.acts[a]; if (waitingStudent(x)) waitRv.push({ s, a, x }); }));
+    const lowAI = pend.filter((p) => /^ควรดู/.test(p.x.review || "") && p.x.ai_score !== undefined && p.x.ai_score !== "" && Number(p.x.ai_score) < 6 && !(p.x.revise && p.x.revise.used >= REVISE_MAX) && guessParts(p.x).length);
     const rank = (x) => (/^ควรดู/.test(x.review || "") ? 0 : x.review ? 2 : 1);
     pend.sort((p1, p2) => rank(p1.x) - rank(p2.x) || String(p1.x.at).localeCompare(String(p2.x.at)));
     const okAI = pend.filter((p) => /^ผ่านเกณฑ์/.test(p.x.review || "") && p.x.ai_score !== undefined && p.x.ai_score !== "");
@@ -481,12 +550,17 @@
       <section class="td-card"><h2>กิจกรรมหน่วยที่ 2 ที่รอตรวจ <small class="td-mut">(${pend.length} · งาน "ควรดู" แสดงก่อน)</small></h2>
         <div class="td-ai-bar">🤖 ระบบตรวจเบื้องต้นแล้ว: <b>${okAI.length}</b> งานผ่านเกณฑ์ · <b class="td-warn">${nLook}</b> งานควรดู
           ${okAI.length ? `<button type="button" class="btn btn-primary btn-sm" data-bulkai="1">✔ ยืนยันคะแนน AI ของงานที่ผ่านเกณฑ์ (${okAI.length} งาน)</button>` : ""}
+          ${lowAI.length ? `<button type="button" class="btn btn-outline btn-sm" data-bulkrev="1">✏️ ส่งกลับให้แก้ไขงานที่ AI ให้ต่ำกว่า 6 (${lowAI.length} งาน)</button>` : ""}
           <span class="td-msg" id="td-bulkmsg"></span>
-          <div class="td-mut" style="font-size:.85rem">คะแนนและคำแนะนำจาก AI จะยังไม่ถึงนักเรียนจนกว่าครูจะยืนยัน · งานที่ "ควรดู" ให้กด "ตรวจ" เพื่ออ่านและแก้คะแนนเอง</div></div>
+          <div class="td-mut" style="font-size:.85rem">คะแนนและคำแนะนำจาก AI จะยังไม่ถึงนักเรียนจนกว่าครูจะยืนยัน · งานที่ "ควรดู" ให้กด "ตรวจ" เพื่ออ่านและแก้คะแนนเอง หรือส่งกลับให้แก้ไข (ไม่เกิน ${REVISE_MAX} ครั้ง ใช้คะแนนล่าสุด)</div></div>
         ${pend.length ? `<div class="td-scroll"><table class="td-table"><thead><tr><th>ส่งเมื่อ</th><th>ห้อง</th><th>เลขที่</th><th>ชื่อ</th><th>กิจกรรม</th><th>เกมทบทวน</th><th>AI</th><th>ผลตรวจเบื้องต้น</th><th></th></tr></thead><tbody>
           ${pend.slice(0, 300).map((p) => `<tr><td>${fmtDate(p.x.at, true)}</td><td>${esc(p.s.room)}</td><td>${esc(p.s.no)}</td><td>${esc(p.s.name)}</td><td>${p.a}</td><td>${esc(p.x.gameTotal || "–")}</td>
-            <td>${p.x.ai_score !== undefined && p.x.ai_score !== "" ? `<b>${esc(p.x.ai_score)}</b>/10` : "–"}</td><td>${aiChip(p.x.review)}</td>
-            <td><button type="button" class="btn btn-primary btn-sm" data-grade="${esc(p.a)}|${esc(p.s.id)}">ตรวจ</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="td-mut">ไม่มีกิจกรรมที่รอตรวจ</p>`}</section>`;
+            <td>${p.x.ai_score !== undefined && p.x.ai_score !== "" ? `<b>${esc(p.x.ai_score)}</b>/10` : "–"}</td><td>${aiChip(p.x.review)} ${revTag(p.x)}</td>
+            <td><button type="button" class="btn btn-primary btn-sm" data-grade="${esc(p.a)}|${esc(p.s.id)}">ตรวจ</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="td-mut">ไม่มีกิจกรรมที่รอตรวจ</p>`}</section>
+      <section class="td-card"><h2>ส่งกลับให้แก้ไข รอนักเรียนส่งงานใหม่ <small class="td-mut">(${waitRv.length})</small></h2>
+        ${waitRv.length ? `<div class="td-scroll"><table class="td-table"><thead><tr><th>ส่งกลับเมื่อ</th><th>ห้อง</th><th>เลขที่</th><th>ชื่อ</th><th>กิจกรรม</th><th>ครั้งที่</th><th>ขั้นที่ต้องแก้</th><th></th></tr></thead><tbody>
+          ${waitRv.slice(0, 300).map((p) => `<tr><td>${fmtDate(p.x.revise.pending.at, true)}</td><td>${esc(p.s.room)}</td><td>${esc(p.s.no)}</td><td>${esc(p.s.name)}</td><td>${p.a}</td><td>${p.x.revise.pending.round}/${REVISE_MAX}</td><td>${p.x.revise.pending.parts.map(partName).join(", ")}</td>
+            <td><button type="button" class="btn btn-outline btn-sm" data-grade="${esc(p.a)}|${esc(p.s.id)}">ดู</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="td-mut">ไม่มีงานที่รอนักเรียนแก้ไข</p>`}</section>`;
   }
 
   function aiChip(review) {
@@ -501,7 +575,7 @@
     const items = [];
     visible().forEach((s) => ACTS.forEach(([a]) => {
       const x = s.acts[a];
-      if (x && !(x.grade && x.grade.score !== "") && /^ผ่านเกณฑ์/.test(x.review || "") && x.ai_score !== undefined && x.ai_score !== "")
+      if (needsGrade(x) && /^ผ่านเกณฑ์/.test(x.review || "") && x.ai_score !== undefined && x.ai_score !== "")
         items.push({ activity: a, studentId: x.key, name: s.name, room: s.room, score: Number(x.ai_score), max: GRADE_MAX, note: x.ai_feedback || "", s });
     }));
     if (!items.length) return;
@@ -521,9 +595,9 @@
     step1: "ขั้นที่ 1", step2: "ขั้นที่ 2", step3: "ขั้นที่ 3", step4: "ขั้นที่ 4", wokwi: "ลิงก์ Wokwi", tinkercad: "ลิงก์ Tinkercad",
     pretest: "แบบทดสอบก่อนเรียน", conclusion: "สรุป", helper: "การใช้ตัวช่วย", part1: "ต่อวงจรจริง", part2: "ผลการทดสอบ",
     extraTest: "ทดสอบเพิ่มเติม/ปรับปรุง", challenge: "โจทย์ท้าทาย", ideas: "แนวคิดต่อยอดสู่โครงงาน", selfEval: "ประเมินตนเอง",
-    reflect: "สะท้อนคิด", video: "คลิปนำเสนอ", photo: "รูปวงจรจริง"
+    reflect: "สะท้อนคิด", video: "คลิปนำเสนอ", photo: "รูปวงจรจริง", revision_round: "แก้ไขงานครั้งที่", revised_parts: "ขั้นที่แก้ไข"
   };
-  const HIDE_FIELDS = ["student_id", "email", "room", "no", "name", "verified", "quality", "auto_flags", "similar_to", "ai_score", "ai_detail", "ai_feedback", "review", "graded_at"];
+  const HIDE_FIELDS = ["student_id", "email", "room", "no", "name", "verified", "quality", "auto_flags", "similar_to", "ai_score", "ai_detail", "ai_feedback", "review", "graded_at", "revised_from_row"];
   function aiBox(f) {
     if (!f || (!f.review && !f.ai_score)) return `<div class="td-aibox td-mut">🤖 ระบบยังไม่ได้ตรวจงานนี้ (ตรวจอัตโนมัติทุก 10 นาที)</div>`;
     const row = (label, v) => (v && v !== "-" ? `<div><b>${label}</b> ${esc(v)}</div>` : "");
@@ -534,18 +608,52 @@
       ${f.quality ? (() => { try { const q = JSON.parse(f.quality); return q.paste && q.paste.n ? `<div><b>วางข้อความยาว:</b> ${q.paste.n} ครั้ง</div>` : ""; } catch (e) { return ""; } })() : ""}
     </div>`;
   }
+  function reviseBox(gs, a) {
+    const rv = (a && a.revise) || { used: 0, pending: null };
+    if (rv.pending) return `<div class="td-rvbox"><b>✏️ ส่งกลับให้แก้ไขแล้ว (ครั้งที่ ${rv.pending.round} จาก ${REVISE_MAX})</b> · ${rv.pending.parts.map(partName).join(", ")} · ${fmtDate(rv.pending.at, true)}
+      ${rv.pending.note ? `<div class="td-mut">💬 ${esc(rv.pending.note)}</div>` : ""}<div class="td-mut">รอนักเรียนส่งงานที่แก้ไข (ถ้าส่งกลับอีกครั้งตอนนี้ จะแทนที่คำขอเดิม)</div>${reviseForm(gs, a, rv)}</div>`;
+    if (rv.used >= REVISE_MAX) return `<div class="td-rvbox td-mut">นักเรียนแก้ไขงานนี้ครบ ${REVISE_MAX} ครั้งแล้ว ส่งกลับเพิ่มไม่ได้ ให้คะแนนจากฉบับล่าสุด</div>`;
+    return `<div class="td-rvbox"><b>✏️ ส่งกลับให้นักเรียนแก้ไข</b> <small class="td-mut">(แก้ไปแล้ว ${rv.used}/${REVISE_MAX} ครั้ง · ใช้คะแนนล่าสุด)</small>${reviseForm(gs, a, rv)}</div>`;
+  }
+  function reviseForm(gs, a, rv) {
+    const pre = rv.pending ? rv.pending.parts : guessParts(gs.fields || {});
+    const note = rv.pending ? rv.pending.note : (gs.fields && gs.fields.ai_feedback) || "";
+    return `<form class="td-rvform" data-revform="1">
+      <div class="td-rvparts">${REVISE_PARTS.map(([k, l]) => `<label><input type="checkbox" name="part" value="${k}" ${pre.includes(k) ? "checked" : ""}> ${l}</label>`).join("")}</div>
+      <label>คำแนะนำถึงนักเรียน (บอกว่าต้องแก้อะไร)<textarea name="rvnote" rows="3">${esc(note)}</textarea></label>
+      <div class="td-gact"><button type="button" class="btn btn-outline" data-revsend="1">✏️ ส่งกลับให้แก้ไข</button><span class="td-msg" id="td-rvmsg"></span></div>
+      ${!rv.pending && pre.length ? `<div class="td-mut" style="font-size:.85rem">ติ๊กไว้ให้ตามผลตรวจเบื้องต้นของระบบ ปรับได้</div>` : ""}
+    </form>`;
+  }
+  async function reviseOne(form) {
+    const gs = state.grade;
+    const s = state.students.find((x) => x.id === gs.id);
+    const msg = document.getElementById("td-rvmsg");
+    const parts = [...form.querySelectorAll("input[name=part]:checked")].map((x) => x.value);
+    if (!parts.length) { msg.textContent = "เลือกอย่างน้อย 1 ขั้นที่ต้องแก้"; return; }
+    const note = form.rvnote.value.trim();
+    if (!note) { msg.textContent = "เขียนคำแนะนำให้นักเรียนทราบว่าต้องแก้อะไร"; return; }
+    const x = s.acts[gs.act];
+    const d = await sendRevise([{ activity: gs.act, studentId: x.key, name: s.name, room: s.room, parts, note, s }], msg);
+    if (!d) return;
+    if (d.saved) { state.grade = null; render(); }
+    else msg.textContent = "ส่งไม่ได้: " + ((d.skipped || []).join(", ") || "ไม่ทราบสาเหตุ");
+  }
   function viewGrade() {
     const gs = state.grade;
     const s = state.students.find((x) => x.id === gs.id);
     const a = s && s.acts[gs.act];
     const label = (ACTS.find((x) => x[0] === gs.act) || [, gs.act])[1];
-    const g = a && a.grade;
+    const g0 = a && a.grade;
+    const g = g0 && !needsGrade(a) ? g0 : null; // งานที่แก้แล้ว: เติมคะแนนจากผลตรวจใหม่ ไม่ใช้คะแนนเดิม
     let body = `<p>⏳ กำลังโหลดคำตอบ...</p>`;
     if (gs.error) body = `<div class="callout">${esc(gs.error)}</div>`;
     else if (gs.fields) {
       body = `<dl class="td-answers">${gs.order.filter((h) => gs.fields[h] && !HIDE_FIELDS.includes(h) && !/^gameR\d/.test(h)).map((h) => {
         const v = gs.fields[h];
         const val = h === "timestamp" ? fmtDate(v, true) : isGoodUrl(v) && !/\s/.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v).replace(/\n/g, "<br>");
+        const old = gs.prev && gs.prev[h] !== undefined && gs.prev[h] !== v ? gs.prev[h] : null;
+        if (old !== null) return `<dt>${esc(FIELD_LABEL[h] || h)} <span class="td-chip td-chip-rev">แก้ไขแล้ว</span></dt><dd>${val}<details class="td-rvold"><summary>ดูคำตอบก่อนแก้</summary>${esc(old).replace(/\n/g, "<br>") || "(ว่าง)"}</details></dd>`;
         return `<dt>${esc(FIELD_LABEL[h] || h)}</dt><dd>${val}</dd>`;
       }).join("")}</dl>`;
     }
@@ -553,16 +661,19 @@
       <div class="td-modal" role="dialog" aria-modal="true" aria-label="ตรวจกิจกรรม">
         <button type="button" class="td-x" data-close="1" aria-label="ปิด">✕</button>
         <h3>ตรวจกิจกรรม ${esc(gs.act)} · ${esc(label)}</h3>
-        <p class="td-mut">${s ? `ห้อง ${esc(s.room)} เลขที่ ${esc(s.no)} ${esc(s.name)}` : ""}${a ? ` · ส่ง ${a.n} ครั้ง (แสดงฉบับล่าสุด)` : ""}</p>
+        <p class="td-mut">${s ? `ห้อง ${esc(s.room)} เลขที่ ${esc(s.no)} ${esc(s.name)}` : ""}${a ? ` · ส่ง ${a.n} ครั้ง (แสดงฉบับล่าสุด)` : ""} ${revTag(a)}</p>
         ${gs.fields ? aiBox(gs.fields) : ""}
         ${body}
         <form class="td-gradeform" data-gradeform="1">
           <label>คะแนน <input type="number" name="score" min="0" max="${GRADE_MAX}" step="0.5" value="${g && g.score !== "" ? esc(g.score) : gs.fields && gs.fields.ai_score !== undefined && gs.fields.ai_score !== "" ? esc(gs.fields.ai_score) : ""}" required> / ${GRADE_MAX}${!(g && g.score !== "") && gs.fields && gs.fields.ai_score ? ` <small class="td-mut">(เติมจากคะแนน AI แก้ได้)</small>` : ""}</label>
           <label>ข้อเสนอแนะถึงนักเรียน (ถ้ามี)<textarea name="note" rows="3">${g ? esc(g.note) : gs.fields && gs.fields.ai_feedback ? esc(gs.fields.ai_feedback) : ""}</textarea></label>
+          ${g0 && !g ? `<p class="td-mut">คะแนนก่อนแก้ไข: ${esc(g0.score)}/${GRADE_MAX} (บันทึกใหม่จะเป็นคะแนนล่าสุดที่ใช้)</p>` : ""}
           ${g ? `<p class="td-mut">ตรวจล่าสุดโดย ${esc(g.by)} ${fmtDate(g.at, true)}</p>` : ""}
           <div class="td-gact"><button type="submit" class="btn btn-primary">💾 บันทึกผลตรวจ</button>
             <button type="button" class="btn btn-outline" data-next="1">บันทึกแล้วไปงานถัดไป →</button><span class="td-msg" id="td-gmsg"></span></div>
         </form>
+        ${gs.fields ? reviseBox(gs, a) : ""}
+        ${gs.history && gs.history.length ? `<div class="td-rvhist"><b>ประวัติการให้คะแนน</b> <small class="td-mut">(ใช้คะแนนล่าสุด)</small><ol>${gs.history.map((h) => `<li>${fmtDate(h.at, true)} · <b>${esc(h.score)}</b>/${esc(h.max || GRADE_MAX)} · ${esc(h.by)}</li>`).join("")}</ol></div>` : ""}
       </div>`;
   }
   async function openGrade(act, id) {
@@ -575,7 +686,11 @@
     const key = s && s.acts[act] ? s.acts[act].key : id;
     const d = await actGet({ action: "teacher_activity_detail", idToken: tok, activity: act, studentId: key });
     if (!state.grade || state.grade.act !== act || state.grade.id !== id) return;
-    if (d && d.ok && d.found) { state.grade.fields = d.fields; state.grade.order = d.order; }
+    if (d && d.ok && d.found) {
+      state.grade.fields = d.fields; state.grade.order = d.order;
+      state.grade.prev = d.prev || null; state.grade.history = d.history || [];
+      if (d.revise && s && s.acts[act]) s.acts[act].revise = d.revise;
+    }
     else state.grade.error = d && d.ok ? "ไม่พบคำตอบในชีต" : "โหลดคำตอบไม่สำเร็จ" + (d && d.error ? " (" + d.error + ")" : "");
     render();
   }
@@ -595,7 +710,7 @@
     if (goNext) {
       const list = visible();
       let nxt = null;
-      list.some((x) => ACTS.some(([a]) => { const r = x.acts[a]; if (r && !(r.grade && r.grade.score !== "")) { nxt = [a, x.id]; return true; } return false; }));
+      list.some((x) => ACTS.some(([a]) => { const r = x.acts[a]; if (needsGrade(r)) { nxt = [a, x.id]; return true; } return false; }));
       if (nxt) { openGrade(nxt[0], nxt[1]); return; }
     }
     state.grade = null;
@@ -674,6 +789,8 @@
     const r = e.target.closest("[data-room]");
     if (r) { state.room = r.dataset.room; try { sessionStorage.setItem("td_room", state.room); } catch (_) {} setTab("students"); return; }
     if (e.target.closest("[data-bulkai]")) { bulkConfirmAI(); return; }
+    if (e.target.closest("[data-bulkrev]")) { bulkRevise(); return; }
+    if (e.target.closest("[data-revsend]")) { reviseOne(e.target.closest("form")); return; }
     const g = e.target.closest("[data-grade]");
     if (g) { const [act, id] = g.dataset.grade.split("|"); openGrade(act, id); return; }
     const o = e.target.closest("[data-open]");
@@ -688,6 +805,7 @@
   root.addEventListener("submit", (e) => {
     const f = e.target.closest("[data-gradeform]");
     if (f) { e.preventDefault(); saveGrade(f, false); }
+    if (e.target.closest("[data-revform]")) { e.preventDefault(); reviseOne(e.target.closest("[data-revform]")); }
   });
   root.addEventListener("change", (e) => {
     if (e.target.matches("[data-room-select]")) { state.room = e.target.value; try { sessionStorage.setItem("td_room", state.room); } catch (_) {} render(); }

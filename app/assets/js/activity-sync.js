@@ -103,19 +103,38 @@
     try {
       const r = await fetch(url() + "?action=status&studentId=" + encodeURIComponent(studentId));
       const d = await r.json();
-      if (d && d.ok) { lastGrades = d.grades || {}; setTimeout(showGrades, 0); }
+      if (d && d.ok) { lastGrades = d.grades || {}; lastRevise = d.revise || {}; setTimeout(showGrades, 0); }
       return d && d.ok ? d.submissions || {} : null;
     } catch (e) { return null; }
   }
 
   /** ผลตรวจที่ครูยืนยันแล้ว (คะแนน + ข้อเสนอแนะ) แสดงใต้สถานะกิจกรรมในหน้าหน่วย */
-  let lastGrades = {};
+  let lastGrades = {}, lastRevise = {};
+  const PART_NAME = { step1: "ขั้นที่ 1", step2: "ขั้นที่ 2", step3: "ขั้นที่ 3", step4: "ขั้นที่ 4", conclusion: "บทสรุป" };
   function showGrades() {
     document.querySelectorAll(".act-status[data-act]").forEach(function (el) {
-      const g = lastGrades[el.dataset.act];
-      const old = el.parentNode && el.parentNode.querySelector(".act-grade[data-for='" + el.dataset.act + "']");
-      if (old) old.remove();
+      const act = el.dataset.act;
+      const g = lastGrades[act], rv = lastRevise[act];
+      el.parentNode.querySelectorAll(".act-grade[data-for='" + act + "']").forEach((x) => x.remove());
+      if (rv && rv.pending) {
+        const box = document.createElement("div");
+        box.className = "act-grade";
+        box.dataset.for = act;
+        box.style.cssText = "margin-top:.35rem;padding:.5rem .65rem;border-radius:10px;background:rgba(234,88,12,.1);border:1px solid rgba(234,88,12,.35);font-size:.9rem;line-height:1.55";
+        const b = document.createElement("b");
+        b.textContent = "✏️ ครูให้แก้ไขงาน (ครั้งที่ " + rv.pending.round + " จาก " + (rv.max || 2) + "): " + rv.pending.parts.map((k) => PART_NAME[k] || k).join(", ");
+        box.appendChild(b);
+        if (rv.pending.note) { const p = document.createElement("div"); p.textContent = "💬 " + rv.pending.note; box.appendChild(p); }
+        const a = document.createElement("a");
+        a.className = "btn btn-primary btn-sm";
+        a.style.marginTop = ".4rem";
+        a.href = "activity-revise.html?act=" + encodeURIComponent(act);
+        a.textContent = "แก้ไขงาน →";
+        box.appendChild(a);
+        el.insertAdjacentElement("afterend", box);
+      }
       if (!g) return;
+      const waiting = rv && rv.used && !rv.pending && rv.lastAt && (!g.at || String(rv.lastAt) > String(g.at));
       const box = document.createElement("div");
       box.className = "act-grade";
       box.dataset.for = el.dataset.act;
@@ -123,11 +142,32 @@
       const b = document.createElement("b");
       b.textContent = "ผลตรวจจากครู: " + g.score + "/" + (g.max || 10);
       box.appendChild(b);
+      if (rv && rv.used) { const s2 = document.createElement("span"); s2.textContent = " · ปรับปรุงงานแล้ว " + rv.used + " ครั้ง" + (waiting ? " (คะแนนนี้เป็นของงานก่อนแก้ รอครูตรวจงานที่แก้ไข)" : ""); box.appendChild(s2); }
       if (g.note) { const p = document.createElement("div"); p.textContent = "💬 " + g.note; box.appendChild(p); }
       el.insertAdjacentElement("afterend", box);
     });
   }
   function getGrades() { return lastGrades; }
 
-  window.ActivitySync = { url, isConfigured, getUser, isTeacher, submit, fetchStatus, getGrades, record, getProgress, whoKey };
+  /** หน้าแก้ไขงาน: คำตอบล่าสุดของตนเองจากชีต */
+  async function fetchMine(activity) {
+    const u = getUser();
+    if (!isConfigured() || !u) return null;
+    try {
+      const r = await fetch(url() + "?" + new URLSearchParams({ action: "my_submission", studentId: u.id, email: u.email, activity: activity }).toString());
+      return await r.json();
+    } catch (e) { return { ok: false, error: "network_error" }; }
+  }
+  /** ส่งงานที่แก้ไข (เฉพาะขั้นที่ครูระบุ) */
+  async function submitRevision(activity, parts, quality) {
+    const u = getUser();
+    if (!isConfigured() || !u) return { ok: false, error: "not_logged_in" };
+    try {
+      const r = await fetch(url(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "reviseActivity", activity: activity, student: { id: u.id, email: u.email, name: u.name, room: u.room, no: u.no }, parts: parts, quality: quality || "" }) });
+      return await r.json();
+    } catch (e) { return { ok: false, error: "network_error" }; }
+  }
+
+  window.ActivitySync = { url, isConfigured, getUser, isTeacher, submit, fetchStatus, getGrades, fetchMine, submitRevision, record, getProgress, whoKey };
 })();

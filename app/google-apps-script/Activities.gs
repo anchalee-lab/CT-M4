@@ -102,6 +102,8 @@ function doPost(e) {
     if (String(data.action || "").indexOf("project_") === 0) return json_(projectPost_(data, lock));
     if (data.action === "grade_activity") return json_(gradeActivity_(data, lock));
     if (data.action === "grade_activity_bulk") return json_(gradeActivityBulk_(data, lock));
+    if (data.action === "revise_request") return json_(reviseRequest_(data, lock));
+    if (data.action === "reviseActivity") return json_(reviseActivity_(data, lock));
     if (data.action !== "submitActivity") return json_({ ok: false, error: "unknown_action" });
     var activity = String(data.activity || "").trim();
     if (!/^\d+\.\d+#\d+$/.test(activity)) return json_({ ok: false, error: "bad_activity" });
@@ -172,6 +174,9 @@ function doGet(e) {
   if (p.action === "teacher_activity_report" || p.action === "teacher_activity_detail" || p.action === "admin_activity_stats") {
     try { return json_(teacherGet_(p)); } catch (err2) { return json_({ ok: false, error: String(err2) }); }
   }
+  if (p.action === "my_submission") {
+    try { return json_(mySubmission_(p)); } catch (err3) { return json_({ ok: false, error: String(err3) }); }
+  }
   if (p.action === "status" && p.studentId) {
     var sum = book_().getSheetByName(SUMMARY_SHEET);
     if (!sum || sum.getLastRow() < 2) return json_({ ok: true, submissions: {} });
@@ -180,7 +185,9 @@ function doGet(e) {
       if (String(vals[i][0]).replace(/^'/, "") === String(p.studentId)) {
         var out = {};
         for (var c = 6; c < head.length; c++) if (vals[i][c]) out[head[c]] = new Date(vals[i][c]).toISOString();
-        return json_({ ok: true, submissions: out, grades: studentGrades_(p.studentId) });
+        var rv = {};
+        try { rv = rvPublic_(p.studentId); } catch (e4) {}
+        return json_({ ok: true, submissions: out, grades: studentGrades_(p.studentId), revise: rv });
       }
     }
     return json_({ ok: true, submissions: {} });
@@ -660,7 +667,7 @@ function projectPost_(data, lock) {
  *  GET  action=admin_activity_stats&idToken=…      ปริมาณข้อมูลในชีตนี้ + ไฟล์ที่นักเรียนอัปโหลด (admin เท่านั้น)
  * ========================================================================== */
 var AG_HEAD = ["timestamp", "activity", "student_id", "name", "room", "score", "max", "note", "teacher"];
-var REPORT_KEEP = ["mode", "gameTotal", "video", "photo", "wokwi", "tinkercad", "partner", "verified", "ai_score", "review", "ai_feedback"];
+var REPORT_KEEP = ["mode", "gameTotal", "video", "photo", "wokwi", "tinkercad", "partner", "verified", "ai_score", "review", "ai_feedback", "ai_detail", "auto_flags", "revision_round", "revised_parts"];
 
 function isActivitySheet_(name) { return /^\d+\.\d+#\d+$/.test(name); }
 function aKey_(row) {
@@ -700,7 +707,16 @@ function teacherGet_(p) {
         };
       });
     }
-    return { ok: true, teacher: t.name, activities: acts, grades: grades };
+    var revise = {};
+    var rq = ss.getSheetByName("Activity_Revise");
+    if (rq && rq.getLastRow() > 1) {
+      pRows_(rq).rows.forEach(function (q) {
+        var k = pStr_(q.activity) + "|" + pStr_(q.student_id), o = revise[k] || (revise[k] = { used: 0, max: REVISE_MAX, pending: null });
+        if (pStr_(q.state) === "submitted") { o.used++; o.lastAt = pIso_(q.submitted_at) || pIso_(q.timestamp); }
+        o.pending = pStr_(q.state) === "requested" ? { round: Number(q.round) || 1, parts: pStr_(q.parts).split(",").filter(Boolean), note: pStr_(q.note), at: pIso_(q.timestamp) } : null;
+      });
+    }
+    return { ok: true, teacher: t.name, activities: acts, grades: grades, revise: revise };
   }
   if (p.action === "teacher_activity_detail") {
     var act = String(p.activity || "");
@@ -712,7 +728,17 @@ function teacherGet_(p) {
     if (!last) return { ok: true, found: false };
     var fields = {};
     d.head.forEach(function (h) { if (h && last[h] !== "" && last[h] != null) fields[h] = h === "timestamp" ? pIso_(last[h]) : pStr_(last[h]); });
-    return { ok: true, found: true, fields: fields, order: d.head };
+    var prev = null;
+    var fromRow = Number(pStr_(last.revised_from_row));
+    if (fromRow) d.rows.forEach(function (r) { if (r._row === fromRow) { prev = {}; Object.keys(REVISE_PARTS).forEach(function (k) { prev[k] = pStr_(r[k]); }); prev._score = pStr_(r.ai_score); } });
+    var hist = [];
+    var gsh2 = ss.getSheetByName("Activity_Grades");
+    if (gsh2 && gsh2.getLastRow() > 1) pRows_(gsh2).rows.forEach(function (g) {
+      if (pStr_(g.activity) === act && pStr_(g.student_id) === String(p.studentId)) hist.push({ score: pStr_(g.score), max: pStr_(g.max), note: pStr_(g.note), by: pStr_(g.teacher), at: pIso_(g.timestamp) });
+    });
+    var rvs = null;
+    try { rvs = rvPublic_(p.studentId)[act] || { used: 0, max: REVISE_MAX, pending: null }; } catch (e5) {}
+    return { ok: true, found: true, fields: fields, order: d.head, prev: prev, history: hist, revise: rvs, parts: REVISE_PARTS };
   }
   if (p.action === "admin_activity_stats") {
     if (t.role !== "admin") return { ok: false, error: "admin_only" };
@@ -1105,4 +1131,138 @@ function agGemini_(prompt, schema) {
   var d = JSON.parse(res.getContentText());
   var text = ((((d.candidates || [])[0] || {}).content || {}).parts || []).map(function (p) { return p.thought ? "" : (p.text || ""); }).join("");
   return JSON.parse(text.replace(/^```(json)?|```$/g, "").trim());
+}
+
+/* ==========================================================================
+ * ส่งกลับให้แก้ไข (ครูสั่ง 2026-12-18): แก้ได้ไม่เกิน 2 ครั้ง ใช้คะแนนล่าสุด
+ * --------------------------------------------------------------------------
+ *  แท็บ Activity_Revise    : คำขอแก้ไขจากครู 1 แถวต่อครั้ง (ขั้นที่ต้องแก้ + ข้อเสนอแนะ) state = requested/submitted
+ *  แท็บ Activity_Revisions : บันทึกการปรับปรุงงาน 1 แถวต่อขั้นที่แก้ (คำตอบก่อน/หลัง)
+ *  งานที่แก้แล้วเป็นแถวใหม่ในแท็บกิจกรรมเดิม: revision_round, revised_parts, revised_from_row
+ *  ระบบตรวจอัตโนมัติจะตรวจแถวใหม่ให้เอง คะแนนที่ครูบันทึกล่าสุดคือคะแนนที่ใช้
+ *  GET  action=my_submission {studentId, email, activity}       คำตอบล่าสุดของนักเรียน (ใช้ในหน้าแก้ไข)
+ *  POST action=revise_request {idToken, items:[{activity, studentId, name, room, parts:[], note}]}
+ *  POST action=reviseActivity {activity, student:{id,email,...}, parts:{step1:"..."}, quality}
+ * ========================================================================== */
+var REVISE_MAX = 2;
+var RQ_HEAD = ["timestamp", "activity", "student_id", "name", "room", "round", "parts", "note", "teacher", "state", "submitted_at"];
+var RV_HEAD = ["timestamp", "activity", "student_id", "name", "room", "round", "part", "before", "after", "from_row", "new_row"];
+var REVISE_PARTS = { step1: "ขั้นที่ 1 วิเคราะห์ปัญหา", step2: "ขั้นที่ 2 สืบค้นด้วย AI", step3: "ขั้นที่ 3 วางแผน/อัลกอริทึม", step4: "ขั้นที่ 4 จำลองและทดสอบ", conclusion: "บทสรุป" };
+
+function rvLastRow_(act, studentId) {
+  var sh = book_().getSheetByName(act);
+  if (!sh || sh.getLastRow() < 2) return null;
+  var d = pRows_(sh), last = null;
+  d.rows.forEach(function (r) { if (aKey_(r) === String(studentId)) last = r; });
+  return last ? { sh: sh, head: d.head, row: last } : null;
+}
+/** คำขอแก้ไขทั้งหมดของนักเรียนคนหนึ่ง แยกตามกิจกรรม {act: {requests:[...], pending: obj|null, used: n}} */
+function rvState_(studentId) {
+  var out = {};
+  var sh = book_().getSheetByName("Activity_Revise");
+  if (!sh || sh.getLastRow() < 2) return out;
+  pRows_(sh).rows.forEach(function (q) {
+    if (pStr_(q.student_id) !== String(studentId)) return;
+    var a = pStr_(q.activity), o = out[a] || (out[a] = { requests: [], pending: null, used: 0 });
+    var it = { row: q._row, round: Number(q.round) || 1, parts: pStr_(q.parts).split(",").filter(Boolean), note: pStr_(q.note), at: pIso_(q.timestamp), state: pStr_(q.state), teacher: pStr_(q.teacher) };
+    o.requests.push(it);
+    if (it.state === "submitted") { o.used++; o.lastAt = pIso_(q.submitted_at) || it.at; }
+    o.pending = it.state === "requested" ? it : null;
+  });
+  return out;
+}
+function rvPublic_(studentId) {
+  var st = rvState_(studentId), out = {};
+  Object.keys(st).forEach(function (a) {
+    var s = st[a];
+    out[a] = { used: s.used, max: REVISE_MAX, lastAt: s.lastAt || "", pending: s.pending ? { round: s.pending.round, parts: s.pending.parts, note: s.pending.note, at: s.pending.at } : null };
+  });
+  return out;
+}
+
+function mySubmission_(p) {
+  var act = String(p.activity || "");
+  if (!isActivitySheet_(act) || !p.studentId) return { ok: false, error: "bad_request" };
+  var last = rvLastRow_(act, p.studentId);
+  if (!last) return { ok: true, found: false };
+  var em = pStr_(last.row.email).toLowerCase();
+  if (em && String(p.email || "").trim().toLowerCase() !== em) return { ok: false, error: "email_mismatch" };
+  var fields = {};
+  Object.keys(REVISE_PARTS).forEach(function (k) { fields[k] = pStr_(last.row[k]); });
+  ["wokwi", "tinkercad", "revision_round"].forEach(function (k) { if (last.row[k] !== undefined) fields[k] = pStr_(last.row[k]); });
+  return { ok: true, found: true, fields: fields, at: pIso_(last.row.timestamp), revise: rvPublic_(p.studentId)[act] || { used: 0, max: REVISE_MAX, pending: null } };
+}
+
+function reviseRequest_(data, lock) {
+  var t = pTeacher_(data.idToken);
+  if (!t) return { ok: false, error: "teacher_only" };
+  var items = (data.items || []).slice(0, 300), saved = 0, skipped = [], now = new Date();
+  lock.waitLock(20000);
+  var sh = pSheet_("Activity_Revise", RQ_HEAD);
+  var cache = {};
+  items.forEach(function (it) {
+    var act = String(it.activity || ""), id = pStr_(it.studentId);
+    var parts = (it.parts || []).filter(function (k) { return REVISE_PARTS[k]; });
+    if (!isActivitySheet_(act) || !id || !parts.length) { skipped.push(id + ":bad"); return; }
+    var st = cache[id] || (cache[id] = rvState_(id));
+    var s = st[act] || { used: 0, pending: null, requests: [] };
+    if (s.used >= REVISE_MAX) { skipped.push(id + ":max"); return; }
+    if (s.pending) sh.getRange(s.pending.row, RQ_HEAD.indexOf("state") + 1).setValue("replaced");
+    sh.appendRow([now, act, "'" + id, clip_(it.name), "'" + pStr_(it.room), s.used + 1, parts.join(","), clip_(String(it.note || "").slice(0, 2000)), t.name || t.email, "requested", ""]);
+    saved++;
+  });
+  return { ok: true, saved: saved, skipped: skipped, at: now.toISOString(), by: t.name || t.email };
+}
+
+function reviseActivity_(data, lock) {
+  var act = String(data.activity || "");
+  var st = data.student || {};
+  if (!isActivitySheet_(act) || !st.id) return { ok: false, error: "bad_request" };
+  var parts = data.parts || {};
+  lock.waitLock(20000);
+  var state = rvState_(st.id)[act];
+  var pend = state && state.pending;
+  if (!pend) return { ok: false, error: "no_revise_request" };
+  if (state.used >= REVISE_MAX) return { ok: false, error: "max_revisions" };
+  var last = rvLastRow_(act, st.id);
+  if (!last) return { ok: false, error: "no_submission" };
+  var em = pStr_(last.row.email).toLowerCase();
+  if (em && String(st.email || "").trim().toLowerCase() !== em) return { ok: false, error: "email_mismatch" };
+  var changed = pend.parts.filter(function (k) { return typeof parts[k] === "string" && parts[k].trim() && parts[k].trim() !== pStr_(last.row[k]); });
+  if (!changed.length) return { ok: false, error: "nothing_changed" };
+  var sh = last.sh, head = last.head.slice();
+  ["revision_round", "revised_parts", "revised_from_row", "quality"].forEach(function (c) {
+    if (head.indexOf(c) < 0) { head.push(c); sh.getRange(1, head.length).setValue(c).setFontWeight("bold").setBackground("#e0e7ff"); }
+  });
+  var round = state.used + 1, now = new Date();
+  var row = head.map(function (h) {
+    if (h === "timestamp") return now;
+    if (h === "room") return "'" + pStr_(last.row.room);
+    if (h === "student_id") return "'" + pStr_(last.row.student_id);
+    if (AUTO_COLS.indexOf(h) >= 0) return "";
+    if (h === "revision_round") return round;
+    if (h === "revised_parts") return changed.map(function (k) { return REVISE_PARTS[k]; }).join(", ");
+    if (h === "revised_from_row") return last.row._row;
+    if (h === "quality") return clip_(data.quality || "");
+    if (changed.indexOf(h) >= 0) return clip_(parts[h].trim());
+    var v = last.row[h];
+    return v instanceof Date ? v : clip_(pStr_(v));
+  });
+  sh.appendRow(row);
+  var newRow = sh.getLastRow();
+  var log = pSheet_("Activity_Revisions", RV_HEAD);
+  changed.forEach(function (k) {
+    log.appendRow([now, act, "'" + pStr_(st.id), clip_(pStr_(last.row.name)), "'" + pStr_(last.row.room), round, REVISE_PARTS[k], clip_(pStr_(last.row[k])), clip_(parts[k].trim()), last.row._row, newRow]);
+  });
+  var rq = book_().getSheetByName("Activity_Revise");
+  rq.getRange(pend.row, RQ_HEAD.indexOf("state") + 1, 1, 2).setValues([["submitted", now]]);
+  // อัปเดตเวลาส่งล่าสุดในสรุป
+  try {
+    var sum = summarySheet_(book_());
+    var sHead = sum.getRange(1, 1, 1, sum.getLastColumn()).getValues()[0].map(String);
+    var col = sHead.indexOf(act) + 1;
+    var ids = sum.getLastRow() > 1 ? sum.getRange(2, 1, sum.getLastRow() - 1, 1).getValues() : [];
+    for (var i = 0; i < ids.length; i++) if (String(ids[i][0]).replace(/^'/, "") === String(st.id)) { sum.getRange(i + 2, 6).setValue(now); if (col) sum.getRange(i + 2, col).setValue(now); break; }
+  } catch (e) {}
+  return { ok: true, round: round, parts: changed, row: newRow };
 }
