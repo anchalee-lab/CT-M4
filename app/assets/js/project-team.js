@@ -171,6 +171,7 @@
   function errMsg(d) { return ERR[d && d.error] || ("เกิดข้อผิดพลาด: " + ((d && d.error) || "ไม่ทราบสาเหตุ")); }
   async function post(action, extra) {
     const d = await api("POST", Object.assign({ action: action, student: me() }, extra || {}));
+    if (d.ok && !("group" in d)) { d.ok = false; d.error = "unknown_action"; }
     if (d.ok) { state.group = d.group; state.flash = ""; toast("บันทึกลงชีตแล้ว ✔"); }
     else { state.flash = errMsg(d); toast(state.flash, true); }
     render();
