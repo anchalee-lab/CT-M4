@@ -70,40 +70,25 @@
         <li><a href="unit3-step3-design-solution.html">ขั้นที่ 3 ออกแบบวิธีการแก้ปัญหา</a></li>
         <li><a href="unit3-step4-plan-build.html">ขั้นที่ 4 วางแผนและดำเนินการ</a></li>
         <li><a href="unit3-step5-test-improve.html" style="font-weight:600; color:var(--brand-primary);">ขั้นที่ 5 ทดสอบและปรับปรุง</a></li>
-        <li><a href="#s5-1" style="padding-left:1.1rem;font-size:.9em">5.1 วางแผนการทดสอบ</a></li>
-        <li><a href="#s5-2" style="padding-left:1.1rem;font-size:.9em">5.2 ประเมินผลตามวัตถุประสงค์</a></li>
-        <li><a href="#s5-3" style="padding-left:1.1rem;font-size:.9em">5.3 ปรับปรุงแก้ไขและทดสอบซ้ำ</a></li>
+        <li><a href="unit3-step5-1.html" style="padding-left:1.1rem;font-size:.9em">5.1 วางแผนการทดสอบ</a></li>
+        <li><a href="unit3-step5-2.html" style="padding-left:1.1rem;font-size:.9em">5.2 ประเมินผลตามวัตถุประสงค์</a></li>
+        <li><a href="unit3-step5-3.html" style="padding-left:1.1rem;font-size:.9em">5.3 ปรับปรุงแก้ไขและทดสอบซ้ำ</a></li>
         <li><a href="unit3-step6-present.html">ขั้นที่ 6 นำเสนอผลงาน</a></li>
       </ul>
     </aside>
 
     <div class="unit-content u3-page">
+      <script>(function(){var m=location.hash.match(/^#s(\d)-(\d)$/);if(m)location.replace('unit3-step'+m[1]+'-'+m[2]+'.html');})();</script>
       <nav class="u3-stepper" aria-label="กระบวนการพัฒนาโครงงานแบบ STEM 6 ขั้น"><a href="unit3-step1-identify-problem.html" class="u3-step is-done"><span class="u3-step-no">1</span><span class="u3-step-ico" aria-hidden="true">🔍</span><span class="u3-step-name">ระบุปัญหา</span></a><a href="unit3-step2-gather-ideas.html" class="u3-step is-done"><span class="u3-step-no">2</span><span class="u3-step-ico" aria-hidden="true">📚</span><span class="u3-step-name">รวบรวมข้อมูลและแนวคิด</span></a><a href="unit3-step3-design-solution.html" class="u3-step is-done"><span class="u3-step-no">3</span><span class="u3-step-ico" aria-hidden="true">📐</span><span class="u3-step-name">ออกแบบวิธีการแก้ปัญหา</span></a><a href="unit3-step4-plan-build.html" class="u3-step is-done"><span class="u3-step-no">4</span><span class="u3-step-ico" aria-hidden="true">🛠️</span><span class="u3-step-name">วางแผนและดำเนินการ</span></a><a href="unit3-step5-test-improve.html" class="u3-step is-active" aria-current="step"><span class="u3-step-no">5</span><span class="u3-step-ico" aria-hidden="true">🧪</span><span class="u3-step-name">ทดสอบและปรับปรุง</span></a><a href="unit3-step6-present.html" class="u3-step "><span class="u3-step-no">6</span><span class="u3-step-ico" aria-hidden="true">🎤</span><span class="u3-step-name">นำเสนอผลงาน</span></a></nav>
       <nav class="u3-submenu" aria-label="เมนูย่อยของขั้นนี้">
         <span class="u3-submenu-label">เมนูย่อยในขั้นนี้</span>
-        <a href="#s5-1" class="u3-chip">5.1 วางแผนการทดสอบ</a><a href="#s5-2" class="u3-chip">5.2 ประเมินผลตามวัตถุประสงค์</a><a href="#s5-3" class="u3-chip">5.3 ปรับปรุงแก้ไขและทดสอบซ้ำ</a>
+        <a href="unit3-step5-1.html" class="u3-chip">5.1 วางแผนการทดสอบ</a><a href="unit3-step5-2.html" class="u3-chip">5.2 ประเมินผลตามวัตถุประสงค์</a><a href="unit3-step5-3.html" class="u3-chip">5.3 ปรับปรุงแก้ไขและทดสอบซ้ำ</a>
       </nav>
-      <section id="s5-1" class="lesson-block u3-sec">
-        <h2><span class="num-pill">5.1</span><span>วางแผนการทดสอบ</span></h2>
-        <p>ต้องทดสอบทั้ง <strong>กรณีปกติ</strong> และ <strong>กรณีขอบเขต (Edge Cases)</strong> เช่น ค่าที่อยู่บนเกณฑ์พอดี ค่าต่ำสุด–สูงสุด หรือค่าผิดปกติ เพื่อยืนยันว่าระบบทำงานถูกต้องตรงตามวัตถุประสงค์ กำหนดผลที่คาดหวังไว้ก่อนทดสอบเสมอ</p>
-        <div class="table-wrap"><table><thead><tr><th>ครั้งที่</th><th>ข้อมูลที่ใช้ทดสอบ</th><th>ผลที่คาดหวัง</th><th>ผลที่เกิดจริง</th><th>ผ่าน?</th></tr></thead><tbody><tr><td>1</td><td>อุณหภูมิ 25 °C (ปกติ)</td><td>LED เขียว</td><td>LED เขียว</td><td>✔</td></tr><tr><td>2</td><td>อุณหภูมิ 30 °C (บนเกณฑ์พอดี)</td><td>LED เขียว (ยังไม่เกิน)</td><td>LED แดง</td><td>✘</td></tr><tr><td>3</td><td>อุณหภูมิ 34 °C (เกินเกณฑ์)</td><td>LED แดง + Buzzer</td><td>LED แดง + Buzzer</td><td>✔</td></tr><tr><td>4</td><td>ถอดสายเซนเซอร์ (ค่าผิดปกติ)</td><td>แจ้ง Error ไม่เตือนผิด</td><td>แสดง nan</td><td>✘</td></tr></tbody></table></div>
+      <section class="lesson-block">
+        <h2><span class="num-pill">5</span><span>หัวข้อในขั้นนี้ (3 หน้า)</span></h2>
+        <p>เรียนทีละหัวข้อตามลำดับ กดที่หัวข้อเพื่อเปิดหน้าเรียน</p>
+        <div class="u3-subcards"><a class="u3-subcard" href="unit3-step5-1.html"><span class="u3-subcard-no">5.1</span><span class="u3-subcard-t">วางแผนการทดสอบ</span><span aria-hidden="true">→</span></a><a class="u3-subcard" href="unit3-step5-2.html"><span class="u3-subcard-no">5.2</span><span class="u3-subcard-t">ประเมินผลตามวัตถุประสงค์</span><span aria-hidden="true">→</span></a><a class="u3-subcard" href="unit3-step5-3.html"><span class="u3-subcard-no">5.3</span><span class="u3-subcard-t">ปรับปรุงแก้ไขและทดสอบซ้ำ</span><span aria-hidden="true">→</span></a></div>
       </section>
-      <section id="s5-2" class="lesson-block u3-sec">
-        <h2><span class="num-pill">5.2</span><span>ประเมินผลตามวัตถุประสงค์</span></h2>
-        <p>นำผลทดสอบมาเทียบกับตัวชี้วัดในวัตถุประสงค์ (ขั้นที่ 1) แล้วสรุปเป็นตัวเลข</p>
-        <div class="card-grid-2"><div class="pillar-card"><h3>📊 ประสิทธิภาพ</h3><p style="margin:0;">ทำงานถูกต้องกี่ครั้งจากทั้งหมด (เช่น 9/10 = 90%) ตอบสนองเร็วแค่ไหน</p></div><div class="pillar-card"><h3>🙂 ความพึงพอใจของผู้ใช้</h3><p style="margin:0;">ให้ผู้ใช้จริงทดลองแล้วตอบแบบประเมิน 5 ระดับ คำนวณค่าเฉลี่ย</p></div><div class="pillar-card"><h3>🎯 บรรลุวัตถุประสงค์หรือไม่</h3><p style="margin:0;">ถ้ายังไม่ถึงเกณฑ์ ระบุสาเหตุที่เป็นไปได้</p></div><div class="pillar-card"><h3>🪞 สะท้อนคิดและประเมินเพื่อน</h3><p style="margin:0;">ทีมทำอะไรได้ดี อะไรควรปรับ ได้เรียนรู้อะไร และประเมินตนเองกับเพื่อนในกลุ่มเป็นรายบุคคลในแอป</p></div></div>
-      </section>
-      <section id="s5-3" class="lesson-block u3-sec">
-        <h2><span class="num-pill">5.3</span><span>ปรับปรุงแก้ไขและทดสอบซ้ำ</span></h2>
-        <p>การพัฒนาชิ้นงานเป็นวงจรวนซ้ำ ไม่ใช่ทำครั้งเดียวจบ</p>
-        <ol class="u3-flow">
-          <li><b>หาสาเหตุ</b> เช่น กรณีที่ 2 ใช้ <code>&gt;=</code> แทน <code>&gt;</code> ทำให้เตือนที่ 30 °C พอดี</li>
-          <li><b>แก้ไข</b> ปรับโค้ด ค่าเกณฑ์ วงจร หรือโครงสร้าง ทีละจุด</li>
-          <li><b>ทดสอบซ้ำ</b> ด้วยกรณีเดิมทั้งหมด เพื่อยืนยันว่าแก้แล้วไม่ทำให้ส่วนอื่นเสีย</li>
-          <li><b>บันทึกการเปลี่ยนแปลง</b> ลงใน Logbook (ก่อนแก้ → หลังแก้ → ผล)</li>
-        </ol>
-      </section>
-
       <section class="lesson-block u3-deliver">
         <h2><span class="num-pill">📦</span><span>ผลงานที่ต้องได้เมื่อจบขั้นนี้</span></h2>
         <ul class="u3-check"><li>ตารางการทดสอบ (กรณีปกติ กรณีขอบเขต และค่าผิดปกติ)</li><li>ผลประเมินเทียบกับวัตถุประสงค์ และผลความพึงพอใจของผู้ใช้</li><li>บันทึกการปรับปรุงแก้ไขและผลทดสอบซ้ำ</li><li>ประเมินตนเองและเพื่อนในกลุ่ม (ทำคนละ 1 ชุด)</li></ul>
@@ -114,10 +99,9 @@
         </div>
       </section>
 
-
       <nav class="unit-pager" aria-label="Lesson Pagination">
-        <a href="unit3-step4-plan-build.html" class="btn btn-outline">← ขั้นที่ 4 วางแผนและดำเนินการ</a>
-        <a href="unit3-step6-present.html" class="btn btn-primary">ขั้นถัดไป: ขั้นที่ 6 นำเสนอผลงาน →</a>
+        <a href="unit3-step4-3.html" class="btn btn-outline">← 4.3 บันทึกการทำงาน (Logbook)</a>
+        <a href="unit3-step5-1.html" class="btn btn-primary">ถัดไป: 5.1 วางแผนการทดสอบ →</a>
       </nav>
     </div>
   </main>

@@ -200,6 +200,9 @@ function doGet(e) {
  *   Project_Submissions 1 แถวต่อการบันทึก/ส่ง 1 ครั้ง (แถวล่าสุดของกลุ่ม+ชิ้นงาน คือฉบับปัจจุบัน)
  *   Project_Logbook     1 แถวต่อบันทึก
  *   Project_PeerEval    1 แถวต่อการประเมิน 1 คน (ประเมินซ้ำ = ใช้แถวล่าสุด)
+ *   Project_Reviews     1 แถวต่อการตรวจ 1 รอบ (ข้อเสนอโครงร่าง: ผล "ผ่าน/ปรับปรุง" + ข้อเสนอแนะ รายหัวข้อ)
+ * ไฟล์ที่นักเรียนอัปโหลด (ข้อเสนอโครงร่าง .docx/.pdf) เก็บในโฟลเดอร์ Google Drive ของเจ้าของสคริปต์
+ *   → หลังวางโค้ดรุ่นนี้ ให้เลือกฟังก์ชัน setupProjectFolder แล้วกด Run 1 ครั้ง (อนุญาตสิทธิ์ Drive) ก่อน Deploy
  * สถานะงานส่ง: ว่าง = ยังไม่ส่ง | draft = บันทึกร่าง | submitted = ส่งแล้ว รอครูตรวจ | approved = ผ่าน/อนุมัติ | revise = ให้แก้ไข
  * ========================================================================== */
 
@@ -216,6 +219,17 @@ PROJECT_ITEMS.forEach(function (it) { PG_HEAD.push(it + "_status", it + "_note")
 var PM_HEAD = ["group_code", "student_id", "email", "room", "no", "name", "role", "joined_at"];
 var PS_HEAD = ["timestamp", "group_code", "item", "state", "by_id", "by_name"];
 var PL_HEAD = ["timestamp", "group_code", "student_id", "name", "work_date", "did", "problem", "fix", "next", "evidence"];
+// ครูสั่ง 2026-12-18: ข้อเสนอโครงร่างใช้แบบฟอร์มของครู (Google Docs) นักเรียนดาวน์โหลดไปกรอกแล้วอัปโหลดกลับ
+// ครูตรวจได้หลายรอบ แยกประเมินรายหัวข้อตามแบบฟอร์ม (ผ่าน / ต้องปรับปรุง + ข้อเสนอแนะ) จนผ่านทุกหัวข้อ
+var PROPOSAL_CRITERIA = ["title", "background", "objective", "method", "tools", "budget", "plan", "outcome", "references"];
+var PROJECT_FILE_MAX = 10 * 1024 * 1024;
+var PROJECT_FILE_TYPES = {
+  "application/pdf": ".pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+  "application/msword": ".doc"
+};
+var PR_HEAD = ["timestamp", "group_code", "item", "round", "teacher", "result", "general_note"];
+PROPOSAL_CRITERIA.forEach(function (k) { PR_HEAD.push("c_" + k, "n_" + k); });
 var PE_HEAD = ["timestamp", "group_code", "rater_id", "rater_name", "target_id", "target_name", "is_self",
   "responsibility", "participation", "communication", "quality", "total", "comment"];
 
@@ -345,6 +359,22 @@ function pGroupView_(code, viewerId) {
   var logs = pRows_(pSheet_("Project_Logbook", PL_HEAD)).rows
     .filter(function (l) { return pStr_(l.group_code) === code; })
     .map(function (l) { return { at: pIso_(l.timestamp), name: pStr_(l.name), date: pStr_(l.work_date), did: pStr_(l.did), problem: pStr_(l.problem), fix: pStr_(l.fix), next: pStr_(l.next), evidence: pStr_(l.evidence) }; });
+  // ประวัติการตรวจ (ทุกรอบ)
+  var reviews = {};
+  PROJECT_ITEMS.forEach(function (it) { reviews[it] = []; });
+  pRows_(pSheet_("Project_Reviews", PR_HEAD)).rows.forEach(function (rv) {
+    if (pStr_(rv.group_code) !== code || !reviews[pStr_(rv.item)]) return;
+    var crit = {};
+    PROPOSAL_CRITERIA.forEach(function (k) {
+      if (pStr_(rv["c_" + k])) crit[k] = { pass: pStr_(rv["c_" + k]) === "ผ่าน", note: pStr_(rv["n_" + k]) };
+    });
+    reviews[pStr_(rv.item)].push({ at: pIso_(rv.timestamp), round: Number(rv.round) || 0, teacher: pStr_(rv.teacher), result: pStr_(rv.result), note: pStr_(rv.general_note), criteria: crit });
+  });
+  // จำนวนรอบที่ส่งแล้วของแต่ละชิ้น
+  PROJECT_ITEMS.forEach(function (it) { items[it].round = 0; });
+  subs.rows.forEach(function (s2) {
+    if (pStr_(s2.group_code) === code && items[pStr_(s2.item)] && pStr_(s2.state) === "submitted") items[pStr_(s2.item)].round++;
+  });
   var peerDone = {};
   if (viewerId) {
     pRows_(pSheet_("Project_PeerEval", PE_HEAD)).rows.forEach(function (e) {
@@ -353,9 +383,46 @@ function pGroupView_(code, viewerId) {
   }
   return {
     code: code, room: pStr_(r.room), groupName: pStr_(r.group_name), projectTitle: pStr_(r.project_title),
-    leaderId: pStr_(r.leader_id), members: members, items: items, logbook: logs, peerDone: peerDone,
+    leaderId: pStr_(r.leader_id), members: members, items: items, reviews: reviews, logbook: logs, peerDone: peerDone,
     minMembers: PROJECT_MIN_MEMBERS, baseMembers: PROJECT_BASE_MEMBERS, maxMembers: PROJECT_MAX_MEMBERS
   };
+}
+
+/** โฟลเดอร์เก็บไฟล์ที่นักเรียนอัปโหลด (สร้างครั้งแรกใน Drive ของเจ้าของสคริปต์) */
+function pFolder_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty("PROJECT_FOLDER_ID");
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  var f = DriveApp.createFolder("CT-M4 ไฟล์โครงงานกลุ่มของนักเรียน (หน่วยที่ 3)");
+  props.setProperty("PROJECT_FOLDER_ID", f.getId());
+  return f;
+}
+
+/** ครูกด Run ฟังก์ชันนี้ 1 ครั้ง เพื่ออนุญาตให้สคริปต์บันทึกไฟล์ลง Google Drive */
+function setupProjectFolder() {
+  var f = pFolder_();
+  Logger.log("โฟลเดอร์เก็บไฟล์: " + f.getUrl());
+  return f.getUrl();
+}
+
+function pSaveFile_(file, gc, item, st) {
+  var mime = String(file.mimeType || "");
+  var ext = PROJECT_FILE_TYPES[mime];
+  if (!ext) return { error: "bad_file_type" };
+  var bytes;
+  try { bytes = Utilities.base64Decode(String(file.base64)); } catch (e) { return { error: "bad_file" }; }
+  if (!bytes.length || bytes.length > PROJECT_FILE_MAX) return { error: "file_too_big" };
+  var g = pGroup_(gc);
+  var name = [pStr_(g.row.room).replace("/", "-"), gc, item, Utilities.formatDate(new Date(), TZ, "yyyyMMdd-HHmm"),
+    String(file.name || "file").replace(/[\\\/:*?"<>|]/g, "_").slice(0, 80)].join("_");
+  if (name.slice(-ext.length).toLowerCase() !== ext) name += ext;
+  try {
+    var f = pFolder_().createFile(Utilities.newBlob(bytes, mime, name));
+    f.setDescription("อัปโหลดโดย " + st.name + " (" + st.email + ") กลุ่ม " + gc);
+    return { url: f.getUrl(), name: name };
+  } catch (e2) {
+    return { error: "drive_not_authorized" };
+  }
 }
 
 function projectGet_(p) {
@@ -403,9 +470,34 @@ function projectPost_(data, lock) {
     var g0 = pGroup_(pStr_(data.code));
     if (!g0) return { ok: false, error: "no_group" };
     if (PROJECT_ITEMS.indexOf(data.item) < 0) return { ok: false, error: "bad_item" };
-    if (["approved", "revise", "submitted"].indexOf(data.status) < 0) return { ok: false, error: "bad_status" };
-    pSetCell_(g0.sh, g0.head, g0.row._row, data.item + "_status", data.status);
+    var status = data.status;
+    var crit = data.criteria || null;
+    if (crit) {
+      // ประเมินรายหัวข้อ: ผ่านทุกหัวข้อ = อนุมัติ, มีหัวข้อต้องปรับปรุง = ให้แก้ไข
+      var all = PROPOSAL_CRITERIA.every(function (k) { return crit[k] && crit[k].pass === true; });
+      var missing = PROPOSAL_CRITERIA.some(function (k) { return !crit[k] || (crit[k].pass !== true && crit[k].pass !== false); });
+      if (missing) return { ok: false, error: "criteria_incomplete" };
+      status = all ? "approved" : "revise";
+    }
+    if (["approved", "revise", "submitted"].indexOf(status) < 0) return { ok: false, error: "bad_status" };
+    pSetCell_(g0.sh, g0.head, g0.row._row, data.item + "_status", status);
     pSetCell_(g0.sh, g0.head, g0.row._row, data.item + "_note", clip_(data.note || ""));
+    if (status !== "submitted") {
+      var rounds = pGroupView_(pStr_(g0.row.group_code), "").items[data.item].round;
+      var rrow = PR_HEAD.map(function (h) {
+        if (h === "timestamp") return new Date();
+        if (h === "group_code") return pStr_(g0.row.group_code);
+        if (h === "item") return data.item;
+        if (h === "round") return rounds;
+        if (h === "teacher") return t.name || t.email;
+        if (h === "result") return status;
+        if (h === "general_note") return clip_(data.note || "");
+        if (crit && h.indexOf("c_") === 0) return crit[h.slice(2)].pass ? "ผ่าน" : "ปรับปรุง";
+        if (crit && h.indexOf("n_") === 0) return clip_(crit[h.slice(2)].note || "");
+        return "";
+      });
+      pSheet_("Project_Reviews", PR_HEAD).appendRow(rrow);
+    }
     pSetCell_(g0.sh, g0.head, g0.row._row, "updated_at", new Date());
     return { ok: true, group: pGroupView_(g0.row.group_code ? pStr_(g0.row.group_code) : "", "") };
   }
@@ -492,6 +584,13 @@ function projectPost_(data, lock) {
     var count = pGroupView_(gc, "").members.length;
     if (state === "submitted" && count < PROJECT_MIN_MEMBERS) return { ok: false, error: "too_few_members" };
     var fields = data.fields || {};
+    if (data.file && data.file.base64) {
+      var saved = pSaveFile_(data.file, gc, item, st);
+      if (saved.error) return { ok: false, error: saved.error };
+      fields.file_url = saved.url;
+      fields.file_name = saved.name;
+    }
+    if (item === "proposal" && state === "submitted" && !fields.file_url && !fields.doc_link) return { ok: false, error: "file_required" };
     var ssh = pSheet_("Project_Submissions", PS_HEAD);
     var head = ssh.getRange(1, 1, 1, ssh.getLastColumn()).getValues()[0].map(String);
     Object.keys(fields).forEach(function (k) {

@@ -64,9 +64,10 @@ def toc_html(active):
         subs = _rest[3]
         style = ' style="font-weight:600; color:var(--brand-primary);"' if href == active else ""
         items.append(f'        <li><a href="{href}"{style}>ขั้นที่ {i} {short}</a></li>')
-        if href == active:
+        if active == href or active in [sub_file(a) for a, _t in subs]:
             for a, t in subs:
-                items.append(f'        <li><a href="#{a}" style="padding-left:1.1rem;font-size:.9em">{t}</a></li>')
+                st2 = ";font-weight:600;color:var(--brand-primary)" if sub_file(a) == active else ""
+                items.append(f'        <li><a href="{sub_file(a)}" style="padding-left:1.1rem;font-size:.9em{st2}">{t}</a></li>')
     return '<ul class="toc-list">\n' + "\n".join(items) + "\n      </ul>"
 
 
@@ -82,20 +83,32 @@ def stepper(active_idx):
     return "".join(out)
 
 
-def submenu(subs):
-    chips = "".join(f'<a href="#{a}" class="u3-chip">{t}</a>' for a, t in subs)
+def submenu(subs, active=""):
+    chips = "".join(
+        f'<a href="{sub_file(a)}" class="u3-chip{" on" if a == active else ""}"{" aria-current=\"page\"" if a == active else ""}>{t}</a>'
+        for a, t in subs)
     return f'''      <nav class="u3-submenu" aria-label="เมนูย่อยของขั้นนี้">
         <span class="u3-submenu-label">เมนูย่อยในขั้นนี้</span>
         {chips}
       </nav>'''
 
 
+SECS = {}  # anchor -> (title, html)  แต่ละหัวข้อย่อยเป็นหน้าแยก (ครูสั่ง 2026-12-18)
+
+
 def sec(anchor, title, body):
-    return f'''      <section id="{anchor}" class="lesson-block u3-sec">
+    SECS[anchor] = (title, f'''      <section id="{anchor}" class="lesson-block u3-sec">
         <h2><span class="num-pill">{title.split(" ")[0]}</span><span>{title.split(" ", 1)[1]}</span></h2>
 {body}
       </section>
-'''
+''')
+    return ""
+
+
+def sub_file(anchor):
+    """s1-2 -> unit3-step1-2.html"""
+    n, m = anchor[1:].split("-")
+    return f"unit3-step{n}-{m}.html"
 
 
 # งานส่งของกลุ่ม 5 ชิ้น (ครูกำหนด 2026-12-17) — ส่งที่หน้า project-team.html
@@ -127,35 +140,23 @@ def deliverable(items, submits=(), note=""):
 '''
 
 
-def page(idx, body, deliver):
-    fname, short, full, emoji, desc, subs, quiz_id = STEPS[idx - 1]
+def _shell(title, crumb, badge, h1, desc, toc_active, inner):
     tpl = open(TEMPLATE, encoding="utf8").read()
     head = tpl[: tpl.index("<body>")] + "<body>\n"
-    head = re.sub(r"<title>.*?</title>", f"<title>หน่วยที่ 3 ขั้นที่ {idx} {esc(short)} | วิทยาการคำนวณ ม.4</title>", head)
+    head = re.sub(r"<title>.*?</title>", f"<title>{title} | วิทยาการคำนวณ ม.4</title>", head)
     skip_and_header = tpl[tpl.index("<body>") + len("<body>\n"): tpl.index('  <section class="unit-hero">')]
     foot = tpl[tpl.index("  <footer class=\"site-footer\">"):]
-    quiz = (
-        f'''      <section id="subtopic-quiz" class="lesson-block">
-        <div id="inline-checklist-quiz" data-checklist-id="{quiz_id}"></div>
-      </section>
-'''
-        if quiz_id
-        else ""
-    )
-    prev = (OVERVIEW, "← ภาพรวมหน่วยที่ 3") if idx == 1 else (STEPS[idx - 2][0], f"← ขั้นที่ {idx-1} {STEPS[idx-2][1]}")
-    nxt = ((OVERVIEW + "#quiz", "ไปทำแบบทดสอบท้ายหน่วยที่ 3 →") if idx == 6
-           else (STEPS[idx][0], f"ขั้นถัดไป: ขั้นที่ {idx+1} {STEPS[idx][1]} →"))
-    html = f'''{head}{skip_and_header}  <section class="unit-hero">
+    return f'''{head}{skip_and_header}  <section class="unit-hero">
     <div class="container">
       <div class="breadcrumb">
         <a href="index.html" data-i18n="unit.breadcrumbHome">หน้าหลัก</a>
         <span>/</span>
         <a href="{OVERVIEW}" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a>
         <span>/</span>
-        <span>ขั้นที่ {idx}</span>
+        {crumb}
       </div>
-      <span class="hero-badge">หน่วยที่ 3 • กระบวนการพัฒนาโครงงานแบบ STEM ขั้นที่ {idx} จาก 6</span>
-      <h1>{emoji} ขั้นที่ {idx} {esc(full)}</h1>
+      <span class="hero-badge">{badge}</span>
+      <h1>{h1}</h1>
       <p>{desc}</p>
     </div>
   </section>
@@ -163,25 +164,83 @@ def page(idx, body, deliver):
   <main id="main-content" class="container unit-layout">
     <aside class="toc-sidebar" aria-label="Unit 3 Navigation">
       <div class="toc-title">STEM 6 ขั้น</div>
-      {toc_html(fname)}
+      {toc_html(toc_active)}
     </aside>
 
     <div class="unit-content u3-page">
-      {stepper(idx)}
-{submenu(subs)}
-{body}
-{deliver}
-{quiz}
-      <nav class="unit-pager" aria-label="Lesson Pagination">
-        <a href="{prev[0]}" class="btn btn-outline">{prev[1]}</a>
-        <a href="{nxt[0]}" class="btn btn-primary">{nxt[1]}</a>
-      </nav>
+{inner}
     </div>
   </main>
 
 {foot}'''
+
+
+def sequence():
+    """ลำดับหน้าเรียน: ขั้นที่ 1 → 1.1 → 1.2 → 1.3 → ขั้นที่ 2 → ..."""
+    seq = []
+    for i, (href, short, *_r) in enumerate(STEPS, 1):
+        seq.append((href, f"ขั้นที่ {i} {short}"))
+        for a, t in _r[3]:
+            seq.append((sub_file(a), t))
+    return seq
+
+
+def pager(fname, last_label=None):
+    seq = sequence()
+    k = [f for f, _ in seq].index(fname)
+    prev = (OVERVIEW, "← ภาพรวมหน่วยที่ 3") if k == 0 else (seq[k - 1][0], "← " + seq[k - 1][1])
+    nxt = (OVERVIEW + "#quiz", "ไปทำแบบทดสอบท้ายหน่วยที่ 3 →") if k == len(seq) - 1 else (seq[k + 1][0], "ถัดไป: " + seq[k + 1][1] + " →")
+    return f'''      <nav class="unit-pager" aria-label="Lesson Pagination">
+        <a href="{prev[0]}" class="btn btn-outline">{prev[1]}</a>
+        <a href="{nxt[0]}" class="btn btn-primary">{nxt[1]}</a>
+      </nav>'''
+
+
+def page(idx, _unused, deliver):
+    """หน้าแรกของขั้น (ภาพรวมขั้น) + หน้าย่อยทีละหัวข้อ"""
+    fname, short, full, emoji, desc, subs, quiz_id = STEPS[idx - 1]
+    # --- หน้าภาพรวมของขั้น ---
+    cards_html = "".join(
+        f'<a class="u3-subcard" href="{sub_file(a)}"><span class="u3-subcard-no">{t.split(" ")[0]}</span>'
+        f'<span class="u3-subcard-t">{t.split(" ", 1)[1]}</span><span aria-hidden="true">→</span></a>' for a, t in subs)
+    # ลิงก์เดิมแบบ #s1-2 ให้ไปหน้าย่อยใหม่
+    redirect_js = "<script>(function(){var m=location.hash.match(/^#s(\\d)-(\\d)$/);if(m)location.replace('unit3-step'+m[1]+'-'+m[2]+'.html');})();</script>"
+    inner = f'''      {redirect_js}
+      {stepper(idx)}
+{submenu(subs)}
+      <section class="lesson-block">
+        <h2><span class="num-pill">{idx}</span><span>หัวข้อในขั้นนี้ ({len(subs)} หน้า)</span></h2>
+        <p>เรียนทีละหัวข้อตามลำดับ กดที่หัวข้อเพื่อเปิดหน้าเรียน</p>
+        <div class="u3-subcards">{cards_html}</div>
+      </section>
+{deliver}
+{pager(fname)}'''
+    html = _shell(f"หน่วยที่ 3 ขั้นที่ {idx} {esc(short)}", f"<span>ขั้นที่ {idx}</span>",
+                  f"หน่วยที่ 3 • กระบวนการพัฒนาโครงงานแบบ STEM ขั้นที่ {idx} จาก 6", f"{emoji} ขั้นที่ {idx} {esc(full)}",
+                  desc, fname, inner)
     open(os.path.join(ROOT, fname), "w", encoding="utf8").write(html)
     print("wrote", fname)
+    # --- หน้าย่อย ---
+    for j, (a, t) in enumerate(subs):
+        sf = sub_file(a)
+        title, body = SECS[a]
+        last = j == len(subs) - 1
+        quiz = (f'''      <section id="subtopic-quiz" class="lesson-block">
+        <div id="inline-checklist-quiz" data-checklist-id="{quiz_id}"></div>
+      </section>
+''' if (last and quiz_id) else "")
+        inner = f'''      {stepper(idx)}
+{submenu(subs, a)}
+{body}
+{deliver if last else ""}
+{quiz}
+{pager(sf)}'''
+        html = _shell(f"หน่วยที่ 3 หัวข้อ {esc(t)}",
+                      f'<a href="{fname}">ขั้นที่ {idx}</a>\n        <span>/</span>\n        <span>{t.split(" ")[0]}</span>',
+                      f"หน่วยที่ 3 • ขั้นที่ {idx} {esc(short)} • หัวข้อที่ {j+1} จาก {len(subs)}",
+                      f"{emoji} {esc(t)}", desc, sf, inner)
+        open(os.path.join(ROOT, sf), "w", encoding="utf8").write(html)
+        print("wrote", sf)
 
 
 def table(head, rows):
@@ -237,7 +296,7 @@ S1 = sec("s1-1", "1.1 สำรวจปัญหาใกล้ตัว", f'''
 "ปัญหา: ________ เกิดกับ ________ ที่ ________ ในช่วง ________\nสาเหตุหลัก: ________\nวัตถุประสงค์: เพื่อสร้าง ________ ที่ ________ (ตัวชี้วัด: ________)\nขอบเขต: กลุ่มเป้าหมาย ________ สถานที่ ________ ระยะเวลา ________ อุปกรณ์ ________")}''')
 D1 = deliverable(["รายการปัญหาที่สำรวจได้อย่างน้อย 3 ปัญหา และปัญหาที่ทีมเลือก", "ตารางวิเคราะห์ 5W1H และผลประเมินความเป็นไปได้",
                   "ข้อความปัญหา วัตถุประสงค์ที่วัดผลได้ และขอบเขตโครงงาน"], ["proposal"],
-                 "ผลของขั้นที่ 1–3 รวมเป็น <b>ข้อเสนอโครงร่างโครงงาน</b> ส่งในนามกลุ่ม 1 ฉบับ บันทึกร่างไว้ได้ทีละขั้น แล้วส่งให้ครูตรวจเมื่อครบขั้นที่ 3")
+                 "ดาวน์โหลด <b>แบบเสนอโครงร่างโครงงาน</b> ของครู แล้วเริ่มกรอกหัวข้อ <b>ชื่อโครงงาน ที่มาและความสำคัญ วัตถุประสงค์</b> จากผลของขั้นนี้ (กลุ่มละ 1 ไฟล์)")
 
 # ---------------------------------------------------------------------------
 # ขั้นที่ 2 รวบรวมข้อมูลและแนวคิด
@@ -273,7 +332,7 @@ S2 = sec("s2-1", "2.1 สืบค้นข้อมูลอย่างรู�
         <p style="margin-top:1rem;">ลองเล่นอุปกรณ์แบบจำลองได้ที่ <a href="arduino-lab.html">🔬 ห้องทดลอง Arduino จำลอง</a></p>''')
 D2 = deliverable(["บันทึกความรู้ที่เกี่ยวข้อง พร้อมแหล่งอ้างอิงอย่างน้อย 3 แหล่ง", "ความรู้ S–T–E–M ที่ใช้ในโครงงาน",
                   "รายการอุปกรณ์ที่เป็นไปได้ และโครงงานที่เกี่ยวข้องอย่างน้อย 2 เรื่อง"], ["proposal"],
-                 "กรอกส่วน \"ขั้นที่ 2\" ในข้อเสนอโครงร่างของกลุ่ม แล้วกดบันทึกร่าง")
+                 "กรอกหัวข้อ <b>แหล่งอ้างอิง</b> และ <b>เครื่องมือ โปรแกรม และอุปกรณ์ที่ใช้</b> ในแบบเสนอโครงร่างของกลุ่ม")
 
 # ---------------------------------------------------------------------------
 # ขั้นที่ 3 ออกแบบวิธีการแก้ปัญหา
@@ -302,7 +361,7 @@ S3 = sec("s3-1", "3.1 สร้างทางเลือกและตัด�
         {template_box("ตัวอย่างรหัสลำลอง", "เริ่มต้น\n  วนซ้ำตลอดเวลา\n    อ่านค่า อุณหภูมิ จาก DHT11\n    ถ้า อุณหภูมิ > 30 แล้ว\n      เปิด LED แดง และ Buzzer\n    มิฉะนั้น\n      เปิด LED เขียว ปิด Buzzer\n    รอ 2 วินาที\nจบ")}''')
 D3 = deliverable(["ตารางเปรียบเทียบทางเลือก และเหตุผลที่เลือกแนวทาง", "แผนภาพ IPO แผนผังวงจร (Wokwi/Tinkercad) และภาพร่างชิ้นงาน",
                   "รหัสลำลองหรือผังงาน และรายการวัสดุ"], ["proposal"],
-                 "กรอกส่วน \"ขั้นที่ 3\" ให้ครบ แล้วกด <b>ส่งให้ครูตรวจ</b> ครูต้องอนุมัติข้อเสนอโครงร่างก่อน กลุ่มจึงเริ่มขั้นที่ 4 ได้")
+                 "กรอกหัวข้อ <b>วิธีการดำเนินงาน งบประมาณ แผนปฏิบัติงาน และผลที่คาดว่าจะได้รับ</b> ให้ครบ แล้วอัปโหลดไฟล์ให้ครูตรวจ ครูจะประเมินรายหัวข้อและให้ข้อเสนอแนะ แก้แล้วส่งใหม่ได้หลายรอบจนผ่าน จึงเริ่มขั้นที่ 4 ได้")
 
 # ---------------------------------------------------------------------------
 # ขั้นที่ 4 วางแผนและดำเนินการ
@@ -390,7 +449,7 @@ D6 = deliverable(["รายงานโครงงาน 5 บท", "โปส
 def overview_block():
     cards_html = []
     for i, (href, short, full, emoji, desc, subs, quiz_id) in enumerate(STEPS, 1):
-        sub_html = "".join(f'<li><a href="{href}#{a}">{t}</a></li>' for a, t in subs)
+        sub_html = "".join(f'<li><a href="{sub_file(a)}">{t}</a></li>' for a, t in subs)
         cards_html.append(f'''          <div class="u3-ov-card">
             <a href="{href}" class="u3-ov-head"><span class="u3-step-no">{i}</span><span class="u3-ov-ico" aria-hidden="true">{emoji}</span><span>{esc(full)}</span></a>
             <ul>{sub_html}</ul>
@@ -406,7 +465,7 @@ def overview_block():
         <h3 style="margin-top:1.6rem;">👥 งานส่งของกลุ่ม 5 ชิ้น</h3>
         <p>นักเรียนทำงานเป็นกลุ่มละ 3 คน (ห้องเดียวกัน มี 4 คนได้เฉพาะเมื่อในห้องเหลือคนไม่มีกลุ่ม 1–2 คน) และส่งงานในนามกลุ่มที่หน้า <a href="{TEAM_PAGE}">โครงงานกลุ่มของฉัน</a> ส่วนแบบประเมินความเข้าใจรายขั้น Logbook และการประเมินตนเองกับเพื่อนในกลุ่มยังทำเป็นรายบุคคล</p>
         {table(["ลำดับส่ง", "งานส่ง", "มาจากขั้น", "จุดตรวจของครู"], [
-            ["①", "ข้อเสนอโครงร่างโครงงาน", "ขั้นที่ 1–3", "ครูอนุมัติก่อน จึงเริ่มขั้นที่ 4 ได้"],
+            ["①", "ข้อเสนอโครงร่างโครงงาน (ดาวน์โหลดแบบฟอร์มของครู กรอกแล้วอัปโหลดกลับ)", "ขั้นที่ 1–3", "ครูตรวจรายหัวข้อ ผ่าน/ต้องปรับปรุง ได้หลายรอบจนผ่าน จึงเริ่มขั้นที่ 4"],
             ["②", "ชิ้นงาน + แผนงานและ Logbook กลุ่ม", "ขั้นที่ 4", "ตรวจชิ้นงานและหลักฐานการทำงานของทุกคน"],
             ["③", "คลิปสาธิต (เสียงบรรยาย + ทดสอบ 3 กรณี + สิ่งที่ปรับปรุง)", "ขั้นที่ 5–6", "ใช้เป็นหลักฐานการทดสอบและปรับปรุง"],
             ["④", "รายงานโครงงาน 5 บท", "ขั้นที่ 6 (เรียบเรียงจากทุกขั้น)", "บทที่ 4 ต้องมีตารางทดสอบ ก่อน/หลังปรับปรุง"],
@@ -437,10 +496,12 @@ def update_overview():
     print("updated", OVERVIEW)
 
 
-def team_page():
+def team_page(fname=TEAM_PAGE, mode="team", h1="👥 โครงงานกลุ่มของฉัน", crumb="โครงงานกลุ่ม",
+              badge="หน่วยที่ 3 • ทำงานและส่งงานเป็นกลุ่ม",
+              desc="ตั้งกลุ่ม แบ่งบทบาท ส่งงานกลุ่ม 5 ชิ้นตามกระบวนการ STEM 6 ขั้น บันทึก Logbook ร่วมกัน และประเมินตนเองกับเพื่อนในกลุ่ม"):
     tpl = open(TEMPLATE, encoding="utf8").read()
     head = tpl[: tpl.index('  <section class="unit-hero">')]
-    head = re.sub(r"<title>.*?</title>", "<title>โครงงานกลุ่มของฉัน หน่วยที่ 3 | วิทยาการคำนวณ ม.4</title>", head)
+    head = re.sub(r"<title>.*?</title>", f"<title>{h1[2:].strip()} หน่วยที่ 3 | วิทยาการคำนวณ ม.4</title>", head)
     foot = tpl[tpl.index("  <footer class=\"site-footer\">"):]
     foot = foot.replace('  <script src="assets/js/classroom-pen.js"></script>',
                         '  <script src="assets/js/classroom-pen.js"></script>\n  <script src="assets/js/activity-sync.js"></script>\n  <script src="assets/js/project-team.js"></script>')
@@ -451,11 +512,11 @@ def team_page():
         <span>/</span>
         <a href="{OVERVIEW}" data-i18n="nav.unit3">หน่วยที่ 3 พัฒนาโครงงาน</a>
         <span>/</span>
-        <span>โครงงานกลุ่ม</span>
+        <span>{crumb}</span>
       </div>
-      <span class="hero-badge">หน่วยที่ 3 • ทำงานและส่งงานเป็นกลุ่ม</span>
-      <h1>👥 โครงงานกลุ่มของฉัน</h1>
-      <p>ตั้งกลุ่ม แบ่งบทบาท ส่งงานกลุ่ม 5 ชิ้นตามกระบวนการ STEM 6 ขั้น บันทึก Logbook ร่วมกัน และประเมินตนเองกับเพื่อนในกลุ่ม</p>
+      <span class="hero-badge">{badge}</span>
+      <h1>{h1}</h1>
+      <p>{desc}</p>
     </div>
   </section>
 
@@ -467,17 +528,19 @@ def team_page():
 
     <div class="unit-content u3-page">
       {stepper(0)}
-      <div id="pt-app" aria-live="polite"></div>
+      <div id="pt-app" data-mode="{mode}" aria-live="polite"></div>
     </div>
   </main>
 
 {foot}'''
-    open(os.path.join(ROOT, TEAM_PAGE), "w", encoding="utf8").write(html)
-    print("wrote", TEAM_PAGE)
+    open(os.path.join(ROOT, fname), "w", encoding="utf8").write(html)
+    print("wrote", fname)
 
 
 if __name__ == "__main__":
     team_page()
+    team_page("project-review.html", "review", "📝 ตรวจข้อเสนอโครงร่างโครงงาน", "ตรวจข้อเสนอโครงร่าง",
+              "หน่วยที่ 3 • สำหรับครู", "ประเมินแบบเสนอโครงร่างของแต่ละกลุ่มรายหัวข้อ ผ่าน หรือ ต้องปรับปรุง พร้อมข้อเสนอแนะ ตรวจได้หลายรอบจนผ่าน")
     page(1, S1, D1)
     page(2, S2, D2)
     page(3, S3, D3)

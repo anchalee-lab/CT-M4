@@ -13,28 +13,11 @@
   const ITEMS = [
     {
       id: "proposal", no: "①", title: "ข้อเสนอโครงร่างโครงงาน", steps: "ขั้นที่ 1–3",
-      href: "unit3-step1-identify-problem.html",
-      desc: "สรุปผลจากขั้นที่ 1 ระบุปัญหา ขั้นที่ 2 รวบรวมข้อมูลและแนวคิด และขั้นที่ 3 ออกแบบวิธีการแก้ปัญหา ครูต้องอนุมัติก่อน จึงลงมือสร้างชิ้นงานได้",
-      groups: [
-        ["ขั้นที่ 1 ระบุปัญหา", [
-          ["title", "ชื่อโครงงาน", "input", true],
-          ["problem", "ปัญหาและที่มา (สรุปจาก 5W1H: ปัญหาอะไร เกิดกับใคร ที่ไหน เมื่อไร เพราะอะไร)", "area", true],
-          ["objective", "วัตถุประสงค์ที่วัดผลได้", "area", true],
-          ["scope", "ขอบเขต (กลุ่มเป้าหมาย สถานที่ ระยะเวลา อุปกรณ์)", "area", true]
-        ]],
-        ["ขั้นที่ 2 รวบรวมข้อมูลและแนวคิด", [
-          ["knowledge", "ความรู้ที่เกี่ยวข้อง (วิทยาศาสตร์ เทคโนโลยี วิศวกรรม คณิตศาสตร์)", "area", true],
-          ["references", "แหล่งอ้างอิงอย่างน้อย 3 แหล่ง (ชื่อเรื่อง ผู้เขียน ปี ลิงก์)", "area", true],
-          ["related", "โครงงานที่มีผู้ทำแล้วอย่างน้อย 2 เรื่อง และสิ่งที่กลุ่มเราจะพัฒนาต่อ", "area", false]
-        ]],
-        ["ขั้นที่ 3 ออกแบบวิธีการแก้ปัญหา", [
-          ["options", "ทางเลือกที่พิจารณา และเหตุผลที่เลือกแนวทางนี้", "area", true],
-          ["ipo", "แผนภาพ IPO (Input → Process → Output)", "area", true],
-          ["algorithm", "รหัสลำลอง หรือลิงก์ภาพผังงาน", "area", true],
-          ["circuit_link", "ลิงก์วงจรจำลอง (Wokwi / Tinkercad)", "url", false],
-          ["materials", "รายการวัสดุอุปกรณ์ (ชื่อ จำนวน ราคาโดยประมาณ)", "area", true]
-        ]]
-      ]
+      href: "unit3-step1-identify-problem.html", custom: true,
+      desc: "ดาวน์โหลดแบบเสนอโครงร่างโครงงานของครู กรอกให้ครบโดยใช้ผลจากขั้นที่ 1–3 แล้วอัปโหลดกลับมาในนามกลุ่ม ครูจะตรวจรายหัวข้อและให้ข้อเสนอแนะได้หลายรอบจนผ่าน จึงเริ่มสร้างชิ้นงานได้",
+      groups: [["ข้อมูลโครงร่าง", [["title", "ชื่อโครงงาน (ภาษาไทย)", "input", true], ["title_en", "ชื่อโครงงาน (ภาษาอังกฤษ)", "input", false],
+        ["doc_link", "ลิงก์ Google Docs", "url", false], ["message", "ข้อความถึงครู", "area", false],
+        ["file_name", "ไฟล์ที่ส่ง", "input", false], ["file_url", "ลิงก์ไฟล์", "url", false]]]]
     },
     {
       id: "build", no: "②", title: "ชิ้นงาน", steps: "ขั้นที่ 4",
@@ -74,7 +57,7 @@
     },
     {
       id: "report", no: "④", title: "รายงานโครงงาน 5 บท", steps: "ขั้นที่ 6",
-      href: "unit3-step6-present.html#s6-1",
+      href: "unit3-step6-1.html",
       desc: "เรียบเรียงจากผลงานทุกขั้น บทที่ 4 ต้องมีตารางผลการทดสอบ และเปรียบเทียบผลก่อนกับหลังปรับปรุง",
       groups: [
         ["ไฟล์รายงาน", [
@@ -91,7 +74,7 @@
     },
     {
       id: "expo", no: "⑤", title: "นำเสนอในนิทรรศการโครงงานเทคโนโลยี", steps: "ขั้นที่ 6",
-      href: "unit3-step6-present.html#s6-2",
+      href: "unit3-step6-2.html",
       desc: "ส่งสื่อที่ใช้นำเสนอ เมื่อครูยืนยันว่ากลุ่มนำเสนอแล้ว สมาชิกจะได้รับเกียรติบัตรผู้นำเสนอโครงงาน",
       groups: [
         ["การนำเสนอ", [
@@ -103,6 +86,21 @@
       ]
     }
   ];
+  // แบบเสนอโครงร่างโครงงานของครู (Google Docs, แชร์แบบผู้มีลิงก์ดูได้)
+  const PROPOSAL_DOC = "1avebR1_7hTwFC4cFfL0wb2vf-sH2eS5VdKHHH7H5yzY";
+  // หัวข้อประเมินตามแบบฟอร์ม (คีย์ต้องตรงกับ PROPOSAL_CRITERIA ใน Activities.gs)
+  const CRIT = [
+    ["title", "ชื่อโครงงาน (ไทย/อังกฤษ) ประเภทโครงงาน และผู้จัดทำ", "ขั้นที่ 1"],
+    ["background", "ที่มาและความสำคัญ", "ขั้นที่ 1"],
+    ["objective", "วัตถุประสงค์", "ขั้นที่ 1"],
+    ["method", "วิธีการดำเนินงาน", "ขั้นที่ 3"],
+    ["tools", "เครื่องมือ โปรแกรม และอุปกรณ์ที่ใช้", "ขั้นที่ 2–3"],
+    ["budget", "งบประมาณ", "ขั้นที่ 3"],
+    ["plan", "แผนปฏิบัติงาน", "ขั้นที่ 3–4"],
+    ["outcome", "ผลที่คาดว่าจะได้รับ", "ขั้นที่ 1, 3"],
+    ["references", "แหล่งอ้างอิง", "ขั้นที่ 2"]
+  ];
+  const MODE = root.dataset.mode || "team";
   const ROLES = ["ผู้ประสานงาน (หัวหน้ากลุ่ม)", "ผู้ออกแบบวงจร", "ผู้เขียนโปรแกรม", "ผู้ทดสอบและบันทึกผล", "ผู้จัดทำรายงาน", "ผู้นำเสนอ"];
   const CRITERIA = [
     ["responsibility", "ความรับผิดชอบต่อหน้าที่"],
@@ -133,7 +131,13 @@
     teacher_only: "สิทธิ์ครูหมดอายุ (ทุก 1 ชั่วโมง) กรุณาออกจากระบบแล้วลงชื่อเข้าใช้ด้วย Google ใหม่",
     unknown_action: "สคริปต์ในชีตยังเป็นรุ่นเก่า ครูต้องวาง Activities.gs รุ่นใหม่แล้ว Deploy เป็น New version",
     network_error: "เชื่อมต่อชีตไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่",
-    not_configured: "ยังไม่ได้ตั้งค่า URL สคริปต์รับคำตอบ"
+    not_configured: "ยังไม่ได้ตั้งค่า URL สคริปต์รับคำตอบ",
+    file_required: "แนบไฟล์แบบเสนอโครงร่าง (.docx หรือ .pdf) หรือใส่ลิงก์ Google Docs ก่อนส่ง",
+    bad_file_type: "รองรับเฉพาะไฟล์ .docx, .doc หรือ .pdf",
+    file_too_big: "ไฟล์ใหญ่เกิน 10 MB",
+    bad_file: "อ่านไฟล์ไม่ได้ ลองบันทึกไฟล์ใหม่แล้วส่งอีกครั้ง",
+    drive_not_authorized: "ระบบยังบันทึกไฟล์ลง Google Drive ไม่ได้ (ครูต้องกด Run ฟังก์ชัน setupProjectFolder ในสคริปต์ 1 ครั้ง) ระหว่างนี้ให้ใส่ลิงก์ Google Docs แทน",
+    criteria_incomplete: "เลือกผล ผ่าน หรือ ต้องปรับปรุง ให้ครบทุกหัวข้อก่อนบันทึก"
   };
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -290,6 +294,59 @@
       </form>`;
   }
 
+  function viewHistory(list) {
+    if (!list || !list.length) return "";
+    return `<section class="lesson-block"><h2><span class="num-pill">🗂</span><span>ผลการตรวจจากครู (${list.length} รอบ)</span></h2>
+      ${list.slice().reverse().map((rv, i) => `<details class="pt-review" ${i === 0 ? "open" : ""}>
+        <summary>รอบที่ ${esc(rv.round)} ${badge(rv.result)} <span class="pt-muted">${fmt(rv.at)} • ${esc(rv.teacher)}</span></summary>
+        ${Object.keys(rv.criteria).length ? `<div class="table-wrap"><table class="pt-crit">
+          <thead><tr><th>หัวข้อในแบบเสนอโครงร่าง</th><th>ผล</th><th>ข้อเสนอแนะ</th></tr></thead>
+          <tbody>${CRIT.filter(([k]) => rv.criteria[k]).map(([k, l]) => `<tr class="${rv.criteria[k].pass ? "" : "fix"}"><td>${esc(l)}</td><td>${rv.criteria[k].pass ? '<span class="pt-badge st-ok">✅ ผ่าน</span>' : '<span class="pt-badge st-fix">✏️ ต้องปรับปรุง</span>'}</td><td>${linkify(rv.criteria[k].note)}</td></tr>`).join("")}</tbody>
+        </table></div>` : ""}
+        ${rv.note ? `<p><b>ข้อเสนอแนะโดยรวม:</b> ${linkify(rv.note)}</p>` : ""}
+      </details>`).join("")}</section>`;
+  }
+
+  function viewProposal(g, it) {
+    const cur = g.items.proposal;
+    const f = cur.fields || {};
+    const approved = cur.status === "approved";
+    const nextRound = (cur.round || 0) + 1;
+    return `
+      <section class="lesson-block">
+        <h2><span class="num-pill">${it.no}</span><span>${it.title}</span></h2>
+        <p>${it.desc}</p>
+        <div class="pt-status">สถานะ: ${badge(cur.status)} ${cur.round ? `<span class="pt-muted">ส่งแล้ว ${cur.round} รอบ • ล่าสุด ${fmt(cur.at)} โดย ${esc(cur.by)}</span>` : ""}</div>
+        ${cur.status === "revise" ? '<div class="callout pt-note"><b>ครูให้ปรับปรุง:</b> ดูหัวข้อที่ต้องปรับปรุงด้านล่าง แก้ไขในไฟล์ แล้วส่งรอบถัดไป</div>' : ""}
+        ${approved ? '<div class="callout">🎉 ครูอนุมัติข้อเสนอโครงร่างแล้ว เริ่มขั้นที่ 4 สร้างชิ้นงานได้เลย</div>' : ""}
+      </section>
+      ${approved ? "" : `<section class="lesson-block">
+        <h2><span class="num-pill">1</span><span>ดาวน์โหลดแบบเสนอโครงร่างโครงงาน</span></h2>
+        <div class="pt-actions">
+          <a class="btn btn-primary" href="https://docs.google.com/document/d/${PROPOSAL_DOC}/export?format=docx">⬇️ ดาวน์โหลดไฟล์ Word (.docx)</a>
+          <a class="btn btn-outline" href="https://docs.google.com/document/d/${PROPOSAL_DOC}/copy" target="_blank" rel="noopener">📄 ทำสำเนาลง Google Drive ของฉัน</a>
+        </div>
+        <p class="pt-muted" style="margin-top:.6rem;">ทำไฟล์เดียวต่อกลุ่ม ถ้าใช้ Google Docs ให้หัวหน้ากลุ่มทำสำเนา แล้วแชร์ให้เพื่อนในกลุ่มแก้ไขร่วมกันได้</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>หัวข้อในแบบฟอร์ม</th><th>ใช้ผลจาก</th></tr></thead>
+          <tbody>${CRIT.map(([, l, st]) => `<tr><td>${esc(l)}</td><td>${st}</td></tr>`).join("")}</tbody>
+        </table></div>
+      </section>
+      <form class="lesson-block pt-form" data-form="proposal">
+        <h2><span class="num-pill">2</span><span>ส่งแบบเสนอโครงร่างให้ครูตรวจ (รอบที่ ${nextRound})</span></h2>
+        <div class="card-grid-2">
+          <label>ชื่อโครงงาน (ภาษาไทย) <span class="pt-req">*</span><input name="title" value="${esc(f.title || g.projectTitle || "")}" maxlength="150"></label>
+          <label>ชื่อโครงงาน (ภาษาอังกฤษ)<input name="title_en" value="${esc(f.title_en || "")}" maxlength="150"></label>
+        </div>
+        <label>แนบไฟล์ที่กรอกแล้ว (.docx หรือ .pdf ไม่เกิน 10 MB)<input type="file" name="file" accept=".docx,.doc,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword"></label>
+        <label>หรือใส่ลิงก์ Google Docs (ตั้งแชร์ให้ครูเปิดดูได้)<input type="url" name="doc_link" value="${esc(f.doc_link || "")}" placeholder="https://docs.google.com/document/d/..."></label>
+        <label>ข้อความถึงครู (เช่น รอบนี้แก้ไขหัวข้อใดบ้าง)<textarea name="message" rows="2">${esc(cur.status === "revise" ? "" : f.message || "")}</textarea></label>
+        ${f.file_name ? `<p class="pt-muted">ไฟล์ที่ส่งล่าสุด: ${esc(f.file_name)}</p>` : ""}
+        <div class="pt-actions"><button class="btn btn-primary" type="submit">📤 ส่งให้ครูตรวจ (รอบที่ ${nextRound})</button></div>
+      </form>`}
+      ${viewHistory(g.reviews && g.reviews.proposal)}`;
+  }
+
   function viewLog(g) {
     const today = new Date().toISOString().slice(0, 10);
     return `
@@ -342,7 +399,10 @@
     if (state.tab === "team") body = viewTeam(g);
     else if (state.tab === "log") body = viewLog(g);
     else if (state.tab === "peer") body = viewPeer(g);
-    else body = viewItem(g, ITEMS.find((it) => it.id === state.tab) || ITEMS[0]);
+    else {
+      const it = ITEMS.find((x) => x.id === state.tab) || ITEMS[0];
+      body = it.custom ? viewProposal(g, it) : viewItem(g, it) + viewHistory(g.reviews && g.reviews[it.id]);
+    }
     return viewHeader(g) + viewTabs() + body;
   }
 
@@ -357,6 +417,7 @@
     return `
       <section class="lesson-block">
         <h2><span class="num-pill">🧑‍🏫</span><span>ความคืบหน้าโครงงานกลุ่ม (ครู)</span></h2>
+        <p><a class="btn btn-primary" href="project-review.html">📝 ตรวจข้อเสนอโครงร่างโครงงาน</a></p>
         <p>ทั้งหมด ${all.length} กลุ่ม • รอตรวจ <b>${waiting}</b> ชิ้น • คลิกที่แถวเพื่อดูงานและอนุมัติ ข้อมูลทั้งหมดอยู่ในชีตคำตอบกิจกรรม แท็บ Project_*</p>
         <div class="pt-actions" style="margin:.4rem 0 .8rem;">
           <label style="display:inline-flex;gap:.4rem;align-items:center;">ห้อง
@@ -387,7 +448,8 @@
           return `<details class="pt-review" ${cur.status === "submitted" ? "open" : ""}>
             <summary>${it.no} ${it.title} ${badge(cur.status)} ${cur.at ? `<span class="pt-muted">${fmt(cur.at)} • ${esc(cur.by)}</span>` : ""}</summary>
             ${rows ? `<div class="table-wrap"><table>${rows}</table></div>` : '<p class="pt-muted">ยังไม่มีข้อมูล</p>'}
-            ${cur.at ? `<form class="pt-form" data-form="review" data-code="${esc(g.code)}" data-item="${it.id}">
+            ${it.id === "proposal" && cur.at ? `<a class="btn btn-primary" href="project-review.html#${esc(g.code)}">📝 ไปตรวจข้อเสนอโครงร่าง (ประเมินรายหัวข้อ)</a>` : ""}
+            ${cur.at && it.id !== "proposal" ? `<form class="pt-form" data-form="review" data-code="${esc(g.code)}" data-item="${it.id}">
               <label>ความเห็นถึงกลุ่ม<textarea name="note" rows="2">${esc(cur.note)}</textarea></label>
               <div class="pt-actions">
                 <button class="btn btn-primary" type="submit" data-status="approved">✅ ${it.id === "proposal" ? "อนุมัติ" : it.id === "expo" ? "ยืนยันว่านำเสนอแล้ว" : "ผ่าน"}</button>
@@ -403,10 +465,87 @@
       </section>`;
   }
 
+  /* ---------- ครู: ตรวจข้อเสนอโครงร่าง (project-review.html) ---------- */
+  function viewReviewPage() {
+    const all = (state.all || []).filter((g) => g.items.proposal.round > 0);
+    const rooms = Array.from(new Set(all.map((g) => g.room))).sort((a, b) => a.localeCompare(b, "th", { numeric: true }));
+    const order = { submitted: 0, revise: 1, approved: 2 };
+    const list = all.filter((g) => !state.room || g.room === state.room)
+      .filter((g) => state.filter !== "wait" || g.items.proposal.status === "submitted")
+      .sort((a, b) => (order[a.items.proposal.status] ?? 3) - (order[b.items.proposal.status] ?? 3) || a.room.localeCompare(b.room, "th", { numeric: true }));
+    const open = all.find((g) => g.code === state.openCode);
+    const waiting = all.filter((g) => g.items.proposal.status === "submitted").length;
+    return `
+      <section class="lesson-block">
+        <h2><span class="num-pill">📝</span><span>ตรวจข้อเสนอโครงร่างโครงงาน</span></h2>
+        <p>ส่งมาแล้ว ${all.length} กลุ่ม • <b>รอตรวจ ${waiting} กลุ่ม</b> • ประเมินรายหัวข้อตามแบบเสนอโครงร่าง ถ้าผ่านทุกหัวข้อระบบจะอนุมัติให้ ถ้ามีหัวข้อต้องปรับปรุง กลุ่มจะเห็นข้อเสนอแนะและส่งรอบถัดไปได้</p>
+        <div class="pt-actions" style="margin:.4rem 0 .8rem;">
+          <label style="display:inline-flex;gap:.4rem;align-items:center;">ห้อง
+            <select data-act="room"><option value="">ทุกห้อง</option>${rooms.map((r) => `<option ${r === state.room ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></label>
+          <label style="display:inline-flex;gap:.4rem;align-items:center;"><input type="checkbox" data-act="waitonly" ${state.filter === "wait" ? "checked" : ""}> แสดงเฉพาะที่รอตรวจ</label>
+          <button class="btn btn-outline" type="button" data-act="reload">🔄 โหลดใหม่</button>
+          <a class="btn btn-outline" href="project-team.html">📊 ภาพรวมทุกกลุ่ม</a>
+        </div>
+        <div class="table-wrap"><table class="pt-dash">
+          <thead><tr><th>ห้อง</th><th>กลุ่ม / โครงงาน</th><th>รอบที่ส่ง</th><th>สถานะ</th><th>ส่งล่าสุด</th></tr></thead>
+          <tbody>${list.map((g) => `<tr data-open="${esc(g.code)}" class="${g.code === state.openCode ? "on" : ""}"><td>${esc(g.room)}</td>
+            <td><b>${esc(g.groupName || g.code)}</b><br><span class="pt-muted">${esc(g.items.proposal.fields.title || g.projectTitle || "-")}</span></td>
+            <td>${g.items.proposal.round}</td><td>${badge(g.items.proposal.status)}</td><td class="pt-muted">${fmt(g.items.proposal.at)}</td></tr>`).join("") || '<tr><td colspan="5">ยังไม่มีกลุ่มที่ส่งข้อเสนอโครงร่าง</td></tr>'}</tbody>
+        </table></div>
+      </section>
+      ${open ? viewReviewForm(open) : ""}`;
+  }
+
+  function viewReviewForm(g) {
+    const cur = g.items.proposal;
+    const f = cur.fields || {};
+    const hist = (g.reviews && g.reviews.proposal) || [];
+    const last = hist[hist.length - 1];
+    const done = cur.status === "approved";
+    const reviewedThisRound = last && last.round === cur.round && cur.status !== "submitted";
+    return `
+      <section class="lesson-block" id="pt-detail">
+        <h2><span class="num-pill">${esc(cur.round)}</span><span>${esc(g.groupName)} • ห้อง ${esc(g.room)} • รอบที่ ${esc(cur.round)}</span></h2>
+        <p><b>${esc(f.title || "-")}</b>${f.title_en ? ` <span class="pt-muted">(${esc(f.title_en)})</span>` : ""}<br>
+          สมาชิก: ${g.members.map((m) => esc(m.no + " " + m.name)).join(", ")}</p>
+        <div class="pt-actions">
+          ${f.file_url ? `<a class="btn btn-primary" href="${esc(f.file_url)}" target="_blank" rel="noopener">📄 เปิดไฟล์ ${esc(f.file_name || "")}</a>` : ""}
+          ${f.doc_link ? `<a class="btn btn-primary" href="${esc(f.doc_link)}" target="_blank" rel="noopener">📝 เปิด Google Docs</a>` : ""}
+        </div>
+        ${f.message ? `<div class="callout"><b>ข้อความจากกลุ่ม:</b> ${linkify(f.message)}</div>` : ""}
+        <p class="pt-muted">ส่งเมื่อ ${fmt(cur.at)} โดย ${esc(cur.by)}</p>
+        ${done ? '<div class="callout">✅ อนุมัติแล้ว</div>' : reviewedThisRound ? '<div class="callout">ตรวจรอบนี้แล้ว รอกลุ่มแก้ไขและส่งรอบถัดไป (ตรวจซ้ำได้ถ้าต้องการแก้ผล)</div>' : ""}
+        <form class="pt-form" data-form="creview" data-code="${esc(g.code)}">
+          <div class="table-wrap"><table class="pt-crit">
+            <thead><tr><th>หัวข้อ</th><th>ผ่าน</th><th>ต้องปรับปรุง</th><th>ข้อเสนอแนะ</th></tr></thead>
+            <tbody>${CRIT.map(([k, l]) => {
+              const prev = last && last.criteria[k];
+              const pre = prev ? (prev.pass ? "pass" : (reviewedThisRound ? "fix" : "")) : "";
+              return `<tr><td>${esc(l)}${prev && !prev.pass ? `<br><span class="pt-muted">รอบก่อน: ${esc(prev.note)}</span>` : ""}</td>
+                <td><input type="radio" name="c_${k}" value="pass" aria-label="ผ่าน" ${pre === "pass" ? "checked" : ""}></td>
+                <td><input type="radio" name="c_${k}" value="fix" aria-label="ต้องปรับปรุง" ${pre === "fix" ? "checked" : ""}></td>
+                <td><input name="n_${k}" value="${esc(reviewedThisRound && prev ? prev.note : "")}" placeholder="ข้อเสนอแนะ (ถ้ามี)"></td></tr>`;
+            }).join("")}</tbody>
+          </table></div>
+          <label>ข้อเสนอแนะโดยรวม<textarea name="note" rows="2">${esc(reviewedThisRound && last ? last.note : "")}</textarea></label>
+          <div class="pt-actions">
+            <button class="btn btn-outline" type="button" data-act="allpass">✅ ทำเครื่องหมายผ่านทุกหัวข้อ</button>
+            <button class="btn btn-primary" type="submit">💾 บันทึกผลการตรวจรอบที่ ${esc(cur.round)}</button>
+          </div>
+          <p class="pt-muted">ผ่านทุกหัวข้อ = อนุมัติ (กลุ่มเริ่มขั้นที่ 4 ได้) • มีหัวข้อต้องปรับปรุง = ให้แก้ไขและส่งรอบถัดไป</p>
+        </form>
+      </section>
+      ${viewHistory(hist)}`;
+  }
+
   /* ---------- แสดงผล ---------- */
   function render() {
     if (state.loading) { root.innerHTML = '<section class="lesson-block"><p>⏳ กำลังโหลดข้อมูลจากชีต...</p></section>'; return; }
     if (state.error) { root.innerHTML = `<section class="lesson-block"><div class="callout">${esc(state.error)}</div><button class="btn btn-outline" data-act="reload" type="button">ลองใหม่</button></section>`; return; }
+    if (MODE === "review") {
+      root.innerHTML = state.teacher ? viewReviewPage() : '<section class="lesson-block"><div class="callout">หน้านี้สำหรับครู นักเรียนดูผลการตรวจได้ที่ <a href="project-team.html#proposal">โครงงานกลุ่มของฉัน → ข้อเสนอโครงร่าง</a></div></section>';
+      return;
+    }
     root.innerHTML = state.teacher ? viewTeacher() : viewStudent();
   }
 
@@ -418,6 +557,10 @@
       state.teacher = t;
       const d = await api("GET", { action: "project_all", idToken: t.idToken || "" });
       if (d.ok) state.all = d.groups; else state.error = errMsg(d);
+      const hc = (location.hash || "").slice(1).toUpperCase();
+      if (hc && state.all && state.all.some((g) => g.code === hc)) state.openCode = hc;
+    } else if (u && MODE === "review") {
+      state.teacher = null;
     } else if (u) {
       const d = await api("GET", { action: "project_my", studentId: u.id, email: u.email });
       if (d.ok) state.group = d.group; else state.error = errMsg(d);
@@ -448,10 +591,12 @@
     const act = e.target.closest("[data-act]");
     if (!act || act.tagName === "SELECT") return;
     if (act.dataset.act === "reload") load();
+    if (act.dataset.act === "allpass") { const f = act.closest("form"); f.querySelectorAll('input[value="pass"]').forEach((r) => { r.checked = true; }); }
     if (act.dataset.act === "leave" && confirm("ออกจากกลุ่มนี้ใช่ไหม?")) post("project_leave");
   });
   root.addEventListener("change", (e) => {
     if (e.target.matches('[data-act="room"]')) { state.room = e.target.value; render(); }
+    if (e.target.matches('[data-act="waitonly"]')) { state.filter = e.target.checked ? "wait" : ""; render(); }
   });
 
   root.addEventListener("submit", async (e) => {
@@ -483,6 +628,43 @@
         }
       }
       await post("project_submit", { item: it.id, state: st, fields: data });
+    } else if (kind === "proposal") {
+      const input = form.querySelector('input[type="file"]');
+      const fl = input && input.files && input.files[0];
+      const fail = (m) => { toast(m, true); form.querySelectorAll("button").forEach((b) => { b.disabled = false; }); };
+      if (!data.title) return fail("กรอกชื่อโครงงาน (ภาษาไทย)");
+      if (!fl && !data.doc_link) return fail(ERR.file_required);
+      if (fl && fl.size > 10 * 1024 * 1024) return fail(ERR.file_too_big);
+      let file = null;
+      if (fl) {
+        const b64 = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => res(""); r.readAsDataURL(fl); });
+        const mime = fl.type || (/\.pdf$/i.test(fl.name) ? "application/pdf" : /\.docx$/i.test(fl.name) ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/msword");
+        file = { name: fl.name, mimeType: mime, base64: b64 };
+      }
+      if (!confirm("ส่งแบบเสนอโครงร่างให้ครูตรวจในนามกลุ่มใช่ไหม?")) return fail("ยังไม่ได้ส่ง");
+      toast("⏳ กำลังส่ง...");
+      const prev = state.group.items.proposal.fields || {};
+      const fields = { title: data.title, title_en: data.title_en, doc_link: data.doc_link, message: data.message };
+      if (!fl && prev.file_url && !data.doc_link) { fields.file_url = prev.file_url; fields.file_name = prev.file_name; }
+      await post("project_submit", { item: "proposal", state: "submitted", fields: fields, file: file });
+    } else if (kind === "creview") {
+      const crit = {};
+      let missing = false;
+      CRIT.forEach(([k]) => {
+        const v = data["c_" + k];
+        if (v !== "pass" && v !== "fix") missing = true;
+        crit[k] = { pass: v === "pass", note: data["n_" + k] || "" };
+      });
+      if (missing) { toast(ERR.criteria_incomplete, true); form.querySelectorAll("button").forEach((b) => { b.disabled = false; }); return; }
+      const allPass = CRIT.every(([k]) => crit[k].pass);
+      if (!confirm(allPass ? "ทุกหัวข้อผ่าน → อนุมัติข้อเสนอโครงร่างของกลุ่มนี้?" : "มีหัวข้อต้องปรับปรุง → ส่งผลให้กลุ่มแก้ไขและส่งรอบถัดไป?")) { form.querySelectorAll("button").forEach((b) => { b.disabled = false; }); return; }
+      const d = await api("POST", { action: "project_review", idToken: (state.teacher && state.teacher.idToken) || "", code: form.dataset.code, item: "proposal", criteria: crit, note: data.note || "" });
+      if (d.ok) {
+        const i = state.all.findIndex((g) => g.code === form.dataset.code);
+        if (i >= 0 && d.group) state.all[i] = d.group;
+        toast(allPass ? "อนุมัติแล้ว ✔" : "ส่งผลการตรวจให้กลุ่มแล้ว ✔");
+      } else toast(errMsg(d), true);
+      render();
     } else if (kind === "log") {
       const d = await post("project_log", { log: data });
       if (d.ok) state.tab = "log";

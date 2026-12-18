@@ -142,29 +142,29 @@
         children: [
           { href: "project-team.html", label: isTh ? "👥 โครงงานกลุ่มของฉัน" : "👥 My Project Team" },
           { href: "unit3-step1-identify-problem.html", label: isTh ? "🔍 ขั้นที่ 1 ระบุปัญหา" : "🔍 Step 1: Identify the Problem" },
-          { href: "unit3-step1-identify-problem.html#s1-1", level: 2, label: "1.1 สำรวจปัญหาใกล้ตัว" },
-          { href: "unit3-step1-identify-problem.html#s1-2", level: 2, label: "1.2 วิเคราะห์สาเหตุและความเป็นไปได้" },
-          { href: "unit3-step1-identify-problem.html#s1-3", level: 2, label: "1.3 กำหนดวัตถุประสงค์และขอบเขต" },
+          { href: "unit3-step1-1.html", level: 2, label: "1.1 สำรวจปัญหาใกล้ตัว" },
+          { href: "unit3-step1-2.html", level: 2, label: "1.2 วิเคราะห์สาเหตุและความเป็นไปได้" },
+          { href: "unit3-step1-3.html", level: 2, label: "1.3 กำหนดวัตถุประสงค์และขอบเขต" },
           { href: "unit3-step2-gather-ideas.html", label: isTh ? "📚 ขั้นที่ 2 รวบรวมข้อมูลและแนวคิด" : "📚 Step 2: Gather Info & Ideas" },
-          { href: "unit3-step2-gather-ideas.html#s2-1", level: 2, label: "2.1 สืบค้นข้อมูลอย่างรู้เท่าทัน" },
-          { href: "unit3-step2-gather-ideas.html#s2-2", level: 2, label: "2.2 บูรณาการความรู้ข้ามวิชา" },
-          { href: "unit3-step2-gather-ideas.html#s2-3", level: 2, label: "2.3 เทคโนโลยีและอุปกรณ์ที่เกี่ยวข้อง" },
+          { href: "unit3-step2-1.html", level: 2, label: "2.1 สืบค้นข้อมูลอย่างรู้เท่าทัน" },
+          { href: "unit3-step2-2.html", level: 2, label: "2.2 บูรณาการความรู้ข้ามวิชา" },
+          { href: "unit3-step2-3.html", level: 2, label: "2.3 เทคโนโลยีและอุปกรณ์ที่เกี่ยวข้อง" },
           { href: "unit3-step3-design-solution.html", label: isTh ? "📐 ขั้นที่ 3 ออกแบบวิธีการแก้ปัญหา" : "📐 Step 3: Design the Solution" },
-          { href: "unit3-step3-design-solution.html#s3-1", level: 2, label: "3.1 สร้างทางเลือกและตัดสินใจ" },
-          { href: "unit3-step3-design-solution.html#s3-2", level: 2, label: "3.2 ออกแบบระบบและวงจร" },
-          { href: "unit3-step3-design-solution.html#s3-3", level: 2, label: "3.3 ออกแบบอัลกอริทึม" },
+          { href: "unit3-step3-1.html", level: 2, label: "3.1 สร้างทางเลือกและตัดสินใจ" },
+          { href: "unit3-step3-2.html", level: 2, label: "3.2 ออกแบบระบบและวงจร" },
+          { href: "unit3-step3-3.html", level: 2, label: "3.3 ออกแบบอัลกอริทึม" },
           { href: "unit3-step4-plan-build.html", label: isTh ? "🛠️ ขั้นที่ 4 วางแผนและดำเนินการ" : "🛠️ Step 4: Plan & Build" },
-          { href: "unit3-step4-plan-build.html#s4-1", level: 2, label: "4.1 แบ่งหน้าที่และทำแผนงาน" },
-          { href: "unit3-step4-plan-build.html#s4-2", level: 2, label: "4.2 ลงมือสร้างชิ้นงาน" },
-          { href: "unit3-step4-plan-build.html#s4-3", level: 2, label: "4.3 บันทึกการทำงาน (Logbook)" },
+          { href: "unit3-step4-1.html", level: 2, label: "4.1 แบ่งหน้าที่และทำแผนงาน" },
+          { href: "unit3-step4-2.html", level: 2, label: "4.2 ลงมือสร้างชิ้นงาน" },
+          { href: "unit3-step4-3.html", level: 2, label: "4.3 บันทึกการทำงาน (Logbook)" },
           { href: "unit3-step5-test-improve.html", label: isTh ? "🧪 ขั้นที่ 5 ทดสอบและปรับปรุง" : "🧪 Step 5: Test & Improve" },
-          { href: "unit3-step5-test-improve.html#s5-1", level: 2, label: "5.1 วางแผนการทดสอบ" },
-          { href: "unit3-step5-test-improve.html#s5-2", level: 2, label: "5.2 ประเมินผลตามวัตถุประสงค์" },
-          { href: "unit3-step5-test-improve.html#s5-3", level: 2, label: "5.3 ปรับปรุงแก้ไขและทดสอบซ้ำ" },
+          { href: "unit3-step5-1.html", level: 2, label: "5.1 วางแผนการทดสอบ" },
+          { href: "unit3-step5-2.html", level: 2, label: "5.2 ประเมินผลตามวัตถุประสงค์" },
+          { href: "unit3-step5-3.html", level: 2, label: "5.3 ปรับปรุงแก้ไขและทดสอบซ้ำ" },
           { href: "unit3-step6-present.html", label: isTh ? "🎤 ขั้นที่ 6 นำเสนอผลงาน" : "🎤 Step 6: Present" },
-          { href: "unit3-step6-present.html#s6-1", level: 2, label: "6.1 เขียนรายงานโครงงาน 5 บท" },
-          { href: "unit3-step6-present.html#s6-2", level: 2, label: "6.2 เตรียมสื่อและนำเสนอ" },
-          { href: "unit3-step6-present.html#s6-3", level: 2, label: "6.3 เผยแพร่และรับเกียรติบัตร" },
+          { href: "unit3-step6-1.html", level: 2, label: "6.1 เขียนรายงานโครงงาน 5 บท" },
+          { href: "unit3-step6-2.html", level: 2, label: "6.2 เตรียมสื่อและนำเสนอ" },
+          { href: "unit3-step6-3.html", level: 2, label: "6.3 เผยแพร่และรับเกียรติบัตร" },
           { href: "certificate.html", label: isTh ? "🏅 เกียรติบัตรผู้นำเสนอโครงงาน" : "🏅 Project Certificate" }
         ]
       }
@@ -174,7 +174,9 @@
       const toolChildren = [
         { href: "classroom-tools.html#timer", label: isTh ? "⏱ นาฬิกาจับเวลา" : "⏱ Timer & Stopwatch" },
         { href: "classroom-tools.html#wheel", label: isTh ? "🎡 วงล้อสุ่มชื่อ" : "🎡 Random Wheel" },
-        { href: "classroom-tools.html#pen", label: isTh ? "✏️ ปากกา & เน้นข้อความ" : "✏️ Pen & Highlighter" }
+        { href: "classroom-tools.html#pen", label: isTh ? "✏️ ปากกา & เน้นข้อความ" : "✏️ Pen & Highlighter" },
+        { href: "project-review.html", label: isTh ? "📝 ตรวจข้อเสนอโครงร่าง (หน่วย 3)" : "📝 Review Project Proposals" },
+        { href: "project-team.html", label: isTh ? "📊 ความคืบหน้าโครงงานกลุ่ม" : "📊 Project Team Progress" }
       ];
       if (isAdmin) {
         toolChildren.push({ href: "classroom-tools.html#admin", label: isTh ? "🔐 จัดการครู & นักเรียน" : "🔐 Admin Manager" });
@@ -949,10 +951,10 @@
     "u2-c1": "unit2-1-problem-solving-ipo.html",
     "u2-c2": "unit2-2-pseudocode.html",
     "u2-c3": "unit2-3-flowchart.html",
-    "u3-c1": "unit3-step1-identify-problem.html",
-    "u3-c2": "unit3-step2-gather-ideas.html",
-    "u3-c3": "unit3-step4-plan-build.html",
-    "u3-c4": "unit3-step6-present.html"
+    "u3-c1": "unit3-step1-3.html",
+    "u3-c2": "unit3-step2-3.html",
+    "u3-c3": "unit3-step4-3.html",
+    "u3-c4": "unit3-step6-3.html"
   };
 
   /* ------------------------------------------------------------------------
