@@ -3296,3 +3296,8 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .sa-peer { display: grid; gap: 0.25rem; font-weight: 600; max-width: 320px; }
 .sa-peer input { font: inherit; padding: 0.45rem 0.6rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary); }
 .aa-ok-t { color: var(--success-text); font-weight: 600; }
+/* สถานะบันทึกผลการประเมิน (teacher-assessment) */
+.as-save { margin-left: auto; font-size: .85rem; color: var(--muted, #64748b); padding: .15rem .55rem; border-radius: 999px; background: #f1f5f9; }
+.as-save.ok { color: #166534; background: #dcfce7; }
+.as-save.warn { color: #92400e; background: #fef3c7; }
+.as-save.err { color: #991b1b; background: #fee2e2; }

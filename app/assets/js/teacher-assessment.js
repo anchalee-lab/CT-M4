@@ -58,13 +58,7 @@
   CHAR.forEach((c) => c.ind.forEach(([id, t]) => { IND[id] = { kind: "char", group: c, code: id, text: t }; }));
   COMP.forEach((c) => c.ind.forEach(([id, t, sh]) => { IND[id] = { kind: "comp", group: c, code: id, text: t, short: sh }; }));
 
-  const KEY = "ct_m4_assess_draft_v3";
-  // ใช้ร่วมกับหน้านักเรียน (student-assessment.js)
-  function loadDB() {
-    try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && d.plans) return d; } catch (_) {}
-    return { plans: SEED.map((p, i) => Object.assign({ id: "p" + (i + 1), seed: true, self: false, peer: "", mix: "teacher" }, p)), scores: {}, self: {}, peer: {}, seq: SEED.length };
-  }
-  window.CTAssess = { CHAR, COMP, CHAR_LV, COMP_LV, UNITS, PEER, KEY, loadDB };
+  window.CTAssess = { CHAR, COMP, CHAR_LV, COMP_LV, UNITS, PEER };
   const root = document.getElementById("as-app");
   if (!root) return;
 
@@ -72,10 +66,40 @@
   const normRoom = (r) => String(r || "").replace(/[^0-9/]/g, "");
   const unitOf = (id) => UNITS.find((u) => u.id === id) || UNITS[0];
 
-  /* ---------- เก็บข้อมูล (ร่าง: ในเครื่อง) ---------- */
-  function saveDB() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {} }
-  let db = loadDB();
-  db.self = db.self || {}; db.peer = db.peer || {};
+  /* ---------- เก็บข้อมูล: ชีตคำตอบกิจกรรม (Activities.gs แท็บ Assess_Plans / Assess_Records) ---------- */
+  let db = { plans: [], scores: {}, self: {}, peer: {} };
+  const apiUrl = () => (window.ActivitySync && window.ActivitySync.url()) || "";
+  async function asPost(body) {
+    const tok = await window.SheetsSync.getFreshIdToken();
+    if (!tok) return { ok: false, error: "reauth" };
+    try {
+      const r = await fetch(apiUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ idToken: tok }, body)) });
+      return await r.json();
+    } catch (e) { return { ok: false, error: "network" }; }
+  }
+  const ERR = { reauth: "กรุณาลงชื่อเข้าใช้อีกครั้ง", network: "เชื่อมต่อไม่ได้ ลองอีกครั้ง", teacher_only: "บัญชีนี้ไม่ใช่ครู", missing_fields: "ข้อมูลไม่ครบ", no_indicators: "กรุณาเลือกตัวชี้วัดอย่างน้อย 1 ข้อ", unknown_action: "สคริปต์ Activities.gs ยังเป็นรุ่นเก่า กรุณาวางไฟล์ใหม่แล้ว Deploy New version" };
+  const errText = (R) => ERR[R && R.error] || (R && R.error) || "บันทึกไม่สำเร็จ";
+  // คิวบันทึกผลของครู: รวมการเปลี่ยนแปลงแล้วส่งทีเดียว
+  let queue = [], timer = 0, saving = false;
+  function setSave(t, cls) { const el = document.getElementById("as-save"); if (el) { el.textContent = t; el.className = "as-save " + (cls || ""); } state.saveMsg = [t, cls]; }
+  function queueScore(items) {
+    queue = queue.concat(items);
+    setSave("⏳ รอบันทึก...", "");
+    clearTimeout(timer); timer = setTimeout(flush, 700);
+  }
+  async function flush() {
+    if (saving) { clearTimeout(timer); timer = setTimeout(flush, 500); return; }
+    if (!queue.length) return;
+    const items = queue; queue = []; saving = true;
+    setSave("⏳ กำลังบันทึกลงชีต...", "");
+    const R = await asPost({ action: "assess_score", items });
+    saving = false;
+    if (R && R.ok) {
+      const sk = (R.skipped || []).length;
+      setSave(sk ? `⚠️ บันทึกแล้ว แต่ข้าม ${sk} รายการ (ไม่ใช่ห้องที่สอน)` : "✅ บันทึกลงชีตแล้ว " + new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }), sk ? "warn" : "ok");
+    } else { queue = items.concat(queue); setSave("❌ " + errText(R) + " (จะลองใหม่เมื่อแก้ไขครั้งถัดไป)", "err"); }
+  }
+  window.addEventListener("beforeunload", (e) => { if (queue.length || saving) { e.preventDefault(); e.returnValue = ""; } });
   function whoBadges(p) {
     return `<span class="as-who">👩‍🏫 ครู</span>${p.self ? '<span class="as-who">🙋 ตนเอง</span>' : ""}${p.peer ? `<span class="as-who" title="${esc((PEER.find((x) => x[0] === p.peer) || [])[1] || "")}">👥 เพื่อน</span>` : ""}${(p.self || p.peer) && p.mix === "avg" ? '<br><small class="td-mut">สรุป: เฉลี่ยทุกผู้ประเมิน</small>' : ""}`;
   }
@@ -94,8 +118,8 @@
     return { self, peer, peerN: raters.length };
   }
 
-  const state = { tab: "plan", loading: true, error: "", students: [], rooms: [], teacher: null, room: "", planId: "", edit: null, kindView: "char", unitView: "all", flash: "" };
-  try { state.room = sessionStorage.getItem("td_room") || ""; } catch (_) {}
+  const state = { saveMsg: null, tab: "plan", loading: true, error: "", students: [], rooms: [], teacher: null, room: "", planId: "", edit: null, kindView: "char", unitView: "all", flash: "" };
+  try { state.room = sessionStorage.getItem("td_room") || ""; state.planId = sessionStorage.getItem("as_plan") || ""; } catch (_) {}
 
   async function load() {
     state.loading = true; render();
@@ -108,9 +132,13 @@
     if (!R || !R.ok || !Array.isArray(R.students)) { state.error = R && R.error === "teacher_only" ? "reauth" : "ดึงรายชื่อนักเรียนไม่สำเร็จ"; render(); return; }
     state.teacher = R.teacher || null;
     state.students = R.students.filter((s) => s.active !== false).map((s) => ({ id: String(s.id), room: normRoom(s.room), no: Number(s.no) || 0, name: s.name || "" }));
+    let A = null;
+    try { A = await (await fetch(apiUrl() + "?" + new URLSearchParams({ action: "assess_state", idToken: tok }))).json(); } catch (_) {}
+    if (!A || !A.ok || !Array.isArray(A.plans)) { state.error = A && A.error === "teacher_only" ? "reauth" : "old"; render(); return; }
+    db = { plans: A.plans, scores: A.scores || {}, self: A.self || {}, peer: A.peer || {} };
     state.rooms = Array.from(new Set(state.students.map((s) => s.room).filter(Boolean))).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     if (!state.rooms.includes(state.room)) state.room = state.rooms[0] || "";
-    if (!state.planId && db.plans[0]) state.planId = db.plans[0].id;
+    if (!db.plans.some((x) => x.id === state.planId)) state.planId = db.plans[0] ? db.plans[0].id : "";
     render();
   }
 
@@ -133,7 +161,7 @@
           ${list.map((p) => {
             const sc = db.scores[p.id] || {};
             const done = Object.keys(sc).filter((k) => Object.keys(sc[k] || {}).length).length;
-            return `<tr><td><b>${esc(p.work)}</b>${p.seed ? ' <span class="td-chip td-chip-warn" title="ตัวอย่างที่ระบบเตรียมไว้ ครูแก้หรือลบได้">ตัวอย่าง</span>' : ""}${p.note ? `<br><small class="td-mut">${esc(p.note)}</small>` : ""}</td>
+            return `<tr><td><b>${esc(p.work)}</b>${p.note ? `<br><small class="td-mut">${esc(p.note)}</small>` : ""}</td>
               <td>${chips(p.char, "char") || '<span class="td-mut">–</span>'}</td><td>${chips(p.comp, "comp") || '<span class="td-mut">–</span>'}</td>
               <td class="as-whocell">${whoBadges(p)}</td>
               <td>${done ? done + " คน" : '<span class="td-mut">ยังไม่บันทึก</span>'}${p.self || p.peer ? `<br><small class="td-mut">นักเรียนส่งแล้ว ${Object.keys(db.self[p.id] || {}).length + Object.keys(db.peer[p.id] || {}).length} รายการ</small>` : ""}</td>
@@ -198,7 +226,8 @@
     return `<div class="td-filters">
         <label>ชิ้นงาน <select data-set="planId">${planOpts}</select></label>
         <label>ห้อง <select data-set="room">${state.rooms.map((r) => `<option ${r === state.room ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></label>
-        <span class="td-mut">ประเมินครบแล้ว ${done}/${studs.length} คน</span></div>
+        <span class="td-mut">ประเมินครบแล้ว ${done}/${studs.length} คน</span>
+        <span id="as-save" class="as-save ${state.saveMsg ? state.saveMsg[1] : ""}" role="status">${state.saveMsg ? esc(state.saveMsg[0]) : "บันทึกลงชีตอัตโนมัติ"}</span></div>
       <section class="td-card"><h2>✍️ ${esc(p.work)} <small class="td-mut">· ${esc(unitOf(p.unit).name)} · ม.${esc(state.room)}</small></h2>
       <p>ผู้ประเมิน: ${whoBadges(p)}</p>
       ${cols.length ? `<p class="td-mut">เลือกระดับในแถว "ให้ทั้งห้อง" เพื่อกรอกทุกคนพร้อมกัน แล้วแก้เฉพาะคนที่ต่างออกไป · บันทึกอัตโนมัติทุกครั้งที่เลือก${p.self || p.peer ? " · ใต้ช่องแสดงผลที่นักเรียนประเมินตนเอง/เพื่อนประเมิน" : ""}</p>
@@ -298,9 +327,10 @@
       window.SheetsSync.renderReauthButton(document.getElementById("as-reauth"), () => { state.error = ""; load(); });
       return;
     }
+    if (state.error === "old") { root.innerHTML = `<section class="td-card"><div class="callout">⚠️ ยังอ่านข้อมูลการประเมินจากชีตไม่ได้ สคริปต์ Activities.gs อาจยังเป็นรุ่นเก่า กรุณาวางไฟล์ใหม่ในชีตคำตอบกิจกรรม แล้ว Deploy → Manage deployments → New version</div><button type="button" class="btn btn-outline" data-retry>ลองใหม่</button></section>`; return; }
     if (state.error) { root.innerHTML = `<section class="td-card"><div class="callout">${esc(state.error)}</div></section>`; return; }
     const views = { plan: viewPlan, record: viewRecord, summary: viewSummary };
-    root.innerHTML = `<div class="callout td-callout as-draft">🧪 <b>ร่างสำหรับให้ครูดู</b> ตอนนี้ข้อมูลเก็บในเครื่องนี้เท่านั้น เมื่อครูอนุมัติรูปแบบ จะบันทึกลงชีตให้ครูที่สอนร่วมกันเห็นข้อมูลเดียวกัน</div>
+    root.innerHTML = `${db.plans.length ? "" : `<div class="callout td-callout">ยังไม่มีแผนการประเมิน ครูสร้างเองได้ในแต่ละหน่วย หรือ <button type="button" class="btn btn-outline btn-sm" data-seed>เริ่มจากแผนตัวอย่าง ${SEED.length} รายการ</button></div>`}
       <nav class="td-tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" class="td-tab ${state.tab === k ? "on" : ""}" aria-selected="${state.tab === k}" data-tab="${k}">${l}</button>`).join("")}</nav>
       <div class="td-view">${views[state.tab]()}</div>`;
   }
@@ -322,10 +352,28 @@
     if (q("[data-del]")) {
       const p = db.plans.find((x) => x.id === q("[data-del]").dataset.del);
       const n = p && db.scores[p.id] ? Object.keys(db.scores[p.id]).length : 0;
-      if (p && confirm(`ลบการประเมิน "${p.work}"${n ? ` และผลที่บันทึกไว้ ${n} คน` : ""}?`)) { db.plans = db.plans.filter((x) => x !== p); delete db.scores[p.id]; saveDB(); render(); }
+      if (p && confirm(`ลบการประเมิน "${p.work}"${n ? ` (ผลที่บันทึกไว้ ${n} คน ยังเก็บในชีต)` : ""}?`)) {
+        asPost({ action: "assess_plan", remove: true, plan: { id: p.id } }).then((R) => {
+          if (R && R.ok) { db.plans = db.plans.filter((x) => x !== p); if (state.planId === p.id) state.planId = db.plans[0] ? db.plans[0].id : ""; render(); } else alert(errText(R));
+        });
+      }
       return;
     }
-    if (q("[data-rec]")) { state.planId = q("[data-rec]").dataset.rec; setTab("record"); return; }
+    if (q("[data-retry]")) { state.error = ""; load(); return; }
+    if (q("[data-seed]")) {
+      const b = q("[data-seed]"); b.disabled = true; b.textContent = "⏳ กำลังสร้าง...";
+      (async () => {
+        for (const p of SEED) {
+          const R = await asPost({ action: "assess_plan", plan: Object.assign({ self: false, peer: "", mix: "teacher" }, p) });
+          if (!R || !R.ok) { alert(errText(R)); break; }
+          db.plans.push(Object.assign({ id: R.id, self: false, peer: "", mix: "teacher" }, p));
+        }
+        if (!state.planId && db.plans[0]) state.planId = db.plans[0].id;
+        render();
+      })();
+      return;
+    }
+    if (q("[data-rec]")) { state.planId = q("[data-rec]").dataset.rec; try { sessionStorage.setItem("as_plan", state.planId); } catch (_) {} setTab("record"); return; }
     if (q("[data-set-kind]")) { state.kindView = q("[data-set-kind]").dataset.setKind; render(); return; }
     if (q("[data-csv]")) exportCsv();
   });
@@ -335,6 +383,7 @@
     if (t.dataset.set) {
       state[t.dataset.set] = t.value; state.flash = "";
       if (t.dataset.set === "room") try { sessionStorage.setItem("td_room", t.value); } catch (_) {}
+      if (t.dataset.set === "planId") try { sessionStorage.setItem("as_plan", t.value); } catch (_) {}
       render(); return;
     }
     if (t.dataset.pick && state.edit) {
@@ -351,13 +400,14 @@
       const r = sc[t.dataset.sid] = sc[t.dataset.sid] || {};
       if (t.value === "") delete r[t.dataset.ind]; else r[t.dataset.ind] = Number(t.value);
       t.className = "as-lv as-lv-" + (t.value === "" ? "x" : t.value);
-      saveDB(); return;
+      queueScore([{ plan: state.planId, sid: t.dataset.sid, code: t.dataset.ind, lv: t.value === "" ? null : Number(t.value) }]);
+      return;
     }
     if (t.dataset.all && t.value !== "") {
       const studs = state.students.filter((s) => s.room === state.room);
       const sc = db.scores[state.planId] = db.scores[state.planId] || {};
       studs.forEach((s) => { const r = sc[s.id] = sc[s.id] || {}; r[t.dataset.all] = Number(t.value); });
-      saveDB();
+      queueScore(studs.map((s) => ({ plan: state.planId, sid: s.id, code: t.dataset.all, lv: Number(t.value) })));
       state.flash = `ให้ทั้งห้อง ${studs.length} คน ในตัวชี้วัด ${t.dataset.all} แล้ว แก้รายคนได้ในตาราง`;
       render();
     }
@@ -373,13 +423,18 @@
     ed.note = String(fd.get("note") || "").trim();
     if (!work) { ed.err = "กรุณาระบุชื่อชิ้นงาน"; render(); return; }
     if (!ed.char.length && !ed.comp.length) { ed.err = "กรุณาเลือกตัวชี้วัดอย่างน้อย 1 ข้อ"; ed.work = work; render(); return; }
-    const plan = { id: ed.id || "p" + (++db.seq), unit: ed.unit, work, char: ed.char.slice(), comp: ed.comp.slice(), note: ed.note,
+    const plan = { id: ed.id || "", unit: ed.unit, work, char: ed.char.slice(), comp: ed.comp.slice(), note: ed.note,
       self: Boolean(fd.get("self")), peer: String(fd.get("peer") || ""), mix: String(fd.get("mix") || "teacher") };
-    const i = db.plans.findIndex((x) => x.id === plan.id);
-    if (i >= 0) db.plans[i] = plan; else db.plans.push(plan);
-    saveDB();
-    state.edit = null;
-    render();
+    const btn = f.querySelector("[type=submit]"); if (btn) { btn.disabled = true; btn.textContent = "⏳ กำลังบันทึก..."; }
+    asPost({ action: "assess_plan", plan }).then((R) => {
+      if (!R || !R.ok) { ed.err = errText(R); ed.work = work; render(); return; }
+      plan.id = R.id;
+      const i = db.plans.findIndex((x) => x.id === plan.id);
+      if (i >= 0) db.plans[i] = plan; else db.plans.push(plan);
+      if (!state.planId) state.planId = plan.id;
+      state.edit = null;
+      render();
+    });
   });
   window.addEventListener("hashchange", () => setTab((location.hash || "").slice(1)));
   state.tab = TABS.some((t) => t[0] === (location.hash || "").slice(1)) ? location.hash.slice(1) : "plan";

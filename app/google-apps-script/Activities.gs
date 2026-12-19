@@ -104,6 +104,7 @@ function doPost(e) {
     if (data.action === "grade_activity_bulk") return json_(gradeActivityBulk_(data, lock));
     if (data.action === "revise_request") return json_(reviseRequest_(data, lock));
     if (data.action === "reviseActivity") return json_(reviseActivity_(data, lock));
+    if (String(data.action || "").indexOf("assess_") === 0) return json_(assessPost_(data, lock));
     if (data.action !== "submitActivity") return json_({ ok: false, error: "unknown_action" });
     var activity = String(data.activity || "").trim();
     if (!/^\d+\.\d+#\d+$/.test(activity)) return json_({ ok: false, error: "bad_activity" });
@@ -173,6 +174,9 @@ function doGet(e) {
   }
   if (p.action === "teacher_activity_report" || p.action === "teacher_activity_detail" || p.action === "admin_activity_stats") {
     try { return json_(teacherGet_(p)); } catch (err2) { return json_({ ok: false, error: String(err2) }); }
+  }
+  if (String(p.action || "").indexOf("assess_") === 0) {
+    try { return json_(assessGet_(p)); } catch (err5) { return json_({ ok: false, error: String(err5) }); }
   }
   if (p.action === "my_submission") {
     try { return json_(mySubmission_(p)); } catch (err3) { return json_({ ok: false, error: String(err3) }); }
@@ -1378,3 +1382,202 @@ function reviseActivity_(data, lock) {
   } catch (e) {}
   return { ok: true, round: round, parts: changed, row: newRow };
 }
+
+/* ==========================================================================
+ * ประเมินคุณลักษณะอันพึงประสงค์ + สมรรถนะหลัก — ครูสั่ง 2026-12-19
+ * --------------------------------------------------------------------------
+ * Assess_Plans   : แผน (หน่วย/ชิ้นงาน → ตัวชี้วัดคุณลักษณะ/สมรรถนะ, ผู้ประเมิน, วิธีสรุป) ใช้ร่วมกันทุกครู
+ * Assess_Records : ผลการประเมิน 1 แถว = (แผน, ผู้ประเมิน, นักเรียนที่ถูกประเมิน) values = JSON {รหัสตัวชี้วัด: ระดับ}
+ *                  type teacher (rater_id = "teacher" ครูที่สอนร่วมกันใช้ผลชุดเดียวกัน) / self / peer
+ * ครูเห็นและให้ผลได้เฉพาะห้องที่สอน (pSees_) นักเรียนยืนยันตัวตนด้วยรหัส+อีเมล (verify_)
+ * คุณลักษณะ ระดับ 0–3 · สมรรถนะ ระดับ 1–4 (= 7–10 ของ ม.4)
+ * ========================================================================== */
+var AS_PLAN_HEAD = ["id", "unit", "work", "char", "comp", "note", "self", "peer", "mix", "deleted", "by", "at"];
+var AS_REC_HEAD = ["key", "plan", "type", "rater_id", "target_id", "room", "no", "values", "by", "at"];
+var AS_CODE_RE = /^([1-8]\.[1-4]|SM|CTC|STM|CRT|PRB|CM|TW|AC|SC)$/;
+
+function asRoster_() {
+  var sh = SpreadsheetApp.openById(ROSTER_SPREADSHEET_ID).getSheetByName("Students_Roster");
+  var byId = {}, bySeat = {};
+  if (!sh) return { byId: byId, bySeat: bySeat };
+  var v = sh.getDataRange().getValues();
+  for (var i = 1; i < v.length; i++) {
+    var id = pStr_(v[i][0]);
+    if (!id || String(v[i][7] || "TRUE").toUpperCase() === "FALSE") continue;
+    var o = { id: id, room: pRoomNum_(v[i][1]), no: pStr_(v[i][2]), email: pStr_(v[i][6]).toLowerCase() };
+    byId[id] = o;
+    bySeat[o.room + "|" + o.no] = o;
+  }
+  return { byId: byId, bySeat: bySeat };
+}
+function asPlans_() {
+  var sh = pSheet_("Assess_Plans", AS_PLAN_HEAD);
+  return pRows_(sh).rows.filter(function (r) { return pStr_(r.id) && String(r.deleted).toUpperCase() !== "TRUE"; }).map(function (r) {
+    var arr = function (x) { try { var a = JSON.parse(pStr_(x) || "[]"); return Array.isArray(a) ? a.filter(function (c) { return AS_CODE_RE.test(c); }) : []; } catch (e) { return []; } };
+    return { id: pStr_(r.id), unit: pStr_(r.unit), work: pStr_(r.work), char: arr(r.char), comp: arr(r.comp), note: pStr_(r.note),
+      self: String(r.self).toUpperCase() === "TRUE", peer: pStr_(r.peer), mix: pStr_(r.mix) || "teacher", by: pStr_(r.by), at: pIso_(r.at) };
+  });
+}
+function asVals_(v, plan) {
+  var out = {};
+  var codes = plan ? plan.char.concat(plan.comp) : null;
+  Object.keys(v || {}).forEach(function (c) {
+    if (!AS_CODE_RE.test(c) || (codes && codes.indexOf(c) < 0)) return;
+    var n = Number(v[c]);
+    var isChar = /^\d/.test(c);
+    if (v[c] === null || v[c] === "") { out[c] = null; return; }
+    if (isFinite(n) && Math.round(n) === n && (isChar ? n >= 0 && n <= 3 : n >= 1 && n <= 4)) out[c] = n;
+  });
+  return out;
+}
+function asUpsert_(sh, head, key, fields) {
+  var data = pRows_(sh);
+  var hit = null;
+  for (var i = 0; i < data.rows.length; i++) if (pStr_(data.rows[i].key) === key) { hit = data.rows[i]; break; }
+  var row = AS_REC_HEAD.map(function (h) { return h === "key" ? key : fields[h] !== undefined ? fields[h] : hit ? hit[h] : ""; });
+  if (hit) sh.getRange(hit._row, 1, 1, row.length).setValues([row]);
+  else sh.appendRow(row);
+}
+function asParse_(s) { try { return JSON.parse(pStr_(s) || "{}") || {}; } catch (e) { return {}; } }
+
+function assessGet_(p) {
+  if (p.action === "assess_state") {
+    var t = pTeacher_(p.idToken);
+    if (!t) return { ok: false, error: "teacher_only" };
+    var plans = asPlans_();
+    var out = { ok: true, plans: plans, scores: {}, self: {}, peer: {}, rooms: t.role === "admin" ? [] : t.rooms };
+    var sh = pSheet_("Assess_Records", AS_REC_HEAD);
+    pRows_(sh).rows.forEach(function (r) {
+      if (!pSees_(t, r.room)) return;
+      var plan = pStr_(r.plan), type = pStr_(r.type), v = asParse_(r.values);
+      if (type === "teacher") (out.scores[plan] = out.scores[plan] || {})[pStr_(r.target_id)] = v;
+      else if (type === "self") (out.self[plan] = out.self[plan] || {})[pStr_(r.target_id)] = v;
+      else if (type === "peer") {
+        var seat = pRoomNum_(r.room) + "|" + pStr_(r.no);
+        ((out.peer[plan] = out.peer[plan] || {})[seat] = out.peer[plan][seat] || {})[pStr_(r.rater_id)] = v;
+      }
+    });
+    return out;
+  }
+  if (p.action === "assess_my") {
+    var me = asStudent_({ id: p.studentId, email: p.email });
+    if (!me) return { ok: false, error: "not_student" };
+    var plans2 = asPlans_().filter(function (x) { return x.self || x.peer; });
+    var mine = { self: {}, peer: {} };
+    pRows_(pSheet_("Assess_Records", AS_REC_HEAD)).rows.forEach(function (r) {
+      if (pStr_(r.rater_id) !== me.id) return;
+      if (pStr_(r.type) === "self") mine.self[pStr_(r.plan)] = asParse_(r.values);
+      if (pStr_(r.type) === "peer") (mine.peer[pStr_(r.plan)] = mine.peer[pStr_(r.plan)] || []).push({ no: pStr_(r.no), values: asParse_(r.values) });
+    });
+    return { ok: true, plans: plans2, mine: mine, me: { room: me.room, no: me.no } };
+  }
+  return { ok: false, error: "unknown_action" };
+}
+function asStudent_(st) {
+  if (!st || !st.id || !st.email) return null;
+  var R = asRoster_();
+  var o = R.byId[pStr_(st.id)];
+  if (!o || (o.email && o.email !== pStr_(st.email).toLowerCase())) return null;
+  return o;
+}
+
+function assessPost_(data, lock) {
+  var a = data.action, now = new Date();
+  if (a === "assess_plan" || a === "assess_score") {
+    var t = pTeacher_(data.idToken);
+    if (!t) return { ok: false, error: "teacher_only" };
+    lock.waitLock(20000);
+    if (a === "assess_plan") {
+      var sh = pSheet_("Assess_Plans", AS_PLAN_HEAD);
+      var pl = data.plan || {};
+      var rows = pRows_(sh).rows;
+      var id = pStr_(pl.id);
+      var hit = null;
+      rows.forEach(function (r) { if (id && pStr_(r.id) === id) hit = r; });
+      if (data.remove) {
+        if (hit) pSetCell_(sh, AS_PLAN_HEAD, hit._row, "deleted", "TRUE");
+        return { ok: true, removed: id };
+      }
+      var codes = function (x) { return (Array.isArray(x) ? x : []).filter(function (c) { return AS_CODE_RE.test(c); }); };
+      var work = clip_(pStr_(pl.work)).slice(0, 120), unit = /^u[1-3]$/.test(pl.unit) ? pl.unit : "";
+      if (!work || !unit) return { ok: false, error: "missing_fields" };
+      var ch = codes(pl.char), co = codes(pl.comp);
+      if (!ch.length && !co.length) return { ok: false, error: "no_indicators" };
+      if (!hit) id = "P" + Utilities.formatDate(now, TZ, "yyMMddHHmmss") + Math.floor(Math.random() * 90 + 10);
+      var row = [id, unit, work, JSON.stringify(ch), JSON.stringify(co), clip_(pStr_(pl.note)).slice(0, 200), pl.self ? "TRUE" : "FALSE",
+        ["", "pair", "group", "choose"].indexOf(pl.peer) >= 0 ? pl.peer : "", pl.mix === "avg" ? "avg" : "teacher", "", t.name || t.email, now];
+      if (hit) sh.getRange(hit._row, 1, 1, row.length).setValues([row]);
+      else sh.appendRow(row);
+      return { ok: true, id: id };
+    }
+    // assess_score: items [{plan, sid, code, lv}] lv = null ลบผล
+    var plans = {};
+    asPlans_().forEach(function (x) { plans[x.id] = x; });
+    var R = asRoster_();
+    var rs = pSheet_("Assess_Records", AS_REC_HEAD);
+    var cur = {}, rowOf = {};
+    pRows_(rs).rows.forEach(function (r) { cur[pStr_(r.key)] = asParse_(r.values); rowOf[pStr_(r.key)] = r._row; });
+    var grouped = {}, skipped = [];
+    (Array.isArray(data.items) ? data.items : []).slice(0, 2000).forEach(function (it) {
+      var plan = plans[pStr_(it.plan)], st = R.byId[pStr_(it.sid)];
+      if (!plan || !st) { skipped.push(pStr_(it.sid) + ":not_found"); return; }
+      if (!pSees_(t, st.room)) { skipped.push(st.id + ":not_your_room"); return; }
+      var key = plan.id + "|teacher|teacher|" + st.id;
+      var g = grouped[key] = grouped[key] || { plan: plan, st: st, v: cur[key] || {} };
+      var one = {}; one[pStr_(it.code)] = it.lv === null || it.lv === "" ? null : Number(it.lv);
+      var clean = asVals_(one, plan);
+      Object.keys(clean).forEach(function (c) { if (clean[c] === null) delete g.v[c]; else g.v[c] = clean[c]; });
+    });
+    var appendRows = [];
+    Object.keys(grouped).forEach(function (k) {
+      var g = grouped[k];
+      var row = [k, g.plan.id, "teacher", "teacher", g.st.id, "'" + g.st.room, "'" + g.st.no, JSON.stringify(g.v), t.name || t.email, now];
+      if (rowOf[k]) rs.getRange(rowOf[k], 1, 1, row.length).setValues([row]);
+      else appendRows.push(row);
+    });
+    if (appendRows.length) {
+      var start = rs.getLastRow() + 1;
+      rs.getRange(start, 1, appendRows.length, appendRows[0].length).setValues(appendRows);
+    }
+    return { ok: true, saved: Object.keys(grouped).length, skipped: skipped, at: now.toISOString() };
+  }
+  if (a === "assess_student") {
+    var me = asStudent_(data.student);
+    if (!me) return { ok: false, error: "not_student" };
+    var plan2 = null;
+    asPlans_().forEach(function (x) { if (x.id === pStr_(data.plan)) plan2 = x; });
+    if (!plan2) return { ok: false, error: "plan_not_found" };
+    var kind = data.kind === "peer" ? "peer" : "self";
+    if (kind === "self" && !plan2.self) return { ok: false, error: "self_closed" };
+    if (kind === "peer" && !plan2.peer) return { ok: false, error: "peer_closed" };
+    var vals = asVals_(data.values, plan2);
+    var need = plan2.char.concat(plan2.comp);
+    if (need.some(function (c) { return vals[c] === undefined || vals[c] === null; })) return { ok: false, error: "incomplete" };
+    var target = me;
+    if (kind === "peer") {
+      var R2 = asRoster_();
+      target = R2.bySeat[me.room + "|" + pStr_(data.peerNo).replace(/\D/g, "")];
+      if (!target) return { ok: false, error: "peer_not_found" };
+      if (target.id === me.id) return { ok: false, error: "peer_is_self" };
+      if (plan2.peer === "group") {
+        var g1 = pMemberOf_(me.id), g2 = pMemberOf_(target.id);
+        if (!g1 || !g2 || pStr_(g1.code || g1.group_code) !== pStr_(g2.code || g2.group_code)) return { ok: false, error: "not_same_group" };
+      }
+    }
+    lock.waitLock(20000);
+    var rs2 = pSheet_("Assess_Records", AS_REC_HEAD);
+    if (kind === "peer" && plan2.peer !== "group") {
+      // คู่ / เลือกเอง ประเมินเพื่อนได้ 1 คน: เปลี่ยนคนได้ เก็บคนล่าสุด
+      var rows2 = pRows_(rs2).rows;
+      for (var i = rows2.length - 1; i >= 0; i--) {
+        var r = rows2[i];
+        if (pStr_(r.plan) === plan2.id && pStr_(r.type) === "peer" && pStr_(r.rater_id) === me.id && pStr_(r.target_id) !== target.id) rs2.deleteRow(r._row);
+      }
+    }
+    asUpsert_(rs2, AS_REC_HEAD, plan2.id + "|" + kind + "|" + me.id + "|" + target.id,
+      { plan: plan2.id, type: kind, rater_id: me.id, target_id: target.id, room: "'" + target.room, no: "'" + target.no, values: JSON.stringify(vals), by: me.id, at: now });
+    return { ok: true, at: now.toISOString() };
+  }
+  return { ok: false, error: "unknown_action" };
+}
+

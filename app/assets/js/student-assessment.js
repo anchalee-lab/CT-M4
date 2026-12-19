@@ -1,7 +1,7 @@
 /* ==========================================================================
    นักเรียนประเมินตนเองและประเมินเพื่อน (student-assessment.html) — ครูสั่ง 2026-12-19 (ร่าง)
    แสดงเฉพาะชิ้นงานที่ครูเปิดให้ประเมินตนเอง/เพื่อน ในแผนการประเมินของครู (teacher-assessment.js)
-   ร่าง: เก็บในเครื่อง (localStorage เดียวกับหน้าครู) — เมื่อครูอนุมัติจะส่งเข้าชีต
+   บันทึกลงชีตคำตอบกิจกรรม (Activities.gs: assess_my / assess_student) ยืนยันตัวตนด้วยรหัส+อีเมล
    ========================================================================== */
 (function () {
   "use strict";
@@ -16,12 +16,26 @@
   A.CHAR.forEach((g) => g.ind.forEach(([id, t]) => { IND[id] = { kind: "char", g, text: t }; }));
   A.COMP.forEach((g) => g.ind.forEach(([id, t]) => { IND[id] = { kind: "comp", g, text: t }; }));
 
-  let db = A.loadDB();
-  db.self = db.self || {}; db.peer = db.peer || {};
-  const save = () => { try { localStorage.setItem(A.KEY, JSON.stringify(db)); } catch (_) {} };
   const S = window.StudentStore && window.StudentStore.getActiveStudent();
-  const me = S && S.email ? { id: String(S.id), room: String(S.room || "").replace(/[^0-9/]/g, ""), no: String(S.no || ""), name: S.name } : null;
-  const state = { open: null, msg: {} };
+  const me = S && S.email ? { id: String(S.id), email: String(S.email), room: String(S.room || "").replace(/[^0-9/]/g, ""), no: String(S.no || ""), name: S.name } : null;
+  const state = { open: null, msg: {}, loading: true, error: "", busy: "" };
+  let plans = [], mine = { self: {}, peer: {} };
+  const apiUrl = () => (window.ActivitySync && window.ActivitySync.url()) || "";
+  const ERR = { not_student: "ยืนยันตัวตนไม่ผ่าน ลองออกจากระบบแล้วเข้าใหม่", plan_not_found: "ครูลบชิ้นงานนี้แล้ว", self_closed: "ครูปิดการประเมินตนเองแล้ว",
+    peer_closed: "ครูปิดการประเมินเพื่อนแล้ว", incomplete: "ยังเลือกไม่ครบทุกข้อ", peer_not_found: "ไม่พบเลขที่นี้ในห้องของเรา",
+    peer_is_self: "ใส่เลขที่ของเพื่อน (ไม่ใช่ของตนเอง)", not_same_group: "เพื่อนคนนี้ไม่ได้อยู่กลุ่มโครงงานเดียวกับเรา", network: "เชื่อมต่อไม่ได้ ลองอีกครั้ง",
+    unknown_action: "ระบบยังไม่เปิดใช้ (ครูต้องอัปเดตสคริปต์)" };
+  async function load() {
+    state.loading = true; render();
+    let R = null;
+    try { R = await (await fetch(apiUrl() + "?" + new URLSearchParams({ action: "assess_my", studentId: me.id, email: me.email }))).json(); } catch (_) {}
+    state.loading = false;
+    if (!R || !R.ok || !Array.isArray(R.plans)) { state.error = ERR[R && R.error] || "โหลดข้อมูลไม่สำเร็จ"; render(); return; }
+    state.error = "";
+    plans = R.plans; mine = R.mine || { self: {}, peer: {} };
+    if (R.me && R.me.room) { me.room = String(R.me.room); me.no = String(R.me.no || me.no); }
+    render();
+  }
 
   function levels(kind, name, cur) {
     const L = kind === "char" ? CHAR_KID : COMP_KID;
@@ -37,9 +51,8 @@
   }
   function card(p) {
     const u = A.UNITS.find((x) => x.id === p.unit) || A.UNITS[0];
-    const mySelf = (db.self[p.id] || {})[me.id];
-    const peerMap = db.peer[p.id] || {};
-    const myPeer = Object.entries(peerMap).filter(([, raters]) => raters[me.id]).map(([k, raters]) => ({ target: k, vals: raters[me.id] }));
+    const mySelf = mine.self[p.id];
+    const myPeer = (mine.peer[p.id] || []).map((x) => ({ target: me.room + "|" + x.no, vals: x.values }));
     const peerLabel = (A.PEER.find((x) => x[0] === p.peer) || [])[1] || "";
     const done = (p.self ? (mySelf ? 1 : 0) : 0) + (p.peer ? (myPeer.length ? 1 : 0) : 0);
     const need = (p.self ? 1 : 0) + (p.peer ? 1 : 0);
@@ -51,22 +64,23 @@
       ${p.note ? `<p class="td-mut">${esc(p.note)}</p>` : ""}
       ${open ? `
         ${p.self ? `<form class="sa-form" data-form="self" data-plan="${p.id}"><h3>🙋 ประเมินตนเอง</h3>${form(p, "self", mySelf)}
-          <div class="aa-actions"><button type="submit" class="btn btn-primary">💾 บันทึกการประเมินตนเอง</button>${state.msg[p.id + "self"] ? `<span class="aa-ok-t">${state.msg[p.id + "self"]}</span>` : ""}</div></form>` : ""}
+          <div class="aa-actions"><button type="submit" class="btn btn-primary" ${state.busy ? "disabled" : ""}>${state.busy === p.id + "self" ? "⏳ กำลังบันทึก..." : "💾 บันทึกการประเมินตนเอง"}</button>${state.msg[p.id + "self"] ? `<span class="aa-ok-t">${state.msg[p.id + "self"]}</span>` : ""}</div></form>` : ""}
         ${p.peer ? `<form class="sa-form" data-form="peer" data-plan="${p.id}"><h3>👥 ประเมินเพื่อน <small class="td-mut">(${esc(peerLabel)})</small></h3>
           <label class="sa-peer">เลขที่ของเพื่อนที่ประเมิน (ห้อง ม.${esc(me.room)}) <input name="peerNo" inputmode="numeric" maxlength="3" required value="${esc(myPeer[0] ? myPeer[0].target.split("|")[1] : "")}" placeholder="เช่น 12"></label>
-          ${p.peer === "group" ? `<p class="td-mut">ร่าง: เมื่อใช้จริง ระบบจะแสดงรายชื่อเพื่อนในกลุ่มโครงงานให้เลือก</p>` : ""}
+          ${p.peer === "group" ? `<p class="td-mut">ประเมินเพื่อนในกลุ่มโครงงานได้ทุกคน ทีละคน${myPeer.length ? ` · ประเมินแล้ว: เลขที่ ${myPeer.map((x) => esc(x.target.split("|")[1])).join(", ")}` : ""}</p>` : ""}
           ${form(p, "peer", myPeer[0] && myPeer[0].vals)}
-          <div class="aa-actions"><button type="submit" class="btn btn-primary">💾 บันทึกการประเมินเพื่อน</button>${state.msg[p.id + "peer"] ? `<span class="aa-ok-t">${state.msg[p.id + "peer"]}</span>` : ""}</div></form>` : ""}` : ""}
+          <div class="aa-actions"><button type="submit" class="btn btn-primary" ${state.busy ? "disabled" : ""}>${state.busy === p.id + "peer" ? "⏳ กำลังบันทึก..." : "💾 บันทึกการประเมินเพื่อน"}</button>${state.msg[p.id + "peer"] ? `<span class="aa-ok-t">${state.msg[p.id + "peer"]}</span>` : ""}</div></form>` : ""}` : ""}
     </section>`;
   }
   function render() {
     if (!me) { root.innerHTML = `<section class="td-card"><div class="callout">หน้านี้สำหรับนักเรียน กรุณา <a href="login.html?next=student-assessment.html">เข้าสู่ระบบ</a></div></section>`; return; }
-    const plans = db.plans.filter((p) => p.self || p.peer);
-    root.innerHTML = `<div class="callout td-callout as-draft">🧪 <b>ร่างสำหรับให้ครูดู</b> ตอนนี้ผลเก็บในเครื่องนี้เท่านั้น</div>
-      <p>สวัสดี <b>${esc(me.name)}</b> ม.${esc(me.room)} เลขที่ ${esc(me.no)} · ประเมินตามความจริง ผลนี้ใช้ประกอบการประเมินของครู</p>
+    if (state.loading) { root.innerHTML = `<section class="td-card"><p>⏳ กำลังโหลด...</p></section>`; return; }
+    if (state.error) { root.innerHTML = `<section class="td-card"><div class="callout">${esc(state.error)}</div><button type="button" class="btn btn-outline" data-retry>ลองใหม่</button></section>`; return; }
+    root.innerHTML = `<p>สวัสดี <b>${esc(me.name)}</b> ม.${esc(me.room)} เลขที่ ${esc(me.no)} · ประเมินตามความจริง ผลนี้ใช้ประกอบการประเมินของครู</p>
       ${plans.length ? A.UNITS.map((u) => plans.filter((p) => p.unit === u.id).map(card).join("")).join("") : `<section class="td-card"><p class="td-mut">ตอนนี้ครูยังไม่ได้เปิดให้ประเมินตนเองหรือประเมินเพื่อน</p></section>`}`;
   }
   root.addEventListener("click", (e) => {
+    if (e.target.closest("[data-retry]")) { load(); return; }
     const b = e.target.closest("[data-open]");
     if (b) { state.open = state.open === b.dataset.open ? null : b.dataset.open; render(); }
   });
@@ -77,24 +91,37 @@
     const f = e.target.closest(".sa-form");
     if (!f) return;
     e.preventDefault();
-    const p = db.plans.find((x) => x.id === f.dataset.plan);
+    if (state.busy) return;
+    const p = plans.find((x) => x.id === f.dataset.plan);
     const who = f.dataset.form;
     const vals = {};
     const codes = p.char.concat(p.comp).filter((c) => IND[c]);
     codes.forEach((c) => { const r = f.querySelector(`input[name="${who}|${p.id}|${c}"]:checked`); if (r) vals[c] = Number(r.value); });
     if (Object.keys(vals).length < codes.length) { state.msg[p.id + who] = `⚠️ ยังเลือกไม่ครบ (${Object.keys(vals).length}/${codes.length} ข้อ)`; render(); return; }
-    if (who === "self") {
-      (db.self[p.id] = db.self[p.id] || {})[me.id] = vals;
-    } else {
-      const no = String(new FormData(f).get("peerNo") || "").replace(/\D/g, "");
-      if (!no || no === me.no) { state.msg[p.id + who] = "⚠️ ใส่เลขที่ของเพื่อน (ไม่ใช่เลขที่ของตนเอง)"; render(); return; }
-      const all = db.peer[p.id] = db.peer[p.id] || {};
-      Object.keys(all).forEach((k) => { if (all[k][me.id]) delete all[k][me.id]; }); // เปลี่ยนเพื่อนได้ เก็บล่าสุด
-      (all[me.room + "|" + no] = all[me.room + "|" + no] || {})[me.id] = vals;
+    let peerNo = "";
+    if (who === "peer") {
+      peerNo = String(new FormData(f).get("peerNo") || "").replace(/\D/g, "");
+      if (!peerNo || peerNo === me.no) { state.msg[p.id + who] = "⚠️ ใส่เลขที่ของเพื่อน (ไม่ใช่เลขที่ของตนเอง)"; render(); return; }
     }
-    save();
-    state.msg[p.id + who] = "✅ บันทึกแล้ว แก้ไขได้จนกว่าครูจะปิดการประเมิน";
-    render();
+    state.busy = p.id + who; render();
+    (async () => {
+      let R = null;
+      try {
+        const r = await fetch(apiUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "assess_student", student: { id: me.id, email: me.email }, plan: p.id, kind: who, values: vals, peerNo }) });
+        R = await r.json();
+      } catch (_) { R = { ok: false, error: "network" }; }
+      state.busy = "";
+      if (R && R.ok) {
+        if (who === "self") mine.self[p.id] = vals;
+        else {
+          const list = p.peer === "group" ? (mine.peer[p.id] || []).filter((x) => x.no !== peerNo) : [];
+          list.unshift({ no: peerNo, values: vals }); mine.peer[p.id] = list;
+        }
+        state.msg[p.id + who] = "✅ บันทึกแล้ว แก้ไขได้จนกว่าครูจะปิดการประเมิน";
+      } else state.msg[p.id + who] = "⚠️ " + (ERR[R && R.error] || "บันทึกไม่สำเร็จ");
+      render();
+    })();
   });
-  render();
+  if (me) load(); else { state.loading = false; render(); }
 })();
