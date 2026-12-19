@@ -3276,3 +3276,23 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .ct-vo-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-top: 0.55rem; padding-bottom: 0.55rem; font-size: 0.95rem; }
 [data-theme="dark"] .ct-vo-banner { background: #422006; border-color: #92400e; color: #fde68a; }
 .as-editor label.as-ind.as-ind1 { padding-left: 0; }
+.as-who { display: inline-block; margin: 0.1rem 0.25rem 0.1rem 0; padding: 0.05rem 0.45rem; border-radius: var(--radius-full); background: var(--bg-tint, #f1f5f9); font-size: 0.82rem; white-space: nowrap; }
+.as-whofs { margin-top: 0.8rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.4rem 0.8rem 0.6rem; background: var(--bg-surface); }
+.as-whofs legend { font-weight: 700; padding: 0 0.3rem; }
+.as-whofs .as-row { margin-top: 0.4rem; }
+.as-side { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.2rem; white-space: nowrap; }
+.sa-card { border-left: 5px solid var(--c); }
+.sa-form { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 1px dashed var(--border-color); }
+.sa-form h3 { margin: 0 0 0.5rem; }
+.sa-q { margin: 0.7rem 0; }
+.sa-qt { font-weight: 600; margin-bottom: 0.35rem; }
+.sa-lv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+@media (max-width: 720px) { .sa-lv { grid-template-columns: 1fr 1fr; } }
+.sa-opt { display: grid; gap: 0.1rem; padding: 0.5rem 0.6rem; border: 1px solid var(--border-strong); border-radius: 12px; cursor: pointer; background: var(--bg-surface); }
+.sa-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.sa-opt small { color: var(--text-secondary); font-size: 0.8rem; }
+.sa-opt.on { border-color: #0f766e; background: color-mix(in srgb, #0f766e 12%, var(--bg-surface)); box-shadow: 0 0 0 2px color-mix(in srgb, #0f766e 30%, transparent); }
+.sa-opt:focus-within { outline: 2px solid #0f766e; outline-offset: 2px; }
+.sa-peer { display: grid; gap: 0.25rem; font-weight: 600; max-width: 320px; }
+.sa-peer input { font: inherit; padding: 0.45rem 0.6rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary); }
+.aa-ok-t { color: var(--success-text); font-weight: 600; }

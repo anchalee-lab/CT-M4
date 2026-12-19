@@ -8,8 +8,6 @@
    ========================================================================== */
 (function () {
   "use strict";
-  const root = document.getElementById("as-app");
-  if (!root) return;
 
   /* ---------- คุณลักษณะอันพึงประสงค์ 8 ประการ (หลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน พ.ศ. 2551) ---------- */
   const CHAR = [
@@ -43,32 +41,58 @@
     { id: "u3", name: "หน่วยที่ 3 พัฒนาโครงงาน", color: "#d97706", works: ["① ข้อเสนอโครงร่าง", "② ชิ้นงาน + แผนงาน + Logbook", "③ คลิปสาธิต", "④ รายงานโครงงาน 5 บท", "⑤ นำเสนอในนิทรรศการ", "การทำงานกลุ่มตลอดโครงงาน"] }
   ];
   const TABS = [["plan", "🗂️ แผนการประเมิน"], ["record", "✍️ บันทึกผล"], ["summary", "📋 สรุปผลรายคน"]];
+  // ผู้ประเมิน (ครูสั่ง 2026-12-19: ครูเลือกเองรายชิ้นงาน ว่าให้นักเรียนประเมินตนเอง/ประเมินเพื่อนด้วยหรือไม่)
+  const PEER = [["", "ไม่ให้ประเมินเพื่อน"], ["pair", "ประเมินเพื่อนคู่ที่ทำกิจกรรมด้วยกัน"], ["group", "ประเมินเพื่อนในกลุ่มโครงงาน (หน่วยที่ 3)"], ["choose", "นักเรียนเลือกเพื่อนในห้อง 1 คน"]];
+  const MIX = [["teacher", "ใช้ผลของครู (ผลตนเอง/เพื่อนแสดงไว้เทียบ)"], ["avg", "เฉลี่ยครู + ตนเอง + เพื่อน เท่ากัน"]];
 
   // ตัวอย่างแผนเริ่มต้น (ครูแก้หรือลบได้)
   const SEED = [
     { unit: "u1", work: "1.7 กรณีศึกษาอินโฟกราฟิก", char: ["4.1", "4.2", "6.1"], comp: ["CTC", "STM"] },
     { unit: "u2", work: "กิจกรรม 2.1#2 ส่องสว่าง ครั้งที่ 2", char: ["3.1", "6.1", "6.2"], comp: ["PRB", "TW", "SC"] },
     { unit: "u2", work: "กิจกรรม 2.2#2 อุณหภูมิ ครั้งที่ 2", char: ["5.1", "6.2"], comp: ["CRT", "SC"] },
-    { unit: "u3", work: "④ รายงานโครงงาน 5 บท", char: ["2.1", "4.2", "7.2"], comp: ["CM", "SM"] },
-    { unit: "u3", work: "⑤ นำเสนอในนิทรรศการ", char: ["8.2"], comp: ["CM", "TW", "AC"] }
+    { unit: "u3", work: "④ รายงานโครงงาน 5 บท", char: ["2.1", "4.2", "7.2"], comp: ["CM", "SM"], self: true },
+    { unit: "u3", work: "⑤ นำเสนอในนิทรรศการ", char: ["8.2"], comp: ["CM", "TW", "AC"], self: true, peer: "group" }
   ];
 
   const IND = {};
   CHAR.forEach((c) => c.ind.forEach(([id, t]) => { IND[id] = { kind: "char", group: c, code: id, text: t }; }));
   COMP.forEach((c) => c.ind.forEach(([id, t, sh]) => { IND[id] = { kind: "comp", group: c, code: id, text: t, short: sh }; }));
 
+  const KEY = "ct_m4_assess_draft_v3";
+  // ใช้ร่วมกับหน้านักเรียน (student-assessment.js)
+  function loadDB() {
+    try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && d.plans) return d; } catch (_) {}
+    return { plans: SEED.map((p, i) => Object.assign({ id: "p" + (i + 1), seed: true, self: false, peer: "", mix: "teacher" }, p)), scores: {}, self: {}, peer: {}, seq: SEED.length };
+  }
+  window.CTAssess = { CHAR, COMP, CHAR_LV, COMP_LV, UNITS, PEER, KEY, loadDB };
+  const root = document.getElementById("as-app");
+  if (!root) return;
+
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const normRoom = (r) => String(r || "").replace(/[^0-9/]/g, "");
   const unitOf = (id) => UNITS.find((u) => u.id === id) || UNITS[0];
 
   /* ---------- เก็บข้อมูล (ร่าง: ในเครื่อง) ---------- */
-  const KEY = "ct_m4_assess_draft_v2";
-  function loadDB() {
-    try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && d.plans) return d; } catch (_) {}
-    return { plans: SEED.map((p, i) => Object.assign({ id: "p" + (i + 1), seed: true }, p)), scores: {}, seq: SEED.length };
-  }
   function saveDB() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {} }
   let db = loadDB();
+  db.self = db.self || {}; db.peer = db.peer || {};
+  function whoBadges(p) {
+    return `<span class="as-who">👩‍🏫 ครู</span>${p.self ? '<span class="as-who">🙋 ตนเอง</span>' : ""}${p.peer ? `<span class="as-who" title="${esc((PEER.find((x) => x[0] === p.peer) || [])[1] || "")}">👥 เพื่อน</span>` : ""}${(p.self || p.peer) && p.mix === "avg" ? '<br><small class="td-mut">สรุป: เฉลี่ยทุกผู้ประเมิน</small>' : ""}`;
+  }
+  // ผลจากนักเรียน (ตนเอง / เพื่อน) ของนักเรียนคนหนึ่งในชิ้นงานหนึ่ง: { self: {code: lv}, peer: {code: avg}, peerN }
+  function studentSide(p, s) {
+    const self = (db.self[p.id] || {})[s.id] || null;
+    const byPeer = (db.peer[p.id] || {})[s.room + "|" + s.no] || {};
+    const raters = Object.values(byPeer);
+    const peer = {};
+    if (raters.length) {
+      p.char.concat(p.comp).forEach((c) => {
+        const v = raters.map((r) => r[c]).filter((x) => x !== undefined && x !== "");
+        if (v.length) peer[c] = v.reduce((a, b) => a + Number(b), 0) / v.length;
+      });
+    }
+    return { self, peer, peerN: raters.length };
+  }
 
   const state = { tab: "plan", loading: true, error: "", students: [], rooms: [], teacher: null, room: "", planId: "", edit: null, kindView: "char", unitView: "all", flash: "" };
   try { state.room = sessionStorage.getItem("td_room") || ""; } catch (_) {}
@@ -105,13 +129,14 @@
     const byUnit = UNITS.map((u) => {
       const list = db.plans.filter((p) => p.unit === u.id);
       return `<section class="td-card as-unit" style="--c:${u.color}"><div class="td-toolbar"><h2>${esc(u.name)}</h2><button type="button" class="btn btn-outline btn-sm" data-new="${u.id}">➕ เพิ่มชิ้นงานที่ประเมิน</button></div>
-        ${list.length ? `<div class="td-scroll"><table class="td-table as-plan"><thead><tr><th>กิจกรรม / ชิ้นงาน</th><th>คุณลักษณะอันพึงประสงค์</th><th>สมรรถนะหลัก</th><th>บันทึกผลแล้ว</th><th></th></tr></thead><tbody>
+        ${list.length ? `<div class="td-scroll"><table class="td-table as-plan"><thead><tr><th>กิจกรรม / ชิ้นงาน</th><th>คุณลักษณะอันพึงประสงค์</th><th>สมรรถนะหลัก</th><th>ผู้ประเมิน</th><th>บันทึกผลแล้ว</th><th></th></tr></thead><tbody>
           ${list.map((p) => {
             const sc = db.scores[p.id] || {};
             const done = Object.keys(sc).filter((k) => Object.keys(sc[k] || {}).length).length;
             return `<tr><td><b>${esc(p.work)}</b>${p.seed ? ' <span class="td-chip td-chip-warn" title="ตัวอย่างที่ระบบเตรียมไว้ ครูแก้หรือลบได้">ตัวอย่าง</span>' : ""}${p.note ? `<br><small class="td-mut">${esc(p.note)}</small>` : ""}</td>
               <td>${chips(p.char, "char") || '<span class="td-mut">–</span>'}</td><td>${chips(p.comp, "comp") || '<span class="td-mut">–</span>'}</td>
-              <td>${done ? done + " คน" : '<span class="td-mut">ยังไม่บันทึก</span>'}</td>
+              <td class="as-whocell">${whoBadges(p)}</td>
+              <td>${done ? done + " คน" : '<span class="td-mut">ยังไม่บันทึก</span>'}${p.self || p.peer ? `<br><small class="td-mut">นักเรียนส่งแล้ว ${Object.keys(db.self[p.id] || {}).length + Object.keys(db.peer[p.id] || {}).length} รายการ</small>` : ""}</td>
               <td class="as-act"><button type="button" class="td-link" data-rec="${p.id}">บันทึกผล</button> · <button type="button" class="td-link" data-edit="${p.id}">แก้ไข</button> · <button type="button" class="td-link as-del" data-del="${p.id}">ลบ</button></td></tr>`;
           }).join("")}</tbody></table></div>` : `<p class="td-mut">ยังไม่ได้กำหนดชิ้นงานที่ประเมินในหน่วยนี้</p>`}
         ${state.edit && state.edit.unit === u.id ? viewEditor() : ""}</section>`;
@@ -143,6 +168,13 @@
         <fieldset><legend>คุณลักษณะอันพึงประสงค์ (ระดับ 3 ดีเยี่ยม · 2 ดี · 1 ผ่าน · 0 ไม่ผ่าน)</legend>${group(CHAR, "char", e.char)}</fieldset>
         <fieldset><legend>สมรรถนะหลัก (ระดับ 7 เริ่มต้น · 8 กำลังพัฒนา · 9 สามารถ · 10 เหนือความคาดหวัง)</legend>${group(COMP, "comp", e.comp)}</fieldset>
       </div>
+      <fieldset class="as-whofs"><legend>ผู้ประเมิน</legend>
+        <label class="as-ind as-ind1"><input type="checkbox" checked disabled> <span><b>ครูประเมิน</b> (ทุกชิ้นงาน)</span></label>
+        <label class="as-ind as-ind1"><input type="checkbox" name="self" ${e.self ? "checked" : ""}> <span><b>นักเรียนประเมินตนเอง</b> ตามตัวชี้วัดที่เลือก</span></label>
+        <div class="as-row"><label>นักเรียนประเมินเพื่อน <select name="peer">${PEER.map(([v, t]) => `<option value="${v}" ${(e.peer || "") === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+        <label>ผลสรุปของชิ้นงานนี้ <select name="mix">${MIX.map(([v, t]) => `<option value="${v}" ${(e.mix || "teacher") === v ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
+        <p class="td-mut">เมื่อเปิดให้ประเมินตนเองหรือเพื่อน ชิ้นงานนี้จะขึ้นในหน้า "ประเมินตนเองและเพื่อน" ของนักเรียน</p>
+      </fieldset>
       <div class="aa-actions"><button type="submit" class="btn btn-primary">💾 บันทึกแผน</button><button type="button" class="btn btn-outline" data-cancel="1">ยกเลิก</button>
         <span class="td-mut">เลือกแล้ว: คุณลักษณะ ${e.char.length} ตัวชี้วัด · สมรรถนะ ${e.comp.length} ตัวชี้วัด</span></div>
       ${e.err ? `<p class="aa-bad" role="alert">${esc(e.err)}</p>` : ""}
@@ -168,12 +200,16 @@
         <label>ห้อง <select data-set="room">${state.rooms.map((r) => `<option ${r === state.room ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></label>
         <span class="td-mut">ประเมินครบแล้ว ${done}/${studs.length} คน</span></div>
       <section class="td-card"><h2>✍️ ${esc(p.work)} <small class="td-mut">· ${esc(unitOf(p.unit).name)} · ม.${esc(state.room)}</small></h2>
-      ${cols.length ? `<p class="td-mut">เลือกระดับในแถว "ให้ทั้งห้อง" เพื่อกรอกทุกคนพร้อมกัน แล้วแก้เฉพาะคนที่ต่างออกไป · บันทึกอัตโนมัติทุกครั้งที่เลือก</p>
+      <p>ผู้ประเมิน: ${whoBadges(p)}</p>
+      ${cols.length ? `<p class="td-mut">เลือกระดับในแถว "ให้ทั้งห้อง" เพื่อกรอกทุกคนพร้อมกัน แล้วแก้เฉพาะคนที่ต่างออกไป · บันทึกอัตโนมัติทุกครั้งที่เลือก${p.self || p.peer ? " · ใต้ช่องแสดงผลที่นักเรียนประเมินตนเอง/เพื่อนประเมิน" : ""}</p>
       <div class="td-scroll"><table class="td-table as-grid"><thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th>${cols.map(([k, c]) => `<th class="as-${k}" title="${esc(IND[c].group.name + ": " + IND[c].text)}">${k === "char" ? "คุณลักษณะ " + esc(c) : "สมรรถนะ " + esc(IND[c].group.short)}<br><small>${esc(k === "char" ? IND[c].group.name : IND[c].group.ind.length > 1 ? IND[c].short : "ทั้งด้าน")}</small></th>`).join("")}</tr>
         <tr class="as-all"><td colspan="2"><b>ให้ทั้งห้อง</b></td>${cols.map(([k, c]) => `<td><select data-all="${esc(c)}" data-kind="${k}" aria-label="ให้ทั้งห้อง ${esc(c)}">${lvOptions(k, "")}</select></td>`).join("")}</tr></thead>
         <tbody>${studs.map((s) => `<tr><td>${s.no || ""}</td><td>${esc(s.name)}</td>${cols.map(([k, c]) => {
           const v = sc[s.id] && sc[s.id][c];
-          return `<td><select class="as-lv as-lv-${v === undefined ? "x" : v}" data-sid="${esc(s.id)}" data-ind="${esc(c)}" aria-label="${esc(s.name)} ${esc(c)}">${lvOptions(k, v)}</select></td>`;
+          const ss = (p.self || p.peer) ? studentSide(p, s) : null;
+          const fmt = (x) => (k === "comp" ? (Number(x) + 6).toFixed(Number.isInteger(Number(x)) ? 0 : 1) : Number(x).toFixed(Number.isInteger(Number(x)) ? 0 : 1));
+          const side = ss ? `<div class="as-side">${p.self ? `ตนเอง ${ss.self && ss.self[c] !== undefined ? fmt(ss.self[c]) : "–"}` : ""}${p.self && p.peer ? " · " : ""}${p.peer ? `เพื่อน ${ss.peer[c] !== undefined ? fmt(ss.peer[c]) + (ss.peerN > 1 ? ` (${ss.peerN} คน)` : "") : "–"}` : ""}</div>` : "";
+          return `<td><select class="as-lv as-lv-${v === undefined ? "x" : v}" data-sid="${esc(s.id)}" data-ind="${esc(c)}" aria-label="${esc(s.name)} ${esc(c)}">${lvOptions(k, v)}</select>${side}</td>`;
         }).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length + 2}" class="td-mut">ไม่มีนักเรียนในห้องนี้</td></tr>`}</tbody></table></div>`
       : `<p class="td-mut">แผนนี้ยังไม่ได้เลือกตัวชี้วัด <button class="td-link" data-edit="${p.id}">แก้ไขแผน</button></p>`}
       ${state.flash ? `<p class="aa-ok" role="status">${esc(state.flash)}</p>` : ""}</section>`;
@@ -189,9 +225,14 @@
       groups.forEach((g) => { per[g.id] = []; });
       plans.forEach((p) => {
         const sc = (db.scores[p.id] || {})[s.id] || {};
+        const ss = p.mix === "avg" && (p.self || p.peer) ? studentSide(p, s) : null;
         (kind === "char" ? p.char : p.comp).forEach((c) => {
-          const v = sc[c];
-          if (v !== undefined && v !== "" && IND[c]) per[IND[c].group.id].push(Number(v));
+          if (!IND[c]) return;
+          const vals = [sc[c]];
+          if (ss) { if (p.self && ss.self) vals.push(ss.self[c]); if (p.peer) vals.push(ss.peer[c]); }
+          const ok = vals.filter((v) => v !== undefined && v !== "" && v !== null).map(Number);
+          if (sc[c] === undefined || sc[c] === "") return; // ต้องมีผลของครูก่อนจึงนับ
+          per[IND[c].group.id].push(ok.reduce((a, b) => a + b, 0) / ok.length);
         });
       });
       const res = {};
@@ -275,7 +316,7 @@
     const t = e.target;
     const q = (sel) => t.closest(sel);
     if (q("[data-tab]")) { setTab(q("[data-tab]").dataset.tab); return; }
-    if (q("[data-new]")) { const u = q("[data-new]").dataset.new; state.edit = { unit: u, work: unitOf(u).works[0], char: [], comp: [], note: "" }; render(); focusEditor(); return; }
+    if (q("[data-new]")) { const u = q("[data-new]").dataset.new; state.edit = { unit: u, work: unitOf(u).works[0], char: [], comp: [], note: "", self: false, peer: "", mix: "teacher" }; render(); focusEditor(); return; }
     if (q("[data-edit]")) { const p = db.plans.find((x) => x.id === q("[data-edit]").dataset.edit); if (p) { state.tab = "plan"; state.edit = JSON.parse(JSON.stringify(p)); render(); focusEditor(); } return; }
     if (q("[data-cancel]")) { state.edit = null; render(); return; }
     if (q("[data-del]")) {
@@ -332,7 +373,8 @@
     ed.note = String(fd.get("note") || "").trim();
     if (!work) { ed.err = "กรุณาระบุชื่อชิ้นงาน"; render(); return; }
     if (!ed.char.length && !ed.comp.length) { ed.err = "กรุณาเลือกตัวชี้วัดอย่างน้อย 1 ข้อ"; ed.work = work; render(); return; }
-    const plan = { id: ed.id || "p" + (++db.seq), unit: ed.unit, work, char: ed.char.slice(), comp: ed.comp.slice(), note: ed.note };
+    const plan = { id: ed.id || "p" + (++db.seq), unit: ed.unit, work, char: ed.char.slice(), comp: ed.comp.slice(), note: ed.note,
+      self: Boolean(fd.get("self")), peer: String(fd.get("peer") || ""), mix: String(fd.get("mix") || "teacher") };
     const i = db.plans.findIndex((x) => x.id === plan.id);
     if (i >= 0) db.plans[i] = plan; else db.plans.push(plan);
     saveDB();

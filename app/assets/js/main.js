@@ -278,6 +278,10 @@
           <span class="sb-feature-icon" aria-hidden="true">🏅</span>
           <span class="sb-text"><span class="sb-title">${isTh ? "เกียรติบัตรของฉัน" : "My Certificate"}</span><span class="sb-sub">${isTh ? "ผู้นำเสนอโครงงาน" : "Project presenters"}</span></span>
         </a>
+        <a href="student-assessment.html" class="sb-feature ${curFile === "student-assessment.html" ? "active" : ""}" style="--g1:#0f766e;--g2:#65a30d">
+          <span class="sb-feature-icon" aria-hidden="true">🌱</span>
+          <span class="sb-text"><span class="sb-title">${isTh ? "ประเมินตนเองและเพื่อน" : "Self & Peer Assessment"}</span><span class="sb-sub">${isTh ? "คุณลักษณะ · สมรรถนะ" : "Characteristics · Competencies"}</span></span>
+        </a>
         <a href="tutor.html" class="sb-feature ${curFile === "tutor.html" ? "active" : ""}" style="--g1:#10b981;--g2:#0d9488">
           <span class="sb-feature-icon" aria-hidden="true">🎓</span>
           <span class="sb-text"><span class="sb-title">${isTh ? "Tutor ผู้ช่วย AI" : "AI Tutor"}</span><span class="sb-sub">${isTh ? "ถามได้ทุกบทเรียน" : "Ask about any lesson"}</span></span>
