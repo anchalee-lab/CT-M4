@@ -3275,3 +3275,4 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .ct-vo-banner { background: #fef3c7; border-bottom: 1px solid #fcd34d; color: #78350f; }
 .ct-vo-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-top: 0.55rem; padding-bottom: 0.55rem; font-size: 0.95rem; }
 [data-theme="dark"] .ct-vo-banner { background: #422006; border-color: #92400e; color: #fde68a; }
+.as-editor label.as-ind.as-ind1 { padding-left: 0; }

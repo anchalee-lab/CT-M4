@@ -25,14 +25,14 @@
   const CHAR_LV = [[3, "ดีเยี่ยม"], [2, "ดี"], [1, "ผ่าน"], [0, "ไม่ผ่าน"]];
 
   /* ---------- สมรรถนะหลัก 6 ด้าน (แนวทางพื้นที่นวัตกรรมการศึกษา) ---------- */
-  // องค์ประกอบย่อยของ "การคิดขั้นสูง" ตามเอกสารสมรรถนะการคิดขั้นสูงที่ครูใช้ (CTC/STM/CRT/PRB) ด้านอื่นเป็นร่างให้ครูปรับ
+  // ครูกำหนด 2026-12-19: เฉพาะ "การคิดขั้นสูง" มีองค์ประกอบย่อย 4 ด้าน (CTC/STM/CRT/PRB) ด้านอื่นประเมินทั้งด้าน ไม่มีข้อย่อย
   const COMP = [
-    { id: "k1", short: "จัดการตนเอง", name: "การจัดการตนเอง", ind: [["SM1", "รู้จักและเห็นคุณค่าในตนเอง", "เห็นคุณค่าตนเอง"], ["SM2", "ควบคุมอารมณ์และพฤติกรรมของตนเอง", "ควบคุมอารมณ์"], ["SM3", "ตั้งเป้าหมาย วางแผน และกำกับการเรียนรู้ของตนเอง", "กำกับการเรียนรู้"]] },
+    { id: "k1", short: "จัดการตนเอง", name: "การจัดการตนเอง", ind: [["SM", "การจัดการตนเอง", "จัดการตนเอง"]] },
     { id: "k2", short: "คิดขั้นสูง", name: "การคิดขั้นสูง", ind: [["CTC", "การคิดอย่างมีวิจารณญาณ", "วิจารณญาณ"], ["STM", "การคิดเชิงระบบ", "เชิงระบบ"], ["CRT", "การคิดสร้างสรรค์", "สร้างสรรค์"], ["PRB", "การคิดแก้ปัญหา", "แก้ปัญหา"]] },
-    { id: "k3", short: "สื่อสาร", name: "การสื่อสาร", ind: [["CM1", "รับสาร ตีความ และประเมินสารได้อย่างมีประสิทธิภาพ", "รับสาร"], ["CM2", "ส่งสารและนำเสนอได้อย่างชัดเจน เหมาะกับผู้ฟัง", "นำเสนอ"], ["CM3", "ใช้สื่อและเทคโนโลยีดิจิทัลในการสื่อสารอย่างเหมาะสม", "สื่อดิจิทัล"]] },
-    { id: "k4", short: "ทำงานเป็นทีม", name: "การรวมพลังทำงานเป็นทีม", ind: [["TW1", "ทำงานร่วมกับผู้อื่นตามบทบาทหน้าที่", "ทำงานตามบทบาท"], ["TW2", "เป็นผู้นำและผู้ตามที่ดี", "ผู้นำ/ผู้ตาม"], ["TW3", "รับฟัง แลกเปลี่ยน และจัดการความเห็นต่างในทีม", "จัดการความเห็นต่าง"]] },
-    { id: "k5", short: "พลเมือง", name: "การเป็นพลเมืองที่เข้มแข็ง", ind: [["AC1", "เคารพสิทธิ กติกา และความแตกต่าง", "เคารพกติกา"], ["AC2", "รับผิดชอบต่อส่วนรวม และเป็นพลเมืองดิจิทัลที่ดี", "พลเมืองดิจิทัล"], ["AC3", "มีส่วนร่วมแก้ปัญหาของโรงเรียนและชุมชน", "ร่วมแก้ปัญหาชุมชน"]] },
-    { id: "k6", short: "ธรรมชาติและวิทยาการ", name: "การอยู่ร่วมกับธรรมชาติและวิทยาการอย่างยั่งยืน", ind: [["SC1", "ใช้วิทยาการและเทคโนโลยีแก้ปัญหาในชีวิตจริง", "ใช้วิทยาการแก้ปัญหา"], ["SC2", "ใช้ทรัพยากรและพลังงานอย่างคุ้มค่า คำนึงถึงสิ่งแวดล้อม", "ใช้ทรัพยากรคุ้มค่า"], ["SC3", "ใช้เทคโนโลยีอย่างปลอดภัย มีจริยธรรม และรับผิดชอบ", "ใช้เทคโนโลยีอย่างรับผิดชอบ"]] }
+    { id: "k3", short: "สื่อสาร", name: "การสื่อสาร", ind: [["CM", "การสื่อสาร", "สื่อสาร"]] },
+    { id: "k4", short: "ทำงานเป็นทีม", name: "การรวมพลังทำงานเป็นทีม", ind: [["TW", "การรวมพลังทำงานเป็นทีม", "ทำงานเป็นทีม"]] },
+    { id: "k5", short: "พลเมือง", name: "การเป็นพลเมืองที่เข้มแข็ง", ind: [["AC", "การเป็นพลเมืองที่เข้มแข็ง", "พลเมืองที่เข้มแข็ง"]] },
+    { id: "k6", short: "ธรรมชาติและวิทยาการ", name: "การอยู่ร่วมกับธรรมชาติและวิทยาการอย่างยั่งยืน", ind: [["SC", "การอยู่ร่วมกับธรรมชาติและวิทยาการอย่างยั่งยืน", "อยู่ร่วมกับธรรมชาติและวิทยาการ"]] }
   ];
   const COMP_LV = [[4, "เหนือความคาดหวัง", 10], [3, "สามารถ", 9], [2, "กำลังพัฒนา", 8], [1, "เริ่มต้น", 7]];
 
@@ -47,10 +47,10 @@
   // ตัวอย่างแผนเริ่มต้น (ครูแก้หรือลบได้)
   const SEED = [
     { unit: "u1", work: "1.7 กรณีศึกษาอินโฟกราฟิก", char: ["4.1", "4.2", "6.1"], comp: ["CTC", "STM"] },
-    { unit: "u2", work: "กิจกรรม 2.1#2 ส่องสว่าง ครั้งที่ 2", char: ["3.1", "6.1", "6.2"], comp: ["PRB", "TW1", "SC1"] },
-    { unit: "u2", work: "กิจกรรม 2.2#2 อุณหภูมิ ครั้งที่ 2", char: ["5.1", "6.2"], comp: ["CRT", "SC2"] },
-    { unit: "u3", work: "④ รายงานโครงงาน 5 บท", char: ["2.1", "4.2", "7.2"], comp: ["CM1", "SM3"] },
-    { unit: "u3", work: "⑤ นำเสนอในนิทรรศการ", char: ["8.2"], comp: ["CM2", "CM3", "TW2", "AC3"] }
+    { unit: "u2", work: "กิจกรรม 2.1#2 ส่องสว่าง ครั้งที่ 2", char: ["3.1", "6.1", "6.2"], comp: ["PRB", "TW", "SC"] },
+    { unit: "u2", work: "กิจกรรม 2.2#2 อุณหภูมิ ครั้งที่ 2", char: ["5.1", "6.2"], comp: ["CRT", "SC"] },
+    { unit: "u3", work: "④ รายงานโครงงาน 5 บท", char: ["2.1", "4.2", "7.2"], comp: ["CM", "SM"] },
+    { unit: "u3", work: "⑤ นำเสนอในนิทรรศการ", char: ["8.2"], comp: ["CM", "TW", "AC"] }
   ];
 
   const IND = {};
@@ -62,7 +62,7 @@
   const unitOf = (id) => UNITS.find((u) => u.id === id) || UNITS[0];
 
   /* ---------- เก็บข้อมูล (ร่าง: ในเครื่อง) ---------- */
-  const KEY = "ct_m4_assess_draft_v1";
+  const KEY = "ct_m4_assess_draft_v2";
   function loadDB() {
     try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && d.plans) return d; } catch (_) {}
     return { plans: SEED.map((p, i) => Object.assign({ id: "p" + (i + 1), seed: true }, p)), scores: {}, seq: SEED.length };
@@ -92,7 +92,7 @@
 
   /* ---------- แผนการประเมิน ---------- */
   function chips(codes, kind) {
-    return codes.filter((c) => IND[c]).map((c) => `<span class="as-chip as-${kind}" title="${esc(IND[c].group.name + ": " + IND[c].text)}">${kind === "char" ? esc(c) + " " + esc(IND[c].group.name) : esc(IND[c].group.short) + ": " + esc(IND[c].short)}</span>`).join("");
+    return codes.filter((c) => IND[c]).map((c) => `<span class="as-chip as-${kind}" title="${esc(IND[c].group.name + ": " + IND[c].text)}">${kind === "char" ? esc(c) + " " + esc(IND[c].group.name) : (IND[c].group.ind.length > 1 ? esc(IND[c].group.short) + ": " + esc(IND[c].short) : esc(IND[c].group.name))}</span>`).join("");
   }
   function coverage() {
     const usedChar = new Set(), usedComp = new Set();
@@ -125,6 +125,10 @@
     const u = unitOf(e.unit);
     const other = !u.works.includes(e.work);
     const group = (list, kind, sel) => list.map((g) => {
+      if (g.ind.length === 1) {
+        const id = g.ind[0][0];
+        return `<div class="as-grp"><label class="as-ind as-ind1"><input type="checkbox" data-pick="${kind}" value="${esc(id)}" ${sel.includes(id) ? "checked" : ""}> <b>${esc(g.name)}</b></label></div>`;
+      }
       const n = g.ind.filter(([id]) => sel.includes(id)).length;
       return `<details class="as-grp" ${n ? "open" : ""}><summary><b>${esc(g.name)}</b> ${n ? `<span class="td-chip td-chip-ok">เลือก ${n}</span>` : ""}</summary>
         ${g.ind.map(([id, t]) => `<label class="as-ind"><input type="checkbox" data-pick="${kind}" value="${esc(id)}" ${sel.includes(id) ? "checked" : ""}> <span><b>${esc(id)}</b> ${esc(t)}</span></label>`).join("")}</details>`;
@@ -165,7 +169,7 @@
         <span class="td-mut">ประเมินครบแล้ว ${done}/${studs.length} คน</span></div>
       <section class="td-card"><h2>✍️ ${esc(p.work)} <small class="td-mut">· ${esc(unitOf(p.unit).name)} · ม.${esc(state.room)}</small></h2>
       ${cols.length ? `<p class="td-mut">เลือกระดับในแถว "ให้ทั้งห้อง" เพื่อกรอกทุกคนพร้อมกัน แล้วแก้เฉพาะคนที่ต่างออกไป · บันทึกอัตโนมัติทุกครั้งที่เลือก</p>
-      <div class="td-scroll"><table class="td-table as-grid"><thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th>${cols.map(([k, c]) => `<th class="as-${k}" title="${esc(IND[c].group.name + ": " + IND[c].text)}">${k === "char" ? "คุณลักษณะ " + esc(c) : "สมรรถนะ " + esc(IND[c].group.short)}<br><small>${esc(k === "char" ? IND[c].group.name : IND[c].short)}</small></th>`).join("")}</tr>
+      <div class="td-scroll"><table class="td-table as-grid"><thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th>${cols.map(([k, c]) => `<th class="as-${k}" title="${esc(IND[c].group.name + ": " + IND[c].text)}">${k === "char" ? "คุณลักษณะ " + esc(c) : "สมรรถนะ " + esc(IND[c].group.short)}<br><small>${esc(k === "char" ? IND[c].group.name : IND[c].group.ind.length > 1 ? IND[c].short : "ทั้งด้าน")}</small></th>`).join("")}</tr>
         <tr class="as-all"><td colspan="2"><b>ให้ทั้งห้อง</b></td>${cols.map(([k, c]) => `<td><select data-all="${esc(c)}" data-kind="${k}" aria-label="ให้ทั้งห้อง ${esc(c)}">${lvOptions(k, "")}</select></td>`).join("")}</tr></thead>
         <tbody>${studs.map((s) => `<tr><td>${s.no || ""}</td><td>${esc(s.name)}</td>${cols.map(([k, c]) => {
           const v = sc[s.id] && sc[s.id][c];
