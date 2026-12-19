@@ -352,10 +352,11 @@
         ]
       },
       {
-        short: "จัดการบัญชี", sub: "ครู · นักเรียน", color: "#0f766e", icon: "🔐",
-        href: "classroom-tools.html#admin",
+        short: "จัดการบัญชี", sub: "นำเข้ารายชื่อนักเรียน · บัญชีครู", color: "#0f766e", icon: "🔐",
+        href: "admin-dashboard.html#roster",
         children: [
-          { href: "classroom-tools.html#admin", label: "เพิ่มครู / นักเรียน" }
+          { href: "admin-dashboard.html#roster", label: "👥 นำเข้ารายชื่อนักเรียน (Excel)" },
+          { href: "admin-dashboard.html#teachers", label: "👩‍🏫 บัญชีครูและห้องที่สอน" }
         ]
       }
     ];
@@ -422,6 +423,12 @@
     else if (file === "classroom-tools.html" && mode === "student") mode = "teacher";
     else if (!STAFF_PAGES.includes(file) && file !== "index.html" && file !== "project-team.html" && mode !== "student") mode = "student";
     SS.setViewMode(mode);
+    // ครูสั่ง 2026-12-19: โหมดผู้ดูแลระบบไม่ใช้เครื่องมือห้องเรียน (จัดการบัญชีย้ายไปแผงผู้ดูแลระบบ)
+    if (file === "classroom-tools.html" && (mode === "admin" || (window.location.hash === "#admin" && t.role === "admin"))) {
+      window.location.replace("admin-dashboard.html?as=admin#roster");
+      return;
+    }
+    if (file === "classroom-tools.html" && window.location.hash === "#admin") history.replaceState(null, "", window.location.pathname + "#timer");
     if (file === "index.html" && mode !== "student") {
       window.location.replace(mode === "admin" ? "admin-dashboard.html" : "teacher-dashboard.html");
       return;
@@ -855,7 +862,7 @@
          <button type="button" class="ct-account-item" data-act="csv-all">📄 ${isTh ? "ส่งออกผลทุกคนในเครื่อง (CSV)" : "Export all on device (CSV)"}</button>
          ${hasStudent ? `<button type="button" class="ct-account-item" data-act="csv-me">📄 ${isTh ? "ส่งออกผลผู้เรียนนี้ (CSV)" : "Export this student (CSV)"}</button>` : ""}
          <button type="button" class="ct-account-item" data-act="setup">⚙️ ${isTh ? "ตั้งค่า / สลับผู้เรียน" : "Settings / switch student"}</button>
-         <a class="ct-account-item" href="classroom-tools.html">🧰 ${isTh ? "เครื่องมือห้องเรียน" : "Classroom tools"}</a>`
+         ${window.SheetsSync && window.SheetsSync.getViewMode && window.SheetsSync.getViewMode() === "admin" ? "" : `<a class="ct-account-item" href="classroom-tools.html">🧰 ${isTh ? "เครื่องมือห้องเรียน" : "Classroom tools"}</a>`}`
       : "";
 
     accountEl.innerHTML = `

@@ -28,6 +28,9 @@
  *  - action="addTeacher" (Admin only) เพิ่มครูผู้สอนลงแท็บ Teachers
  *  - action="simLog" บันทึกผลห้องทดลอง Arduino จำลอง ลงแท็บ Sim_Lab_Logs (สร้างอัตโนมัติ)
  *  - action="addStudent" (Admin only) เพิ่มนักเรียนลง Students_Roster + Student_Summary
+ *  - action="importRoster" (Admin only) นำเข้ารายชื่อนักเรียนหลายห้องจากไฟล์ (dryRun=ตรวจก่อน) เพิ่มใหม่/แก้ไขตามรหัสนักเรียน
+ *  - action="saveTeacher" (Admin only) เพิ่ม/แก้ไขบัญชีครู (ชื่อ, สิทธิ์, ห้องที่สอน, สถานะ) ตามอีเมล
+ *  GET ?action=rosterExport&idToken=... (Admin only) รายชื่อนักเรียน+ครูทั้งหมด สำหรับดาวน์โหลดแม่แบบ
  * ============================================================================
  */
 
@@ -343,13 +346,16 @@ function doPost(e) {
       }
 
       const summarySheet = ensureSheetWithHeaders_(ss, SUMMARY_SHEET_NAME, SUMMARY_HEADERS);
-      summarySheet.appendRow([
-        sid, fullName, room, "0/12", "0/3", "0/75", "0%",
-        "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-",
-        "-", "-", "-"
-      ]);
+      summarySheet.appendRow(newSummaryRow_(sid, fullName, room));
       ensureExtraHeaders_(summarySheet);
       return jsonResponse_({ ok: true, student: { id: sid, name: fullName, room: room, email: email } });
+    }
+
+    // 2.5) Admin: นำเข้ารายชื่อนักเรียนจากไฟล์ / บันทึกบัญชีครู (แผงผู้ดูแลระบบ) — ครูสั่ง 2026-12-19
+    if (payload.action === "importRoster" || payload.action === "saveTeacher") {
+      const admin = adminFromPayload_(ss, payload);
+      if (!admin || admin.role !== "admin") return jsonResponse_({ ok: false, error: "unauthorized_admin" });
+      return jsonResponse_(payload.action === "importRoster" ? importRoster_(ss, payload, admin) : saveTeacher_(ss, payload));
     }
 
     // 3) Default: Sync Student Learning Progress
@@ -460,12 +466,13 @@ function doGet(e) {
     }
 
     // 04) รายงานครู / สถิติผู้ดูแลระบบ (ต้องแนบ Google ID token ของครู)
-    if (params.action === "teacherReport" || params.action === "adminStats") {
+    if (params.action === "teacherReport" || params.action === "adminStats" || params.action === "rosterExport") {
       const g = verifyGoogleIdToken_(params.idToken);
       const who = g ? verifyTeacherCredentials_(ss, g.email, "") : null;
       if (!who) return jsonResponse_({ ok: false, error: "teacher_only" });
       if (params.action === "teacherReport") return jsonResponse_(teacherReport_(ss, who));
       if (who.role !== "admin") return jsonResponse_({ ok: false, error: "admin_only" });
+      if (params.action === "rosterExport") return jsonResponse_(rosterExport_(ss));
       return jsonResponse_(adminStats_(ss, who));
     }
 
@@ -1010,6 +1017,236 @@ function adminStats_(ss, who) {
     rooms: Object.keys(roomCount).map(function (k) { return roomCount[k]; })
       .sort(function (a, b) { return a.room.localeCompare(b.room, undefined, { numeric: true }); })
   };
+}
+
+/* ==========================================================================
+   นำเข้ารายชื่อนักเรียน (แผงผู้ดูแลระบบ) — ครูสั่ง 2026-12-19
+   Students_Roster: student_id | room | no | prefix | first_name | last_name | email | active
+   ไม่ลบแถวเดิม: นักเรียนที่ย้ายออกตั้ง active = FALSE
+   ========================================================================== */
+const ROSTER_HEADERS = ["student_id", "room", "no", "prefix", "first_name", "last_name", "email", "active"];
+const ROSTER_IMPORT_LOG_SHEET_NAME = "Roster_Import_Log";
+
+function rosterRowObj_(r) {
+  return {
+    id: String(r[0] == null ? "" : r[0]).replace(/^'/, "").trim(),
+    room: roomKey_(r[1]),
+    no: String(r[2] == null ? "" : r[2]).replace(/^'/, "").trim(),
+    prefix: String(r[3] || "").trim(),
+    first: String(r[4] || "").trim(),
+    last: String(r[5] || "").trim(),
+    email: String(r[6] || "").trim().toLowerCase(),
+    active: String(r[7] == null || r[7] === "" ? "TRUE" : r[7]).trim().toUpperCase() !== "FALSE"
+  };
+}
+
+function rosterExport_(ss) {
+  const sh = ss.getSheetByName(ROSTER_SHEET_NAME);
+  const rows = [];
+  if (sh && sh.getLastRow() > 1) {
+    sh.getRange(2, 1, sh.getLastRow() - 1, 8).getValues().forEach(function (r) {
+      const o = rosterRowObj_(r);
+      if (o.id) rows.push(o);
+    });
+  }
+  const dom = {};
+  rows.forEach(function (o) { const m = /@(.+)$/.exec(o.email); if (m) dom[m[1]] = (dom[m[1]] || 0) + 1; });
+  const domain = Object.keys(dom).sort(function (a, b) { return dom[b] - dom[a]; })[0] || "";
+  const teachers = [];
+  const ts = ss.getSheetByName(TEACHERS_SHEET_NAME);
+  if (ts && ts.getLastRow() > 1) {
+    ts.getRange(2, 1, ts.getLastRow() - 1, Math.max(7, Math.min(ts.getLastColumn(), 7))).getValues().forEach(function (r) {
+      if (!String(r[2] || "").trim()) return;
+      teachers.push({
+        id: String(r[0] || "").trim(), name: String(r[1] || "").trim(), email: String(r[2] || "").trim().toLowerCase(),
+        role: String(r[3] || "teacher").trim().toLowerCase(), active: String(r[5] || "TRUE").trim().toUpperCase() !== "FALSE",
+        rooms: teacherRooms_(r[6])
+      });
+    });
+  }
+  return { ok: true, students: rows, domain: domain, teachers: teachers, generatedAt: new Date().toISOString() };
+}
+
+function importRoster_(ss, p, admin) {
+  const input = Array.isArray(p.rows) ? p.rows : [];
+  if (!input.length) return { ok: false, error: "no_rows" };
+  if (input.length > 3000) return { ok: false, error: "too_many_rows" };
+  const sh = ensureSheetWithHeaders_(ss, ROSTER_SHEET_NAME, ROSTER_HEADERS);
+  const last = sh.getLastRow();
+  const cur = last > 1 ? sh.getRange(2, 1, last - 1, 8).getValues() : [];
+  const curObj = cur.map(rosterRowObj_);
+  const byId = {}, emailOwner = {};
+  curObj.forEach(function (o, i) {
+    if (o.id) byId[o.id] = i;
+    if (o.email) emailOwner[o.email] = o.id;
+  });
+
+  const errors = [];
+  const seenId = {}, seenEmail = {}, seenSeat = {};
+  const clean = [];
+  input.forEach(function (x, k) {
+    const line = Number(x.line) || k + 2;
+    const o = {
+      id: String(x.id == null ? "" : x.id).replace(/^'/, "").replace(/\.0+$/, "").trim(),
+      room: roomKey_(x.room),
+      no: String(x.no == null ? "" : x.no).replace(/^'/, "").replace(/\.0+$/, "").trim(),
+      prefix: String(x.prefix || "").trim(),
+      first: String(x.first || "").trim(),
+      last: String(x.last || "").trim(),
+      email: String(x.email || "").trim().toLowerCase(),
+      active: !(x.active === false || String(x.active).trim().toUpperCase() === "FALSE")
+    };
+    const bad = [];
+    if (!/^[0-9A-Za-z-]{2,20}$/.test(o.id)) bad.push("รหัสนักเรียนไม่ถูกต้อง");
+    if (!/^\d{1,2}\/\d{1,2}$/.test(o.room)) bad.push("ห้องต้องเป็นแบบ 4/12");
+    if (!/^\d{1,3}$/.test(o.no)) bad.push("เลขที่ต้องเป็นตัวเลข");
+    if (!o.first) bad.push("ไม่มีชื่อ");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)) bad.push("อีเมลไม่ถูกต้อง");
+    if (o.id && seenId[o.id]) bad.push("รหัสซ้ำกับแถว " + seenId[o.id]);
+    if (o.email && seenEmail[o.email]) bad.push("อีเมลซ้ำกับแถว " + seenEmail[o.email]);
+    const seat = o.room + "#" + o.no;
+    if (o.active && o.room && o.no && seenSeat[seat]) bad.push("ห้อง " + o.room + " เลขที่ " + o.no + " ซ้ำกับแถว " + seenSeat[seat]);
+    if (o.email && emailOwner[o.email] && emailOwner[o.email] !== o.id) bad.push("อีเมลนี้เป็นของรหัส " + emailOwner[o.email] + " ในชีตแล้ว");
+    if (o.id) seenId[o.id] = line;
+    if (o.email) seenEmail[o.email] = line;
+    if (o.active && o.room && o.no) seenSeat[seat] = line;
+    if (bad.length) errors.push({ line: line, id: o.id, name: (o.prefix + o.first + " " + o.last).trim(), problems: bad });
+    else clean.push(o);
+  });
+  if (errors.length) return { ok: false, error: "invalid_rows", errors: errors.slice(0, 300), errorCount: errors.length };
+
+  const FIELDS = [["room", "ห้อง"], ["no", "เลขที่"], ["prefix", "คำนำหน้า"], ["first", "ชื่อ"], ["last", "นามสกุล"], ["email", "อีเมล"], ["active", "สถานะ"]];
+  const added = [], updated = [], deactivated = [];
+  let same = 0;
+  const inFile = {};
+  const fileRooms = {};
+  clean.forEach(function (o) {
+    inFile[o.id] = 1;
+    fileRooms[o.room] = 1;
+    const i = byId[o.id];
+    if (i == null) { added.push(o); return; }
+    const old = curObj[i];
+    const changes = [];
+    FIELDS.forEach(function (f) {
+      if (String(old[f[0]]) !== String(o[f[0]])) changes.push({ field: f[1], from: f[0] === "active" ? (old.active ? "ใช้งาน" : "ปิด") : old[f[0]], to: f[0] === "active" ? (o.active ? "ใช้งาน" : "ปิด") : o[f[0]] });
+    });
+    if (changes.length) updated.push({ id: o.id, row: i, obj: o, name: (o.prefix + o.first + " " + o.last).trim(), room: o.room, changes: changes });
+    else same++;
+  });
+  if (p.deactivateMissing) {
+    curObj.forEach(function (o, i) {
+      if (o.id && o.active && fileRooms[o.room] && !inFile[o.id]) deactivated.push({ id: o.id, row: i, name: (o.prefix + o.first + " " + o.last).trim(), room: o.room, no: o.no });
+    });
+  }
+  // เลขที่ชนกับนักเรียนในชีตที่ไม่ได้อยู่ในไฟล์ (เตือนเท่านั้น)
+  const warnings = [];
+  const deact = {};
+  deactivated.forEach(function (d) { deact[d.id] = 1; });
+  const seatOwner = {};
+  curObj.forEach(function (o) { if (o.id && o.active && !inFile[o.id] && !deact[o.id]) seatOwner[o.room + "#" + o.no] = o; });
+  clean.forEach(function (o) {
+    const other = o.active && seatOwner[o.room + "#" + o.no];
+    if (other) warnings.push("ห้อง " + o.room + " เลขที่ " + o.no + ": " + (o.prefix + o.first) + " ซ้ำกับ " + (other.prefix + other.first) + " (รหัส " + other.id + ") ที่มีอยู่ในชีต");
+  });
+
+  const rooms = {};
+  const bump = function (room, k) { rooms[room] = rooms[room] || { room: room, added: 0, updated: 0, same: 0, deactivated: 0, total: 0 }; rooms[room][k]++; };
+  added.forEach(function (o) { bump(o.room, "added"); });
+  updated.forEach(function (u) { bump(u.room, "updated"); });
+  clean.forEach(function (o) { bump(o.room, "total"); });
+  deactivated.forEach(function (d) { bump(d.room, "deactivated"); });
+  Object.keys(rooms).forEach(function (r) { rooms[r].same = rooms[r].total - rooms[r].added - rooms[r].updated; });
+  const summary = {
+    total: clean.length, added: added.length, updated: updated.length, same: same, deactivated: deactivated.length,
+    rooms: Object.keys(rooms).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); }).map(function (r) { return rooms[r]; }),
+    addedList: added.slice(0, 500).map(function (o) { return { id: o.id, room: o.room, no: o.no, name: (o.prefix + o.first + " " + o.last).trim(), email: o.email }; }),
+    updatedList: updated.slice(0, 500).map(function (u) { return { id: u.id, room: u.room, name: u.name, changes: u.changes }; }),
+    deactivatedList: deactivated.slice(0, 500).map(function (d) { return { id: d.id, room: d.room, no: d.no, name: d.name }; }),
+    warnings: warnings.slice(0, 100)
+  };
+  if (p.dryRun) return { ok: true, dryRun: true, summary: summary };
+  if (!added.length && !updated.length && !deactivated.length) return { ok: true, summary: summary };
+
+  const toRow = function (o) { return [o.id, o.room, o.no, o.prefix, o.first, o.last, o.email, o.active ? "TRUE" : "FALSE"]; };
+  // เก็บเป็นข้อความ กัน Sheets เปลี่ยน 4/12 เป็นวันที่ และกันเลขศูนย์นำหน้าหาย
+  if (updated.length || deactivated.length) {
+    updated.forEach(function (u) { cur[u.row] = toRow(u.obj); });
+    deactivated.forEach(function (d) { cur[d.row][7] = "FALSE"; });
+    const rng = sh.getRange(2, 1, cur.length, 8);
+    sh.getRange(2, 1, cur.length, 3).setNumberFormat("@");
+    rng.setValues(cur.map(function (r) { return r.map(function (v, j) { return j < 3 ? String(v == null ? "" : v).replace(/^'/, "") : v; }); }));
+  }
+  if (added.length) {
+    const start = sh.getLastRow() + 1;
+    sh.getRange(start, 1, added.length, 3).setNumberFormat("@");
+    sh.getRange(start, 1, added.length, 8).setValues(added.map(toRow));
+  }
+
+  // Student_Summary: เพิ่มแถวให้นักเรียนใหม่ และปรับชื่อ/ห้องของนักเรียนที่แก้ไข
+  const sum = ensureSheetWithHeaders_(ss, SUMMARY_SHEET_NAME, SUMMARY_HEADERS);
+  const sLast = sum.getLastRow();
+  const sVals = sLast > 1 ? sum.getRange(2, 1, sLast - 1, 3).getValues() : [];
+  const sIdx = {};
+  sVals.forEach(function (r, i) { sIdx[String(r[0]).replace(/^'/, "").trim()] = i; });
+  let sChanged = false;
+  const newSum = [];
+  added.concat(updated.map(function (u) { return u.obj; })).forEach(function (o) {
+    const full = (o.prefix + o.first + (o.last ? " " + o.last : "")).trim();
+    const i = sIdx[o.id];
+    if (i == null) { newSum.push(newSummaryRow_(o.id, full, o.room)); sIdx[o.id] = -1; }
+    else if (i >= 0) { sVals[i][1] = full; sVals[i][2] = o.room; sChanged = true; }
+  });
+  if (sChanged) {
+    sum.getRange(2, 3, sVals.length, 1).setNumberFormat("@");
+    sum.getRange(2, 1, sVals.length, 3).setValues(sVals);
+  }
+  if (newSum.length) {
+    const st = sum.getLastRow() + 1;
+    sum.getRange(st, 1, newSum.length, 1).setNumberFormat("@");
+    sum.getRange(st, 3, newSum.length, 1).setNumberFormat("@");
+    sum.getRange(st, 1, newSum.length, newSum[0].length).setValues(newSum);
+    ensureExtraHeaders_(sum);
+  }
+
+  const log = ensureSheetWithHeaders_(ss, ROSTER_IMPORT_LOG_SHEET_NAME, ["เวลา", "ผู้นำเข้า", "ไฟล์", "ห้อง", "เพิ่มใหม่", "แก้ไข", "ปิดการใช้งาน", "ไม่เปลี่ยนแปลง"]);
+  log.appendRow([formatThaiTimestamp_(), admin.email, String(p.fileName || "").slice(0, 120),
+    summary.rooms.map(function (r) { return r.room; }).join(", "), added.length, updated.length, deactivated.length, same]);
+  return { ok: true, summary: summary };
+}
+
+function newSummaryRow_(sid, fullName, room) {
+  return [
+    sid, fullName, room, "0/12", "0/3", "0/75", "0%",
+    "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-",
+    "-", "-", "-"
+  ];
+}
+
+/** เพิ่ม/แก้ไขบัญชีครูตามอีเมล (แท็บ Teachers: teacher_id, name, email, role, pin, active, rooms) */
+function saveTeacher_(ss, p) {
+  const t = p.teacher || {};
+  const email = String(t.email || "").trim().toLowerCase();
+  const name = String(t.name || "").trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !name) return { ok: false, error: "missing_fields" };
+  const role = String(t.role || "teacher").trim().toLowerCase() === "admin" ? "admin" : "teacher";
+  const rooms = teacherRooms_(Array.isArray(t.rooms) ? t.rooms.join(",") : t.rooms).join(",");
+  const active = t.active === false || String(t.active).toUpperCase() === "FALSE" ? "FALSE" : "TRUE";
+  const sh = ensureSheetWithHeaders_(ss, TEACHERS_SHEET_NAME, TEACHERS_HEADERS);
+  if (!String(sh.getRange(1, 7).getValue() || "").trim()) sh.getRange(1, 7).setValue("rooms");
+  const last = sh.getLastRow();
+  const vals = last > 1 ? sh.getRange(2, 1, last - 1, 7).getValues() : [];
+  // กันผู้ดูแลระบบปิดหรือลดสิทธิ์ตัวเองจนไม่มี admin เหลือ
+  const admins = vals.filter(function (r) { return String(r[3]).trim().toLowerCase() === "admin" && String(r[5] || "TRUE").toUpperCase() !== "FALSE"; });
+  for (let i = 0; i < vals.length; i++) {
+    if (String(vals[i][2] || "").trim().toLowerCase() !== email) continue;
+    const wasAdmin = String(vals[i][3]).trim().toLowerCase() === "admin" && String(vals[i][5] || "TRUE").toUpperCase() !== "FALSE";
+    if (wasAdmin && admins.length <= 1 && (role !== "admin" || active === "FALSE")) return { ok: false, error: "last_admin" };
+    sh.getRange(i + 2, 2, 1, 6).setValues([[name, email, role, vals[i][4] || "", active, rooms]]);
+    return { ok: true, updated: true };
+  }
+  const id = "T" + Utilities.formatDate(new Date(), "Asia/Bangkok", "yyMMddHHmmss");
+  sh.getRange(last + 1, 1, 1, 7).setValues([[id, name, email, role, "", active, rooms]]);
+  return { ok: true, added: true, id: id };
 }
 
 function jsonResponse_(obj) {

@@ -9,7 +9,7 @@
   if (!root) return;
 
   const CELL_LIMIT = 10000000; // Google Sheets จำกัด 10 ล้านเซลล์ต่อไฟล์
-  const TABS = [["usage", "📈 การเข้าใช้งาน"], ["data", "🗄️ ปริมาณข้อมูล"], ["system", "🔌 สถานะระบบ"]];
+  const TABS = [["usage", "📈 การเข้าใช้งาน"], ["data", "🗄️ ปริมาณข้อมูล"], ["roster", "👥 นำเข้ารายชื่อนักเรียน"], ["teachers", "👩‍🏫 บัญชีครู"], ["system", "🔌 สถานะระบบ"]];
   const state = { tab: "usage", loading: true, error: "", M: null, A: null, ping: null, warn: [] };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const num = (n) => Number(n || 0).toLocaleString("th-TH");
@@ -153,7 +153,8 @@
       <section class="td-card"><h2>👤 การลงชื่อเข้าใช้ของฉัน</h2>
         <p>${esc(t.name || "")} · ${esc(t.email || "")} · สิทธิ์ <b>${esc(String(t.role || "").toUpperCase())}</b></p>
         <p class="td-mut">การลงชื่อเข้าใช้ด้วย Google มีอายุ 1 ชั่วโมง ระบบจะต่ออายุให้อัตโนมัติเมื่อเปิดรายงาน</p>
-        <p><a class="btn btn-outline btn-sm" href="classroom-tools.html#admin">🔐 จัดการครูและนักเรียน</a>
+        <p><a class="btn btn-outline btn-sm" href="admin-dashboard.html#roster">👥 นำเข้ารายชื่อนักเรียน</a>
+          <a class="btn btn-outline btn-sm" href="admin-dashboard.html#teachers">👩‍🏫 บัญชีครู</a>
           <a class="btn btn-outline btn-sm" href="${esc(window.SheetsSync.SHEET_URL)}" target="_blank" rel="noopener">เปิดชีตหลัก ↗</a>
           ${state.A ? `<a class="btn btn-outline btn-sm" href="${esc(state.A.spreadsheet.url)}" target="_blank" rel="noopener">เปิดชีตคำตอบกิจกรรม ↗</a>` : ""}</p></section>`;
   }
@@ -169,11 +170,14 @@
     }
     if (state.error === "old_code") { root.innerHTML = `<section class="td-card"><div class="callout"><b>สคริปต์ของชีตหลักยังเป็นรุ่นเก่า</b> ยังไม่มีคำสั่ง adminStats — วางโค้ด <code>app/google-apps-script/Code.gs</code> รุ่นใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`; return; }
     if (state.error) { root.innerHTML = `<section class="td-card"><div class="callout">${state.error}</div><button class="btn btn-outline" data-reload="1" type="button">ลองใหม่</button></section>`; return; }
-    const views = { usage: viewUsage, data: viewData, system: viewSystem };
+    const acc = () => `<div id="aa-mount"></div>`;
+    const views = { usage: viewUsage, data: viewData, system: viewSystem, roster: acc, teachers: acc };
     root.innerHTML = `${state.warn.map((w) => `<div class="callout td-callout" role="alert">⚠️ ${w}</div>`).join("")}
       <div class="td-filters"><span class="td-mut td-upd">ข้อมูล ณ ${new Date(state.M.generatedAt).toLocaleString("th-TH")} <button type="button" class="td-link" data-reload="1">⟳ โหลดใหม่</button></span></div>
       <nav class="td-tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" class="td-tab ${state.tab === k ? "on" : ""}" aria-selected="${state.tab === k}" data-tab="${k}">${l}</button>`).join("")}</nav>
       <div class="td-view">${views[state.tab]()}</div>`;
+    const m = document.getElementById("aa-mount");
+    if (m && window.AdminAccounts) window.AdminAccounts.mount(m, state.tab);
   }
   function setTab(k) {
     if (!TABS.some((t) => t[0] === k)) k = "usage";

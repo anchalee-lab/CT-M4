@@ -239,7 +239,8 @@
       <button type="button" class="tool-tab-btn active" data-tab="timer">⏱ นาฬิกาจับเวลา</button>
       <button type="button" class="tool-tab-btn" data-tab="wheel">🎡 วงล้อสุ่มชื่อ</button>
       <button type="button" class="tool-tab-btn" data-tab="pen">✏️ ปากกา &amp; เน้นข้อความ</button>
-      <button type="button" class="tool-tab-btn" data-tab="admin">🔐 จัดการครู &amp; นักเรียน (Admin)</button>
+      <!-- ครูสั่ง 2026-12-19: จัดการครู/นักเรียนย้ายไปแผงผู้ดูแลระบบ (admin-dashboard.html#roster, #teachers) แท็บนี้จึงซ่อน -->
+      <button type="button" class="tool-tab-btn" data-tab="admin" hidden>🔐 จัดการครู &amp; นักเรียน (Admin)</button>
     </div>
 
     <!-- ====================================================================
@@ -1031,12 +1032,12 @@
         loadRoomsList();
         renderAdminPanel();
         const hash = (window.location.hash || "").replace("#", "");
-        if (["timer", "wheel", "pen", "admin"].includes(hash)) {
+        if (["timer", "wheel", "pen"].includes(hash)) {
           activateTab(hash);
         }
         window.addEventListener("hashchange", () => {
           const h = (window.location.hash || "").replace("#", "");
-          if (["timer", "wheel", "pen", "admin"].includes(h)) activateTab(h);
+          if (["timer", "wheel", "pen"].includes(h)) activateTab(h);
         });
       });
     })();
