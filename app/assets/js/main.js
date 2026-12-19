@@ -324,6 +324,15 @@
         ]
       },
       {
+        short: "คุณลักษณะ · สมรรถนะ", sub: "กำหนดชิ้นงาน · บันทึกผล · สรุป", color: "#0f766e", icon: "🌱",
+        href: "teacher-assessment.html",
+        children: [
+          { href: "teacher-assessment.html#plan", label: "🗂️ แผนการประเมินรายหน่วย/ชิ้นงาน" },
+          { href: "teacher-assessment.html#record", label: "✍️ บันทึกผลรายห้อง" },
+          { href: "teacher-assessment.html#summary", label: "📋 สรุปผลรายคน" }
+        ]
+      },
+      {
         short: "ตรวจงานหน่วยที่ 3", sub: "โครงงานกลุ่ม", color: "#d97706", icon: "🚀",
         href: "project-review.html",
         children: [
@@ -402,7 +411,7 @@
 
   /* โหมดของครู: ?as=teacher|admin|student ในลิงก์ใช้สลับโหมด
      หน้าของครู (STAFF_PAGES) ใช้โหมดครู/admin; หน้าบทเรียนใช้โหมดนักเรียน; หน้าหลักในโหมดครูพาไปแผงควบคุม */
-  const STAFF_PAGES = ["teacher-dashboard.html", "admin-dashboard.html", "classroom-tools.html", "project-review.html"];
+  const STAFF_PAGES = ["teacher-dashboard.html", "admin-dashboard.html", "classroom-tools.html", "project-review.html", "teacher-assessment.html"];
   function resolveViewMode() {
     const SS = window.SheetsSync;
     if (!SS || !SS.getViewMode) return;
@@ -419,7 +428,7 @@
     const file = getCurrentFileName();
     let mode = SS.getViewMode();
     if (file === "admin-dashboard.html" && t.role === "admin") mode = "admin";
-    else if (file === "teacher-dashboard.html" || file === "project-review.html") mode = "teacher";
+    else if (file === "teacher-dashboard.html" || file === "project-review.html" || file === "teacher-assessment.html") mode = "teacher";
     else if (file === "classroom-tools.html" && mode === "student") mode = "teacher";
     else if (!STAFF_PAGES.includes(file) && file !== "index.html" && file !== "project-team.html" && mode !== "student") mode = "student";
     SS.setViewMode(mode);
