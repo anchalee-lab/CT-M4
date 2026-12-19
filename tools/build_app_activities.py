@@ -158,9 +158,14 @@ function actStem(){ const el=document.getElementById("stembar"); if(!el) return;
 /* กิจกรรมย่อยครั้งที่ 2 ต้องส่งครั้งที่ 1 ก่อน */
 const ACT_REQ = %(req)s;
 const ACT_CAN = !!(window.ActivitySync && (ActivitySync.getUser() || (ActivitySync.isTeacher && ActivitySync.isTeacher())));
-let ACT_LOCK = !ACT_CAN ? "nologin" : ACT_REQ ? "check" : "open";
+/* ครูสั่ง 2026-12-19: ผู้ที่ยังไม่เข้าสู่ระบบเปิดดูกิจกรรมได้ทุกขั้น แต่ตอบ/เล่นเกม/ส่งงานไม่ได้ (โหมดเยี่ยมชม) */
+let ACT_LOCK = !ACT_CAN ? "preview" : ACT_REQ ? "check" : "open";
+if(ACT_LOCK==="preview" && window.CTViewOnly) CTViewOnly.enable({scope:"body", loginHref:"../../login.html"});
+function actPreviewNote(){ if(document.getElementById("actpreview")) return; const box=document.createElement("div"); box.id="actpreview"; box.className="tip";
+  box.innerHTML='👀 <b>โหมดเยี่ยมชม</b> กดแถบขั้นตอนด้านบนเพื่อดูแต่ละขั้นของกิจกรรม ตอบคำถาม เล่นเกม และส่งงานไม่ได้ · <a href="../../login.html" target="_top">นักเรียนเข้าสู่ระบบ</a>';
+  app.prepend(box); }
 async function actCheckLock(){
-  if(!ACT_REQ || ACT_LOCK==="nologin") return;
+  if(!ACT_REQ || ACT_LOCK==="nologin" || ACT_LOCK==="preview") return;
   const S=window.ActivitySync, u=S&&S.getUser();
   const loc=S?S.getProgress(S.whoKey(D.room,D.no))[ACT_REQ]:null;
   if(loc&&loc.submitted){ ACT_LOCK="open"; render(); return; }
@@ -177,7 +182,9 @@ function actLockPanel(){
     : `ยังทำครั้งนี้ไม่ได้ ต้องส่งงาน <b>${ACT_REQ.replace("#"," ครั้งที่ ")}</b> ให้เรียบร้อยก่อน<br><a class="btn" href="../../activity-${ACT_REQ.replace(".","-").replace("#","-")}.html" target="_top">ไปทำ ${ACT_REQ.replace("#"," ครั้งที่ ")}</a><p class="note">ถ้าส่งแล้วแต่ยังเข้าไม่ได้ ให้แจ้งครู</p>`;
   app.innerHTML=`<section class="panel"><div class="tip">${t}</div></section>`;
 }
-const actBase=render; render=function(){ if(ACT_LOCK!=="open"){ actLockPanel(); return; } actBase(); actRecord(); actLogin(); actWho(); actSendUI(); actStem(); };
+const actBase=render; render=function(){
+  if(ACT_LOCK==="preview"){ D.maxStep=STEPS.length-1; actBase(); actStem(); actPreviewNote(); return; }
+  if(ACT_LOCK!=="open"){ actLockPanel(); return; } actBase(); actRecord(); actLogin(); actWho(); actSendUI(); actStem(); };
 actCheckLock();
 """ % dict(act=p["act"], wrap=p["wrap"], photo=photo, req=('"%s"' % p["req"]) if p["req"] else "null")
 
@@ -238,7 +245,7 @@ def build(p):
     s = rep(s, "\nrender();\n</script>", bridge(p) + "render();\n</script>")
     out = os.path.join(OUT, p["folder"])
     os.makedirs(os.path.join(out, "img"), exist_ok=True)
-    guard = '<script src="../../assets/js/answer-guard.js"></script>\n'
+    guard = '<script src="../../assets/js/answer-guard.js"></script>\n<script src="../../assets/js/view-only.js"></script>\n'
     page = head(p["title"]) + '<script src="../../assets/js/activity-sync.js"></script>\n' + guard + s + "\n</body></html>\n"
     open(os.path.join(out, "index.html"), "w", encoding="utf8").write(page)
     for f in os.listdir(os.path.join(src, "img")):

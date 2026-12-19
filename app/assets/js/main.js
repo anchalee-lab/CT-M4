@@ -740,7 +740,7 @@
   /* Account control (top-right) + login gate
      - นักเรียน: ชิปชื่อ/คะแนน + เมนู (สรุปผล, ออกจากระบบ)
      - ครู: เพิ่มปุ่มส่งขึ้น Google Sheet / ส่งออก CSV / ตั้งค่า
-     - ยังไม่เข้าสู่ระบบ: ดูได้เฉพาะหน้าหลัก หน้าอื่นแสดงกล่องให้เข้าสู่ระบบ */
+     - ยังไม่เข้าสู่ระบบ: ดูได้ทุกหน้าแบบโหมดเยี่ยมชม (ทำกิจกรรมไม่ได้) ยกเว้น PRIVATE_PAGES ที่แสดงกล่องให้เข้าสู่ระบบ */
   const OPEN_PAGES = ["index.html", "login.html", "certificate.html", ""];
 
   function getTeacher() {
@@ -772,9 +772,38 @@
     return "login.html?next=" + encodeURIComponent(file + (window.location.hash || ""));
   }
 
+  // ครูสั่ง 2026-12-19: ผู้อื่นเปิดดูได้ทุกหน้า แต่ทำกิจกรรม/ตอบคำถามไม่ได้ (โหมดเยี่ยมชม)
+  // ยกเว้นหน้าที่เป็นงานส่วนตัวของนักเรียน ยังต้องเข้าสู่ระบบก่อนเหมือนเดิม
+  const PRIVATE_PAGES = ["project-team.html", "activity-revise.html"];
+  function applyViewOnly(on) {
+    let bar = document.getElementById("ct-vo-banner");
+    if (!on) { if (bar) bar.remove(); return; }
+    const isTh = currentLang === "th";
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "ct-vo-banner";
+      bar.className = "ct-vo-banner";
+      const header = document.querySelector(".site-header");
+      if (header) header.insertAdjacentElement("afterend", bar);
+      else document.body.prepend(bar);
+    }
+    bar.innerHTML = `<div class="container ct-vo-inner"><span>👀 <b>${isTh ? "โหมดเยี่ยมชม" : "Visitor mode"}</b> ${isTh ? "เปิดดูบทเรียนและกิจกรรมได้ทุกหน้า แต่ตอบคำถาม ทำแบบทดสอบ เล่นเกม และส่งงานไม่ได้" : "You can view every lesson and activity, but cannot answer, take quizzes or submit work."}</span>
+      <a href="${loginHref()}" class="btn btn-primary btn-sm">${isTh ? "นักเรียน/ครู เข้าสู่ระบบ" : "Student/teacher sign in"}</a></div>`;
+    if (window.CTViewOnly) window.CTViewOnly.enable({ scope: "main", loginHref: loginHref() });
+    else if (!document.getElementById("ct-vo-script")) {
+      const sc = document.createElement("script");
+      sc.id = "ct-vo-script";
+      sc.src = "assets/js/view-only.js";
+      sc.onload = () => window.CTViewOnly && window.CTViewOnly.enable({ scope: "main", loginHref: loginHref() });
+      document.head.appendChild(sc);
+    }
+  }
+
   function applyLoginGate() {
     const file = getCurrentFileName();
-    const gated = !OPEN_PAGES.includes(file) && !isLoggedIn();
+    const guest = !OPEN_PAGES.includes(file) && !isLoggedIn();
+    applyViewOnly(guest && !PRIVATE_PAGES.includes(file));
+    const gated = guest && PRIVATE_PAGES.includes(file);
     document.body.classList.toggle("ct-gated", gated);
     let gate = document.getElementById("ct-login-gate");
     if (!gated) {
