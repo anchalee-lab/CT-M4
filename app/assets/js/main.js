@@ -114,6 +114,7 @@
         href: "unit2-algorithms.html",
         icon: "🤖",
         children: [
+          { href: "unit2-0-pretest.html", label: isTh ? "📝 แบบทดสอบก่อนเรียน" : "📝 Pre-test" },
           { href: "unit2-1-problem-solving-ipo.html", label: isTh ? "2.1 กระบวนการแก้ปัญหา & IPO" : "2.1 4-Step Process & IPO" },
           { href: "unit2-2-pseudocode.html", label: isTh ? "2.2 รหัสลำลอง (Pseudocode)" : "2.2 Pseudocode" },
           { href: "unit2-3-flowchart.html", label: isTh ? "2.3 ผังงาน (Flowchart)" : "2.3 Flowcharts" },

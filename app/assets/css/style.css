@@ -3313,3 +3313,4 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .u2t-chk { display: inline-flex; gap: 0.35rem; align-items: center; font-size: 0.9rem; font-weight: 600; }
 .u2t-off { font-size: 0.88rem; color: var(--text-muted); }
 .u2t-hint { margin: 0.55rem 0 0; font-size: 0.84rem; color: var(--text-muted); }
+.u2t-row.u2t-list { grid-template-columns: 1fr; }

@@ -53,7 +53,37 @@
       try { localStorage.setItem(DONE_KEY, JSON.stringify(all)); } catch (_) {}
     });
   }
-  function init() { document.querySelectorAll("[data-u2-tests]").forEach(render); }
+  const NAMES = { "2.1": "2.4.1 ระบบส่องสว่างอัตโนมัติ", "2.2": "2.4.2 ระบบแจ้งเตือนอุณหภูมิห้องเรียน", "2.3": "2.4.3 ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย", "2.4": "2.4.4 ระบบช่วยจอดรถในพื้นที่จำกัด" };
+  /* รวมแบบทดสอบชนิดเดียว (pre/post) ของทุกกิจกรรมในหน้าเดียว เช่นหน้า "แบบทดสอบก่อนเรียน" */
+  function renderAll(el) {
+    const kind = el.getAttribute("data-u2-tests-all") === "post" ? "post" : "pre";
+    const label = kind === "pre" ? "แบบทดสอบก่อนเรียน" : "แบบทดสอบหลังเรียน";
+    const done = readDone()[who()] || {};
+    const rows = Object.keys(TESTS).map((act) => {
+      const url = TESTS[act][kind];
+      const k = act + "-" + kind;
+      return `<div class="u2t-item">
+        <div class="u2t-head"><span class="u2t-ico" aria-hidden="true">${kind === "pre" ? "🟦" : "🟩"}</span><b>กิจกรรม ${act} · ${NAMES[act] || ""}</b></div>
+        ${url ? `<a class="btn btn-primary btn-sm" href="${url}" target="_blank" rel="noopener">เปิด${label} ↗</a>
+          <label class="u2t-chk"><input type="checkbox" data-k="${k}" ${done[k] ? "checked" : ""}> ทำแล้ว</label>`
+          : `<span class="u2t-off">ครูยังไม่เปิด${label}ของกิจกรรมนี้</span>`}
+      </div>`;
+    }).join("");
+    el.className = "u2t-card";
+    el.innerHTML = `<div class="u2t-title">📝 ${label} หน่วยที่ 2 <span class="u2t-note">เปิดทำได้ทุกเวลา</span></div><div class="u2t-row u2t-list">${rows}</div>`;
+    el.addEventListener("change", (e) => {
+      const k = e.target && e.target.getAttribute("data-k");
+      if (!k) return;
+      const all = readDone();
+      all[who()] = all[who()] || {};
+      all[who()][k] = e.target.checked;
+      try { localStorage.setItem(DONE_KEY, JSON.stringify(all)); } catch (_) {}
+    });
+  }
+  function init() {
+    document.querySelectorAll("[data-u2-tests]").forEach(render);
+    document.querySelectorAll("[data-u2-tests-all]").forEach(renderAll);
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
   window.Unit2Tests = { TESTS };
