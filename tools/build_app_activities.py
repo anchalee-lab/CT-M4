@@ -263,6 +263,7 @@ WRAP_BODY = """  <section class="unit-hero act-hero">
   </section>
 
   <main id="main-content" class="container act-embed-main">
+    <div data-u2-tests="%(group)s"></div>
     <iframe id="act-frame" class="act-frame" src="activities/%(folder)s/" title="กิจกรรม %(act)s" scrolling="no" style="display:block;width:100%%;min-height:600px;border:0;border-radius:16px;overflow:hidden"></iframe>
   </main>
   <script>
@@ -281,7 +282,7 @@ def wrapper(p):
     # หน้าในแอปหลัก (มีเมนูบน/ซ้ายของแอป) ที่ฝังหน้ากิจกรรมไว้ เปิดในหน้าเดียวกัน ไม่แยกหน้าต่าง
     base = open(os.path.join(ROOT, "app", p["unit"]), encoding="utf8").read()
     a = base.index('  <section class="unit-hero">'); b = base.index('  <footer class="site-footer">')
-    body = WRAP_BODY % dict(part=p["act"].split("#")[1], act=p["act"], folder=p["folder"], unit=p["unit"], sub=p["sub"], name=p["name"])
+    body = WRAP_BODY % dict(part=p["act"].split("#")[1], act=p["act"], group=p["act"].split("#")[0], folder=p["folder"], unit=p["unit"], sub=p["sub"], name=p["name"])
     html = base[:a] + body + base[b:]
     html = re.sub(r"<title>.*?</title>", "<title>กิจกรรม " + p["act"] + " " + p["sub"].split(" ",1)[1] + " | วิทยาการคำนวณ ม.4</title>", html, count=1)
     open(os.path.join(ROOT, "app", p["wrap"]), "w", encoding="utf8").write(html)
