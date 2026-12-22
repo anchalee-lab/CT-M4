@@ -3314,3 +3314,12 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .u2t-off { font-size: 0.88rem; color: var(--text-muted); }
 .u2t-hint { margin: 0.55rem 0 0; font-size: 0.84rem; color: var(--text-muted); }
 .u2t-row.u2t-list { grid-template-columns: 1fr; }
+
+/* เมนูย่อยที่ย่อ/ขยายได้ในแถบซ้าย (2.4 ระบบสมองกลฝังตัว) 2026-12-22 */
+.sb-fold-row { display: flex; align-items: center; gap: 0.25rem; }
+.sb-fold-row > .sidebar-sublink { flex: 1 1 auto; min-width: 0; }
+.sb-fold-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.2rem; min-width: 1.9rem; height: 1.7rem; padding: 0 0.4rem; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--c, #059669) 35%, transparent); background: color-mix(in srgb, var(--c, #059669) 10%, transparent); color: var(--c, #059669); font-weight: 700; font-size: 1rem; line-height: 1; cursor: pointer; margin-right: 0.3rem; }
+.sb-fold-btn:hover { background: color-mix(in srgb, var(--c, #059669) 20%, transparent); }
+.sb-fold-n { font-size: 0.72rem; font-weight: 600; }
+.sb-fold-n:empty { display: none; }
+.sidebar-sublist li[hidden] { display: none; }

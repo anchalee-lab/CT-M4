@@ -118,7 +118,7 @@
           { href: "unit2-1-problem-solving-ipo.html", label: isTh ? "2.1 กระบวนการแก้ปัญหา & IPO" : "2.1 4-Step Process & IPO" },
           { href: "unit2-2-pseudocode.html", label: isTh ? "2.2 รหัสลำลอง (Pseudocode)" : "2.2 Pseudocode" },
           { href: "unit2-3-flowchart.html", label: isTh ? "2.3 ผังงาน (Flowchart)" : "2.3 Flowcharts" },
-          { href: "unit2-4-embedded-systems.html", label: isTh ? "2.4 ระบบสมองกลฝังตัว" : "2.4 Embedded Systems" },
+          { href: "unit2-4-embedded-systems.html", fold: "u24", label: isTh ? "2.4 ระบบสมองกลฝังตัว" : "2.4 Embedded Systems" },
           { href: "arduino-lab.html", level: 2, label: isTh ? "🔬 ห้องทดลอง Arduino จำลอง" : "🔬 Arduino Simulator Lab" },
           { href: "unit2-4-1-automatic-lighting.html", level: 2, label: isTh ? "2.4.1 ระบบส่องสว่างอัตโนมัติ" : "2.4.1 Automatic Lighting" },
           { href: "activity-2-1-1.html", level: 3, label: isTh ? "ครั้งที่ 1 (2.1#1)" : "Session 1 (2.1#1)" },
@@ -240,13 +240,36 @@
               <button type="button" class="sidebar-toggle-sub" aria-label="Toggle submenu" aria-expanded="${expanded ? "true" : "false"}">${chevronSvg}</button>
             </div>
             <ul class="sidebar-sublist">
-              ${g.children
+              ${(function () {
+                // เมนูย่อยที่ย่อ/ขยายได้ (เช่น 2.4): ข้อที่มี fold จะคลุมรายการ level 2–3 ที่ตามมาจนถึงข้อ level 1 ถัดไป
+                let foldState = {};
+                try { foldState = JSON.parse(localStorage.getItem("ct_m4_sb_fold") || "{}") || {}; } catch (_) {}
+                const isHere = (c) => c.href && curFile === c.href.split("#")[0];
+                let curFold = null;
+                return g.children.map((c, i) => {
+                  if (!c.level || c.level === 1) curFold = null;
+                  if (c.fold) {
+                    const kids = [];
+                    for (let j = i + 1; j < g.children.length && g.children[j].level >= 2; j++) kids.push(g.children[j]);
+                    const open = kids.some(isHere) || (foldState[c.fold] != null ? foldState[c.fold] : false);
+                    curFold = { key: c.fold, open };
+                    c._open = open; c._count = kids.length;
+                  } else if (curFold && c.level >= 2) {
+                    c._inFold = curFold;
+                  }
+                  return c;
+                });
+              })()
                 .map((c) => {
                   const pad = c.level === 3 ? ' style="padding-left:2.6rem;font-size:.86em"' : c.level === 2 ? ' style="padding-left:1.7rem"' : "";
                   if (!c.href) return `<li><span class="sidebar-sublink" title="${isTh ? "กำลังจัดทำ" : "Coming soon"}"${pad.replace('style="', 'style="opacity:.55;cursor:default;')}>${c.label}</span></li>`;
                   const [cFile, cHash] = c.href.split("#");
                   const isAct = curFile === cFile && (!cHash || curHash === "#" + cHash);
-                  return `<li><a href="${c.href}" class="sidebar-sublink ${isAct ? "active" : ""}"${pad}>${c.label}</a></li>`;
+                  if (c.fold) {
+                    return `<li class="sb-fold-row"><a href="${c.href}" class="sidebar-sublink ${isAct ? "active" : ""}"${pad}>${c.label}</a><button type="button" class="sb-fold-btn" data-fold="${c.fold}" aria-expanded="${c._open ? "true" : "false"}" title="${c._open ? (isTh ? "ย่อเมนู" : "Collapse") : (isTh ? "ขยายเมนู" : "Expand")}">${c._open ? "−" : "+"}<span class="sb-fold-n">${c._open ? "" : c._count}</span></button></li>`;
+                  }
+                  const foldAttr = c._inFold ? ` data-fold-of="${c._inFold.key}"${c._inFold.open ? "" : " hidden"}` : "";
+                  return `<li${foldAttr}><a href="${c.href}" class="sidebar-sublink ${isAct ? "active" : ""}"${pad}>${c.label}</a></li>`;
                 })
                 .join("")}
             </ul>
@@ -305,6 +328,24 @@
         const li = btn.closest(".sidebar-group");
         const isOpen = li.classList.toggle("expanded");
         btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+    });
+
+    leftSidebarEl.querySelectorAll(".sb-fold-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const key = btn.getAttribute("data-fold");
+        const open = btn.getAttribute("aria-expanded") !== "true";
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.title = open ? (isTh ? "ย่อเมนู" : "Collapse") : (isTh ? "ขยายเมนู" : "Expand");
+        const kids = leftSidebarEl.querySelectorAll(`[data-fold-of="${key}"]`);
+        kids.forEach((li) => { li.hidden = !open; });
+        btn.innerHTML = (open ? "−" : "+") + `<span class="sb-fold-n">${open ? "" : kids.length}</span>`;
+        try {
+          const st = JSON.parse(localStorage.getItem("ct_m4_sb_fold") || "{}") || {};
+          st[key] = open;
+          localStorage.setItem("ct_m4_sb_fold", JSON.stringify(st));
+        } catch (_) {}
       });
     });
 
