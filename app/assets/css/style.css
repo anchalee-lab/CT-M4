@@ -3484,3 +3484,26 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .ctm-map .ctm-end .ctm-emo { font-size: 1.7rem; }
 .ctm-down { text-align: center; font-size: .82rem; font-weight: 600; color: var(--c, var(--text-muted)); margin: .35rem 0 .7rem; }
 .ctm-flow { overflow: visible; }
+
+/* แบบทดสอบก่อนเรียน + เปรียบเทียบก่อน–หลัง (assets/js/prepost.js) 2026-12-25 */
+.pp-done { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.1rem; border-radius: 14px; background: var(--bg-tint); }
+.pp-big { font-size: 2.6rem; font-weight: 800; color: var(--brand-primary); line-height: 1; }
+.pp-big span { font-size: 1.2rem; color: var(--text-muted); }
+.pp-next { margin-top: .8rem; }
+.pp-compare { margin-top: .9rem; border: 1px solid var(--border-color); border-radius: 14px; padding: .9rem 1.1rem; background: var(--bg-surface); }
+.pp-mut { color: var(--text-secondary); }
+.pp-ctitle { font-weight: 700; margin-bottom: .5rem; }
+.pp-row { display: grid; grid-template-columns: 9.5rem 1fr 3.2rem; align-items: center; gap: .6rem; margin: .35rem 0; font-size: .92rem; }
+.pp-track { height: 14px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+.pp-track i { display: block; height: 100%; border-radius: 999px; }
+.pp-pre { background: #94a3b8; } .pp-post1 { background: #2563eb; } .pp-post { background: #16a34a; }
+.pp-gain { margin-top: .5rem; font-weight: 700; }
+.pp-gain.up { color: #15803d; } .pp-gain.down { color: #c2410c; }
+.pp-blue { margin-bottom: 1rem; border: 1px dashed var(--border-strong); border-radius: 12px; padding: .6rem .9rem; }
+.pp-blue summary { cursor: pointer; font-weight: 600; color: var(--brand-primary); }
+.pp-blue td, .pp-blue th { padding: .4rem .6rem; font-size: .88rem; }
+.pp-note { font-size: .84rem; color: var(--text-muted); margin: .5rem 0 0; }
+.pp-bl { display: inline-block; padding: .05rem .5rem; border-radius: 999px; font-size: .8rem; font-weight: 600; background: var(--bg-subtle); }
+.pp-bl-0 { background: #e0f2fe; color: #075985; } .pp-bl-1 { background: #dcfce7; color: #166534; } .pp-bl-2 { background: #fef9c3; color: #854d0e; }
+.pp-bl-3 { background: #ffedd5; color: #9a3412; } .pp-bl-4 { background: #fce7f3; color: #9d174d; } .pp-bl-5 { background: #ede9fe; color: #5b21b6; }
+@media (max-width: 560px) { .pp-row { grid-template-columns: 7rem 1fr 2.8rem; } }

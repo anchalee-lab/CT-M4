@@ -97,6 +97,7 @@
         href: "unit1-computational-thinking.html",
         icon: "🧠",
         children: [
+          { href: "unit1-0-pretest.html", label: isTh ? "📝 แบบทดสอบก่อนเรียน" : "📝 Unit 1 Pre-test" },
           { href: "unit1-1-meaning.html", label: isTh ? "1.1 ความหมายและความสำคัญ" : "1.1 Meaning & Importance" },
           { href: "unit1-2-four-pillars.html", label: isTh ? "1.2 4 องค์ประกอบหลัก" : "1.2 The 4 Core Pillars" },
           { href: "unit1-3-decomposition.html", label: isTh ? "1.3 การแยกส่วนและการย่อยปัญหา" : "1.3 Decomposition" },
@@ -1602,6 +1603,12 @@
           if (window.StudentStore) {
             window.StudentStore.recordUnitQuiz(unitId, score, questions.length);
           }
+          // ให้ prepost.js บันทึกผลหลังเรียนรายข้อ (เปรียบเทียบก่อน–หลังเรียน)
+          window.dispatchEvent(new CustomEvent("ct:unitquizgraded", { detail: {
+            unitId: unitId, score: score, total: questions.length,
+            answers: questions.map((q) => quizSelectedAnswers[q.id]),
+            correct: questions.map((q) => (quizSelectedAnswers[q.id] === q.answer ? 1 : 0))
+          } }));
           renderQuiz();
         });
       }

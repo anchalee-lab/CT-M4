@@ -40,6 +40,7 @@ const LOG_SHEET_NAME = "Quiz_Logs";
 const ROSTER_SHEET_NAME = "Students_Roster";
 const TEACHERS_SHEET_NAME = "Teachers";
 const VISIT_STATS_SHEET_NAME = "Visit_Stats"; // วันที่ | จำนวนครั้งที่เข้าเว็บ | จำนวนคนที่เข้าสู่ระบบในวันนั้น
+const PREPOST_SHEET_NAME = "PrePost_Tests";  // แบบทดสอบก่อนเรียน/หลังเรียน รายข้อ (ทุกครั้งที่ส่ง)
 const TRY_LOG_SHEET_NAME = "Try_Logs";       // ร่องรอย "ลองคิด" หน่วยที่ 1 (ทุกครั้งที่กดตรวจ)
 const SIM_LOG_SHEET_NAME = "Sim_Lab_Logs";   // ผลห้องทดลอง Arduino จำลอง (ทุกครั้งที่ลอง)
 const VISITORS_SHEET_NAME = "Visitors";
@@ -308,6 +309,10 @@ function doPost(e) {
     if (payload.action === "tryLog") {
       return jsonResponse_(appendTryLog_(ss, payload));
     }
+    // 0.7) แบบทดสอบก่อนเรียน/หลังเรียน (คะแนน + ผลรายข้อ เพื่อเปรียบเทียบก่อน–หลัง)
+    if (payload.action === "prePostLog") {
+      return jsonResponse_(appendPrePost_(ss, payload));
+    }
 
     // 1) Admin Action: Add Teacher
     if (payload.action === "addTeacher") {
@@ -463,6 +468,9 @@ function doGet(e) {
     // 02.5) สถานะ "ลองคิด" ของนักเรียน (ผลล่าสุด + จำนวนครั้ง ไม่คืนข้อความคำตอบ)
     if (params.action === "tryStatus") {
       return jsonResponse_(tryStatus_(ss, params.email));
+    }
+    if (params.action === "prePostStatus") {
+      return jsonResponse_(prePostStatus_(ss, params.email));
     }
     // 03) แกลเลอรีผลงาน
     if (params.action === "showcase") {
@@ -764,6 +772,59 @@ function appendTryLog_(ss, payload) {
   return { ok: true };
 }
 
+const PREPOST_ITEMS = 20; // รองรับสูงสุด 20 ข้อต่อชุด
+function prePostHeaders_() {
+  const h = ["เวลา", "รหัสนักเรียน", "ชื่อ-สกุล", "ห้อง", "เลขที่", "อีเมล", "หน่วย", "ประเภท", "ครั้งที่", "คะแนน", "เต็ม", "คำตอบที่เลือก"];
+  for (let i = 1; i <= PREPOST_ITEMS; i++) h.push("ข้อ " + i);
+  return h;
+}
+function appendPrePost_(ss, payload) {
+  const st = findStudentByEmail_(ss, payload.email);
+  if (!st) return { ok: false, error: "not_registered" };
+  const kind = String(payload.kind) === "pre" ? "ก่อนเรียน" : "หลังเรียน";
+  const unit = String(payload.unit || "").slice(0, 10);
+  const sh = ensureSheetWithHeaders_(ss, PREPOST_SHEET_NAME, prePostHeaders_());
+  // ก่อนเรียนนับเฉพาะครั้งแรก: ถ้ามีแล้วไม่บันทึกซ้ำ
+  let attempt = 1;
+  if (sh.getLastRow() > 1) {
+    const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 9).getValues();
+    rows.forEach(function (r) {
+      if (String(r[5]).trim().toLowerCase() === st.email && String(r[6]) === unit && String(r[7]) === kind) attempt++;
+    });
+  }
+  if (kind === "ก่อนเรียน" && attempt > 1) return { ok: true, duplicate: true };
+  const correct = Array.isArray(payload.correct) ? payload.correct.slice(0, PREPOST_ITEMS) : [];
+  const row = [new Date(), st.id, st.name, st.room, st.no, st.email, unit, kind, attempt,
+    Number(payload.score || 0), Number(payload.total || 0), String(payload.answers || "").slice(0, 300)];
+  for (let i = 0; i < PREPOST_ITEMS; i++) row.push(i < correct.length ? (correct[i] ? 1 : 0) : "");
+  sh.appendRow(row);
+  return { ok: true, attempt: attempt };
+}
+/** อ่านผลก่อน/หลังเรียนทั้งแท็บ → { email: { unit: { pre:{s,t,at}, post:{s,t,at,best,n} } } } */
+function prePostAll_(ss) {
+  const out = {};
+  const sh = ss.getSheetByName(PREPOST_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues().forEach(function (r) {
+    const em = String(r[5]).trim().toLowerCase(), unit = String(r[6]);
+    if (!em || !unit) return;
+    const u = ((out[em] = out[em] || {})[unit] = (out[em] || {})[unit] || {});
+    const at = r[0] instanceof Date ? r[0].toISOString() : String(r[0]);
+    const s = Number(r[9] || 0), t = Number(r[10] || 0);
+    if (String(r[7]) === "ก่อนเรียน") { if (!u.pre) u.pre = { s: s, t: t, at: at }; }
+    else {
+      if (!u.post) u.post = { s: s, t: t, at: at, best: s, n: 0 };
+      u.post.n++; u.post.best = Math.max(u.post.best, s); u.post.last = s;
+    }
+  });
+  return out;
+}
+function prePostStatus_(ss, email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (!clean) return { ok: false, error: "missing_email" };
+  return { ok: true, units: prePostAll_(ss)[clean] || {} };
+}
+
 /** ผลล่าสุดของแต่ละข้อ/ข้อย่อย ของนักเรียน 1 คน: { ok, items: { "u1-c6|1": { verdict, attempts, at } } } */
 function tryStatus_(ss, email) {
   const clean = String(email || "").trim().toLowerCase();
@@ -977,6 +1038,8 @@ function teacherReport_(ss, who) {
       if (iso > st.sim.last) st.sim.last = iso;
     });
   }
+  const pp = prePostAll_(ss);
+  out.students.forEach(function (s) { if (s.email && pp[s.email]) s.prepost = pp[s.email]; });
   const rooms = {};
   out.students.forEach(function (s) { if (s.active && s.room) rooms[s.room] = 1; });
   out.rooms = Object.keys(rooms).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
