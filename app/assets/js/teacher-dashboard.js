@@ -381,6 +381,20 @@
   }
   const LEGEND = `<p class="td-legend"><span class="td-c td-c-ok">ผ่าน</span><span class="td-c td-c-try">ทำแล้ว ยังไม่ผ่าน ✗</span><span class="td-c td-c-none">ยังไม่ทำ</span> · ชี้ที่ช่องเพื่อดูจำนวนครั้งที่ทำ</p>`;
 
+  /* คะแนนระหว่างเรียน (%) = เฉลี่ยร้อยละของแบบประเมินรายบท (ไม่รวมแบบทดสอบท้ายหน่วย)
+     + หน่วยที่ 2 รวมคะแนนกิจกรรม 2.x ที่ครูตรวจแล้ว · null = ยังไม่มีคะแนน */
+  function duringOf(s, uid) {
+    const parts = [];
+    UNITS[uid].items.forEach(([id]) => { const r = s.items[id]; if (id.indexOf("quiz-") !== 0 && r && r.t) parts.push(r.s / r.t); });
+    if (uid === "unit2") ACTS.forEach(([a]) => { const g = s.acts[a] && s.acts[a].grade; if (g && g.score !== "" && g.score != null) parts.push(Number(g.score) / (Number(g.max) || GRADE_MAX)); });
+    return parts.length ? { p: Math.round(parts.reduce((x, y) => x + y, 0) / parts.length * 100), n: parts.length } : null;
+  }
+  const DURING_NOTE = {
+    unit1: "แบบประเมินรายบท 1.1–1.7",
+    unit2: "แบบประเมินบท 2.1–2.3 + คะแนนกิจกรรม 2.1–2.4 ที่ครูตรวจแล้ว",
+    unit3: "แบบประเมินรายขั้น"
+  };
+
   /* เปรียบเทียบคะแนนก่อนเรียน–หลังเรียน (แท็บ PrePost_Tests) ใช้หลังเรียนครั้งแรกเป็นคะแนนหลัก */
   function prePostCard(uid) {
     const list = visible();
@@ -395,16 +409,19 @@
     const f2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
     const stat = (label, val, sub) => `<div class="td-tile"><div class="td-tile-label">${label}</div><div class="td-tile-value">${val}</div>${sub ? `<div class="td-tile-sub">${sub}</div>` : ""}</div>`;
     const cell = (x) => (x ? `<b>${x.s}</b>/${x.t}` : `<span class="td-mut">–</span>`);
-    return `<section class="td-card"><div class="td-toolbar"><h2 style="color:${UNITS[uid].color}">📈 เปรียบเทียบก่อนเรียน–หลังเรียน</h2>
+    const durs = rows.map((r) => duringOf(r.s, uid)).filter(Boolean).map((x) => x.p);
+    const pc = (x) => (x ? Math.round(x.s / x.t * 100) + "%" : "");
+    return `<section class="td-card"><div class="td-toolbar"><h2 style="color:${UNITS[uid].color}">📈 เปรียบเทียบก่อนเรียน–ระหว่างเรียน–หลังเรียน</h2>
       <button type="button" class="btn btn-outline btn-sm" data-csv="prepost-${uid}">⬇️ CSV</button></div>
       <div class="td-tiles td-tiles-sm">${stat("ทำก่อนเรียนแล้ว", `${nPre}/${list.length}`)}${stat("ทำหลังเรียนแล้ว", `${nPost}/${list.length}`)}
       ${stat("ค่าเฉลี่ยก่อนเรียน", pairs.length ? f2(mean(pre)) : "–", pairs.length ? `S.D. ${f2(sd(pre))} · เต็ม ${tot}` : "")}
+      ${stat("ระหว่างเรียน (ร้อยละ)", durs.length ? f2(mean(durs)) + "%" : "–", durs.length ? `เฉลี่ย ${durs.length} คน` : "ยังไม่มีคะแนน")}
       ${stat("ค่าเฉลี่ยหลังเรียน", pairs.length ? f2(mean(post)) : "–", pairs.length ? `S.D. ${f2(sd(post))} · ครั้งแรก` : "")}
       ${stat("ผลต่างเฉลี่ย", pairs.length ? (mean(d) >= 0 ? "+" : "") + f2(mean(d)) : "–", pairs.length ? `คะแนนสูงขึ้น ${d.filter((x) => x > 0).length}/${pairs.length} คน` : "")}
       ${stat("t (dependent)", tval == null ? "–" : f2(tval), pairs.length > 1 ? `df = ${pairs.length - 1} · n = ${pairs.length} คู่` : "ต้องมีอย่างน้อย 2 คู่")}</div>
-      <p class="td-mut" style="font-size:.82rem">คิดจากนักเรียนที่มีทั้งคะแนนก่อนเรียนและหลังเรียน (หลังเรียนใช้ครั้งแรก) · ค่า t คำนวณแบบ paired t-test ใช้เทียบค่าวิกฤตที่ระดับนัยสำคัญ .05 · ผลรายข้อดูได้ในแท็บ PrePost_Tests</p>
-      <div class="td-scroll"><table class="td-table"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ-สกุล</th><th>ก่อนเรียน</th><th>หลังเรียน (ครั้งแรก)</th><th>หลังเรียน (สูงสุด)</th><th>ผลต่าง</th></tr></thead><tbody>
-      ${rows.map(({ s, pp }) => { const g = pp.pre && pp.post ? pp.post.s - pp.pre.s : null; return `<tr><td>${esc(s.room)}</td><td>${esc(s.no)}</td><td>${esc(s.name)}</td><td>${cell(pp.pre)}</td><td>${cell(pp.post)}</td><td>${pp.post ? `${pp.post.best}/${pp.post.t} <span class="td-mut">(${pp.post.n} ครั้ง)</span>` : '<span class="td-mut">–</span>'}</td><td>${g == null ? '<span class="td-mut">–</span>' : `<b style="color:${g > 0 ? "#15803d" : g < 0 ? "#c2410c" : "inherit"}">${g > 0 ? "+" : ""}${g}</b>`}</td></tr>`; }).join("") || `<tr><td colspan="7" class="td-mut">ไม่พบนักเรียน</td></tr>`}
+      <p class="td-mut" style="font-size:.82rem">คิดจากนักเรียนที่มีทั้งคะแนนก่อนเรียนและหลังเรียน (หลังเรียนใช้ครั้งแรก) · ค่า t คำนวณแบบ paired t-test ใช้เทียบค่าวิกฤตที่ระดับนัยสำคัญ .05 · ผลรายข้อดูได้ในแท็บ PrePost_Tests · ระหว่างเรียน = ${DURING_NOTE[uid] || "แบบประเมินรายบท"} (คิดเป็นร้อยละ)</p>
+      <div class="td-scroll"><table class="td-table"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ-สกุล</th><th>ก่อนเรียน</th><th>ระหว่างเรียน</th><th>หลังเรียน (ครั้งแรก)</th><th>หลังเรียน (สูงสุด)</th><th>ผลต่าง</th></tr></thead><tbody>
+      ${rows.map(({ s, pp }) => { const g = pp.pre && pp.post ? pp.post.s - pp.pre.s : null; return `<tr><td>${esc(s.room)}</td><td>${esc(s.no)}</td><td>${esc(s.name)}</td><td>${cell(pp.pre)} <small class="td-mut">${pc(pp.pre)}</small></td><td>${(() => { const d0 = duringOf(s, uid); return d0 ? `<b>${d0.p}%</b> <small class="td-mut">(${d0.n} รายการ)</small>` : '<span class="td-mut">–</span>'; })()}</td><td>${cell(pp.post)} <small class="td-mut">${pc(pp.post)}</small></td><td>${pp.post ? `${pp.post.best}/${pp.post.t} <span class="td-mut">(${pp.post.n} ครั้ง)</span>` : '<span class="td-mut">–</span>'}</td><td>${g == null ? '<span class="td-mut">–</span>' : `<b style="color:${g > 0 ? "#15803d" : g < 0 ? "#c2410c" : "inherit"}">${g > 0 ? "+" : ""}${g}</b>`}</td></tr>`; }).join("") || `<tr><td colspan="8" class="td-mut">ไม่พบนักเรียน</td></tr>`}
       </tbody></table></div></section>`;
   }
 
@@ -431,7 +448,7 @@
         <thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ-สกุล</th>${actHead}<th>ส่งแล้ว</th></tr></thead>
         <tbody>${list.map((s) => `<tr><td>${esc(s.room)}</td><td>${esc(s.no)}</td><td class="td-name"><button type="button" class="td-link" data-open="${esc(s.id)}">${esc(s.name)}</button></td>${ACTS.map(([a]) => actCell(s, a)).join("")}<td><b>${s.actN}/${ACTS.length}</b></td></tr>`).join("")}</tbody>
         <tfoot><tr><td colspan="3" class="td-foot">สรุป (${list.length} คน)</td>${actFoot}<td></td></tr></tfoot>
-      </table></div></section>`;
+      </table></div></section>${prePostCard("unit2")}`;
   }
 
   function viewUnit3() {
@@ -769,8 +786,8 @@
       rows = list.map((s) => base(s).concat(U.items.map(([id]) => itemVal(s, id))));
     } else if (kind.indexOf("prepost-") === 0) {
       const uid = kind.slice(8);
-      head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ", "ก่อนเรียน", "หลังเรียน (ครั้งแรก)", "หลังเรียน (สูงสุด)", "จำนวนครั้งหลังเรียน", "เต็ม", "ผลต่าง (ครั้งแรก)"];
-      rows = list.map((s) => { const pp = (s.prepost && s.prepost[uid]) || {}; return base(s).concat([pp.pre ? pp.pre.s : "", pp.post ? pp.post.s : "", pp.post ? pp.post.best : "", pp.post ? pp.post.n : "", (pp.post || pp.pre || {}).t || "", pp.pre && pp.post ? pp.post.s - pp.pre.s : ""]); });
+      head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ", "ก่อนเรียน", "ระหว่างเรียน (%)", "หลังเรียน (ครั้งแรก)", "หลังเรียน (สูงสุด)", "จำนวนครั้งหลังเรียน", "เต็ม", "ผลต่าง (ครั้งแรก)"];
+      rows = list.map((s) => { const pp = (s.prepost && s.prepost[uid]) || {}; const d0 = duringOf(s, uid); return base(s).concat([pp.pre ? pp.pre.s : "", d0 ? d0.p : "", pp.post ? pp.post.s : "", pp.post ? pp.post.best : "", pp.post ? pp.post.n : "", (pp.post || pp.pre || {}).t || "", pp.pre && pp.post ? pp.post.s - pp.pre.s : ""]); });
     } else if (kind === "acts") {
       head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ"].concat(ACTS.map(([a]) => a + " ส่ง"), ACTS.map(([a]) => a + " คะแนน"));
       rows = list.map((s) => base(s).concat(ACTS.map(([a]) => (s.acts[a] ? s.acts[a].at : "")), ACTS.map(([a]) => (s.acts[a] && s.acts[a].grade ? s.acts[a].grade.score : ""))));

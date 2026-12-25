@@ -1563,7 +1563,7 @@
         questions.forEach((q) => {
           if (quizSelectedAnswers[q.id] === q.answer) score++;
         });
-        const pass = score >= 4;
+        const pass = score >= Math.ceil(questions.length * 0.8);
         resultBanner.className = "quiz-result-banner show " + (pass ? "pass" : "review");
         resultBanner.textContent =
           currentLang === "th"

@@ -55,7 +55,7 @@
       </div>
       <span class="hero-badge">หน่วยที่ 2 • บทที่ 2.5</span>
       <h1>แบบทดสอบท้ายหน่วย</h1>
-      <p>วัดความเข้าใจหน่วยที่ 2 อัลกอริทึมและระบบสมองกลฝังตัว 5 ข้อ ระบบบันทึกคะแนนและส่งให้ครูอัตโนมัติ</p>
+      <p>วัดความเข้าใจหน่วยที่ 2 อัลกอริทึมและระบบสมองกลฝังตัว 10 ข้อ (ฉบับคู่ขนานกับแบบทดสอบก่อนเรียน) ระบบบันทึกคะแนนและส่งให้ครูอัตโนมัติ</p>
     </div>
   </section>
 
@@ -83,8 +83,8 @@
         <h2><span class="num-pill">2.5</span><span>แบบทดสอบท้ายหน่วย</span></h2>
         <div class="ig-steps-wrap">
           <ol class="ig-steps">
-            <li><b>5 ข้อ 5 คะแนน</b>ครอบคลุมบท 2.1–2.4</li>
-            <li><b>เกณฑ์ผ่าน 4/5</b>ทำซ้ำได้ ระบบเก็บคะแนนสูงสุด</li>
+            <li><b>10 ข้อ 10 คะแนน</b>ครอบคลุมบท 2.1–2.4 คู่ขนานกับแบบทดสอบก่อนเรียน</li>
+            <li><b>เกณฑ์ผ่าน 8/10</b>ทำซ้ำได้ ครั้งแรกใช้เทียบกับก่อนเรียน</li>
             <li><b>บันทึกคะแนนอัตโนมัติ</b>ส่งขึ้น Google Sheet ของครูทันทีที่กดตรวจคำตอบ</li>
           </ol>
         </div>
@@ -92,10 +92,11 @@
 
       <section id="quiz" class="lesson-block">
         <div id="unit-quiz" data-unit="unit2">
-          <h2><span class="num-pill">✓</span><span>แบบทดสอบท้ายหน่วย (5 ข้อ)</span></h2>
+          <h2><span class="num-pill">✓</span><span>แบบทดสอบท้ายหน่วย / หลังเรียน (10 ข้อ)</span></h2>
           <p>เลือกคำตอบที่ถูกต้องที่สุดให้ครบทุกข้อ แล้วกดปุ่มตรวจคำตอบเพื่อดูคะแนนและคำอธิบายทันที</p>
           <div class="quiz-list"></div>
           <div class="quiz-result-banner" role="status" aria-live="polite"></div>
+          <div data-prepost-compare="unit2"></div>
           <div class="quiz-actions">
             <button type="button" class="btn btn-primary quiz-submit-btn">ตรวจคำตอบและบันทึกคะแนน</button>
             <button type="button" class="btn btn-outline quiz-retry-btn" style="display:none;">ทำแบบทดสอบใหม่</button>
@@ -126,6 +127,7 @@
   <script src="assets/js/sheets-sync.js"></script>
   <script src="assets/js/checklist-quizzes.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/prepost.js"></script>
   <script src="assets/js/extras.js"></script>
   <script src="assets/js/assistant.js"></script>
   <script src="assets/js/classroom-pen.js"></script>

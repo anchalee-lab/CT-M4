@@ -950,6 +950,131 @@ window.UNIT_QUIZZES = {
         th: "การทดสอบในหลายสถานการณ์ ประเมินผลเทียบกับที่คาดการณ์ แล้วปรับปรุงโค้ดหรือค่าเกณฑ์ คือขั้นที่ 5 ทดสอบ ประเมินผล และปรับปรุงแก้ไข",
         en: "Testing in several conditions, evaluating against predictions and improving the code is step 5: test, evaluate and improve."
       }
+    },
+    {
+      id: "u2-q6",
+      q: {
+        th: "6. ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตรายมีรหัสลำลองดังนี้\nREAD distance\nIF distance < 50 THEN\n   buzzer ON\nELSE\n   buzzer OFF\nENDIF\nถ้าเซนเซอร์อัลตราโซนิกวัดระยะได้ 50 cm ผลลัพธ์คือข้อใด?",
+        en: "6. Pseudocode: READ distance; IF distance < 50 THEN buzzer ON ELSE buzzer OFF. If the ultrasonic sensor reads 50 cm, what happens?"
+      },
+      options: {
+        th: [
+          "buzzer ไม่ดัง เพราะ 50 < 50 เป็นเท็จ",
+          "buzzer ดัง เพราะระยะเท่ากับค่าเกณฑ์พอดี",
+          "buzzer ดังสลับดับ เพราะอยู่ตรงค่าเกณฑ์",
+          "โปรแกรมหยุดทำงาน เพราะไม่มีเงื่อนไขกรณีเท่ากับ"
+        ],
+        en: [
+          "Buzzer OFF, because 50 < 50 is false",
+          "Buzzer ON, because the distance equals the threshold",
+          "Buzzer toggles, because it is at the threshold",
+          "The program stops, because there is no 'equal' case"
+        ]
+      },
+      answer: 0,
+      explain: {
+        th: "50 < 50 เป็นเท็จ จึงทำงานในส่วน ELSE คือ buzzer OFF ค่าที่เท่ากับเกณฑ์พอดีต้องตรวจเครื่องหมาย < กับ <= ให้ดี",
+        en: "50 < 50 is false, so the ELSE branch runs (buzzer OFF). Watch the difference between < and <= at the boundary."
+      }
+    },
+    {
+      id: "u2-q7",
+      q: {
+        th: "7. ต้องการให้ buzzer ดังเมื่อมีคนเข้าใกล้เครื่องจักรน้อยกว่า 50 cm แต่นักเรียนเขียนโค้ดเป็น if (distance > 50) { buzzer ดัง } ผลการทดสอบคือ buzzer ดังตลอดเวลาที่ไม่มีคนอยู่ใกล้ สาเหตุและวิธีแก้ที่ถูกต้องคือข้อใด?",
+        en: "7. The buzzer should sound when someone is closer than 50 cm, but the code is if (distance > 50) { buzzer on }. It sounds whenever nobody is near. What is the cause and fix?"
+      },
+      options: {
+        th: [
+          "ค่าเกณฑ์น้อยเกินไป ต้องเปลี่ยนเป็น distance > 100",
+          "เซนเซอร์เสีย ต้องเปลี่ยนเซนเซอร์ใหม่",
+          "ต้องเพิ่ม delay ให้นานขึ้น buzzer จะดังน้อยลง",
+          "เครื่องหมายเปรียบเทียบกลับด้าน ต้องเปลี่ยนเป็น distance < 50"
+        ],
+        en: [
+          "Threshold too small; change to distance > 100",
+          "The sensor is broken; replace it",
+          "Add a longer delay so it beeps less",
+          "The comparison is reversed; change to distance < 50"
+        ]
+      },
+      answer: 3,
+      explain: {
+        th: "ไม่มีคนอยู่ใกล้ ระยะจึงมาก (> 50) เงื่อนไขเดิมเป็นจริงทำให้ buzzer ดัง แสดงว่าเครื่องหมายกลับด้าน ต้องใช้ distance < 50",
+        en: "With nobody near, the distance is large (> 50), so the wrong condition is true. The operator is reversed: use distance < 50."
+      }
+    },
+    {
+      id: "u2-q8",
+      q: {
+        th: "8. ระบบช่วยจอดรถต้องการให้ LED เหลืองติดเมื่อระยะ 20–49 cm และ LED แดงติดเมื่อน้อยกว่า 20 cm นักเรียนเขียนว่า\nIF d < 50 THEN LED เหลือง ON\nELSE IF d < 20 THEN LED แดง ON\nเมื่อทดสอบที่ 10 cm พบว่า LED แดงไม่ติดเลย เพราะเหตุใด?",
+        en: "8. Yellow LED for 20–49 cm, red LED below 20 cm. Code: IF d < 50 THEN yellow ELSE IF d < 20 THEN red. At 10 cm the red LED never lights. Why?"
+      },
+      options: {
+        th: [
+          "ค่า 10 cm น้อยเกินกว่าที่เซนเซอร์จะวัดได้",
+          "ค่าที่น้อยกว่า 20 ก็น้อยกว่า 50 ด้วย จึงเข้าเงื่อนไขแรกก่อนทุกครั้ง ต้องตรวจ d < 20 ก่อน",
+          "ต้องใช้ AND แทน ELSE IF เท่านั้น",
+          "LED แดงต่อขาผิด เพราะโค้ดถูกต้องแล้ว"
+        ],
+        en: [
+          "10 cm is below the sensor's range",
+          "Anything below 20 is also below 50, so the first branch always wins; check d < 20 first",
+          "AND must be used instead of ELSE IF",
+          "The red LED is wired wrongly; the code is correct"
+        ]
+      },
+      answer: 1,
+      explain: {
+        th: "เงื่อนไข IF…ELSE IF ตรวจจากบนลงล่างและหยุดที่เงื่อนไขแรกที่เป็นจริง ค่า 10 ทำให้ d < 50 เป็นจริงก่อน จึงต้องเรียงตรวจช่วงที่แคบกว่า (d < 20) ไว้ก่อน",
+        en: "IF…ELSE IF stops at the first true condition. 10 satisfies d < 50 first, so the narrower range (d < 20) must be checked first."
+      }
+    },
+    {
+      id: "u2-q9",
+      q: {
+        th: "9. ระบบแจ้งเตือนอุณหภูมิห้องเรียนให้ LED แดงติดเมื่ออุณหภูมิมากกว่า 30 °C ชุดค่าทดสอบใดเหมาะสมที่สุดในการตรวจว่าเงื่อนไขทำงานถูกต้อง?",
+        en: "9. The red LED should light when the temperature is above 30 °C. Which set of test values best checks that the condition is correct?"
+      },
+      options: {
+        th: [
+          "20, 22, 24 °C",
+          "40, 45, 50 °C",
+          "29, 30, 31 °C",
+          "30, 30, 30 °C"
+        ],
+        en: ["20, 22, 24 °C", "40, 45, 50 °C", "29, 30, 31 °C", "30, 30, 30 °C"]
+      },
+      answer: 2,
+      explain: {
+        th: "ควรทดสอบค่าต่ำกว่า เท่ากับ และสูงกว่าค่าเกณฑ์ (ค่าขอบ) จึงจะรู้ว่าทั้งสองทางของเงื่อนไขและกรณีเท่ากับ 30 ทำงานถูกต้อง",
+        en: "Test just below, at, and just above the threshold (boundary values) to confirm both branches and the 'equal' case."
+      }
+    },
+    {
+      id: "u2-q10",
+      q: {
+        th: "10. นักเรียนต้องการออกแบบระบบรดน้ำแปลงผักอัตโนมัติด้วย Arduino ให้รดน้ำเฉพาะเมื่อดินแห้ง การออกแบบ IPO และเงื่อนไขในข้อใดเหมาะสมที่สุด?",
+        en: "10. Design an automatic vegetable-bed watering system with Arduino that waters only when the soil is dry. Which IPO and condition design is best?"
+      },
+      options: {
+        th: [
+          "Input: LDR วัดแสง · Process: ถ้ามืดให้เปิดปั๊ม · Output: ปั๊มน้ำ",
+          "Input: ปุ่มกด · Process: กดแล้วไฟติด · Output: LED",
+          "Input: DHT22 วัดอุณหภูมิ · Process: ถ้าร้อนให้เสียงดัง · Output: buzzer",
+          "Input: เซนเซอร์ความชื้นในดิน · Process: ถ้าความชื้นต่ำกว่าเกณฑ์ให้เปิดปั๊ม ไม่เช่นนั้นปิด · Output: ปั๊มน้ำผ่านรีเลย์"
+        ],
+        en: [
+          "Input: LDR · Process: pump on when dark · Output: pump",
+          "Input: push button · Process: light on when pressed · Output: LED",
+          "Input: DHT22 · Process: beep when hot · Output: buzzer",
+          "Input: soil moisture sensor · Process: pump on if moisture below threshold, else off · Output: pump via relay"
+        ]
+      },
+      answer: 3,
+      explain: {
+        th: "ปัญหาคือดินแห้ง จึงต้องวัดความชื้นในดินโดยตรง ใช้เงื่อนไขเทียบค่าเกณฑ์ทั้งกรณีเปิดและปิด และสั่งปั๊มน้ำผ่านรีเลย์",
+        en: "The problem is dry soil, so measure soil moisture directly, compare with a threshold for both on/off, and drive the pump via a relay."
+      }
     }
   ],
 
