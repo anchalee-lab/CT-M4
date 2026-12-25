@@ -3323,3 +3323,61 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .sb-fold-n { font-size: 0.72rem; font-weight: 600; }
 .sb-fold-n:empty { display: none; }
 .sidebar-sublist li[hidden] { display: none; }
+
+/* ตัวอย่างระบบ 3 ตัวอย่าง หน่วย 2 (2.1 IPO, 2.2 รหัสลำลอง, 2.3 ผังงาน) — assets/js/u2-examples.js 2026-12-25 */
+.u2x-sub { color: var(--text-muted); margin-top: -.2rem; }
+.u2x-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .9rem 0 1rem; }
+.u2x-tab { border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-secondary); border-radius: 999px; padding: .45rem .95rem; font: inherit; font-weight: 600; cursor: pointer; }
+.u2x-tab:hover { background: var(--bg-tint); }
+.u2x-tab.active { background: var(--brand-primary); border-color: var(--brand-primary); color: #fff; }
+.u2x-panel { border: 1px solid var(--border-color); border-radius: 16px; padding: 1.1rem 1.25rem; background: var(--bg-surface); }
+.u2x-head { display: flex; align-items: center; gap: .8rem; margin-bottom: .6rem; }
+.u2x-head h3 { margin: 0; }
+.u2x-icon { font-size: 2rem; line-height: 1; }
+.u2x-level { font-size: .8rem; font-weight: 600; color: var(--brand-sky); }
+.u2x-story { background: var(--bg-subtle); border-radius: 12px; padding: .75rem 1rem; }
+.u2x-panel h4 { margin: 1.1rem 0 .5rem; }
+.u2x-ipo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+.u2x-ipo-col { border-radius: 12px; padding: .7rem .85rem; border: 1px solid var(--border-color); border-top-width: 4px; }
+.u2x-ipo-col ul, .u2x-ipo-col ol { margin: 0; padding-left: 1.1rem; }
+.u2x-ipo-col li { margin: .25rem 0; }
+.u2x-ipo-h { font-weight: 700; margin-bottom: .35rem; }
+.u2x-in { border-top-color: #0284c7; } .u2x-in .u2x-ipo-h { color: #0369a1; }
+.u2x-pr { border-top-color: #7c3aed; } .u2x-pr .u2x-ipo-h { color: #6d28d9; }
+.u2x-out { border-top-color: #16a34a; } .u2x-out .u2x-ipo-h { color: #15803d; }
+[data-theme="dark"] .u2x-in .u2x-ipo-h { color: #7dd3fc; } [data-theme="dark"] .u2x-pr .u2x-ipo-h { color: #c4b5fd; } [data-theme="dark"] .u2x-out .u2x-ipo-h { color: #86efac; }
+.u2x-dev { font-size: .82rem; color: var(--text-muted); }
+.u2x-rules { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.u2x-rule { display: flex; flex-wrap: wrap; gap: .25rem .6rem; padding: .45rem .75rem; border-left: 4px solid #0284c7; background: var(--bg-tint); border-radius: 0 10px 10px 0; }
+.u2x-rule-sep { margin-top: .5rem; }
+.u2x-rule-if { font-weight: 700; min-width: 11rem; }
+.u2x-test td, .u2x-test th { padding: .45rem .7rem; }
+.u2x-think { margin-top: 1rem; }
+.u2x-next { font-size: .9rem; color: var(--text-muted); margin-bottom: 0; }
+.u2x-recap { margin: .4rem 0 .6rem; border: 1px dashed var(--border-strong); border-radius: 12px; padding: .5rem .8rem; }
+.u2x-recap summary { cursor: pointer; font-weight: 600; color: var(--brand-primary); }
+.u2x-recap .u2x-ipo { margin: .6rem 0; }
+.u2x-code { white-space: pre; overflow-x: auto; }
+.u2x-pl { display: block; }
+.u2x-note { color: #94a3b8; font-style: italic; margin-left: 1.2rem; font-size: .85em; }
+.u2x-flow-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.u2x-flow { overflow-x: auto; display: flex; justify-content: center; padding: .6rem; }
+.u2f { color: var(--text-primary); font-family: Prompt, "Noto Sans Thai", sans-serif; }
+.u2f-txt { fill: currentColor; font-size: 13px; }
+.u2f-line { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.u2f-dot { fill: currentColor; }
+.u2f-term { fill: var(--bg-subtle); stroke: currentColor; stroke-width: 2; }
+.u2f-io { fill: rgba(22, 163, 74, .08); stroke: #16a34a; stroke-width: 2; }
+.u2f-proc { fill: rgba(124, 58, 237, .07); stroke: #7c3aed; stroke-width: 2; }
+.u2f-dec { fill: rgba(2, 132, 199, .08); stroke: #0284c7; stroke-width: 2; }
+.u2f-yes { fill: #15803d; font-size: 12px; font-weight: 700; }
+.u2f-no { fill: #b91c1c; font-size: 12px; font-weight: 700; }
+.u2f-lbl { fill: var(--text-muted); font-size: 11px; }
+[data-theme="dark"] .u2f-yes { fill: #86efac; } [data-theme="dark"] .u2f-no { fill: #fca5a5; }
+.u2x-map { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .35rem; font-size: .92rem; }
+.u2x-sym { display: inline-block; width: 26px; height: 14px; vertical-align: middle; margin-right: .4rem; border: 2px solid; }
+.u2x-sym-io { border-color: #16a34a; transform: skewX(-20deg); }
+.u2x-sym-proc { border-color: #7c3aed; }
+.u2x-sym-dec { border-color: #0284c7; width: 14px; transform: rotate(45deg); margin: 0 .7rem 0 .3rem; }
+@media (max-width: 860px) { .u2x-ipo, .u2x-flow-grid { grid-template-columns: 1fr; } }
+.u2x-code code { display: block; background: none; padding: 0; border: 0; color: inherit; }
