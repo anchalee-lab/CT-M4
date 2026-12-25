@@ -305,11 +305,11 @@
       chips: [
         "แนวคิดเชิงคำนวณคืออะไร",
         "สัญลักษณ์ผังงานมีอะไรบ้าง",
-        "Binary Search ต่างจาก Linear อย่างไร",
+        "ระบบสมองกลฝังตัวคืออะไร",
         "รายงานโครงงาน 5 บท"
       ],
       fallback:
-        "ขออภัยครับ แชตบอตนี้ตอบได้เฉพาะเนื้อหารายวิชาวิทยาการคำนวณ ม.4 ที่อยู่บนเว็บไซต์นี้เท่านั้น ลองถามเรื่อง: 4 องค์ประกอบแนวคิดเชิงคำนวณ, โมเดล IPO, ผังงาน/รหัสลำลอง, การค้นหา/จัดเรียงข้อมูล หรือขั้นตอนพัฒนาโครงงาน 5 บทนะครับ"
+        "ขออภัยครับ แชตบอตนี้ตอบได้เฉพาะเนื้อหารายวิชาวิทยาการคำนวณ ม.4 ที่อยู่บนเว็บไซต์นี้เท่านั้น ลองถามเรื่อง: 4 องค์ประกอบแนวคิดเชิงคำนวณ, โมเดล IPO, ผังงาน/รหัสลำลอง, ระบบสมองกลฝังตัว หรือขั้นตอนพัฒนาโครงงาน 5 บทนะครับ"
     },
     en: {
       title: "Computing Science M.4 Q&A Bot",
@@ -323,11 +323,11 @@
       chips: [
         "What is Computational Thinking?",
         "Flowchart symbols",
-        "Binary vs Linear Search",
+        "What is an embedded system?",
         "5-chapter project report"
       ],
       fallback:
-        "Sorry, I can only answer questions about the Computing Science M.4 content on this website. Try asking about: the 4 pillars of Computational Thinking, IPO model, Pseudocode & Flowcharts, Searching/Sorting, or Project Development."
+        "Sorry, I can only answer questions about the Computing Science M.4 content on this website. Try asking about: the 4 pillars of Computational Thinking, IPO model, Pseudocode & Flowcharts, Embedded Systems, or Project Development."
     }
   };
 
@@ -388,21 +388,15 @@
       link: { href: "unit2-3-flowchart.html", th: "อ่านบทที่ 2.3: ผังงาน →", en: "Read Lesson 2.3: Flowcharts →" }
     },
     {
-      keywords: ["binary search", "linear search", "ค้นหา", "ทวิภาค", "เชิงเส้น", "searching"],
-      th: "การค้นหาข้อมูลในหน่วยที่ 2 มี 2 แบบ: Linear Search (ค้นหาทีละตัว ใช้ได้ทั้งข้อมูลเรียงและไม่เรียง) และ Binary Search (เทียบค่าตรงกลางแล้วตัดครึ่งข้อมูล เร็วกว่ามาก แต่ข้อมูลต้องเรียงลำดับแล้วเท่านั้น!)",
-      en: "Unit 2 covers two searching algorithms: Linear Search (checks item by item; works on unsorted or sorted data) and Binary Search (checks the midpoint and halves the search space each step; much faster, but requires sorted data).",
-      link: { href: "unit2-algorithms.html", th: "ไปหน้าหน่วยที่ 2 →", en: "Go to Unit 2 →" }
+      keywords: ["สมองกลฝังตัว", "embedded", "arduino", "เซนเซอร์", "sensor", "ไมโครคอนโทรลเลอร์", "microcontroller", "tinkercad", "wokwi"],
+      th: "ระบบสมองกลฝังตัว (บทที่ 2.4) คือระบบควบคุมอัตโนมัติที่ใช้บอร์ด Arduino รับข้อมูลจากเซนเซอร์ (Input) ประมวลผลตามเงื่อนไขที่นักเรียนเขียน (Process) แล้วสั่งอุปกรณ์แสดงผล เช่น LED หรือ Buzzer (Output) มี 4 กิจกรรม: ระบบส่องสว่างอัตโนมัติ ระบบแจ้งเตือนอุณหภูมิห้องเรียน ระบบแจ้งเตือนการเข้าใกล้พื้นที่อันตราย และระบบช่วยจอดรถในพื้นที่จำกัด แต่ละกิจกรรมทำตามขั้นของกระบวนการออกแบบเชิงวิศวกรรม จำลองวงจรใน Tinkercad ก่อน แล้วจึงต่อวงจรจริง",
+      en: "Embedded systems (Lesson 2.4) are automatic control systems: an Arduino board reads sensors (Input), processes the conditions students write (Process), and drives outputs such as an LED or buzzer (Output). There are 4 activities: automatic lighting, classroom temperature alert, danger-zone proximity alert, and parking assist. Each follows the engineering design process, simulating the circuit in Tinkercad before building it for real.",
+      link: { href: "unit2-4-embedded-systems.html", th: "อ่านบทที่ 2.4: ระบบสมองกลฝังตัว →", en: "Read Lesson 2.4: Embedded Systems →" }
     },
     {
-      keywords: ["sort", "sorting", "จัดเรียง", "selection sort", "insertion sort", "แบบเลือก", "แบบแทรก", "เรียงไพ่"],
-      th: "การจัดเรียงข้อมูลในหน่วยที่ 2 มี 2 แบบ: Selection Sort (หาค่าน้อยสุดในส่วนที่ยังไม่เรียงมาสลับไว้ด้านหน้าทีละรอบ) และ Insertion Sort (หยิบข้อมูลทีละตัวไปแทรกในตำแหน่งที่ถูกต้องของกลุ่มที่เรียงแล้ว คล้ายการจัดเรียงไพ่ในมือ)",
-      en: "Unit 2 covers two sorting algorithms: Selection Sort (repeatedly selects the smallest unsorted item and swaps it to the front) and Insertion Sort (inserts each item into its right place in the sorted part—like sorting playing cards).",
-      link: { href: "unit2-algorithms.html", th: "ไปหน้าหน่วยที่ 2 →", en: "Go to Unit 2 →" }
-    },
-    {
-      keywords: ["โครงงาน", "5 ขั้นตอน", "6 ขั้น", "stem", "พัฒนาโครงงาน", "วงจร", "project", "lifecycle", "ความเป็นไปได้", "ขอบเขต", "วัตถุประสงค์"],
-      th: "หน่วยที่ 3 พัฒนาโครงงานตามกระบวนการ STEM 6 ขั้น: 1. ระบุปัญหา 2. รวบรวมข้อมูลและแนวคิดที่เกี่ยวข้องกับปัญหา 3. ออกแบบวิธีการแก้ปัญหา 4. วางแผนและดำเนินการแก้ปัญหา 5. ทดสอบ ประเมินผล และปรับปรุงแก้ไข 6. นำเสนอวิธีการแก้ปัญหา ผลการแก้ปัญหาหรือชิ้นงาน",
-      en: "Unit 3 follows the 6-step STEM process: (1) Identify the problem, (2) Gather information & ideas, (3) Design the solution, (4) Plan & build, (5) Test, evaluate & improve, (6) Present the solution and results.",
+      keywords: ["โครงงาน", "5 ขั้นตอน", "6 ขั้น", "ออกแบบเชิงวิศวกรรม", "engineering design", "stem", "พัฒนาโครงงาน", "วงจร", "project", "lifecycle", "ความเป็นไปได้", "ขอบเขต", "วัตถุประสงค์"],
+      th: "หน่วยที่ 3 พัฒนาโครงงานตามกระบวนการออกแบบเชิงวิศวกรรม: 1. ระบุปัญหา 2. รวบรวมข้อมูลและแนวคิดที่เกี่ยวข้องกับปัญหา 3. ออกแบบวิธีการแก้ปัญหา 4. วางแผนและดำเนินการแก้ปัญหา 5. ทดสอบ ประเมินผล และปรับปรุงแก้ไข 6. นำเสนอวิธีการแก้ปัญหา ผลการแก้ปัญหาหรือชิ้นงาน",
+      en: "Unit 3 follows the engineering design process: (1) Identify the problem, (2) Gather information & ideas, (3) Design the solution, (4) Plan & build, (5) Test, evaluate & improve, (6) Present the solution and results.",
       link: { href: "unit3-step1-identify-problem.html", th: "เริ่มขั้นที่ 1 ระบุปัญหา →", en: "Start Step 1: Identify the Problem →" }
     },
     {

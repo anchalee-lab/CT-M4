@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""สร้างหน้าบทเรียนหน่วยที่ 3 (การพัฒนาโครงงาน) ของแอปรวม app/ ตามกระบวนการ STEM 6 ขั้น (สสวท.)
+"""สร้างหน้าบทเรียนหน่วยที่ 3 (การพัฒนาโครงงาน) ของแอปรวม app/ ตามกระบวนการออกแบบเชิงวิศวกรรม (สสวท.)
 
-ครูสั่ง 2026-12-17: จัดเนื้อหาหน่วยที่ 3 ให้เรียงตามลำดับกระบวนการพัฒนาโครงงานแบบ STEM 6 ขั้น
+ครูสั่ง 2026-12-17: จัดเนื้อหาหน่วยที่ 3 ให้เรียงตามลำดับกระบวนการออกแบบเชิงวิศวกรรม
 และแยกแต่ละขั้นเป็นเมนูย่อย
   ขั้นที่ 1 ระบุปัญหา                                     unit3-step1-identify-problem.html   (แบบประเมิน u3-c1)
   ขั้นที่ 2 รวบรวมข้อมูลและแนวคิดที่เกี่ยวข้องกับปัญหา        unit3-step2-gather-ideas.html       (u3-c2)
@@ -73,7 +73,7 @@ def toc_html(active):
 
 def stepper(active_idx):
     """แถบ 6 ขั้น STEM คลิกไปแต่ละขั้นได้"""
-    out = ['<nav class="u3-stepper" aria-label="กระบวนการพัฒนาโครงงานแบบ STEM 6 ขั้น">']
+    out = ['<nav class="u3-stepper" aria-label="กระบวนการออกแบบเชิงวิศวกรรม">']
     for i, (href, short, _full, emoji, *_r) in enumerate(STEPS, 1):
         cls = "is-active" if i == active_idx else ("is-done" if i < active_idx else "")
         cur = ' aria-current="step"' if i == active_idx else ""
@@ -163,7 +163,7 @@ def _shell(title, crumb, badge, h1, desc, toc_active, inner):
 
   <main id="main-content" class="container unit-layout">
     <aside class="toc-sidebar" aria-label="Unit 3 Navigation">
-      <div class="toc-title">STEM 6 ขั้น</div>
+      <div class="toc-title">กระบวนการออกแบบเชิงวิศวกรรม</div>
       {toc_html(toc_active)}
     </aside>
 
@@ -189,7 +189,7 @@ def pager(fname, last_label=None):
     seq = sequence()
     k = [f for f, _ in seq].index(fname)
     prev = (OVERVIEW, "← ภาพรวมหน่วยที่ 3") if k == 0 else (seq[k - 1][0], "← " + seq[k - 1][1])
-    nxt = (OVERVIEW + "#quiz", "ไปทำแบบทดสอบท้ายหน่วยที่ 3 →") if k == len(seq) - 1 else (seq[k + 1][0], "ถัดไป: " + seq[k + 1][1] + " →")
+    nxt = ("unit3-hot-post.html", "🧩 แบบวัดการคิดขั้นสูง (หลังจบหน่วยที่ 3) →") if k == len(seq) - 1 else (seq[k + 1][0], "ถัดไป: " + seq[k + 1][1] + " →")
     return f'''      <nav class="unit-pager" aria-label="Lesson Pagination">
         <a href="{prev[0]}" class="btn btn-outline">{prev[1]}</a>
         <a href="{nxt[0]}" class="btn btn-primary">{nxt[1]}</a>
@@ -216,7 +216,7 @@ def page(idx, _unused, deliver):
 {deliver}
 {pager(fname)}'''
     html = _shell(f"หน่วยที่ 3 ขั้นที่ {idx} {esc(short)}", f"<span>ขั้นที่ {idx}</span>",
-                  f"หน่วยที่ 3 • กระบวนการพัฒนาโครงงานแบบ STEM ขั้นที่ {idx} จาก 6", f"{emoji} ขั้นที่ {idx} {esc(full)}",
+                  f"หน่วยที่ 3 • กระบวนการออกแบบเชิงวิศวกรรม ขั้นที่ {idx} จาก 6", f"{emoji} ขั้นที่ {idx} {esc(full)}",
                   desc, fname, inner)
     open(os.path.join(ROOT, fname), "w", encoding="utf8").write(html)
     print("wrote", fname)
@@ -444,7 +444,7 @@ D6 = deliverable(["รายงานโครงงาน 5 บท", "โปส
 
 
 # ---------------------------------------------------------------------------
-# หน้าภาพรวมหน่วยที่ 3: แผนผัง STEM 6 ขั้น (ลิงก์ไปแต่ละขั้น)
+# หน้าภาพรวมหน่วยที่ 3: แผนผัง กระบวนการออกแบบเชิงวิศวกรรม (ลิงก์ไปแต่ละขั้น)
 # ---------------------------------------------------------------------------
 def overview_block():
     cards_html = []
@@ -454,10 +454,10 @@ def overview_block():
             <a href="{href}" class="u3-ov-head"><span class="u3-step-no">{i}</span><span class="u3-ov-ico" aria-hidden="true">{emoji}</span><span>{esc(full)}</span></a>
             <ul>{sub_html}</ul>
           </div>''')
-    return f'''      <!-- STEM 6 ขั้น (build_unit3_pages.py) -->
+    return f'''      <!-- กระบวนการออกแบบเชิงวิศวกรรม (build_unit3_pages.py) -->
       <section id="stem6" class="lesson-block u3-page">
-        <h2><span class="num-pill">STEM</span><span>กระบวนการพัฒนาโครงงานแบบ STEM 6 ขั้น</span></h2>
-        <p>หน่วยนี้เรียงเนื้อหาตามกระบวนการออกแบบเชิงวิศวกรรม 6 ขั้นของ สสวท. ทำทีละขั้นตามลำดับ แต่ละขั้นมีเมนูย่อย ใบงาน และสิ่งที่ต้องได้เมื่อจบขั้น ระหว่างทางอาจย้อนกลับไปปรับขั้นก่อนหน้าได้เสมอ</p>
+        <h2><span class="num-pill">EDP</span><span>กระบวนการออกแบบเชิงวิศวกรรม</span></h2>
+        <p>หน่วยนี้เรียงเนื้อหาตามกระบวนการออกแบบเชิงวิศวกรรมของ สสวท. ทำทีละขั้นตามลำดับ แต่ละขั้นมีเมนูย่อย ใบงาน และสิ่งที่ต้องได้เมื่อจบขั้น ระหว่างทางอาจย้อนกลับไปปรับขั้นก่อนหน้าได้เสมอ</p>
         {stepper(0)}
         <div class="u3-ov-grid">
 {chr(10).join(cards_html)}
@@ -479,7 +479,7 @@ def overview_block():
 def update_overview():
     p = os.path.join(ROOT, OVERVIEW)
     s = open(p, encoding="utf8").read()
-    s = re.sub(r"      <!-- STEM 6 ขั้น \(build_unit3_pages.py\) -->\n.*?\n      </section>\n", "", s, flags=re.S)
+    s = re.sub(r"      <!-- กระบวนการออกแบบเชิงวิศวกรรม \(build_unit3_pages.py\) -->\n.*?\n      </section>\n", "", s, flags=re.S)
     s = s.replace("      <!-- Subtopic Checklist Hub -->", overview_block() + "\n      <!-- Subtopic Checklist Hub -->", 1)
     # สารบัญซ้าย
     toc = ['        <li><a href="unit3-project-development.html" style="font-weight:600; color:var(--brand-primary);">ภาพรวมหน่วยที่ 3</a></li>']
@@ -498,7 +498,7 @@ def update_overview():
 
 def team_page(fname=TEAM_PAGE, mode="team", h1="👥 โครงงานกลุ่มของฉัน", crumb="โครงงานกลุ่ม",
               badge="หน่วยที่ 3 • ทำงานและส่งงานเป็นกลุ่ม",
-              desc="ตั้งกลุ่ม แบ่งบทบาท ส่งงานกลุ่ม 5 ชิ้นตามกระบวนการ STEM 6 ขั้น บันทึก Logbook ร่วมกัน และประเมินตนเองกับเพื่อนในกลุ่ม"):
+              desc="ตั้งกลุ่ม แบ่งบทบาท ส่งงานกลุ่ม 5 ชิ้นตามกระบวนการออกแบบเชิงวิศวกรรม บันทึก Logbook ร่วมกัน และประเมินตนเองกับเพื่อนในกลุ่ม"):
     tpl = open(TEMPLATE, encoding="utf8").read()
     head = tpl[: tpl.index('  <section class="unit-hero">')]
     head = re.sub(r"<title>.*?</title>", f"<title>{h1[2:].strip()} หน่วยที่ 3 | วิทยาการคำนวณ ม.4</title>", head)
@@ -522,7 +522,7 @@ def team_page(fname=TEAM_PAGE, mode="team", h1="👥 โครงงานกล
 
   <main id="main-content" class="container unit-layout">
     <aside class="toc-sidebar" aria-label="Unit 3 Navigation">
-      <div class="toc-title">STEM 6 ขั้น</div>
+      <div class="toc-title">กระบวนการออกแบบเชิงวิศวกรรม</div>
       {toc_html(TEAM_PAGE)}
     </aside>
 

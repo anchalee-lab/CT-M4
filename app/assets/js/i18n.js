@@ -62,7 +62,7 @@ window.SITE_I18N = {
     "home.u2T1": "กระบวนการแก้ปัญหา 4 ขั้นตอน & โมเดล IPO",
     "home.u2T2": "รหัสลำลอง (Pseudocode) และผังงาน (Flowchart)",
     "home.u2T3": "ระบบสมองกลฝังตัว (Arduino + เซนเซอร์)",
-    "home.u2T4": "กิจกรรมแก้ปัญหาจริงตามขั้นการจัดการเรียนรู้แบบ STEM 6 ขั้น",
+    "home.u2T4": "กิจกรรมแก้ปัญหาจริงตามขั้นของกระบวนการออกแบบเชิงวิศวกรรม",
     "home.u2Btn": "เข้าสู่บทเรียนหน่วยที่ 2",
 
     "home.u3Badge": "หน่วยการเรียนรู้ที่ 3",
@@ -155,7 +155,6 @@ window.SITE_I18N = {
     "u2.heroDesc": "ถ่ายทอดแนวคิดการแก้ปัญหาให้เป็นขั้นตอนที่ชัดเจนด้วยรหัสลำลองและผังงาน แล้วนำไปแก้ปัญหาจริงด้วยระบบสมองกลฝังตัว (Arduino + เซนเซอร์)",
     "u2.toc1": "1. กระบวนการแก้ปัญหา & IPO",
     "u2.toc2": "2. รหัสลำลองและผังงาน",
-    "u2.toc3": "3. การค้นหาและจัดเรียงข้อมูล",
     "u2.toc4": "4. Checklist การเรียนรู้",
     "u2.toc5": "5. แบบทดสอบท้ายหน่วย",
 
@@ -186,13 +185,6 @@ window.SITE_I18N = {
     "u2.pseudoLabel": "รหัสลำลอง (Pseudocode)",
     "u2.flowLabel": "ผังงาน (Flowchart)",
 
-    "u2.s3Title": "อัลกอริทึมพื้นฐาน: การค้นหาและการจัดเรียงข้อมูล",
-    "u2.searchTitle": "การค้นหาข้อมูล (Searching)",
-    "u2.search1": "<strong>การค้นหาแบบเชิงเส้น (Linear Search):</strong> ตรวจสอบข้อมูลทีละตัวตั้งแต่ตัวแรกไปจนถึงตัวสุดท้าย ใช้ได้กับข้อมูลทั้งที่เรียงและไม่เรียงลำดับ",
-    "u2.search2": "<strong>การค้นหาแบบทวิภาค (Binary Search):</strong> เปรียบเทียบกับค่าตรงกลางแล้วตัดครึ่งข้อมูลที่ไม่เกี่ยวข้องออกทีละครึ่ง ทำงานเร็วกว่ามาก <em>แต่ข้อมูลต้องเรียงลำดับแล้วเท่านั้น</em>",
-    "u2.sortTitle": "การจัดเรียงข้อมูล (Sorting)",
-    "u2.sort1": "<strong>การจัดเรียงแบบเลือก (Selection Sort):</strong> ค้นหาค่าน้อยที่สุดในส่วนที่ยังไม่เรียง แล้วนำมาสลับวางไว้ตำแหน่งหน้าสุดทีละรอบ",
-    "u2.sort2": "<strong>การจัดเรียงแบบแทรก (Insertion Sort):</strong> หยิบข้อมูลทีละตัวไปแทรกในตำแหน่งที่ถูกต้องของกลุ่มข้อมูลที่เรียงลำดับแล้ว คล้ายการจัดเรียงไพ่ในมือ",
 
     // Unit 3 Content
     "u3.heroBadge": "หน่วยการเรียนรู้ที่ 3 • วิทยาการคำนวณ ม.4",
@@ -299,7 +291,7 @@ window.SITE_I18N = {
     "home.u2T1": "4-Step Problem Solving & IPO Model",
     "home.u2T2": "Pseudocode & ANSI Flowcharts",
     "home.u2T3": "Embedded Systems (Arduino + Sensors)",
-    "home.u2T4": "Hands-on activities with the 6-step STEM process",
+    "home.u2T4": "Hands-on activities with the engineering design process",
     "home.u2Btn": "Open Unit 2",
 
     "home.u3Badge": "Learning Unit 3",
@@ -392,7 +384,6 @@ window.SITE_I18N = {
     "u2.heroDesc": "Express clear step-by-step logic with pseudocode and flowcharts, then solve real problems with embedded systems (Arduino + sensors).",
     "u2.toc1": "1. 4-Step Process & IPO",
     "u2.toc2": "2. Pseudocode & Flowcharts",
-    "u2.toc3": "3. Searching & Sorting",
     "u2.toc4": "4. Learning Checklist",
     "u2.toc5": "5. Unit Quiz",
 
@@ -423,13 +414,6 @@ window.SITE_I18N = {
     "u2.pseudoLabel": "Pseudocode",
     "u2.flowLabel": "Flowchart",
 
-    "u2.s3Title": "Fundamental Algorithms: Searching & Sorting",
-    "u2.searchTitle": "Searching Algorithms",
-    "u2.search1": "<strong>Linear Search:</strong> Inspects elements one by one from start to finish. Works on both sorted and unsorted lists.",
-    "u2.search2": "<strong>Binary Search:</strong> Compares the target with the middle element and eliminates half the remaining list each step. Much faster, <em>but requires sorted data</em>.",
-    "u2.sortTitle": "Sorting Algorithms",
-    "u2.sort1": "<strong>Selection Sort:</strong> Repeatedly finds the smallest item in the unsorted portion and swaps it into the front position.",
-    "u2.sort2": "<strong>Insertion Sort:</strong> Takes one item at a time and inserts it into its proper position within the already sorted portion—similar to sorting playing cards in hand.",
 
     // Unit 3 Content
     "u3.heroBadge": "Learning Unit 3 • Computing Science M.4",
@@ -928,8 +912,8 @@ window.UNIT_QUIZZES = {
     {
       id: "u2-q5",
       q: {
-        th: "5. นักเรียนทดลองวงจรในสภาพแสงหลายระดับ เปรียบเทียบกับที่คาดการณ์ แล้วปรับค่าเกณฑ์ในโค้ด เป็นขั้นใดของการจัดการเรียนรู้แบบ STEM 6 ขั้น?",
-        en: "5. Students test the circuit under several light levels, compare with predictions, and adjust the threshold. Which STEM step is this?"
+        th: "5. นักเรียนทดลองวงจรในสภาพแสงหลายระดับ เปรียบเทียบกับที่คาดการณ์ แล้วปรับค่าเกณฑ์ในโค้ด เป็นขั้นใดของกระบวนการออกแบบเชิงวิศวกรรม?",
+        en: "5. Students test the circuit under several light levels, compare with predictions, and adjust the threshold. Which step of the engineering design process is this?"
       },
       options: {
         th: [

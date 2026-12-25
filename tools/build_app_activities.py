@@ -193,7 +193,7 @@ def build(p):
     src = os.path.join(SRC, p["folder"])
     s = open(os.path.join(src, "index.html"), encoding="utf8").read()
     s = re.sub(r"^<title>.*?</title>\n", "", s)
-    # 1) ป้ายขั้นตอนตาม STEM 6 ขั้น
+    # 1) ป้ายขั้นตอนตาม กระบวนการออกแบบเชิงวิศวกรรม
     s, n = re.subn(r"^const STEPS = \[.*\];$", "const STEPS = " + p["steps"] + ";", s, flags=re.M)
     assert n == 1
     # 2) แยกที่เก็บคำตอบระหว่างทำจากแอปเดิม
@@ -225,14 +225,14 @@ def build(p):
         s = rep(s, '<span class="eyebrow">ขั้นที่ 6 · นำเสนอผลงาน</span>', '<span class="eyebrow">ขั้นที่ 6 · นำเสนอวิธีการและผลการแก้ปัญหา</span>')
         s = rep(s, '<span class="eyebrow">ตอนที่ 1 · ควบคุม LED</span>', '<span class="eyebrow">ขั้นที่ 4 · ต่อวงจรจริง ตอนที่ 1 · ควบคุม LED</span>')
         s = rep(s, '<span class="eyebrow">ตอนที่ 2 · LDR ควบคุม LED</span>', '<span class="eyebrow">ขั้นที่ 4 · ต่อวงจรจริง ตอนที่ 2 · LDR ควบคุม LED</span>')
-    # 5) หัวหน้า: ลิงก์กลับ + แถบ STEM 6 ขั้น
+    # 5) หัวหน้า: ลิงก์กลับ + แถบ กระบวนการออกแบบเชิงวิศวกรรม
     part = p["act"].split("#")[1]
     stem = "".join('<span data-n="%d" title="%s">%d %s</span>' % (i + 1, STEM[i], i + 1, STEM[i]) if (i + 1) in p["stem"] else
                    '<span data-n="%d" style="opacity:.25">%d %s</span>' % (i + 1, i + 1, STEM[i]) for i in range(6))
     s = rep(s, '<span class="eyebrow">' + p["eyebrow_old"] + '</span>',
             '<a class="u2back" href="../../' + p["unit"] + '">← ' + p["sub"] + '</a>\n'
             '    <span class="eyebrow">หน่วยที่ 2 · 2.4 ระบบสมองกลฝังตัว · ' + p["sub"] + ' · ครั้งที่ ' + part + ' (กิจกรรม ' + p["act"] + ')</span>')
-    # (ครูสั่ง 2026-12-17) ไม่แสดงแถบ STEM 6 ขั้นซ้ำ ใช้แถบขั้นตอนของกิจกรรมอย่างเดียว
+    # (ครูสั่ง 2026-12-17) ไม่แสดงแถบ กระบวนการออกแบบเชิงวิศวกรรมซ้ำ ใช้แถบขั้นตอนของกิจกรรมอย่างเดียว
     # 8) ใช้ 1 คนต่อ 1 เครื่อง: ไม่ต้องมีข้อความเตือนและปุ่ม "เริ่มใหม่สำหรับคนถัดไป"
     s, n = re.subn(r'\n  <p class="note">คำตอบบันทึกไว้ในเบราว์เซอร์[^\n]*\n  <div class="actions"><span></span><button class="ghost" id="reset">[^\n]*\n  <div id="resetbox"[^\n]*</div>`;', '`;', s)
     assert n == 1 or p["folder"] not in ("a21-2",) and not p["folder"].endswith("-1"), "reset ui"

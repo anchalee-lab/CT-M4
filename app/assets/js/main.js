@@ -167,7 +167,7 @@
       },
       {
         label: isTh ? "หน่วยที่ 3 พัฒนาโครงงาน" : "Unit 3: Project Development",
-        short: isTh ? "หน่วยที่ 3" : "Unit 3", sub: isTh ? "พัฒนาโครงงาน · STEM 6 ขั้น" : "Project Dev · STEM 6 Steps",
+        short: isTh ? "หน่วยที่ 3" : "Unit 3", sub: isTh ? "พัฒนาโครงงาน · กระบวนการออกแบบเชิงวิศวกรรม" : "Project Dev · Engineering Design Process",
         unit: "unit3", color: "#d97706",
         href: "unit3-project-development.html",
         icon: "🚀",
@@ -197,6 +197,7 @@
           { href: "unit3-step6-1.html", level: 2, label: "6.1 เขียนรายงานโครงงาน 5 บท" },
           { href: "unit3-step6-2.html", level: 2, label: "6.2 เตรียมสื่อและนำเสนอ" },
           { href: "unit3-step6-3.html", level: 2, label: "6.3 เผยแพร่และรับเกียรติบัตร" },
+          { href: "unit3-hot-post.html", hot: "unit3|post", label: isTh ? "🧩 แบบวัดการคิดขั้นสูง (หลังจบหน่วยที่ 3)" : "🧩 HOT Assessment (after Unit 3)" },
           { href: "certificate.html", label: isTh ? "🏅 เกียรติบัตรผู้นำเสนอโครงงาน" : "🏅 Project Certificate" }
         ]
       }

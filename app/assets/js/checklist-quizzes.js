@@ -1214,117 +1214,6 @@ window.CHECKLIST_QUIZZES = {
     ]
   },
 
-  "u2-c4": {
-    behavior: { th: "ระดับการวิเคราะห์และเปรียบเทียบ (Analyze)", en: "Analyze" },
-    questions: [
-      {
-        q: {
-          th: "1. มีรายชื่อนักเรียน 1,000 คนที่ 'ยังไม่ได้เรียงลำดับ' หากต้องการค้นหาชื่อคนหนึ่งทันทีโดยไม่เรียงก่อน ควรใช้วิธีใด?",
-          en: "1. Given 1,000 UNSORTED student names, which search algorithm can be used immediately without sorting first?"
-        },
-        options: {
-          th: [
-            "Linear Search (การค้นหาแบบเชิงเส้น)",
-            "Binary Search (การค้นหาแบบทวิภาค)",
-            "ใช้ Binary Search ได้เลยโดยไม่ต้องเรียง",
-            "ไม่สามารถค้นหาได้เลย"
-          ],
-          en: [
-            "Linear Search",
-            "Binary Search",
-            "Binary Search works on unsorted lists",
-            "It cannot be searched"
-          ]
-        },
-        answer: 0,
-        explain: {
-          th: "Linear Search ตรวจทีละรายการตั้งแต่ต้นจนจบ จึงใช้ได้กับข้อมูลที่ยังไม่เรียงลำดับ ส่วน Binary Search ต้องเรียงข้อมูลก่อนเท่านั้น",
-          en: "Linear Search works on unsorted data; Binary Search strictly requires sorted data."
-        }
-      },
-      {
-        q: {
-          th: "2. กำหนดข้อมูลที่เรียงแล้ว: [10, 20, 30, 40, 50, 60, 70] หากใช้ Binary Search หาเลข 60 ค่าแรกที่ถูกนำมาเปรียบเทียบคือเลขใด?",
-          en: "2. Given sorted list [10, 20, 30, 40, 50, 60, 70], what is the FIRST element checked by Binary Search when looking for 60?"
-        },
-        options: {
-          th: ["10", "40", "60", "70"],
-          en: ["10", "40", "60", "70"]
-        },
-        answer: 1,
-        explain: {
-          th: "Binary Search เริ่มเปรียบเทียบกับตำแหน่งตรงกลางก่อนเสมอ ค่าตรงกลางของ 7 ตัวคือ 40 (จากนั้นจึงตัดฝั่งซ้ายทิ้งและไปหาทางขวา)",
-          en: "Binary Search always checks the midpoint first. The middle of 7 elements is 40."
-        }
-      },
-      {
-        q: {
-          th: "3. ใน Selection Sort จากชุดข้อมูล [29, 10, 14, 37] รอบแรกจะสลับเลขคู่ใดเพื่อนำค่าน้อยที่สุดมาไว้ตำแหน่งแรก?",
-          en: "3. In Selection Sort on [29, 10, 14, 37], which two numbers are swapped in the first pass to place the minimum first?"
-        },
-        options: {
-          th: ["29 กับ 10", "14 กับ 37", "10 กับ 14", "29 กับ 37"],
-          en: ["29 and 10", "14 and 37", "10 and 14", "29 and 37"]
-        },
-        answer: 0,
-        explain: {
-          th: "Selection Sort หาค่าน้อยสุดทั้งหมดคือ 10 แล้วสลับกับตัวแรก (29) ได้เป็น [10, 29, 14, 37]",
-          en: "Selection Sort finds the minimum (10) and swaps it with the first element (29) → [10, 29, 14, 37]."
-        }
-      },
-      {
-        q: {
-          th: "4. ข้อใดอธิบายหลักการทำงานของ Insertion Sort ได้ถูกต้องที่สุด?",
-          en: "4. Which best describes how Insertion Sort works?"
-        },
-        options: {
-          th: [
-            "หยิบข้อมูลทีละตัวจากฝั่งที่ยังไม่เรียง แล้วนำไปแทรกในตำแหน่งที่ถูกต้องของฝั่งที่เรียงแล้ว",
-            "สุ่มสลับตำแหน่งข้อมูลไปเรื่อยๆ จนกว่าจะเรียง",
-            "แบ่งข้อมูลออกเป็นครึ่งหนึ่งแล้วตัดทิ้งทุกครั้ง",
-            "ค้นหาค่ามากที่สุดแล้วลบออกจากรายการ"
-          ],
-          en: [
-            "Takes one unsorted element at a time and inserts it into its proper position in the sorted portion",
-            "Randomly swaps items until sorted",
-            "Halves the list and discards half each time",
-            "Finds the maximum and deletes it"
-          ]
-        },
-        answer: 0,
-        explain: {
-          th: "Insertion Sort ทำงานเหมือนการจัดเรียงไพ่ในมือ โดยหยิบทีละใบไปแทรกในตำแหน่งที่เหมาะสม",
-          en: "Insertion Sort builds the sorted section one element at a time, like sorting cards in hand."
-        }
-      },
-      {
-        q: {
-          th: "5. เหตุใดระบบฐานข้อมูลขนาดใหญ่จึงนิยมจัดเรียงข้อมูล (Sorting) ไว้ล่วงหน้า?",
-          en: "5. Why do large databases commonly keep key columns sorted?"
-        },
-        options: {
-          th: [
-            "เพื่อให้สามารถใช้การค้นหาแบบเร็ว เช่น Binary Search ได้อย่างมีประสิทธิภาพ",
-            "เพื่อให้ใช้เวลาค้นหานานขึ้น",
-            "เพื่อทำให้ไฟล์ข้อมูลหายไปบางส่วน",
-            "เพราะคอมพิวเตอร์ไม่สามารถเก็บข้อมูลที่ยังไม่เรียงได้"
-          ],
-          en: [
-            "So fast searching algorithms like Binary Search can locate records efficiently",
-            "To make searching take longer",
-            "To delete random records",
-            "Because computers cannot store unsorted data"
-          ]
-        },
-        answer: 0,
-        explain: {
-          th: "เมื่อข้อมูลเรียงลำดับแล้ว จะสามารถใช้ Binary Search ค้นหาได้อย่างรวดเร็วแทนการไล่ตรวจทีละตัว",
-          en: "Sorted data enables Binary Search, dramatically reducing the number of comparisons needed."
-        }
-      }
-    ]
-  },
-
   /* ========================================================================
      UNIT 3: PROJECT DEVELOPMENT (20 Questions)
      ======================================================================== */
@@ -1488,8 +1377,8 @@ window.CHECKLIST_QUIZZES = {
           en: "3. In a 'School Plastic Waste Tracker', analyzing which days have peak waste uses which pillar?"
         },
         options: {
-          th: ["Pattern Recognition (การพิจารณารูปแบบ)", "Terminator", "Binary Search", "Selection Sort"],
-          en: ["Pattern Recognition", "Terminator", "Binary Search", "Selection Sort"]
+          th: ["Pattern Recognition (การพิจารณารูปแบบ)", "Terminator", "Pseudocode (รหัสลำลอง)", "Flowchart (ผังงาน)"],
+          en: ["Pattern Recognition", "Terminator", "Pseudocode", "Flowchart"]
         },
         answer: 0,
         explain: {
@@ -1599,8 +1488,8 @@ window.CHECKLIST_QUIZZES = {
           en: "3. Splitting team roles (designer, developer, tester, documenter) mirrors which Computational Thinking pillar?"
         },
         options: {
-          th: ["Decomposition (การแบ่งปัญหาย่อย)", "Binary Search", "Selection Sort", "Abstraction"],
-          en: ["Decomposition", "Binary Search", "Selection Sort", "Abstraction"]
+          th: ["Decomposition (การแบ่งปัญหาย่อย)", "Pseudocode (รหัสลำลอง)", "Flowchart (ผังงาน)", "Abstraction"],
+          en: ["Decomposition", "Pseudocode", "Flowchart", "Abstraction"]
         },
         answer: 0,
         explain: {
