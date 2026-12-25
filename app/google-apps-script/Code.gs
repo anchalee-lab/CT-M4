@@ -41,6 +41,7 @@ const ROSTER_SHEET_NAME = "Students_Roster";
 const TEACHERS_SHEET_NAME = "Teachers";
 const VISIT_STATS_SHEET_NAME = "Visit_Stats"; // วันที่ | จำนวนครั้งที่เข้าเว็บ | จำนวนคนที่เข้าสู่ระบบในวันนั้น
 const PREPOST_SHEET_NAME = "PrePost_Tests";  // แบบทดสอบก่อนเรียน/หลังเรียน รายข้อ (ทุกครั้งที่ส่ง)
+const HOT_SHEET_NAME = "HOT_Tests";         // แบบวัดสมรรถนะการคิดขั้นสูง (สถานการณ์ ชุด ก/ข) คำตอบ + ระดับที่ครูให้
 const TRY_LOG_SHEET_NAME = "Try_Logs";       // ร่องรอย "ลองคิด" หน่วยที่ 1 (ทุกครั้งที่กดตรวจ)
 const SIM_LOG_SHEET_NAME = "Sim_Lab_Logs";   // ผลห้องทดลอง Arduino จำลอง (ทุกครั้งที่ลอง)
 const VISITORS_SHEET_NAME = "Visitors";
@@ -313,6 +314,10 @@ function doPost(e) {
     if (payload.action === "prePostLog") {
       return jsonResponse_(appendPrePost_(ss, payload));
     }
+    // 0.8) แบบวัดสมรรถนะการคิดขั้นสูง (คำตอบปลายเปิด 4 ข้อ ส่งได้ครั้งเดียวต่อหน่วย/ประเภท)
+    if (payload.action === "hotLog") {
+      return jsonResponse_(appendHot_(ss, payload));
+    }
 
     // 1) Admin Action: Add Teacher
     if (payload.action === "addTeacher") {
@@ -471,6 +476,27 @@ function doGet(e) {
     }
     if (params.action === "prePostStatus") {
       return jsonResponse_(prePostStatus_(ss, params.email));
+    }
+    if (params.action === "hotStatus") {
+      return jsonResponse_(hotStatus_(ss, params.email));
+    }
+    // สถานะเปิด/ปิดแบบวัดการคิดขั้นสูงของห้องหนึ่ง (นักเรียนเห็นเมนูเฉพาะเมื่อครูเปิด)
+    if (params.action === "hotGate") {
+      return jsonResponse_(hotGateForRoom_(params.room));
+    }
+    // ครูเปิด/ปิดแบบวัดรายห้อง
+    if (params.action === "hotGateSet") {
+      const g = verifyGoogleIdToken_(params.idToken);
+      const who = g ? verifyTeacherCredentials_(ss, g.email, "") : null;
+      if (!who) return jsonResponse_({ ok: false, error: "teacher_only" });
+      return jsonResponse_(hotGateSet_(who, params));
+    }
+    // ครูให้ระดับแบบวัดการคิดขั้นสูง (ต้องแนบ Google ID token ของครู)
+    if (params.action === "hotGrade") {
+      const g = verifyGoogleIdToken_(params.idToken);
+      const who = g ? verifyTeacherCredentials_(ss, g.email, "") : null;
+      if (!who) return jsonResponse_({ ok: false, error: "teacher_only" });
+      return jsonResponse_(gradeHot_(ss, who, params));
     }
     // 03) แกลเลอรีผลงาน
     if (params.action === "showcase") {
@@ -819,6 +845,113 @@ function prePostAll_(ss) {
   });
   return out;
 }
+/* ---------- แบบวัดสมรรถนะการคิดขั้นสูง (HOT_Tests) ----------
+   ข้อ 1 = STM เชิงระบบ, ข้อ 2 = CTC วิจารณญาณ, ข้อ 3 = PRB แก้ปัญหา, ข้อ 4 = CRT สร้างสรรค์
+   ระดับ 6 = ต่ำกว่า 7, 7 เริ่มต้น, 8 กำลังพัฒนา, 9 สามารถ, 10 เหนือความคาดหวัง */
+const HOT_HEADERS = ["เวลาส่ง", "รหัสนักเรียน", "ชื่อ-สกุล", "ห้อง", "เลขที่", "อีเมล", "หน่วย", "ประเภท", "ชุด",
+  "ข้อ 1 (STM)", "ข้อ 2 (CTC)", "ข้อ 3 (PRB)", "ข้อ 4 (CRT)", "วางข้อความ (ครั้ง)", "เวลาที่ใช้ (นาที)",
+  "ระดับ STM", "ระดับ CTC", "ระดับ PRB", "ระดับ CRT", "ข้อเสนอแนะครู", "ผู้ประเมิน", "เวลาประเมิน"];
+function appendHot_(ss, payload) {
+  const st = findStudentByEmail_(ss, payload.email);
+  if (!st) return { ok: false, error: "not_registered" };
+  const kind = String(payload.kind) === "pre" ? "ก่อนเรียน" : "หลังเรียน";
+  const unit = String(payload.unit || "").slice(0, 10);
+  const sh = ensureSheetWithHeaders_(ss, HOT_SHEET_NAME, HOT_HEADERS);
+  if (sh.getLastRow() > 1) {
+    const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 8).getValues();
+    for (let i = 0; i < rows.length; i++) {
+      if (String(rows[i][5]).trim().toLowerCase() === st.email && String(rows[i][6]) === unit && String(rows[i][7]) === kind) return { ok: true, duplicate: true };
+    }
+  }
+  const a = Array.isArray(payload.answers) ? payload.answers : [];
+  const clip = function (v) { return String(v == null ? "" : v).slice(0, 3000); };
+  sh.appendRow([new Date(), st.id, st.name, st.room, st.no, st.email, unit, kind, String(payload.set || "").slice(0, 2),
+    clip(a[0]), clip(a[1]), clip(a[2]), clip(a[3]), Number(payload.pastes || 0), Number(payload.minutes || 0),
+    "", "", "", "", "", "", ""]);
+  return { ok: true };
+}
+/** อ่านทั้งแท็บ → { email: { unit: { pre:{set,ans,lv,note,by,at,gradedAt}, post:{…} } } } */
+function hotAll_(ss) {
+  const out = {};
+  const sh = ss.getSheetByName(HOT_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, HOT_HEADERS.length).getValues().forEach(function (r) {
+    const em = String(r[5]).trim().toLowerCase(), unit = String(r[6]);
+    if (!em || !unit) return;
+    const u = ((out[em] = out[em] || {})[unit] = (out[em] || {})[unit] || {});
+    const k = String(r[7]) === "ก่อนเรียน" ? "pre" : "post";
+    if (u[k]) return;
+    const iso = function (v) { return v instanceof Date ? v.toISOString() : String(v || ""); };
+    u[k] = { set: String(r[8]), ans: [r[9], r[10], r[11], r[12]].map(String), pastes: Number(r[13] || 0), minutes: Number(r[14] || 0),
+      lv: [r[15], r[16], r[17], r[18]].map(function (x) { return x === "" ? null : Number(x); }),
+      note: String(r[19] || ""), by: String(r[20] || ""), at: iso(r[0]), gradedAt: iso(r[21]) };
+  });
+  return out;
+}
+/** สถานะของนักเรียน 1 คน (ไม่คืนข้อความคำตอบ) */
+function hotStatus_(ss, email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (!clean) return { ok: false, error: "missing_email" };
+  const all = hotAll_(ss)[clean] || {};
+  const units = {};
+  Object.keys(all).forEach(function (u) {
+    units[u] = {};
+    ["pre", "post"].forEach(function (k) { const x = all[u][k]; if (x) units[u][k] = { set: x.set, at: x.at, lv: x.lv, note: x.note }; });
+  });
+  return { ok: true, units: units };
+}
+/* เปิด/ปิดแบบวัด: Script Properties "HOT_GATE" = { unit1: { pre: { "4/12": {by, at} }, post: {…} } } */
+function hotGateRead_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("HOT_GATE") || "{}") || {}; } catch (_) { return {}; }
+}
+function hotGateForRoom_(room) {
+  const key = roomKey_(room);
+  const g = hotGateRead_(), out = { ok: true, units: {} };
+  Object.keys(g).forEach(function (u) {
+    out.units[u] = { pre: !!(g[u].pre && g[u].pre[key]), post: !!(g[u].post && g[u].post[key]) };
+  });
+  return out;
+}
+function hotGateSet_(who, params) {
+  const unit = String(params.unit || "unit1").slice(0, 10);
+  const kind = String(params.kind) === "post" ? "post" : "pre";
+  const rooms = String(params.rooms || "").split(",").map(function (r) { return roomKey_(r); }).filter(String);
+  const open = String(params.open) === "1";
+  const lock = LockService.getScriptLock(); lock.waitLock(5000);
+  try {
+    const g = hotGateRead_();
+    g[unit] = g[unit] || {}; g[unit][kind] = g[unit][kind] || {};
+    const done = [];
+    rooms.forEach(function (r) {
+      if (!teacherSeesRoom_(who, r)) return;
+      if (open) g[unit][kind][r] = { by: who.name || who.email, at: new Date().toISOString() };
+      else delete g[unit][kind][r];
+      done.push(r);
+    });
+    PropertiesService.getScriptProperties().setProperty("HOT_GATE", JSON.stringify(g));
+    return { ok: true, rooms: done, gate: g };
+  } finally { lock.releaseLock(); }
+}
+function gradeHot_(ss, who, params) {
+  const em = String(params.email || "").trim().toLowerCase();
+  const unit = String(params.unit || "");
+  const kind = String(params.kind) === "pre" ? "ก่อนเรียน" : "หลังเรียน";
+  const lv = String(params.lv || "").split(",").map(function (x) { const n = Number(x); return n >= 6 && n <= 10 ? n : ""; });
+  if (lv.length !== 4) return { ok: false, error: "bad_levels" };
+  const sh = ss.getSheetByName(HOT_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return { ok: false, error: "not_found" };
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 8).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][5]).trim().toLowerCase() === em && String(rows[i][6]) === unit && String(rows[i][7]) === kind) {
+      if (!teacherSeesRoom_(who, rows[i][3])) return { ok: false, error: "not_your_room" };
+      const now = new Date();
+      sh.getRange(i + 2, 16, 1, 7).setValues([[lv[0], lv[1], lv[2], lv[3], String(params.note || "").slice(0, 1000), who.name || who.email, now]]);
+      return { ok: true, by: who.name || who.email, at: now.toISOString() };
+    }
+  }
+  return { ok: false, error: "not_found" };
+}
+
 function prePostStatus_(ss, email) {
   const clean = String(email || "").trim().toLowerCase();
   if (!clean) return { ok: false, error: "missing_email" };
@@ -1040,6 +1173,9 @@ function teacherReport_(ss, who) {
   }
   const pp = prePostAll_(ss);
   out.students.forEach(function (s) { if (s.email && pp[s.email]) s.prepost = pp[s.email]; });
+  const hot = hotAll_(ss);
+  out.students.forEach(function (s) { if (s.email && hot[s.email]) s.hot = hot[s.email]; });
+  out.hotGate = hotGateRead_();
   const rooms = {};
   out.students.forEach(function (s) { if (s.active && s.room) rooms[s.room] = 1; });
   out.rooms = Object.keys(rooms).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });

@@ -3510,3 +3510,27 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 
 /* คำถามที่มีรหัสลำลองหลายบรรทัด (แบบทดสอบหน่วยที่ 2) */
 .quiz-q-title { white-space: pre-wrap; }
+.sb-hot-tag { display:inline-block; font-size:.68em; padding:0 .4em; border-radius:999px; background:#fef3c7; color:#92400e; margin-left:.2em; vertical-align:middle; }
+
+/* แบบวัดสมรรถนะการคิดขั้นสูง */
+.hot-scn { border:1px solid var(--border-color); border-left:5px solid #7c3aed; border-radius:var(--radius-md); padding:1rem 1.25rem; margin:1rem 0; background:var(--bg-surface, #fff); }
+.hot-scn h3 { margin:.2rem 0 .5rem; }
+.hot-scn-tag { display:inline-block; font-weight:700; font-size:.8rem; color:#5b21b6; background:#ede9fe; border-radius:999px; padding:.1rem .6rem; }
+.hot-tbl { width:100%; border-collapse:collapse; font-size:.92rem; }
+.hot-tbl th, .hot-tbl td { border:1px solid var(--border-color); padding:.4rem .55rem; text-align:center; }
+.hot-tbl th[scope="row"] { text-align:left; font-weight:500; }
+.hot-tbl thead th { background:#f1f5f9; }
+.hot-note { font-size:.92rem; color:var(--text-secondary); }
+.hot-ans { width:100%; box-sizing:border-box; font:inherit; padding:.6rem .7rem; border:1px solid var(--border-color); border-radius:var(--radius-md); resize:vertical; }
+.hot-count { font-size:.8rem; color:var(--text-secondary); text-align:right; margin-top:.2rem; }
+.hot-count.short { color:#c2410c; }
+.hot-tabs { margin:.75rem 0; }
+.hot-rub { margin-top:.5rem; font-size:.9rem; }
+.hot-rub summary { cursor:pointer; color:#5b21b6; font-weight:600; }
+.td-hot-q { border:1px solid var(--border-color); border-radius:var(--radius-md); padding:.7rem .9rem; margin:.6rem 0; }
+.td-hot-qt { font-size:.9rem; }
+.td-hot-ans { white-space:pre-wrap; background:#faf5ff; border-left:4px solid #7c3aed; padding:.55rem .75rem; margin:.5rem 0; border-radius:6px; }
+.td-hot-lv { display:flex; flex-wrap:wrap; gap:.35rem; }
+.td-hot-pick { border:1px solid var(--border-color); border-radius:999px; padding:.15rem .65rem; font-size:.86rem; cursor:pointer; }
+.td-hot-pick:has(input:checked) { background:#ede9fe; border-color:#7c3aed; color:#5b21b6; font-weight:600; }
+.td-hot-msg { margin:.4rem 0; font-size:.9rem; }

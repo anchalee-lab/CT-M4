@@ -44,13 +44,13 @@
   const REVISE_MAX = 2;
   const TABS = [
     ["overview", "📈 ภาพรวม"], ["students", "👤 รายบุคคล"], ["unit1", "🧠 หน่วยที่ 1"],
-    ["unit2", "🤖 หน่วยที่ 2"], ["unit3", "🚀 หน่วยที่ 3 รายกลุ่ม"], ["queue", "📥 ภาระงาน · รอตรวจ"]
+    ["unit2", "🤖 หน่วยที่ 2"], ["unit3", "🚀 หน่วยที่ 3 รายกลุ่ม"], ["hot", "🧩 การคิดขั้นสูง"], ["queue", "📥 ภาระงาน · รอตรวจ"]
   ];
   const ALL_ITEM_IDS = [].concat(UNITS.unit1.items, UNITS.unit2.items, UNITS.unit3.items).map((x) => x[0]);
 
   const state = {
     tab: "overview", room: "", q: "", loading: true, error: "", warn: [],
-    R: null, A: null, P: null, students: [], open: null, grade: null, sort: "no"
+    R: null, A: null, P: null, students: [], open: null, grade: null, sort: "no", hotg: null, hotBusy: ""
   };
   try { state.room = sessionStorage.getItem("td_room") || ""; } catch (_) {}
 
@@ -451,6 +451,116 @@
       </table></div></section>${prePostCard("unit2")}`;
   }
 
+  /* ---------- แท็บ: แบบวัดสมรรถนะการคิดขั้นสูง (เปิด/ปิดรายห้อง + ให้ระดับ) ---------- */
+  const HOT_UNIT = "unit1";
+  const HT = () => window.HotTest || { DIMS: [], LEVELS: {}, RUBRIC: [], SETS: {} };
+  const hotOf = (s, k) => (s.hot && s.hot[HOT_UNIT] && s.hot[HOT_UNIT][k]) || null;
+  const hotGraded = (x) => !!(x && x.lv && x.lv.some((v) => v != null && v !== ""));
+  function hotGateOpen(room, kind) { const g = (state.R && state.R.hotGate) || {}; return !!(g[HOT_UNIT] && g[HOT_UNIT][kind] && g[HOT_UNIT][kind][room]); }
+  function viewHot() {
+    const { DIMS, LEVELS } = HT();
+    const rooms = ((state.R && state.R.rooms) || []).map(normRoom);
+    const all = state.students;
+    const gateRows = rooms.map((rm) => {
+      const L = all.filter((s) => s.roomKey === rm);
+      const cell = (kind) => {
+        const on = hotGateOpen(rm, kind);
+        const sent = L.filter((s) => hotOf(s, kind)).length;
+        const busy = state.hotBusy === rm + "|" + kind;
+        return `<td><span class="td-c ${on ? "td-c-ok" : "td-c-none"}">${on ? "🟢 เปิดอยู่" : "🔒 ปิด"}</span>
+          <button type="button" class="btn btn-sm ${on ? "btn-outline" : "btn-primary"}" data-hotgate="${esc(rm)}|${kind}|${on ? 0 : 1}" ${busy ? "disabled" : ""}>${busy ? "กำลังบันทึก…" : on ? "ปิด" : "เปิด"}</button>
+          <small class="td-mut">ส่งแล้ว ${sent}/${L.length}</small></td>`;
+      };
+      return `<tr><td><b>ม.${esc(rm)}</b></td>${cell("pre")}${cell("post")}</tr>`;
+    }).join("");
+    const list = visible();
+    const pct = (arr) => (arr.length ? Math.round(arr.filter((v) => v >= 8).length / arr.length * 100) : null);
+    const med = (arr) => { if (!arr.length) return null; const a = arr.slice().sort((x, y) => x - y); const m = Math.floor(a.length / 2); return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+    const lvTxt = (v) => (v == null ? "–" : v >= 10 ? "10" : v <= 6 ? "<7" : String(v));
+    const tiles = DIMS.map((d, i) => {
+      const pre = list.map((s) => hotOf(s, "pre")).filter(hotGraded).map((x) => Number(x.lv[i])).filter((v) => v >= 6);
+      const post = list.map((s) => hotOf(s, "post")).filter(hotGraded).map((x) => Number(x.lv[i])).filter((v) => v >= 6);
+      const a = pct(pre), b = pct(post);
+      return `<div class="td-tile"><div class="td-tile-label">${d.code} ${d.name}</div>
+        <div class="td-tile-value">${a == null ? "–" : a + "%"} → ${b == null ? "–" : b + "%"}</div>
+        <div class="td-tile-sub">ระดับ 8 ขึ้นไป (ก่อน → หลัง) · มัธยฐาน ${med(pre) == null ? "–" : lvTxt(med(pre))} → ${med(post) == null ? "–" : lvTxt(med(post))} · ประเมินแล้ว ${pre.length}/${post.length} คน</div></div>`;
+    }).join("");
+    const cell = (s, k) => {
+      const x = hotOf(s, k);
+      if (!x) return `<td colspan="1"><span class="td-mut">ยังไม่ส่ง</span></td>`;
+      const lv = hotGraded(x) ? x.lv.map((v) => lvTxt(v == null || v === "" ? null : Number(v))).join(" · ") : "";
+      return `<td><small class="td-mut">ชุด ${esc(x.set)}</small> ${lv ? `<b>${lv}</b>` : `<span class="td-c td-c-wait">รอประเมิน</span>`}${x.pastes ? ` <span title="วางข้อความ ${x.pastes} ครั้ง">📋${x.pastes}</span>` : ""}
+        <button type="button" class="btn btn-outline btn-sm" data-hotgrade="${esc(s.id)}|${k}">${lv ? "แก้ระดับ" : "ประเมิน"}</button></td>`;
+    };
+    const wait = list.filter((s) => ["pre", "post"].some((k) => hotOf(s, k) && !hotGraded(hotOf(s, k)))).length;
+    return `<section class="td-card"><div class="td-toolbar"><h2 style="color:#7c3aed">🧩 แบบวัดสมรรถนะการคิดขั้นสูง หน่วยที่ 1 · เปิด/ปิดรายห้อง</h2>
+        <a class="btn btn-outline btn-sm" href="unit1-0-hot-pre.html">ดูตัวอย่างแบบวัด</a></div>
+      <p class="td-mut">นักเรียนจะเห็นเมนูและทำแบบวัดได้เฉพาะห้องที่ครูเปิด ให้ทำพร้อมกันในคาบ แล้วกดปิดเมื่อหมดเวลา (นักเรียนที่เปิดหน้าค้างไว้ยังกดส่งได้) · เลขที่คี่ทำชุด ก ก่อนเรียน / ชุด ข หลังเรียน เลขที่คู่สลับกัน</p>
+      <div class="td-scroll"><table class="td-table"><thead><tr><th>ห้อง</th><th>ก่อนเรียน (ก่อนบท 1.1)</th><th>หลังเรียน (หลังบท 1.7)</th></tr></thead><tbody>${gateRows || `<tr><td colspan="3" class="td-mut">ไม่พบห้องเรียน</td></tr>`}</tbody></table></div></section>
+      <section class="td-card"><div class="td-toolbar"><h2 style="color:#7c3aed">📊 สรุปผลรายด้าน${state.room ? " · ม." + esc(state.room) : " · ทุกห้อง"}</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-csv="hot">⬇️ CSV</button></div>
+        <div class="td-tiles td-tiles-sm">${tiles}</div>
+        <p class="td-mut" style="font-size:.82rem">เกณฑ์ที่ตั้งไว้: ร้อยละ 70 ของนักเรียนได้ระดับ 8 ขึ้นไปในแต่ละด้านหลังเรียน · ข้อมูลเป็นระดับขั้น เทียบก่อน–หลังด้วย Wilcoxon signed-rank (ไม่ใช้ t-test) · คำตอบและระดับเก็บในแท็บ HOT_Tests</p></section>
+      <section class="td-card"><div class="td-toolbar"><h2 style="color:#7c3aed">✍️ อ่านคำตอบและให้ระดับ</h2>${wait ? `<span class="td-badge">${wait} รอประเมิน</span>` : ""}</div>
+        <p class="td-legend">ระดับเรียงตาม STM · CTC · PRB · CRT (ข้อ 1–4) · &lt;7 = ต่ำกว่าระดับ 7 · 📋 = จำนวนครั้งที่วางข้อความยาว</p>
+        <div class="td-scroll"><table class="td-table"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ-สกุล</th><th>ก่อนเรียน</th><th>หลังเรียน</th></tr></thead>
+        <tbody>${list.map((s) => `<tr><td>${esc(s.room)}</td><td>${esc(s.no)}</td><td>${esc(s.name)}</td>${cell(s, "pre")}${cell(s, "post")}</tr>`).join("") || `<tr><td colspan="5" class="td-mut">ไม่พบนักเรียน</td></tr>`}</tbody></table></div></section>
+      ${state.hotg ? viewHotGrade() : ""}`;
+    void LEVELS;
+  }
+  function viewHotGrade() {
+    const { DIMS, LEVELS, RUBRIC, SETS } = HT();
+    const [id, k] = state.hotg;
+    const s = state.students.find((x) => x.id === id);
+    const x = s && hotOf(s, k);
+    if (!x) return "";
+    const S = SETS[x.set] || { title: "", q: [] };
+    return `<div class="td-modal-back" data-hotclose="1"></div>
+      <div class="td-modal td-modal-wide" role="dialog" aria-modal="true" aria-label="ประเมินแบบวัดการคิดขั้นสูง">
+        <button type="button" class="td-x" data-hotclose="1" aria-label="ปิด">✕</button>
+        <h3>${esc(s.name)} <small class="td-mut">ม.${esc(s.room)} เลขที่ ${esc(s.no)}</small></h3>
+        <p class="td-mut">${k === "pre" ? "ก่อนเรียน" : "หลังเรียน"} · ชุด ${esc(x.set)}: ${esc(S.title)} · ส่งเมื่อ ${fmtDate(x.at, true)} · ใช้เวลา ${x.minutes || "-"} นาที${x.pastes ? ` · <b style="color:#c2410c">วางข้อความ ${x.pastes} ครั้ง</b>` : ""}${x.by ? ` · ประเมินล่าสุดโดย ${esc(x.by)}` : ""}</p>
+        <form data-hotform>
+          ${DIMS.map((d, i) => `<div class="td-hot-q"><div class="td-hot-qt"><b>ข้อ ${i + 1} · ${d.code} ${d.name}</b><br><span class="td-mut">${esc(S.q[i] || "")}</span></div>
+            <div class="td-hot-ans">${esc(x.ans[i] || "") || '<span class="td-mut">(ไม่ได้ตอบ)</span>'}</div>
+            <div class="td-hot-lv">${[6, 7, 8, 9, 10].map((l) => `<label class="td-hot-pick"><input type="radio" name="lv${i}" value="${l}" ${Number(x.lv[i]) === l ? "checked" : ""} required> ${esc(LEVELS[l])}</label>`).join("")}</div>
+            <details class="hot-rub"><summary>ดูรูบริก ${d.code}</summary><ul>${[7, 8, 9, 10].map((l) => `<li><b>${esc(LEVELS[l])}:</b> ${esc(RUBRIC[i][l])}</li>`).join("")}</ul></details></div>`).join("")}
+          <label class="td-mut">ข้อเสนอแนะถึงนักเรียน (ไม่บังคับ)<textarea name="note" rows="2" style="width:100%">${esc(x.note || "")}</textarea></label>
+          <div class="td-hot-msg" role="status"></div>
+          <p><button type="submit" class="btn btn-primary">บันทึกระดับ</button> <button type="button" class="btn btn-outline" data-hotnext="1">บันทึกแล้วไปคนถัดไปที่รอประเมิน →</button></p>
+        </form>
+      </div>`;
+  }
+  async function saveHot(form, next) {
+    const [id, k] = state.hotg;
+    const s = state.students.find((x) => x.id === id);
+    const lv = [0, 1, 2, 3].map((i) => { const r = form.querySelector(`input[name="lv${i}"]:checked`); return r ? Number(r.value) : null; });
+    const msg = form.querySelector(".td-hot-msg");
+    if (lv.some((v) => v == null)) { msg.textContent = "กรุณาเลือกระดับให้ครบทั้ง 4 ข้อ"; msg.style.color = "#c2410c"; return; }
+    const note = form.querySelector('[name="note"]').value.trim();
+    msg.textContent = "กำลังบันทึก…"; msg.style.color = "";
+    const tok = await window.SheetsSync.getFreshIdToken();
+    if (!tok) { msg.textContent = "กรุณาลงชื่อเข้าใช้ด้วย Google อีกครั้ง"; return; }
+    const d = await window.SheetsSync.apiGet("hotGrade", { idToken: tok, email: s.email, unit: HOT_UNIT, kind: k, lv: lv.join(","), note });
+    if (!d || !d.ok) { msg.textContent = "บันทึกไม่สำเร็จ" + (d && d.error ? ` (${d.error === "not_your_room" ? "ไม่ใช่ห้องที่ครูสอน" : d.error})` : " — สคริปต์ชีตหลักอาจยังเป็นรุ่นเก่า"); msg.style.color = "#c2410c"; return; }
+    const x = hotOf(s, k); x.lv = lv; x.note = note; x.by = d.by; x.gradedAt = d.at;
+    if (next) {
+      const L = visible(); const order = [];
+      L.forEach((st) => ["pre", "post"].forEach((kk) => { const y = hotOf(st, kk); if (y && !hotGraded(y)) order.push([st.id, kk]); }));
+      state.hotg = order[0] || null;
+    } else state.hotg = null;
+    render();
+  }
+  async function setHotGate(rm, kind, open) {
+    state.hotBusy = rm + "|" + kind; render();
+    const tok = await window.SheetsSync.getFreshIdToken();
+    const d = tok ? await window.SheetsSync.apiGet("hotGateSet", { idToken: tok, unit: HOT_UNIT, kind, rooms: rm, open: open ? "1" : "0" }) : null;
+    state.hotBusy = "";
+    if (d && d.ok && d.gate) state.R.hotGate = d.gate;
+    else alert("เปิด/ปิดแบบวัดไม่สำเร็จ" + (d && d.error ? " (" + d.error + ")" : " — กรุณาวาง Code.gs รุ่นใหม่แล้ว Deploy เป็น New version"));
+    render();
+  }
+
   function viewUnit3() {
     const G = groupsVisible();
     const list = visible();
@@ -788,6 +898,10 @@
       const uid = kind.slice(8);
       head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ", "ก่อนเรียน", "ระหว่างเรียน (%)", "หลังเรียน (ครั้งแรก)", "หลังเรียน (สูงสุด)", "จำนวนครั้งหลังเรียน", "เต็ม", "ผลต่าง (ครั้งแรก)"];
       rows = list.map((s) => { const pp = (s.prepost && s.prepost[uid]) || {}; const d0 = duringOf(s, uid); return base(s).concat([pp.pre ? pp.pre.s : "", d0 ? d0.p : "", pp.post ? pp.post.s : "", pp.post ? pp.post.best : "", pp.post ? pp.post.n : "", (pp.post || pp.pre || {}).t || "", pp.pre && pp.post ? pp.post.s - pp.pre.s : ""]); });
+    } else if (kind === "hot") {
+      head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ"];
+      ["ก่อนเรียน", "หลังเรียน"].forEach((l) => { head = head.concat([l + " ชุด", l + " STM", l + " CTC", l + " PRB", l + " CRT", l + " วางข้อความ", l + " นาที"]); });
+      rows = list.map((s) => { let r = base(s); ["pre", "post"].forEach((k) => { const x = (s.hot && s.hot.unit1 && s.hot.unit1[k]) || null; r = r.concat(x ? [x.set].concat([0, 1, 2, 3].map((i) => (x.lv && x.lv[i] != null ? x.lv[i] : "")), [x.pastes || 0, x.minutes || ""]) : ["", "", "", "", "", "", ""]); }); return r; });
     } else if (kind === "acts") {
       head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ"].concat(ACTS.map(([a]) => a + " ส่ง"), ACTS.map(([a]) => a + " คะแนน"));
       rows = list.map((s) => base(s).concat(ACTS.map(([a]) => (s.acts[a] ? s.acts[a].at : "")), ACTS.map(([a]) => (s.acts[a] && s.acts[a].grade ? s.acts[a].grade.score : ""))));
@@ -814,7 +928,7 @@
     }
     if (state.error === "old_code") { root.innerHTML = `<section class="td-card"><div class="callout"><b>สคริปต์ของชีตหลัก (data-CT-M4) ยังเป็นรุ่นเก่า</b> ยังไม่มีคำสั่ง teacherReport — กรุณาวางโค้ด <code>app/google-apps-script/Code.gs</code> รุ่นใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`; return; }
     if (state.error) { root.innerHTML = `<section class="td-card"><div class="callout">${state.error}</div><button class="btn btn-outline" data-reload="1" type="button">ลองใหม่</button></section>`; return; }
-    const views = { overview: viewOverview, students: viewStudents, unit1: viewUnit1, unit2: viewUnit2, unit3: viewUnit3, queue: viewQueue };
+    const views = { overview: viewOverview, students: viewStudents, unit1: viewUnit1, unit2: viewUnit2, unit3: viewUnit3, hot: viewHot, queue: viewQueue };
     const q = queueCounts();
     const open = state.open && state.students.find((s) => s.id === state.open);
     root.innerHTML = `
@@ -847,6 +961,12 @@
     if (t) { setTab(t.dataset.tab); return; }
     const r = e.target.closest("[data-room]");
     if (r) { state.room = r.dataset.room; try { sessionStorage.setItem("td_room", state.room); } catch (_) {} setTab("students"); return; }
+    const hg = e.target.closest("[data-hotgate]");
+    if (hg) { const [rm, kind, op] = hg.dataset.hotgate.split("|"); setHotGate(rm, kind, op === "1"); return; }
+    const hgr = e.target.closest("[data-hotgrade]");
+    if (hgr) { state.hotg = hgr.dataset.hotgrade.split("|"); render(); return; }
+    if (e.target.closest("[data-hotclose]")) { state.hotg = null; render(); return; }
+    if (e.target.closest("[data-hotnext]")) { saveHot(e.target.closest("form"), true); return; }
     if (e.target.closest("[data-bulkai]")) { bulkConfirmAI(); return; }
     if (e.target.closest("[data-bulkrev]")) { bulkRevise(); return; }
     if (e.target.closest("[data-revsend]")) { reviseOne(e.target.closest("form")); return; }
@@ -862,6 +982,8 @@
     if (nx) { saveGrade(nx.closest("form"), true); }
   });
   root.addEventListener("submit", (e) => {
+    const hf = e.target.closest("[data-hotform]");
+    if (hf) { e.preventDefault(); saveHot(hf, false); return; }
     const f = e.target.closest("[data-gradeform]");
     if (f) { e.preventDefault(); saveGrade(f, false); }
     if (e.target.closest("[data-revform]")) { e.preventDefault(); reviseOne(e.target.closest("[data-revform]")); }
@@ -881,7 +1003,7 @@
       if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
     }, 250);
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (state.open || state.grade)) { state.open = null; state.grade = null; render(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (state.open || state.grade || state.hotg)) { state.open = null; state.grade = null; state.hotg = null; render(); } });
 
   state.tab = TABS.some((t) => t[0] === (location.hash || "").slice(1)) ? location.hash.slice(1) : "overview";
   load();

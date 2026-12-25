@@ -67,6 +67,33 @@
     if (toggle) toggle.setAttribute("aria-expanded", "false");
   }
 
+  /* ---------- เปิด/ปิดแบบวัดการคิดขั้นสูงรายห้อง (Code.gs action=hotGate) ---------- */
+  const HOT_GATE_KEY = "ct_m4_hot_gate_v1";
+  function hotGateCache() { try { return JSON.parse(localStorage.getItem(HOT_GATE_KEY) || "{}") || {}; } catch (_) { return {}; } }
+  function hotGateOpen(key) {
+    const [u, k] = String(key).split("|");
+    const st = window.StudentStore && window.StudentStore.getActiveStudent && window.StudentStore.getActiveStudent();
+    const c = hotGateCache();
+    if (!st || !st.room || c.room !== st.room || !c.units || !c.units[u]) return false;
+    return !!c.units[u][k];
+  }
+  let hotGateFetched = false;
+  async function refreshHotGate() {
+    if (hotGateFetched || !window.SheetsSync || !window.SheetsSync.apiGet) return;
+    const st = window.StudentStore && window.StudentStore.getActiveStudent && window.StudentStore.getActiveStudent();
+    if (!st || !st.room || (window.StudentStore.GUEST_ID && st.id === window.StudentStore.GUEST_ID)) return;
+    hotGateFetched = true;
+    const d = await window.SheetsSync.apiGet("hotGate", { room: st.room });
+    if (!d || !d.ok) return;
+    try { localStorage.setItem(HOT_GATE_KEY, JSON.stringify({ room: st.room, units: d.units || {}, t: Date.now() })); } catch (_) {}
+    document.querySelectorAll("li[data-hot]").forEach((li) => {
+      if (li.querySelector(".active")) return;
+      li.hidden = !hotGateOpen(li.getAttribute("data-hot"));
+    });
+    window.dispatchEvent(new CustomEvent("ct:hotgate", { detail: d.units || {} }));
+  }
+  window.CTHotGate = { open: hotGateOpen, refresh: () => { hotGateFetched = false; return refreshHotGate(); } };
+
   function renderLeftSidebar() {
     const isTh = currentLang === "th";
     const curFile = getCurrentFileName();
@@ -98,6 +125,7 @@
         icon: "🧠",
         children: [
           { href: "unit1-0-pretest.html", label: isTh ? "📝 แบบทดสอบก่อนเรียน" : "📝 Unit 1 Pre-test" },
+          { href: "unit1-0-hot-pre.html", hot: "unit1|pre", label: isTh ? "🧩 แบบวัดการคิดขั้นสูง (ก่อนเรียน)" : "🧩 HOT Assessment (pre)" },
           { href: "unit1-1-meaning.html", label: isTh ? "1.1 ความหมายและความสำคัญ" : "1.1 Meaning & Importance" },
           { href: "unit1-2-four-pillars.html", label: isTh ? "1.2 4 องค์ประกอบหลัก" : "1.2 The 4 Core Pillars" },
           { href: "unit1-3-decomposition.html", label: isTh ? "1.3 การแยกส่วนและการย่อยปัญหา" : "1.3 Decomposition" },
@@ -105,6 +133,7 @@
           { href: "unit1-5-pattern-recognition.html", label: isTh ? "1.5 การหารูปแบบ" : "1.5 Pattern Recognition" },
           { href: "unit1-6-algorithm.html", label: isTh ? "1.6 อัลกอริทึม" : "1.6 Algorithm" },
           { href: "unit1-7-case-study.html", label: isTh ? "1.7 กรณีศึกษาการประยุกต์ใช้แนวคิดเชิงคำนวณ" : "1.7 Case Studies" },
+          { href: "unit1-7-hot-post.html", hot: "unit1|post", label: isTh ? "🧩 แบบวัดการคิดขั้นสูง (หลังเรียน)" : "🧩 HOT Assessment (post)" },
           { href: "unit1-8-unit-test.html", label: isTh ? "1.8 แบบทดสอบท้ายหน่วย" : "1.8 Unit 1 Test (10 Qs)" }
         ]
       },
@@ -270,6 +299,11 @@
                     return `<li class="sb-fold-row"><a href="${c.href}" class="sidebar-sublink ${isAct ? "active" : ""}"${pad}>${c.label}</a><button type="button" class="sb-fold-btn" data-fold="${c.fold}" aria-expanded="${c._open ? "true" : "false"}" title="${c._open ? (isTh ? "ย่อเมนู" : "Collapse") : (isTh ? "ขยายเมนู" : "Expand")}">${c._open ? "−" : "+"}<span class="sb-fold-n">${c._open ? "" : c._count}</span></button></li>`;
                   }
                   const foldAttr = c._inFold ? ` data-fold-of="${c._inFold.key}"${c._inFold.open ? "" : " hidden"}` : "";
+                  // แบบวัดการคิดขั้นสูง: นักเรียนเห็นเมนูเฉพาะเมื่อครูเปิดให้ห้องของตน (ครูเห็นเสมอ พร้อมสถานะ)
+                  if (c.hot) {
+                    const vis = isTeacherOrAdmin || hotGateOpen(c.hot);
+                    return `<li data-hot="${c.hot}"${vis || isAct ? "" : " hidden"}><a href="${c.href}" class="sidebar-sublink ${isAct ? "active" : ""}"${pad}>${c.label}${isTeacherOrAdmin ? ' <small class="sb-hot-tag">เฉพาะเมื่อครูเปิด</small>' : ""}</a></li>`;
+                  }
                   return `<li${foldAttr}><a href="${c.href}" class="sidebar-sublink ${isAct ? "active" : ""}"${pad}>${c.label}</a></li>`;
                 })
                 .join("")}
@@ -366,6 +400,7 @@
           { href: "teacher-dashboard.html#overview", label: "ภาพรวมการเข้าร่วมกิจกรรม" },
           { href: "teacher-dashboard.html#students", label: "รายบุคคล" },
           { href: "teacher-dashboard.html#unit1", label: "หน่วยที่ 1 คะแนนรายหัวข้อ" },
+          { href: "teacher-dashboard.html#hot", label: "🧩 แบบวัดการคิดขั้นสูง · เปิด/ปิด + ให้ระดับ" },
           { href: "teacher-dashboard.html#unit2", label: "หน่วยที่ 2 คะแนน + ตรวจกิจกรรม" },
           { href: "teacher-dashboard.html#unit3", label: "หน่วยที่ 3 งานรายกลุ่ม" },
           { href: "teacher-dashboard.html#queue", label: "ภาระงาน · งานรอตรวจ" }
@@ -579,6 +614,7 @@
     });
 
     renderLeftSidebar();
+    refreshHotGate();
     renderStudentBar();
     renderChecklist();
     renderInlineChecklistQuiz();
