@@ -40,6 +40,7 @@ const LOG_SHEET_NAME = "Quiz_Logs";
 const ROSTER_SHEET_NAME = "Students_Roster";
 const TEACHERS_SHEET_NAME = "Teachers";
 const VISIT_STATS_SHEET_NAME = "Visit_Stats"; // วันที่ | จำนวนครั้งที่เข้าเว็บ | จำนวนคนที่เข้าสู่ระบบในวันนั้น
+const TRY_LOG_SHEET_NAME = "Try_Logs";       // ร่องรอย "ลองคิด" หน่วยที่ 1 (ทุกครั้งที่กดตรวจ)
 const SIM_LOG_SHEET_NAME = "Sim_Lab_Logs";   // ผลห้องทดลอง Arduino จำลอง (ทุกครั้งที่ลอง)
 const VISITORS_SHEET_NAME = "Visitors";
 const CERT_SHEET_NAME = "Certificates";
@@ -303,6 +304,10 @@ function doPost(e) {
     if (payload.action === "simLog") {
       return jsonResponse_(appendSimLog_(ss, payload));
     }
+    // 0.6) ร่องรอย "ลองคิด" หน่วยที่ 1 (คำตอบ + ผลตรวจอัตโนมัติ ทุกครั้งที่กดตรวจ)
+    if (payload.action === "tryLog") {
+      return jsonResponse_(appendTryLog_(ss, payload));
+    }
 
     // 1) Admin Action: Add Teacher
     if (payload.action === "addTeacher") {
@@ -454,6 +459,10 @@ function doGet(e) {
     }
     if (params.action === "verifyCert") {
       return jsonResponse_(verifyCertificate_(ss, params.no));
+    }
+    // 02.5) สถานะ "ลองคิด" ของนักเรียน (ผลล่าสุด + จำนวนครั้ง ไม่คืนข้อความคำตอบ)
+    if (params.action === "tryStatus") {
+      return jsonResponse_(tryStatus_(ss, params.email));
     }
     // 03) แกลเลอรีผลงาน
     if (params.action === "showcase") {
@@ -737,6 +746,41 @@ function appendSimLog_(ss, payload) {
     payload.passed ? "ผ่าน" : "ไม่ผ่าน", Number(payload.attempt || 1)
   ]);
   return { ok: true };
+}
+
+const TRY_LOG_HEADERS = ["เวลา", "รหัสนักเรียน", "ชื่อ-สกุล", "ห้อง", "เลขที่", "อีเมล", "บทเรียน", "รหัสข้อ", "ข้อย่อย", "คำตอบ", "ผลตรวจ", "ประเด็นที่ผ่าน", "ประเด็นที่ยังขาด", "ครั้งที่"];
+
+function appendTryLog_(ss, payload) {
+  const st = findStudentByEmail_(ss, payload.email);
+  if (!st) return { ok: false, error: "not_registered" };
+  const sh = ensureSheetWithHeaders_(ss, TRY_LOG_SHEET_NAME, TRY_LOG_HEADERS);
+  const clip = (v, n) => String(v == null ? "" : v).slice(0, n || 500);
+  sh.appendRow([
+    new Date(), st.id, st.name, st.room, st.no, st.email,
+    clip(payload.lesson, 20), clip(payload.task, 20), clip(payload.part, 20),
+    clip(payload.answer, 1500), clip(payload.verdict, 40),
+    clip(payload.passed, 600), clip(payload.missing, 600), Number(payload.attempt || 1)
+  ]);
+  return { ok: true };
+}
+
+/** ผลล่าสุดของแต่ละข้อ/ข้อย่อย ของนักเรียน 1 คน: { ok, items: { "u1-c6|1": { verdict, attempts, at } } } */
+function tryStatus_(ss, email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (!clean) return { ok: false, error: "missing_email" };
+  const sh = ss.getSheetByName(TRY_LOG_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return { ok: true, items: {} };
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, TRY_LOG_HEADERS.length).getValues();
+  const items = {};
+  rows.forEach(function (r) {
+    if (String(r[5]).trim().toLowerCase() !== clean) return;
+    const key = String(r[7]) + "|" + String(r[8] || "all");
+    const it = items[key] || (items[key] = { verdict: "", attempts: 0, at: "" });
+    it.attempts++;
+    it.verdict = String(r[10]);
+    it.at = r[0] instanceof Date ? r[0].toISOString() : String(r[0]);
+  });
+  return { ok: true, items: items };
 }
 
 /**

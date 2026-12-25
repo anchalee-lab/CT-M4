@@ -340,6 +340,26 @@
     }
   }
 
+  /** ส่งร่องรอย "ลองคิด" 1 ครั้ง → แท็บ Try_Logs (เฉพาะนักเรียนที่เข้าสู่ระบบแล้ว) */
+  async function logTryAttempt(info) {
+    if (!window.StudentStore) return { ok: false, reason: "no_store" };
+    const st = window.StudentStore.getActiveStudent();
+    if (!st || st.id === window.StudentStore.GUEST_ID || !st.email) return { ok: false, reason: "guest" };
+    const url = getWebAppUrl();
+    if (!url || !url.startsWith("https://script.google.com/")) return { ok: false, reason: "not_configured" };
+    try {
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({ action: "tryLog", email: st.email }, info || {}))
+      });
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, reason: "network_error" };
+    }
+  }
+
   /** เรียก GET action ทั่วไปของ Code.gs แล้วคืน JSON (null ถ้าเชื่อมต่อไม่ได้) */
   async function apiGet(action, params) {
     const url = getWebAppUrl();
@@ -357,6 +377,7 @@
   window.SheetsSync = {
     apiGet,
     logSimAttempt,
+    logTryAttempt,
     recordVisit,
     SPREADSHEET_ID,
     SHEET_URL: `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/edit`,
