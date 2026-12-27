@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ครอสเวิร์ดวิทยาการคำนวณ</title>
-<meta name="claude:search" content="Crossword game in Thai for a grade 10 computing science class, on computational thinking. Players fill English words from Thai clues alone, in pairs, in teams or as a whole class, with a timer, hints and a score. Yellow poster look with a small robot and big letter tiles.">
+<meta name="claude:search" content="Crossword game in Thai for a grade 10 computing science class, with three parts: computational thinking, microcontrollers and sensors, and the engineering design process. Players fill English words from Thai clues alone, in pairs, in teams or as a whole class, with a timer, hints and a score. Yellow poster look with a small robot and big letter tiles.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
 <style>
@@ -30,8 +30,7 @@ label{display:block;font-weight:600;margin-bottom:4px}
 .seg button{padding:8px 4px}
 .seg button[aria-pressed=true]{background:var(--coral);color:var(--ink)}
 .parts{display:grid;gap:8px}
-.parts div{border:2px solid var(--line);border-radius:12px;padding:9px 14px;background:var(--sky);font-weight:600}
-.parts div.off{background:none;border-style:dashed;color:var(--mute);font-weight:400}
+.parts button{text-align:start;font:400 16px/1.4 Sarabun,sans-serif}.parts button[aria-pressed=true]{background:var(--sky);font-weight:600}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}
 .msg{font-size:15px;color:#a52610;font-weight:600}
 .note{font-size:15px;color:var(--mute)}
@@ -158,11 +157,7 @@ dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
     </svg>
   </div>
   <div class="panel">
-    <div class="parts">
-      <div>ตอนที่ 1 แนวคิดเชิงคำนวณ</div>
-      <div class="off">ตอนที่ 2 ไมโครคอนโทรลเลอร์และเซนเซอร์ (กำลังจัดทำ)</div>
-      <div class="off">ตอนที่ 3 โครงงานเทคโนโลยี (กำลังจัดทำ)</div>
-    </div>
+    <div class="parts" id="parts" role="group" aria-label="เลือกตอน"></div>
     <div class="seg" id="modes" role="group" aria-label="วิธีเล่น">
       <button data-m="solo">เล่นเดี่ยว</button><button data-m="pair">เล่นเป็นคู่</button><button data-m="team">เล่นเป็นทีม</button><button data-m="class" aria-describedby="classNote" disabled>เล่นทั้งห้อง</button>
     </div>
@@ -282,7 +277,34 @@ const PARTS = { 1: { name: "แนวคิดเชิงคำนวณ", word
   ["LOOP",5,9,1,"การวนซ้ำ","โครงสร้างที่สั่งให้ทำคำสั่งชุดเดิมหลายรอบ"],
   ["ABSTRACTION",6,0,0,"การคิดเชิงนามธรรม","การเลือกเฉพาะสาระสำคัญ และตัดรายละเอียดที่ไม่จำเป็นออก"],
   ["OUTPUT",8,2,0,"ผลลัพธ์","สิ่งที่ระบบแสดงหรือส่งออกมาหลังทำงานเสร็จ"],
-  ["DECOMPOSITION",10,0,0,"การแบ่งปัญหาย่อย","การแตกปัญหาใหญ่ให้เป็นส่วนเล็กๆ ที่จัดการได้ง่ายขึ้น"]] } };
+  ["DECOMPOSITION",10,0,0,"การแบ่งปัญหาย่อย","การแตกปัญหาใหญ่ให้เป็นส่วนเล็กๆ ที่จัดการได้ง่ายขึ้น"]] },
+2: { name: "ไมโครคอนโทรลเลอร์และเซนเซอร์พื้นฐาน", words: [
+  ["MICROCONTROLLER",6,0,0,"ไมโครคอนโทรลเลอร์","คอมพิวเตอร์ขนาดเล็กบนชิปตัวเดียว มีหน่วยประมวลผล หน่วยความจำ และขารับส่งสัญญาณ"],
+  ["ACTUATOR",0,6,1,"ตัวกระทำ","ชื่อเรียกรวมของอุปกรณ์ที่เปลี่ยนสัญญาณควบคุมให้เป็นการเคลื่อนไหวหรือการกระทำ เช่น มอเตอร์"],
+  ["ARDUINO",0,4,1,"อาดุยโน","บอร์ดแบบโอเพนซอร์สยอดนิยม มีรุ่น Uno และเขียนโปรแกรมที่เรียกว่า Sketch"],
+  ["ANALOG",0,4,0,"แอนะล็อก","สัญญาณที่มีค่าต่อเนื่อง เปลี่ยนแปลงได้ละเอียด เช่น แรงดันไฟฟ้าจากตัวต้านทานปรับค่าได้"],
+  ["DIGITAL",4,1,0,"ดิจิทัล","สัญญาณที่มีค่าไม่ต่อเนื่อง เช่น 0 กับ 1 หรือ LOW กับ HIGH"],
+  ["BUZZER",1,14,1,"บัซเซอร์","อุปกรณ์ขนาดเล็กที่ส่งเสียงเตือน เช่น เสียงปี๊บ"],
+  ["DHT22",2,4,0,"เซนเซอร์วัดอุณหภูมิและความชื้น","โมดูลที่วัดได้ทั้งอุณหภูมิและความชื้นในอากาศ ชื่อรุ่นเป็นตัวอักษร 3 ตัว ตามด้วยตัวเลข 2 ตัว"],
+  ["ULTRASONIC",3,9,1,"อัลตราโซนิก","คลื่นเสียงความถี่สูงเกินกว่าที่มนุษย์ได้ยิน โมดูล HC-SR04 ใช้วัดระยะทาง"],
+  ["SERVO",8,9,0,"เซอร์โว","มอเตอร์ที่สั่งให้หมุนไปยังมุมที่กำหนดได้ เช่น 90 องศา"],
+  ["RELAY",6,3,1,"รีเลย์","สวิตช์ที่ควบคุมด้วยไฟฟ้า ใช้สัญญาณกำลังต่ำเปิดปิดวงจรที่ใช้กำลังไฟสูงกว่า"],
+  ["SENSOR",10,7,0,"เซนเซอร์","อุปกรณ์ตรวจจับสิ่งต่างๆ รอบตัว เช่น แสง อุณหภูมิ แล้วแปลงเป็นสัญญาณไฟฟ้า"],
+  ["LED",2,1,1,"ไดโอดเปล่งแสง","อุปกรณ์สารกึ่งตัวนำที่ให้แสงเมื่อมีกระแสไฟฟ้าไหลผ่านถูกทิศทาง ขายาวคือขั้วบวก"],
+  ["LDR",6,11,1,"เซนเซอร์วัดแสง","ตัวต้านทานที่ค่าความต้านทานลดลงเมื่อมีแสงมากขึ้น ใช้ทำไฟเปิดเองตอนมืดได้"]] },
+3: { name: "โครงงานเทคโนโลยี", words: [
+  ["IDENTIFICATION",9,1,0,"การระบุ","การวิเคราะห์จนบอกได้ชัดเจนว่าสิ่งที่ต้องแก้คืออะไร และมีเงื่อนไขหรือข้อจำกัดใด"],
+  ["INFORMATION",3,10,1,"ข้อมูล สารสนเทศ","ความรู้และข้อเท็จจริงที่รวบรวมมาเพื่อใช้ประกอบการหาวิธีแก้ปัญหา"],
+  ["IMPROVEMENT",1,3,1,"การปรับปรุง","การแก้ไขข้อบกพร่องที่พบ เพื่อให้ชิ้นงานดีขึ้นกว่าเดิม"],
+  ["EVALUATION",6,2,0,"การประเมินผล","การตัดสินคุณภาพของชิ้นงานโดยเทียบกับเกณฑ์ที่ตั้งไว้"],
+  ["PRESENTATION",0,8,1,"การนำเสนอ","การสื่อสารแนวคิด ขั้นตอน และผลของงานให้ผู้อื่นเข้าใจ"],
+  ["SOLUTION",2,14,1,"วิธีการแก้ปัญหา","แนวทางหรือคำตอบที่เลือกแล้วว่าเหมาะสมกับปัญหาและเงื่อนไขที่มี"],
+  ["DEVELOPMENT",13,1,0,"การพัฒนา","การลงมือสร้างชิ้นงานหรือวิธีการให้เกิดขึ้นจริงตามแบบที่วางไว้"],
+  ["TESTING",3,6,0,"การทดสอบ","การลองใช้ชิ้นงาน เพื่อดูว่าทำงานได้ตามที่กำหนดหรือไม่"],
+  ["PLANNING",11,5,0,"การวางแผน","การกำหนดลำดับงาน เวลา และผู้รับผิดชอบไว้ล่วงหน้า"],
+  ["PROBLEM",0,8,0,"ปัญหา","สถานการณ์หรือความต้องการที่ต้องหาทางแก้ไข เป็นจุดเริ่มต้นของกระบวนการ"],
+  ["DESIGN",1,0,0,"การออกแบบ","การถ่ายทอดแนวคิดเป็นภาพร่าง แผนภาพ หรือแบบจำลอง ก่อนลงมือสร้าง"],
+  ["SEARCH",4,0,0,"การค้นหา","การสืบเสาะหาแนวคิดที่เกี่ยวข้องจากหนังสือ อินเทอร์เน็ต หรือผู้เชี่ยวชาญ"]] } };
 const COLORS = ["#ff5a3c","#0b7bd6","#0f9d58","#b03fc4","#c97a00","#00979c"];
 const DIR = ["แนวนอน","แนวตั้ง"], MODE = { solo: "เล่นเดี่ยว", pair: "เล่นเป็นคู่", team: "เล่นเป็นทีม", class: "เล่นทั้งห้อง" }, LIMIT = { pair: 2, team: 6, class: 60 };
 const $ = (id) => document.getElementById(id);
@@ -290,18 +312,24 @@ const store = (k, v) => { try { if (v === undefined) return localStorage.getItem
 const tab = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch { return null; } };
 
 // ---------- ตาราง ----------
-const part = PARTS[1], W = 20;
-const words = part.words.map(([a, r, c, d, th, clue]) => ({ a, r, c, d, th, clue, cells: [...a].map((_, k) => (r + (d ? k : 0)) * W + c + (d ? 0 : k)) }));
-const rows = Math.max(...words.map((w) => w.r + (w.d ? w.a.length : 1))), cols = Math.max(...words.map((w) => w.c + (w.d ? 1 : w.a.length)));
-const key = {}, at = {};
-words.forEach((w) => w.cells.forEach((i, k) => { key[i] = w.a[k]; (at[i] ||= [])[w.d] = w; }));
-let n = 0;
-Object.keys(key).map(Number).sort((a, b) => a - b).forEach((i) => { const s = words.filter((w) => w.cells[0] === i); if (s.length) { n++; s.forEach((w) => (w.n = n)); } });
-words.sort((a, b) => a.d - b.d || a.n - b.n);
+const W = 20, cell = {}, popped = {};
+let part, partNo = 0, words = [], rows = 0, cols = 0, key = {}, at = {};
+function setPart(no) {
+  if (no === partNo) return;
+  partNo = no; part = PARTS[no]; key = {}; at = {};
+  words = part.words.map(([a, r, c, d, th, clue]) => ({ a, r, c, d, th, clue, cells: [...a].map((_, k) => (r + (d ? k : 0)) * W + c + (d ? 0 : k)) }));
+  rows = Math.max(...words.map((w) => w.r + (w.d ? w.a.length : 1))); cols = Math.max(...words.map((w) => w.c + (w.d ? 1 : w.a.length)));
+  words.forEach((w) => w.cells.forEach((i, k) => { key[i] = w.a[k]; (at[i] ||= [])[w.d] = w; }));
+  let n = 0;
+  Object.keys(key).map(Number).sort((a, b) => a - b).forEach((i) => { const s = words.filter((w) => w.cells[0] === i); if (s.length) { n++; s.forEach((w) => (w.n = n)); } });
+  words.sort((a, b) => a.d - b.d || a.n - b.n);
+  sel = words[0].cells[0]; dir = words[0].d; bad.clear();
+  build();
+}
 
 // ---------- สถานะ ----------
 let g = null, mode = "solo", room = null, ws = null, live = false, tries = 0, retry = 0, skew = 0;
-let my = "", host = false, seen = 0, players = [], cursors = {}, bad = new Set(), sel = words[0].cells[0], dir = words[0].d, sent = false, fullTold = false;
+let my = "", host = false, seen = 0, players = [], cursors = {}, bad = new Set(), sel = 0, dir = 0, pick = 1, sent = false, fullTold = false;
 let me = tab("cw-pid"); if (!me) { me = Array.from(crypto.getRandomValues(new Uint32Array(3)), (x) => x.toString(36)).join(""); tab("cw-pid", me); }
 
 const show = (id) => { for (const m of ["home", "load", "lobby", "play", "end"]) $(m).hidden = m !== id; };
@@ -337,24 +365,25 @@ const score = () => Math.max(0, words.filter(right).length * 100 - g.hints * 20)
 const word = () => at[sel][dir] || at[sel][1 - dir];
 
 // ---------- สร้างหน้าจอ ----------
-$("grid").style.gridTemplateColumns = `repeat(${cols},auto)`;
-const cell = {}, popped = {};
-for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-  const i = r * W + c, e = document.createElement("div");
-  e.className = "c";
-  if (key[i]) {
-    e.classList.add("on"); e.dataset.i = i; e.setAttribute("role", "gridcell");
-    const s = words.find((w) => w.cells[0] === i);
-    if (s) { const m = document.createElement("small"); m.textContent = s.n; e.append(m); }
-    const t = document.createElement("span"); e.append(t); cell[i] = e;
+function build() {
+  for (const k in cell) delete cell[k];
+  $("grid").replaceChildren(); $("grid").style.gridTemplateColumns = `repeat(${cols},auto)`;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const i = r * W + c, e = document.createElement("div");
+    e.className = "c";
+    if (key[i]) {
+      e.classList.add("on"); e.dataset.i = i; e.setAttribute("role", "gridcell");
+      const s = words.find((w) => w.cells[0] === i);
+      if (s) { const m = document.createElement("small"); m.textContent = s.n; e.append(m); }
+      const t = document.createElement("span"); e.append(t); cell[i] = e;
+    }
+    $("grid").append(e);
   }
-  $("grid").append(e);
+  $("side").innerHTML = $("cluesIn").innerHTML = [0, 1].map((d) => `<h3>${DIR[d]}</h3><ol>` + words.map((w, k) => (w.d === d ? `<li><button data-w="${k}"><b>${w.n}</b><span>${w.clue} (${w.a.length})</span></button></li>` : "")).join("") + "</ol>").join("");
+  const digits = [...new Set(Object.values(key).filter((x) => /\d/.test(x)))].sort().join(""); // เช่น เลข 2 ของ DHT22
+  $("keys").innerHTML = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM" + digits].map((r, k) => "<div>" + [...r].map((x) => `<button data-k="${x}">${x}</button>`).join("") + (k === 2 ? '<button class="wide" data-k="del">ลบ</button>' : "") + "</div>").join("");
 }
-const list = () => [0, 1].map((d) => `<h3>${DIR[d]}</h3><ol>` + words.map((w, k) => (w.d === d ? `<li><button data-w="${k}"><b>${w.n}</b><span>${w.clue} (${w.a.length})</span></button></li>` : "")).join("") + "</ol>").join("");
-$("side").innerHTML = $("cluesIn").innerHTML = list();
-$("cluesIn").style.cssText = "margin-bottom:12px"; $("cluesIn").className = "cl";
-const digits = /\d/.test(Object.values(key).join(""));
-$("keys").innerHTML = [...(digits ? ["1234567890"] : []), "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].map((r, k, a) => "<div>" + [...r].map((x) => `<button data-k="${x}">${x}</button>`).join("") + (k === a.length - 1 ? '<button class="wide" data-k="del">ลบ</button>' : "") + "</div>").join("");
+$("cluesIn").style.cssText = "margin-bottom:12px";
 $("tiles").innerHTML = [["L",236,0],["O",288,0],["O",340,0],["P",392,0],["C",340,-1],["D",340,1],["E",340,2]].map(([t, x, y]) => `<g transform="translate(${x} ${128 + y * 52})"><rect x="4" y="5" width="52" height="52" rx="6" fill="#1c1b3a"/><rect width="52" height="52" rx="6" fill="${t === "O" && x === 340 ? "#ff5a3c" : "#fffdf5"}" stroke="#1c1b3a" stroke-width="4"/><text x="26" y="39" fill="#1c1b3a">${t}</text></g>`).join("");
 
 const fit = () => { const b = $("stage"), s = Math.min((b.clientWidth - 14) / cols, (b.clientHeight - 14) / rows, 58); if (s > 0) $("grid").style.setProperty("--s", Math.floor(s) + "px"); };
@@ -372,7 +401,7 @@ function draw() {
   }
   const full = words.filter((x) => x.cells.every((i) => g.cells[i])).length, was = +$("prog").dataset.n || 0;
   $("prog").textContent = `เติมแล้ว ${full}/${words.length}`; $("prog").dataset.n = full; if (full > was) replay($("prog"), "bump");
-  $("now").textContent = `${w.n} ${DIR[w.d]}: ${w.clue} (${w.a.length} ตัวอักษร)`;
+  $("now").textContent = `${w.n} ${DIR[w.d]}: ${w.clue} (${w.a.length} ช่อง)`;
   document.querySelectorAll("[data-w]").forEach((b) => { const x = words[b.dataset.w]; b.classList.toggle("sel", x === w); b.classList.toggle("full", x.cells.every((i) => g.cells[i])); });
 }
 const colorOf = (pid) => COLORS[Math.max(0, players.findIndex((p) => p.id === pid)) % COLORS.length];
@@ -404,13 +433,13 @@ function render() {
     $("startNote").textContent = boss() ? "กดเริ่มแล้วเวลาจะเดินพร้อมกันทุกเครื่อง เพื่อนที่มาทีหลังยังเข้าห้องได้" : "รอครูกดเริ่มเกม";
     if (players.length > seen) replay($("count"), "bump"); seen = players.length;
   } else if (g.phase === "play") {
-    const first = $("play").hidden; show("play"); $("playTitle").textContent = title();
+    const first = $("play").hidden; if (first) $("prog").classList.remove("bump"); show("play"); $("playTitle").textContent = `ตอนที่ ${partNo} · ${title()}`;
     $("quitText").textContent = room ? `ออกแล้วกลับเข้าห้องเดิมได้ด้วยรหัส ${room}` : "ถ้าออก ตารางที่เติมไว้จะหายไป";
     $("moreRoom").textContent = room ? `รหัสห้อง ${room} มีผู้เล่น ${players.map((p) => p.name).join(", ")}` : "";
     draw(); if (first) { fit(); $("grid").focus({ preventScroll: true }); }
   } else {
     show("end"); scrollTo(0, 0);
-    $("endWho").textContent = `${title()} · ตอนที่ 1 ${part.name}`;
+    $("endWho").textContent = `${title()} · ตอนที่ ${partNo} ${part.name}`;
     $("endTitle").textContent = g.solved ? "ครบทุกคำแล้ว เก่งมาก!" : `ตอบถูก ${words.filter(right).length} จาก ${words.length} คำ`;
     $("eScore").textContent = score(); $("eTime").textContent = mmss(g.end - g.start); $("eHint").textContent = g.hints;
     $("ans").replaceChildren(...words.map((w) => { const li = document.createElement("li"), i = document.createElement("i"), b = document.createElement("b"), p = document.createElement("p"); i.textContent = right(w) ? "ถูก" : "ยังไม่ถูก"; i.style.color = right(w) ? "#12713c" : "#a52610"; b.textContent = `${w.a} ${w.th}`; p.textContent = w.clue; li.append(i, b, p); return li; }));
@@ -464,7 +493,7 @@ function connect() {
   s.onmessage = (e) => {
     if (s !== ws) return;
     const m = JSON.parse(e.data);
-    if (m.t === "state") { live = true; tries = 0; skew = m.now - Date.now(); g = m.s; my = m.you; host = m.host; sent = false; cursors = {}; tab("cw-room", room); busy(false); fail(); render(); }
+    if (m.t === "state") { live = true; tries = 0; skew = m.now - Date.now(); g = m.s; setPart(g.part); my = m.you; host = m.host; sent = false; cursors = {}; tab("cw-room", room); busy(false); fail(); render(); }
     else if (m.t === "players") { players = m.list; for (const p in cursors) if (!players.some((x) => x.id === p)) delete cursors[p]; if (g && g.phase !== "done") render(); }
     else if (m.t === "cur") { cursors[m.id] = m.i; if (g?.phase === "play") draw(); }
     else if (m.t === "op") { skew = m.now - Date.now(); took(m.op, m.now); if (m.op.t === "check") toast(`${m.by} กดตรวจ: ` + (bad.size ? `ยังผิดอยู่ ${bad.size} ช่อง` : "ที่เติมไว้ถูกทั้งหมด")); if (m.op.t === "hint") toast(`${m.by} ใช้ตัวช่วย หัก 20 คะแนน`); }
@@ -496,18 +525,20 @@ const INFO = {
   team: "เล่นทีมละไม่เกิน 6 คน ใช้คนละเครื่อง หัวหน้าทีมสร้างห้องแล้วบอกรหัสให้สมาชิก แบ่งคำใบ้กันแล้วเติมตารางเดียวกัน จบแล้วเทียบคะแนนและเวลากับทีมอื่น",
   class: "ครูสร้างห้องแล้วฉาย QR code ให้นักเรียนเข้ามาช่วยกันเติมตารางเดียว ไม่เกิน 60 คน" };
 const lockClass = () => { const t = ONLINE && !!store("cw-key"); document.querySelector("[data-m=class]").disabled = !t; $("classNote").hidden = t; $("teacher").hidden = !ONLINE || t; };
-const HOME = ["modes", "modeInfo", "classNote", "teacher", "netBox", "joinLabel", "join"];
+const HOME = ["parts", "modes", "modeInfo", "classNote", "teacher", "netBox", "joinLabel", "join"];
 let invited = "";
 const setMode = (m) => { mode = m; $("teamLabel").textContent = m === "class" ? "ชื่อห้องเรียน เช่น ม.4/1" : "ชื่อทีม (สำหรับคนสร้างห้อง)"; document.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m)); $("soloBox").hidden = m !== "solo"; $("netBox").hidden = m === "solo" || !ONLINE; $("offline").hidden = ONLINE; $("joinBox").hidden = !ONLINE; $("modeInfo").textContent = INFO[m]; fail(); };
 $("teacher").onclick = () => { $("key").value = ""; invalid("key", ""); $("teach").showModal(); };
 $("keyOk").onclick = () => { const v = $("key").value.trim(); if (!invalid("key", v ? "" : "ใส่รหัสครูก่อนนะ")) return; store("cw-key", v); $("teach").close(); lockClass(); setMode("class"); };
 $("key").onkeydown = (e) => { if (e.key === "Enter") $("keyOk").click(); };
+const setPick = (n) => { pick = PARTS[n] ? +n : 1; store("cw-part", String(pick)); $("parts").innerHTML = Object.entries(PARTS).map(([k, p]) => `<button data-part="${k}" aria-pressed="${+k === pick}">ตอนที่ ${k} ${p.name} (${p.words.length} คำ)</button>`).join(""); };
+$("parts").onclick = (e) => { const b = e.target.closest("[data-part]"); if (b) { setPick(b.dataset.part); $("parts").querySelector("[aria-pressed=true]").focus({ preventScroll: true }); } };
 $("modes").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b) setMode(b.dataset.m); };
-$("solo").onclick = () => { if (!named()) return; room = null; skew = 0; g = newGame(1, "solo", ""); took({ t: "start" }, Date.now()); };
+$("solo").onclick = () => { if (!named()) return; room = null; skew = 0; g = newGame(pick, "solo", ""); setPart(pick); took({ t: "start" }, Date.now()); };
 $("make").onclick = async () => {
   if (!named()) return; busy(true); busyBtn($("make"), "กำลังสร้างห้อง");
   try {
-    const r = await fetch(API + "/api/room", { method: "POST", body: JSON.stringify({ part: 1, mode, team: $("team").value.trim(), pid: me, key: mode === "class" ? store("cw-key") || "" : undefined }) });
+    const r = await fetch(API + "/api/room", { method: "POST", body: JSON.stringify({ part: pick, mode, team: $("team").value.trim(), pid: me, key: mode === "class" ? store("cw-key") || "" : undefined }) });
     if (r.status === 403 && mode === "class") { busy(false); store("cw-key", null); lockClass(); setMode("solo"); $("teach").showModal(); invalid("key", "รหัสครูไม่ถูกต้อง ลองใส่ใหม่"); return; }
     if (!r.ok) throw 0; const { code } = await r.json(); store("cw-host", JSON.stringify({ code, pid: me })); joinRoom(code);
   } catch { busy(false); fail("สร้างห้องไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่"); }
@@ -570,7 +601,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && ro
 // ---------- เปิดหน้า ----------
 $("name").value = store("cw-name") || "";
 const link = ONLINE ? new URLSearchParams(location.search).get("r") : null, back = ONLINE ? tab("cw-room") : null;
-lockClass(); setMode(link ? "team" : "solo");
+setPick(store("cw-part") || 1); setPart(1); lockClass(); setMode(link ? "team" : "solo");
 if (link && /^\d{5}$/.test(link)) { // เปิดจาก QR code หรือลิงก์: ใส่แค่ชื่อเล่นแล้วเข้าห้องได้เลย
   invited = link; $("join").value = link; history.replaceState(null, "", location.pathname);
   $("invite").textContent = `ใส่ชื่อเล่น แล้วเข้าห้อง ${link}`; $("invite").hidden = false;
@@ -580,7 +611,7 @@ if (link && /^\d{5}$/.test(link)) { // เปิดจาก QR code หรื�
 let saved = null; try { saved = JSON.parse(store("cw-solo")); } catch {}
 $("load").firstElementChild.innerHTML = [..."1111111" + "0001000" + "0111110" + "0001000" + "0001111"].map((x) => `<i${x === "0" ? ' class="no"' : ""}></i>`).join("");
 if (back && !link) { joinRoom(back); show("load"); }
-else if (saved?.phase === "play" && !link) { g = saved; render(); }
+else if (saved?.phase === "play" && PARTS[saved.part] && !link) { g = saved; setPart(g.part); render(); }
 else show("home");
 }
 </script>
