@@ -209,7 +209,9 @@
     stopGame();
     document.body.classList.remove("dt-inner");
     const rec = records();
-    const teacher = window.SheetsSync && window.SheetsSync.getTeacherSession() && window.SheetsSync.getViewMode() !== "student";
+    // ดูจากบัญชีที่เข้าสู่ระบบ ไม่ใช้ getViewMode เพราะหน้าบทเรียนถูกสลับเป็นโหมดนักเรียนเสมอ
+    const staff = window.SheetsSync && window.SheetsSync.getTeacherSession();
+    const teacher = Boolean(staff && (staff.role === "teacher" || staff.role === "admin"));
     root.innerHTML = `
       <section class="dt-intro">
         <div class="dt-kamome" aria-hidden="true">${kamome()}<svg class="dt-lens" viewBox="0 0 48 48"><path d="M30 30l13 13" stroke="#7c2d12" stroke-width="6" stroke-linecap="round"/><circle cx="19" cy="19" r="14" fill="#e0f2fe" fill-opacity=".55" stroke="#0b1f4d" stroke-width="4"/><path d="M11 17a9 9 0 0 1 7-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
