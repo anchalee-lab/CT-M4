@@ -44,7 +44,16 @@
   const REVISE_MAX = 2;
   const TABS = [
     ["overview", "📈 ภาพรวม"], ["students", "👤 รายบุคคล"], ["unit1", "🧠 หน่วยที่ 1"],
-    ["unit2", "🤖 หน่วยที่ 2"], ["unit3", "🚀 หน่วยที่ 3 รายกลุ่ม"], ["hot", "🧩 การคิดขั้นสูง"], ["queue", "📥 ภาระงาน · รอตรวจ"]
+    ["unit2", "🤖 หน่วยที่ 2"], ["unit3", "🚀 หน่วยที่ 3 รายกลุ่ม"], ["hot", "🧩 การคิดขั้นสูง"], ["games", "🎮 เกม"], ["queue", "📥 ภาระงาน · รอตรวจ"]
+  ];
+  /* เกมการเรียนรู้: key = ชื่อเกมในแท็บ Game_Logs, ด่านจับคู่ด้วยคำขึ้นต้น เช่น "ตอนที่ 1" (เกมใหม่เพิ่มที่นี่) */
+  const GAMES = [
+    { key: "Crossword", id: "crossword", title: "🧩 เกม Crossword", color: "#c2410c",
+      levels: [["ตอนที่ 1", "แนวคิดเชิงคำนวณ"], ["ตอนที่ 2", "ไมโครคอนโทรลเลอร์และเซนเซอร์"], ["ตอนที่ 3", "โครงงานเทคโนโลยี"]],
+      note: "เล่นเป็นคู่หรือทีม ใช้คะแนนรวมของทีม คะแนนที่นักเรียนเติมเองดูได้ในรายบุคคล (คำว่า “เอง”)" },
+    { key: "นักสืบแยกปัญหา", id: "detective", title: "🕵️ เกมนักสืบแยกปัญหา", color: "#0f766e",
+      levels: [["คดีที่ 1", "ของหายล้นโต๊ะ"], ["คดีที่ 2", "คิวห้องสมุดไม่ขยับ"], ["คดีที่ 3", "ค่าไฟพุ่งไม่ทราบสาเหตุ"],
+        ["คดีที่ 4", "พื้นลื่นปริศนา"], ["คดีที่ 5", "ชิ้นส่วนที่หายไปจากกล่อง"], ["คดีที่ 6", "ตารางกีฬาสีชนกัน"]], note: "" }
   ];
   const ALL_ITEM_IDS = [].concat(UNITS.unit1.items, UNITS.unit2.items, UNITS.unit3.items).map((x) => x[0]);
 
@@ -135,7 +144,7 @@
       st.u2 = done(UNITS.unit2.items.map((x) => x[0]));
       st.u3 = done(UNITS.unit3.items.map((x) => x[0]));
       st.score = ALL_ITEM_IDS.reduce((a, id) => a + (st.items[id] ? st.items[id].s : 0), 0);
-      st.lastAny = [st.lastSeen, st.lastAttempt, st.updated, st.sim && st.sim.last].filter(Boolean).sort().pop() || "";
+      st.lastAny = [st.lastSeen, st.lastAttempt, st.updated, st.sim && st.sim.last].concat(gameRounds(st).map((x) => x.last)).filter(Boolean).sort().pop() || "";
       return st;
     });
     const byId = {};
@@ -354,6 +363,8 @@
               <p class="td-mut">สมาชิก: ${(g.members || []).map((m) => esc(m.no + " " + m.name) + (m.role ? " (" + esc(m.role) + ")" : "")).join(", ")}</p>
               <div class="td-pchips">${P_ITEMS.map(([k, l]) => `<span>${l} ${pChip(g.items && g.items[k] && g.items[k].status)}</span>`).join("")}</div>
               <p><a class="btn btn-outline btn-sm" href="project-team.html#${esc(g.code)}">เปิดงานกลุ่ม →</a></p>` : `<p class="td-mut">ยังไม่มีกลุ่ม</p>`}
+            <h4 style="color:#c2410c">เกมการเรียนรู้ (รอบที่ดีที่สุดของแต่ละด่าน)</h4>
+            ${gameRounds(s).length ? `<table class="td-table td-small"><tbody>${gameRounds(s).map((x) => `<tr><td>${esc(x.game)}<br><small class="td-mut">${esc(x.level)}</small></td><td><b>${x.s}/${x.t}</b>${x.b ? ` +${x.b}` : ""}</td><td>${esc(x.mode)}<br><small class="td-mut">${esc(x.res)}${x.sec ? " · เวลา " + mmss(x.sec) : ""}</small></td><td class="td-mut">${x.n} รอบ<br><small>${fmtDate(x.last, true)}</small></td></tr>`).join("")}</tbody></table>` : `<p class="td-mut">ยังไม่มีคะแนนเกม</p>`}
           </div>
         </div>
       </div>`;
@@ -449,6 +460,37 @@
         <tbody>${list.map((s) => `<tr><td>${esc(s.room)}</td><td>${esc(s.no)}</td><td class="td-name"><button type="button" class="td-link" data-open="${esc(s.id)}">${esc(s.name)}</button></td>${ACTS.map(([a]) => actCell(s, a)).join("")}<td><b>${s.actN}/${ACTS.length}</b></td></tr>`).join("")}</tbody>
         <tfoot><tr><td colspan="3" class="td-foot">สรุป (${list.length} คน)</td>${actFoot}<td></td></tr></tfoot>
       </table></div></section>${prePostCard("unit2")}`;
+  }
+
+  /* ---------- แท็บ: เกมการเรียนรู้ ---------- */
+  function gameLevel(s, G, prefix) {
+    const lv = (s.games && s.games[G.key]) || {};
+    const k = Object.keys(lv).find((n) => n === prefix || n.indexOf(prefix + " ") === 0);
+    return k ? lv[k] : null;
+  }
+  function gameRounds(s) {
+    const out = [];
+    Object.keys(s.games || {}).forEach((g) => Object.keys(s.games[g]).forEach((l) => out.push(Object.assign({ game: g, level: l }, s.games[g][l]))));
+    return out;
+  }
+  const mmss = (sec) => (sec ? Math.floor(sec / 60) + ":" + String(Math.round(sec % 60)).padStart(2, "0") : "");
+  function viewGames() {
+    if (!state.R.hasGames) return `<section class="td-card"><h2>🎮 คะแนนเกมการเรียนรู้</h2><div class="callout"><b>ยังแสดงคะแนนเกมไม่ได้ เพราะสคริปต์ของชีต data-CT-M4 เป็นรุ่นก่อนหน้า</b> กรุณาวาง Code.gs รุ่นใหม่ แล้ว Deploy → Manage deployments → New version คะแนนที่นักเรียนเล่นไว้แล้วอยู่ในแท็บ Game_Logs และจะขึ้นที่นี่หลังอัปเดต</div></section>`;
+    const list = visible();
+    return GAMES.map((G) => {
+      const data = list.map((s) => ({ s, lv: G.levels.map(([p]) => gameLevel(s, G, p)) }));
+      const played = data.filter((d) => d.lv.some(Boolean));
+      const bests = [].concat(...played.map((d) => d.lv.filter((x) => x && x.t).map((x) => x.s / x.t)));
+      const rounds = played.reduce((a, d) => a + d.lv.reduce((n, x) => n + (x ? x.n : 0), 0), 0);
+      const cellOf = (x) => (x ? `<td class="td-c ${x.s >= x.t ? "td-c-ok" : "td-c-try"}" title="${esc([x.mode, x.res, x.sec ? "เวลา " + mmss(x.sec) : ""].filter(Boolean).join(" · "))}">${x.s}/${x.t}${x.b ? ` <b>+${x.b}</b>` : ""}<br><small>${x.n} รอบ</small></td>` : `<td class="td-c td-c-none" title="ยังไม่เล่น">–</td>`);
+      return `<section class="td-card"><div class="td-toolbar"><h2 style="color:${G.color}">${G.title}</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-csv="game-${G.id}">⬇️ CSV</button></div>
+        <div class="td-tiles td-tiles-sm">${tile("เล่นแล้ว", `${played.length}/${list.length} คน`, pct(played.length, list.length) + "%")}${tile("เล่นทั้งหมด", rounds + " รอบ")}${tile("ความถูกต้องเฉลี่ย", bests.length ? Math.round(bests.reduce((a, b) => a + b, 0) / bests.length * 100) + "%" : "–", "คิดจากรอบที่ดีที่สุดของแต่ละด่าน")}</div>
+        <p class="td-mut">แต่ละช่องคือรอบที่ได้คะแนนสูงสุด: คะแนนความถูกต้อง/คะแนนเต็ม <b>+โบนัสเวลา</b> และจำนวนรอบที่เล่น · กดชื่อเพื่อดูรายละเอียด${G.note ? " · " + G.note : ""}</p>
+        <div class="td-scroll"><table class="td-table td-matrix"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ-สกุล</th>${G.levels.map(([p, t]) => `<th>${p}${t ? `<br><small>${t}</small>` : ""}</th>`).join("")}<th>เล่นล่าสุด</th></tr></thead>
+        <tbody>${data.map(({ s, lv }) => `<tr><td>${esc(s.room)}</td><td>${esc(s.no)}</td><td class="td-name"><button type="button" class="td-link" data-open="${esc(s.id)}">${esc(s.name)}</button></td>${lv.map(cellOf).join("")}<td>${fmtDate(lv.filter(Boolean).map((x) => x.last).sort().pop(), true)}</td></tr>`).join("") || `<tr><td colspan="${G.levels.length + 4}" class="td-mut">ไม่พบนักเรียน</td></tr>`}</tbody>
+        </table></div></section>`;
+    }).join("");
   }
 
   /* ---------- แท็บ: แบบวัดสมรรถนะการคิดขั้นสูง (เปิด/ปิดรายห้อง + ให้ระดับ) ---------- */
@@ -903,6 +945,11 @@
       const uid = kind.slice(8);
       head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ", "ก่อนเรียน", "ระหว่างเรียน (%)", "หลังเรียน (ครั้งแรก)", "หลังเรียน (สูงสุด)", "จำนวนครั้งหลังเรียน", "เต็ม", "ผลต่าง (ครั้งแรก)"];
       rows = list.map((s) => { const pp = (s.prepost && s.prepost[uid]) || {}; const d0 = duringOf(s, uid); return base(s).concat([pp.pre ? pp.pre.s : "", d0 ? d0.p : "", pp.post ? pp.post.s : "", pp.post ? pp.post.best : "", pp.post ? pp.post.n : "", (pp.post || pp.pre || {}).t || "", pp.pre && pp.post ? pp.post.s - pp.pre.s : ""]); });
+    } else if (kind.indexOf("game-") === 0) {
+      const G = GAMES.find((x) => x.id === kind.slice(5));
+      head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ"];
+      G.levels.forEach(([p]) => { head = head.concat([p + " คะแนน", p + " เต็ม", p + " โบนัส", p + " เวลา (วินาที)", p + " วิธีเล่น", p + " ผล", p + " จำนวนรอบ"]); });
+      rows = list.map((s) => G.levels.reduce((r, [p]) => { const x = gameLevel(s, G, p); return r.concat(x ? [x.s, x.t, x.b, x.sec, x.mode, x.res, x.n] : ["", "", "", "", "", "", ""]); }, base(s)));
     } else if (kind === "hot") {
       head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ"];
       HOT_KEYS.map((k) => HOT_ADM[k].short).forEach((l) => { head = head.concat([l + " ชุด", l + " STM", l + " CTC", l + " PRB", l + " CRT", l + " วางข้อความ", l + " นาที"]); });
@@ -933,7 +980,7 @@
     }
     if (state.error === "old_code") { root.innerHTML = `<section class="td-card"><div class="callout"><b>สคริปต์ของชีตหลัก (data-CT-M4) ยังเป็นรุ่นเก่า</b> ยังไม่มีคำสั่ง teacherReport — กรุณาวางโค้ด <code>app/google-apps-script/Code.gs</code> รุ่นใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`; return; }
     if (state.error) { root.innerHTML = `<section class="td-card"><div class="callout">${state.error}</div><button class="btn btn-outline" data-reload="1" type="button">ลองใหม่</button></section>`; return; }
-    const views = { overview: viewOverview, students: viewStudents, unit1: viewUnit1, unit2: viewUnit2, unit3: viewUnit3, hot: viewHot, queue: viewQueue };
+    const views = { overview: viewOverview, students: viewStudents, unit1: viewUnit1, unit2: viewUnit2, unit3: viewUnit3, hot: viewHot, games: viewGames, queue: viewQueue };
     const q = queueCounts();
     const open = state.open && state.students.find((s) => s.id === state.open);
     root.innerHTML = `
