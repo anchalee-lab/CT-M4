@@ -2583,7 +2583,7 @@ function applyOp(s, op, now, who, own) {
 }
 
 const API = "https://crossword-m4.academic-group.workers.dev", ONLINE = !!API; // ที่อยู่ระบบห้อง (Cloudflare) ถ้าว่างจะเล่นได้เฉพาะโหมดเดี่ยว
-const CLASS_OPEN = false; // เปลี่ยนเป็น true เมื่อเปิดใช้โหมดทั้งห้อง และตั้ง TEACHER_KEY ที่ Cloudflare แล้ว
+const CLASS_OPEN = true; // โหมดทั้งห้อง: ใช้รหัสครูจาก Secret ชื่อ TEACHER_KEY ใน Worker crossword-m4 (Cloudflare) เปลี่ยนเป็น false เพื่อปิดโหมดนี้
 const HERE = location.origin + location.pathname;
 // r = แถว, c = คอลัมน์, d = 0 แนวนอน / 1 แนวตั้ง
 const PARTS = { 1: { name: "แนวคิดเชิงคำนวณ", words: [
