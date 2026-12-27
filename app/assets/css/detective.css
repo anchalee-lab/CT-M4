@@ -1,0 +1,133 @@
+/* เกมนักสืบแยกปัญหา (detective-game.html) สี 4 ช่องตรงกับแผนผังในบทเรียน 1.2 */
+.dt-z-split { --z: #1d4ed8; }
+.dt-z-find { --z: #0f766e; }
+.dt-z-cut { --z: #b45309; }
+.dt-z-order { --z: #6d28d9; }
+
+.dt-main { padding-top: 1.5rem; padding-bottom: 3rem; }
+#detective h2, #detective h3, #detective h4 { margin: 0; line-height: 1.35; }
+#detective h2:focus { outline: none; }
+#detective p { margin: 0; }
+.dt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dt-h { margin: 2rem 0 .9rem !important; font-size: 1.35rem; }
+.dt-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.dt-actions .btn { min-height: 48px; }
+.dt-link { background: none; border: 0; color: var(--brand-primary); font: 600 1rem var(--font-body); text-decoration: underline; min-height: 48px; padding: 0 .6rem; cursor: pointer; }
+.dt-stars i { font-style: normal; color: var(--border-strong); font-size: 1.15em; }
+.dt-stars i.on { color: #f59e0b; }
+
+/* หน้าเลือกคดี */
+.dt-intro { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+.dt-intro h2 { font-size: 1.5rem; }
+.dt-kamome { position: relative; }
+.dt-kamome > svg:first-child { width: 100%; display: block; }
+.dt-lens { position: absolute; width: 46%; right: -8%; bottom: -4%; }
+.dt-legend { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
+.dt-legend li { display: flex; align-items: center; gap: .5rem; color: var(--text-secondary); }
+.dt-legend b { background: var(--z); color: #fff; border-radius: 8px; padding: .15rem .6rem; font-family: var(--font-heading); }
+.dt-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 1.1rem; }
+.dt-file { display: flex; flex-direction: column; text-align: start; background: none; border: 0; padding: 0; color: var(--text-primary); font: 1rem/1.5 var(--font-body); cursor: pointer; transition: transform .15s; }
+.dt-file:hover { transform: translateY(-3px); }
+.dt-tab { align-self: flex-start; background: #0b1f4d; color: #fff; font-size: .92rem; font-weight: 600; padding: .25rem .9rem; border-radius: 10px 10px 0 0; }
+.dt-file-in { flex: 1; width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: .8rem; background: var(--bg-surface); border: 2px solid #0b1f4d; border-radius: 0 14px 14px 14px; padding: 1rem; }
+[data-theme="dark"] .dt-tab { background: #1e3a8a; }
+[data-theme="dark"] .dt-file-in { border-color: #3b5bb5; }
+.dt-file-ic { font-size: 2rem; line-height: 1.2; }
+.dt-file b { display: block; font: 600 1.12rem/1.4 var(--font-heading); }
+.dt-goal { display: block; color: var(--text-secondary); }
+.dt-best { display: block; margin-top: .4rem; color: var(--text-muted); font-size: .95rem; }
+.dt-key { margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: .5rem; }
+.dt-key summary { cursor: pointer; font-weight: 600; padding: .7rem 0; min-height: 44px; }
+.dt-key h3 { margin: 1.4rem 0 .2rem !important; }
+.dt-key .dt-review { margin-top: .8rem; }
+
+/* หน้าอ่านคดี */
+.dt-brief, .dt-result { max-width: 760px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 18px; padding: clamp(1.1rem, 4vw, 2rem); display: grid; gap: 1rem; }
+.dt-brief h2, .dt-result h2 { font-size: clamp(1.5rem, 5vw, 2rem); }
+.dt-tag { color: var(--text-muted); font-weight: 600; }
+.dt-story { font-size: 1.15rem; line-height: 1.75; }
+.dt-mission { background: var(--bg-tint); border-radius: 12px; padding: .8rem 1rem; }
+.dt-how { margin: 0; padding-left: 1.3rem; color: var(--text-secondary); }
+
+/* ระหว่างเล่น: ซ่อนส่วนอื่นของหน้า ให้เห็นการ์ดกับช่องครบในจอเดียว */
+body.dt-inner .dt-hero { display: none; }
+body.dt-playing :is(.site-footer, .bit-buddy, .chatbot-root) { display: none !important; }
+body.dt-playing .dt-main { padding-top: .6rem; padding-bottom: .6rem; }
+.dt-play { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; background: #0b1f4d; color: #fff; border-radius: 18px; }
+.dt-play.ordering { grid-template-rows: auto auto auto; }
+.dt-bar { display: flex; align-items: center; gap: .4rem 1rem; padding: .5rem .8rem; background: #08173a; border-radius: 18px 18px 0 0; }
+.dt-quit { background: none; border: 1px solid #6b86c9; color: #fff; border-radius: 10px; min-height: 44px; padding: 0 .9rem; font: 600 1rem var(--font-body); cursor: pointer; }
+.dt-bar-title { flex: 1; min-width: 0; font-family: var(--font-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-score { white-space: nowrap; }
+.dt-time { font: 700 1.35rem var(--font-heading); font-variant-numeric: tabular-nums; min-width: 3.2ch; text-align: right; }
+.dt-time.low { color: #fcd34d; }
+.dt-remind { padding: .7rem 1rem 0; color: #cfdcff; max-width: 70ch; margin: 0 auto !important; line-height: 1.55; text-align: center; font-size: 1.08rem; }
+.dt-desk { display: grid; align-content: center; justify-items: center; gap: .6rem; padding: .7rem 1rem; min-height: 0; }
+.dt-left, .dt-hintline { color: #cfdcff; font-size: .95rem; }
+.dt-stack { position: relative; width: min(100%, 480px); }
+.dt-stack.more::before { content: ""; position: absolute; inset: 0; background: #cbd5e1; border-radius: 14px; transform: rotate(2.2deg) translateY(4px); }
+.dt-card { position: relative; z-index: 5; min-height: 150px; display: grid; place-items: center; text-align: center; padding: 1rem 1.2rem; background: #fffdf5; color: #0f172a; border-radius: 14px; font: 600 1.4rem/1.5 var(--font-body); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; animation: dt-deal .18s ease-out; }
+.dt-card.drag { cursor: grabbing; box-shadow: 0 16px 34px rgba(0, 0, 0, .45); }
+.dt-trays { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; padding: .3rem .8rem .8rem; }
+.dt-tray { background: var(--z); color: #fff; border: 3px solid transparent; border-radius: 14px; padding: .6rem .8rem; min-height: 118px; display: flex; flex-direction: column; align-items: flex-start; text-align: start; font: 1rem/1.4 var(--font-body); cursor: pointer; transition: transform .12s; }
+.dt-tray-h { width: 100%; font: 700 1.3rem/1.4 var(--font-heading); }
+.dt-tray kbd { float: right; font: 600 .85rem/1.6 var(--font-body); background: rgba(255, 255, 255, .2); color: #fff; border: 0; box-shadow: none; border-radius: 6px; padding: 0 .5rem; }
+.dt-tray.over { border-color: #fff; transform: scale(1.03); }
+.dt-tray.hit { animation: dt-hit .3s; }
+.dt-count { display: flex; gap: 5px; margin-top: auto; padding-top: .35rem; min-height: 20px; }
+.dt-count i { width: 22px; height: 13px; border-radius: 3px; background: #fffdf5; }
+.dt-play :focus-visible { outline: 3px solid #fcd34d; outline-offset: 2px; }
+.dt-note { width: min(100%, 560px); background: #fffdf5; color: #0f172a; border-radius: 14px; padding: 1rem 1.2rem; display: grid; gap: .6rem; line-height: 1.55; }
+.dt-note-card { color: #475569; }
+.dt-note .btn { justify-self: start; min-height: 46px; }
+
+/* เรียงขั้นตอน */
+.ordering .dt-desk { justify-items: stretch; width: min(100%, 720px); margin: 0 auto; padding-bottom: 1.2rem; }
+.dt-play h3 { color: #fff; font-size: 1.25rem; }
+.dt-sub { color: #cfdcff; }
+.dt-msg { background: #fef3c7; color: #78350f; border-radius: 10px; padding: .6rem .9rem; font-weight: 600; }
+.dt-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.dt-step { display: flex; gap: .8rem; width: 100%; min-height: 50px; text-align: start; background: #fffdf5; color: #0f172a; border: 0; border-radius: 12px; padding: .6rem .9rem; font: 600 1.05rem/1.5 var(--font-body); cursor: pointer; }
+.dt-step span { flex: none; width: 1.7rem; height: 1.7rem; line-height: 1.6rem; text-align: center; border: 2px dashed #94a3b8; border-radius: 50%; font-size: 1rem; }
+.dt-step.in { background: #ddd6fe; }
+.dt-step.in span { background: #6d28d9; border-color: #6d28d9; color: #fff; }
+.dt-step.ok span { background: #166534; border-color: #166534; }
+.dt-step.ok { background: #bbf7d0; cursor: default; }
+#dt-close { min-height: 50px; justify-self: stretch; justify-content: center; background: #fcd34d; color: #0b1f4d; border-color: #fcd34d; }
+#dt-close:disabled { background: #24407f; border-color: #24407f; color: #cfdcff; cursor: not-allowed; }
+
+/* ผล */
+.dt-result .dt-stars { font-size: 2rem; line-height: 1; }
+.dt-nums { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+.dt-nums dt { color: var(--text-muted); }
+.dt-nums dd { margin: 0; font: 700 1.7rem/1.3 var(--font-heading); font-variant-numeric: tabular-nums; }
+.dt-nums small { font-size: 1rem; color: var(--text-muted); }
+.dt-meter { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.dt-meter li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) 5rem; gap: .7rem; align-items: center; }
+.dt-track { height: 14px; background: var(--bg-subtle); border-radius: 7px; overflow: hidden; }
+.dt-track i { display: block; height: 100%; background: var(--z); }
+.dt-review { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1rem; }
+.dt-review section { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; }
+.dt-review h4 { background: var(--z); color: #fff; padding: .55rem 1rem; }
+.dt-review h4 small { font-weight: 400; font-size: .95rem; }
+.dt-review :is(ul, ol) { margin: 0; padding: .8rem 1rem .9rem 2.2rem; display: grid; gap: .7rem; }
+.dt-review li span { display: block; color: var(--text-secondary); }
+.dt-review em { font-style: normal; font-size: .9rem; font-weight: 600; margin-left: .5rem; padding: 0 .5rem; border-radius: 6px; background: var(--warning-bg); color: var(--warning-text); white-space: nowrap; }
+
+@keyframes dt-deal { from { transform: translateY(-14px); opacity: 0; } }
+@keyframes dt-hit { 40% { transform: scale(1.05); } }
+
+@media (max-width: 720px) {
+  .dt-intro { grid-template-columns: 84px minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .dt-legend { display: grid; grid-template-columns: auto; margin-left: 0; }
+  .dt-trays { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: 0 .5rem .5rem; }
+  .dt-tray { min-height: 92px; padding: .4rem .7rem; }
+  .dt-tray kbd { display: none; }
+  .dt-remind { padding: .5rem .8rem 0; font-size: 1rem; }
+  .dt-bar { gap: .7rem; padding: .4rem .6rem; }
+  .dt-card { min-height: 104px; font-size: 1.12rem; }
+  .dt-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) and (max-height: 720px) { .dt-remind, .dt-hintline { display: none; } .dt-play:has(.dt-note) .dt-trays { display: none; } }
+@media (hover: none) { .dt-tray kbd { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dt-card, .dt-tray.hit { animation: none; } .dt-file, .dt-tray { transition: none; } }
