@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ครอสเวิร์ดวิทยาการคำนวณ</title>
+<meta name="claude:search" content="Crossword game in Thai for a grade 10 computing science class, on computational thinking. Players fill English words from Thai clues alone, in pairs, in teams or as a whole class, with a timer, hints and a score. Yellow poster look with a small robot and big letter tiles.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--sun:#ffd12e;--ink:#1c1b3a;--paper:#fffdf5;--coral:#ff5a3c;--sky:#bfe6ff;--line:#1c1b3a;--mute:#5b5976}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",sans-serif;overflow-x:clip}
+h1,h2,h3,button,.num{font-family:Kanit,"Noto Sans Thai",sans-serif}
+h1,h2,h3,p{margin:0}
+button{font-size:16px;font-weight:500;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:12px;min-height:46px;padding:8px 18px;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--ink);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input{font:16px Sarabun,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;min-height:46px;padding:8px 14px;width:100%}
+label{display:block;font-weight:600;margin-bottom:4px}
+
+/* หน้าแรก */
+#home{max-width:1080px;margin:auto;padding:clamp(20px,4vw,48px) max(16px,4vw);display:grid;gap:clamp(20px,4vw,48px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:100%}
+#home h1{font-size:clamp(32px,5vw,50px);line-height:1.15;font-weight:600}
+#home .art{width:100%;max-width:460px;display:block;margin-top:12px}
+.panel{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);display:grid;gap:16px}
+.seg{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{padding:8px 4px}
+.seg button[aria-pressed=true]{background:var(--coral);color:var(--ink)}
+.parts{display:grid;gap:8px}
+.parts div{border:2px solid var(--line);border-radius:12px;padding:9px 14px;background:var(--sky);font-weight:600}
+.parts div.off{background:none;border-style:dashed;color:var(--mute);font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+.msg{font-size:15px;color:#a52610;font-weight:600}
+.note{font-size:15px;color:var(--mute)}
+
+/* ห้องรอ */
+#lobby{max-width:960px;margin:auto;padding:32px 16px;min-height:100%;display:grid;align-content:center}
+#code{font-size:clamp(52px,16vw,84px);line-height:1;font-weight:600;letter-spacing:.06em}
+.qr svg{display:block;width:100%;background:#fff;border:2px solid var(--line);border-radius:16px}
+.lob{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.lob>div{display:grid;gap:14px}
+.lob .url{font-weight:600;overflow-wrap:anywhere}
+@media(max-width:700px){.lob{grid-template-columns:minmax(0,1fr)}.lob .qr{max-width:240px;width:100%;margin:auto}}
+#who{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+#who li{border:2px solid var(--line);border-radius:99px;padding:3px 14px;background:var(--c,#fff)}
+
+/* หน้าเล่น */
+#play{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) 380px;background:var(--paper)}
+#bar{grid-column:1/-1;background:var(--sun);border-bottom:2px solid var(--line);display:flex;align-items:center;gap:8px 12px;padding:7px 14px;flex-wrap:wrap}
+#bar h2{font-size:18px;font-weight:500;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 60px}
+#bar button{min-height:44px;padding:4px 14px;font-size:15px}
+#time{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+#stage{display:grid;place-items:center;padding:8px;overflow:hidden;background:var(--sky)}
+#grid{display:grid;outline-offset:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.c{position:relative;width:var(--s);height:var(--s);display:grid;place-items:center;font:500 calc(var(--s)*.58)/1 Kanit,sans-serif}
+.c.on{background:#fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.c.good{background:#c9f2d0}.c.w{background:#fff0b3}.c.w.good{background:#a9e4b4}.c.sel{background:var(--sun)}
+.c.bad{color:#c22a0e;text-decoration:line-through}
+.c.rev{color:#0b5fa8}
+.c.peer::after{content:"";position:absolute;inset:1px;border:3px solid var(--p)}
+.c small{position:absolute;top:1px;left:2px;font:500 max(9px,calc(var(--s)*.26))/1 Kanit,sans-serif;color:var(--ink)}
+#side{border-left:2px solid var(--line);overflow:auto;padding:14px 16px}
+:is(#side,#cluesIn) h3{font-size:18px;font-weight:500;margin:4px 0 6px}
+:is(#side,#cluesIn) ol{list-style:none;padding:0;margin:0 0 14px}
+:is(#side,#cluesIn) li button{display:grid;grid-template-columns:26px 1fr;width:100%;text-align:start;font:400 16px/1.45 Sarabun,sans-serif;border:0;border-radius:8px;padding:7px 8px;min-height:44px;background:none}
+:is(#side,#cluesIn) li b{font-family:Kanit,sans-serif}
+:is(#side,#cluesIn) li button.sel{background:var(--sun)}
+:is(#side,#cluesIn) li button.full{color:var(--mute)}
+#clue{grid-column:1/-1;border-top:2px solid var(--line);display:grid;grid-template-columns:44px 1fr 44px;align-items:center;min-height:62px;background:var(--sun)}
+#clue button{border:0;background:none;padding:0;font-size:24px;height:100%}
+#clue p{padding:5px 4px;line-height:1.4;text-align:center}
+#keys{display:none;grid-column:1/-1;background:var(--ink);padding:6px 4px max(8px,env(safe-area-inset-bottom));touch-action:manipulation}
+#keys div{display:flex;justify-content:center;gap:4px;margin-top:5px}
+#keys button{flex:1 1 0;max-width:56px;min-height:44px;padding:0;border:0;border-radius:7px;font-size:19px}
+#keys button.wide{flex:1.6 1 0;max-width:84px;background:var(--sky);font-size:15px}
+@media(max-width:820px),(pointer:coarse){
+  #play{grid-template:auto minmax(0,1fr) auto auto / minmax(0,1fr)}
+  #side{display:none}#keys{display:block}
+}
+@media(max-width:820px){
+  #home{grid-template-columns:minmax(0,1fr);align-content:start;gap:12px}
+  #home .art{max-width:270px;margin:4px auto 0}
+  #stage{padding:4px}
+  #bar{padding:5px 8px;gap:5px}#bar h2{flex:1 1 calc(100% - 136px);font-size:16px;line-height:1.3}#bar button{padding:4px 10px}#time{margin-right:auto}
+}
+@media(min-width:821px){#cluesBtn{display:none}}
+@media(min-width:821px) and (pointer:coarse){#cluesBtn{display:block}}
+
+/* Micro-interactions */
+button{position:relative;overflow:hidden;transition:transform .15s cubic-bezier(.2,.8,.2,1)}
+button:active:not(:disabled){transform:scale(.96)}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.25;transform:scale(0);animation:rip .4s ease-out forwards;pointer-events:none}
+input:focus-visible{outline:none;box-shadow:0 0 0 4px #ff5a3c66}
+input[aria-invalid=true]{border-color:#c22a0e}
+.hintmsg{font-size:15px;font-weight:600;color:#a52610;margin-top:4px}
+.spin{display:inline-block;width:1em;height:1em;margin-right:8px;vertical-align:-.12em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.pop span{animation:pop .15s cubic-bezier(.2,.8,.2,1)}
+.shake{animation:shake .25s}
+.bump{animation:bump .3s cubic-bezier(.2,.8,.2,1)}
+#prog{background:var(--ink);color:#fff;border-radius:99px;padding:2px 12px;font-size:15px;white-space:nowrap}
+.hold .fill{position:absolute;inset:0;background:var(--coral);transform:scaleX(0);transform-origin:left}
+.hold b{position:relative;font-weight:500}
+.hold.on .fill{transform:scaleX(1);transition:transform 1.2s linear}
+.hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#toast button{min-height:44px;margin:4px 0 0 12px;padding:2px 16px}
+#toast .life{display:block;height:3px;margin-top:8px;background:var(--sun);transform-origin:left;animation:life 5s linear forwards}
+#load{height:100%;background:var(--sky);display:grid;place-content:center;gap:14px;justify-items:center}
+#load div{display:grid;grid-template-columns:repeat(7,34px);gap:3px}
+#load i{height:34px;border-radius:4px;background:#fff;animation:glow 1.2s ease-in-out infinite alternate}
+#load i.no{visibility:hidden}
+@keyframes rip{to{transform:scale(2.5);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{transform:scale(1.5)}}
+@keyframes shake{25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+@keyframes bump{40%{transform:scale(1.25)}}
+@keyframes life{to{transform:scaleX(0)}}
+@keyframes glow{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}.spin,#load i{animation:none}.hold.on .fill{transition-duration:1.2s!important}#toast .life{animation-duration:5s!important}}
+
+/* ผลลัพธ์ */
+#end{max-width:860px;margin:auto;padding:28px 16px 48px;display:grid;gap:20px}
+#end h1{font-size:clamp(32px,6vw,48px);line-height:1.15;font-weight:600}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--ink);color:#fff;border-radius:22px;padding:20px 10px;text-align:center}
+.big b{display:block;font:600 clamp(28px,8vw,54px)/1.1 Kanit,sans-serif;color:var(--sun)}
+#ans{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:6px 20px;margin:0;list-style:none}
+#ans li{padding:12px 0;border-bottom:1px solid #d9d5c3}#ans li:last-child{border:0}
+#ans b{font:500 19px/1.3 Kanit,sans-serif;overflow-wrap:anywhere}
+#ans i{font-style:normal;font-weight:600;font-size:15px;float:right;margin-left:8px}
+dialog{border:2px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);padding:22px;width:min(560px,calc(100vw - 24px));max-height:86%}
+dialog::backdrop{background:#1c1b3a99}
+dialog h2{font-size:24px;font-weight:600;margin-bottom:10px}
+dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;z-index:5;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+</style>
+</head>
+<body>
+<main id="home">
+  <div>
+    <h1>ครอสเวิร์ด<br>วิทยาการคำนวณ</h1>
+    <p style="font-size:18px;margin-top:6px">ชั้นมัธยมศึกษาปีที่ 4</p>
+    <svg class="art" viewBox="0 0 460 340" role="img" aria-label="หุ่นยนต์ถือแผ่นตัวอักษรคำว่า LOOP และ CODE ไขว้กัน">
+      <ellipse cx="230" cy="322" rx="200" ry="13" fill="#e0ac00"/>
+      <g stroke="#1c1b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M112 78V48" fill="none"/><circle cx="112" cy="40" r="10" fill="#ff5a3c"/>
+        <rect x="80" y="282" width="24" height="38" rx="8" fill="#fff"/><rect x="122" y="282" width="24" height="38" rx="8" fill="#fff"/>
+        <path d="M66 196q-42 18-34 62" fill="none" stroke-width="15"/><path d="M158 200q34 26 72 4" fill="none" stroke-width="15"/>
+        <rect x="58" y="176" width="110" height="112" rx="22" fill="#ff5a3c"/>
+        <rect x="80" y="202" width="66" height="44" rx="9" fill="#fff"/><path d="M92 217l9 8-9 8M112 234h20" fill="none"/>
+        <rect x="40" y="76" width="146" height="96" rx="30" fill="#fff"/><rect x="58" y="94" width="110" height="58" rx="20" fill="#1c1b3a"/>
+      </g>
+      <circle cx="91" cy="120" r="9" fill="#ffd12e"/><circle cx="135" cy="120" r="9" fill="#ffd12e"/><path d="M103 136q10 8 20 0" fill="none" stroke="#ffd12e" stroke-width="4" stroke-linecap="round"/>
+      <g id="tiles" font-family="Kanit,sans-serif" font-weight="600" font-size="36" text-anchor="middle"></g>
+    </svg>
+  </div>
+  <div class="panel">
+    <div class="parts">
+      <div>ตอนที่ 1 แนวคิดเชิงคำนวณ</div>
+      <div class="off">ตอนที่ 2 ไมโครคอนโทรลเลอร์และเซนเซอร์ (กำลังจัดทำ)</div>
+      <div class="off">ตอนที่ 3 โครงงานเทคโนโลยี (กำลังจัดทำ)</div>
+    </div>
+    <div class="seg" id="modes" role="group" aria-label="วิธีเล่น">
+      <button data-m="solo">เล่นเดี่ยว</button><button data-m="pair">เล่นเป็นคู่</button><button data-m="team">เล่นเป็นทีม</button><button data-m="class">เล่นทั้งห้อง</button>
+    </div>
+    <div><label for="name">ชื่อเล่น</label><input id="name" maxlength="20" autocomplete="off" aria-describedby="nameMsg"><p class="hintmsg" id="nameMsg" aria-live="polite"></p></div>
+    <div id="soloBox"><button class="go" id="solo" style="width:100%">เริ่มเล่น</button></div>
+    <div id="netBox" style="display:grid;gap:12px">
+      <p id="invite" hidden style="font-size:18px;font-weight:600"></p>
+      <div id="makeBox"><label for="team" id="teamLabel">ชื่อทีม (สำหรับคนสร้างห้อง)</label><input id="team" maxlength="24" autocomplete="off"></div>
+      <button class="go" id="make">สร้างห้องใหม่</button>
+      <div><label for="join" id="joinLabel">หรือใส่รหัสห้องของเพื่อน</label>
+        <div class="row"><input id="join" inputmode="numeric" maxlength="5" placeholder="รหัส 5 หลัก" aria-describedby="joinMsg" autocomplete="off"><button id="enter">เข้าห้อง</button></div><p class="hintmsg" id="joinMsg" aria-live="polite"></p></div>
+    </div>
+    <p class="note" id="offline">โหมดคู่ ทีม และทั้งห้องกำลังเตรียมเปิดใช้ ตอนนี้เล่นโหมดเดี่ยวได้เลย</p>
+    <p class="msg" id="err" role="alert" hidden></p>
+    <button data-open="help">วิธีเล่น</button>
+  </div>
+</main>
+
+<main id="load" hidden aria-busy="true"><div></div><p>กำลังกลับเข้าห้อง</p></main>
+
+<main id="lobby" hidden>
+  <div class="panel"><h2 id="lobbyTitle"></h2><div class="lob"><div><div class="qr"></div><p class="url"></p></div><div>
+    <div><p>รหัสห้อง</p><p id="code" class="num"></p></div>
+    <button id="copy">คัดลอกลิงก์เข้าห้อง</button>
+    <button class="go" id="start">เริ่มเล่นพร้อมกัน</button>
+    <p class="note" id="startNote">กดเริ่มแล้วเวลาจะเดินพร้อมกันทุกเครื่อง เพื่อนที่มาทีหลังยังเข้าห้องได้</p>
+    <div><p style="margin-bottom:6px" id="count"></p><ul id="who"></ul></div>
+    <button id="leaveLobby">ออกจากห้อง</button>
+  </div></div></div>
+</main>
+
+<main id="play" hidden>
+  <div id="bar">
+    <h2 id="playTitle"></h2><span id="prog" class="num"></span><span id="time" class="num" aria-label="เวลา">00:00</span>
+    <button id="cluesBtn">คำใบ้</button><button id="hint">ตัวช่วย</button><button id="check">ตรวจ</button><button data-open="more">เมนู</button>
+  </div>
+  <div id="stage"><div id="grid" tabindex="0" role="grid" aria-label="ตารางครอสเวิร์ด"></div></div>
+  <aside id="side"></aside>
+  <div id="clue"><button id="prev" aria-label="คำก่อนหน้า">‹</button><p id="now" aria-live="polite"></p><button id="next" aria-label="คำถัดไป">›</button></div>
+  <div id="keys"></div>
+</main>
+
+<main id="end" hidden>
+  <div><p id="endWho" style="font-size:18px"></p><h1 id="endTitle"></h1></div>
+  <div class="big"><div><b id="eScore"></b>คะแนน</div><div><b id="eTime"></b>เวลา</div><div><b id="eHint"></b>ตัวช่วย</div></div>
+  <div class="row"><button class="go" id="again">เล่นอีกครั้ง</button><button id="home2">กลับหน้าแรก</button></div>
+  <h2>เฉลยและคำอธิบาย</h2>
+  <ul id="ans"></ul>
+</main>
+
+<dialog id="help"><h2>วิธีเล่น</h2><ul>
+  <li>อ่านคำใบ้ภาษาไทย แล้วเติมคำตอบเป็นภาษาอังกฤษ ช่องละ 1 ตัวอักษร</li>
+  <li>แตะช่องเดิมซ้ำเพื่อสลับระหว่างแนวนอนกับแนวตั้ง</li>
+  <li>เล่นคู่ได้ห้องละ 2 คน เล่นทีมได้ห้องละไม่เกิน 6 คน คนหนึ่งสร้างห้องแล้วบอกรหัสให้เพื่อน ทุกคนเติมตารางเดียวกันจากเครื่องของตัวเอง</li>
+  <li>เล่นทั้งห้องได้ไม่เกิน 60 คน ครูสร้างห้องแล้วฉาย QR code ให้นักเรียนสแกน ทุกคนช่วยกันเติมตารางเดียว ครูเป็นคนเริ่ม ตรวจ และใช้ตัวช่วย เมื่อครูกดตรวจ ช่องที่ถูกจะล็อกเป็นสีเขียว</li>
+  <li>ตอบถูกได้คำละ 100 คะแนน ปุ่มตัวช่วยจะเปิดตัวอักษร 1 ช่องและหัก 20 คะแนน</li>
+  <li>ปุ่มตรวจจะขีดฆ่าตัวอักษรที่ผิด โดยไม่หักคะแนน</li>
+  <li>ในเมนู ล้างคำที่เลือกแล้วกดเลิกทำได้ภายใน 5 วินาที ส่วนการส่งคำตอบและออกจากเกมต้องกดค้างไว้</li>
+  <li>เติมถูกครบทุกคำ เกมจะจบและแสดงเฉลยให้ทันที</li></ul>
+  <button class="go" data-close>เข้าใจแล้ว</button></dialog>
+<dialog id="more"><h2>เมนู</h2><p id="moreRoom" style="margin-bottom:12px"></p><div style="display:grid;gap:10px">
+  <button id="qrBtn" data-open="qrBox">แสดง QR code ให้เพื่อนเข้าห้อง</button><button data-open="help">วิธีเล่น</button><button id="wipe">ล้างคำที่เลือกอยู่</button><button class="hold" id="finishYes"><span class="fill"></span><b>กดค้างเพื่อส่งคำตอบและดูเฉลย</b></button><button class="hold" id="quitYes"><span class="fill"></span><b>กดค้างเพื่อออกจากเกม</b></button><p class="note" id="quitText"></p><button class="go" data-close>เล่นต่อ</button></div></dialog>
+<dialog id="qrBox"><h2>สแกนเพื่อเข้าห้อง <span id="qrCode"></span></h2><div class="qr" style="max-width:380px;margin:auto"></div><p class="url" style="margin:10px 0;overflow-wrap:anywhere"></p><button class="go" data-close>ปิด</button></dialog>
+<dialog id="clues"><h2>คำใบ้ทั้งหมด</h2><div id="cluesIn"></div><button class="go" data-close>ปิด</button></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+
+</script>
+<script>
+{
+// กติกาของเกม: ใช้ชุดเดียวกันทั้งในหน้าเว็บและในเซิร์ฟเวอร์ เพื่อให้ทุกเครื่องได้ตารางเดียวกัน
+function newGame(part, mode, team) {
+  return { part, mode, team, phase: "lobby", start: 0, end: 0, solved: false, cells: {}, rev: {}, hints: 0 };
+}
+function cleanOp(m) {
+  if (!m || typeof m !== "object") return null;
+  const cell = Number.isInteger(m.i) && m.i >= 0 && m.i < 400;
+  if (m.t === "set") return cell && typeof m.ch === "string" && /^[A-Z0-9]?$/.test(m.ch) ? { t: "set", i: m.i, ch: m.ch } : null;
+  if (m.t === "hint") return cell && typeof m.ch === "string" && /^[A-Z0-9]$/.test(m.ch) ? { t: "hint", i: m.i, ch: m.ch } : null;
+  if (m.t === "done") return { t: "done", solved: m.solved === true };
+  if (m.t === "start" || m.t === "again") return { t: m.t };
+  if (m.t === "check") return { t: "check", lock: Array.isArray(m.lock) ? m.lock.filter((i) => Number.isInteger(i) && i >= 0 && i < 400).slice(0, 200) : [] };
+  return null;
+}
+// โหมดทั้งห้อง: เฉพาะคนสร้างห้อง (ครู) เริ่ม ตรวจ ใช้ตัวช่วย และจบเกมก่อนเติมครบได้
+function allowed(s, op, host) {
+  return s.mode !== "class" || host || op.t === "set" || (op.t === "done" && op.solved);
+}
+// คืนค่า true เมื่อสถานะเปลี่ยน (หรือเป็นคำสั่งที่ต้องส่งต่อให้ทุกคน)
+function applyOp(s, op, now) {
+  const playing = s.phase === "play";
+  if (op.t === "start" && s.phase === "lobby") { s.phase = "play"; s.start = now; return true; }
+  if (op.t === "set" && playing && !s.rev[op.i]) { if (op.ch) s.cells[op.i] = op.ch; else delete s.cells[op.i]; return true; }
+  if (op.t === "hint" && playing && !s.rev[op.i]) { s.cells[op.i] = op.ch; s.rev[op.i] = 1; s.hints++; return true; }
+  if (op.t === "check" && playing) { if (s.mode === "class") for (const i of op.lock || []) if (s.cells[i] && !s.rev[i]) s.rev[i] = 2; return true; } // rev: 1 = ตัวช่วย, 2 = ตรวจแล้วถูก ล็อกไว้
+  if (op.t === "done" && playing) { s.phase = "done"; s.end = now; s.solved = op.solved; return true; }
+  if (op.t === "again" && s.phase === "done") { Object.assign(s, newGame(s.part, s.mode, s.team)); return true; }
+  return false;
+}
+
+const ONLINE = false;
+// r = แถว, c = คอลัมน์, d = 0 แนวนอน / 1 แนวตั้ง
+const PARTS = { 1: { name: "แนวคิดเชิงคำนวณ", words: [
+  ["PSEUDOCODE",0,2,0,"รหัสจำลอง","การเขียนขั้นตอนของโปรแกรมด้วยภาษาที่คนอ่านเข้าใจ โดยไม่ยึดไวยากรณ์ของภาษาโปรแกรมใด"],
+  ["FLOWCHART",0,0,1,"ผังงาน","แผนภาพที่ใช้สัญลักษณ์และลูกศรแสดงลำดับการทำงาน"],
+  ["PROCESS",0,2,1,"การประมวลผล","ขั้นที่นำข้อมูลที่ได้รับมาคำนวณหรือจัดการ ก่อนจะได้ผลลัพธ์"],
+  ["ALGORITHM",2,4,1,"ขั้นตอนวิธี","ลำดับขั้นตอนที่ชัดเจนสำหรับแก้ปัญหาหรือทำงานให้สำเร็จ"],
+  ["INPUT",2,7,1,"ข้อมูลเข้า","ข้อมูลที่ป้อนให้ระบบก่อนเริ่มทำงาน"],
+  ["PATTERN",4,12,1,"รูปแบบ","ลักษณะที่ซ้ำหรือคล้ายกัน ซึ่งเรามองหาเพื่อนำวิธีแก้ปัญหาเดิมมาใช้"],
+  ["LOOP",5,9,1,"การวนซ้ำ","โครงสร้างที่สั่งให้ทำคำสั่งชุดเดิมหลายรอบ"],
+  ["ABSTRACTION",6,0,0,"การคิดเชิงนามธรรม","การเลือกเฉพาะสาระสำคัญ และตัดรายละเอียดที่ไม่จำเป็นออก"],
+  ["OUTPUT",8,2,0,"ผลลัพธ์","สิ่งที่ระบบแสดงหรือส่งออกมาหลังทำงานเสร็จ"],
+  ["DECOMPOSITION",10,0,0,"การแบ่งปัญหาย่อย","การแตกปัญหาใหญ่ให้เป็นส่วนเล็กๆ ที่จัดการได้ง่ายขึ้น"]] } };
+const COLORS = ["#ff5a3c","#0b7bd6","#0f9d58","#b03fc4","#c97a00","#00979c"];
+const DIR = ["แนวนอน","แนวตั้ง"], MODE = { solo: "เล่นเดี่ยว", pair: "เล่นเป็นคู่", team: "เล่นเป็นทีม", class: "เล่นทั้งห้อง" }, LIMIT = { pair: 2, team: 6, class: 60 };
+const $ = (id) => document.getElementById(id);
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { return null; } };
+const tab = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch { return null; } };
+
+// ---------- ตาราง ----------
+const part = PARTS[1], W = 20;
+const words = part.words.map(([a, r, c, d, th, clue]) => ({ a, r, c, d, th, clue, cells: [...a].map((_, k) => (r + (d ? k : 0)) * W + c + (d ? 0 : k)) }));
+const rows = Math.max(...words.map((w) => w.r + (w.d ? w.a.length : 1))), cols = Math.max(...words.map((w) => w.c + (w.d ? 1 : w.a.length)));
+const key = {}, at = {};
+words.forEach((w) => w.cells.forEach((i, k) => { key[i] = w.a[k]; (at[i] ||= [])[w.d] = w; }));
+let n = 0;
+Object.keys(key).map(Number).sort((a, b) => a - b).forEach((i) => { const s = words.filter((w) => w.cells[0] === i); if (s.length) { n++; s.forEach((w) => (w.n = n)); } });
+words.sort((a, b) => a.d - b.d || a.n - b.n);
+
+// ---------- สถานะ ----------
+let g = null, mode = "solo", room = null, ws = null, live = false, tries = 0, retry = 0, skew = 0;
+let my = "", host = false, seen = 0, players = [], cursors = {}, bad = new Set(), sel = words[0].cells[0], dir = words[0].d, sent = false, fullTold = false;
+let me = tab("cw-pid"); if (!me) { me = Array.from(crypto.getRandomValues(new Uint32Array(3)), (x) => x.toString(36)).join(""); tab("cw-pid", me); }
+
+const show = (id) => { for (const m of ["home", "load", "lobby", "play", "end"]) $(m).hidden = m !== id; };
+let toastT = 0;
+const toast = (t, undo) => {
+  const box = $("toast"); box.textContent = t; box.hidden = false; clearTimeout(toastT);
+  if (undo) {
+    const b = document.createElement("button"), l = document.createElement("span"); b.textContent = "เลิกทำ"; l.className = "life";
+    b.onclick = () => { box.hidden = true; undo(); }; box.append(b, l);
+  }
+  toastT = setTimeout(() => (box.hidden = true), undo ? 5000 : 3200);
+};
+const replay = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
+const busyBtn = (b, text) => { // Loading button: ล็อกปุ่มและแสดงวงหมุน
+  if (text && !b.dataset.label) { b.dataset.label = b.textContent; const i = document.createElement("span"); i.className = "spin"; b.replaceChildren(i, text); b.setAttribute("aria-busy", "true"); }
+  else if (!text && b.dataset.label) { b.textContent = b.dataset.label; delete b.dataset.label; b.removeAttribute("aria-busy"); }
+};
+const invalid = (id, msg) => { $(id + "Msg").textContent = msg; $(id).setAttribute("aria-invalid", String(!!msg)); return !msg; };
+const hold = (b, go) => { // Hold to confirm: ต้องกดค้าง 1.2 วินาที
+  let t = 0, last = 0;
+  const on = (e) => { if (e.type === "keydown") { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); if (e.repeat) return; } last = Date.now(); clearTimeout(t); b.classList.add("on"); t = setTimeout(() => { b.classList.remove("on"); go(); }, 1200); };
+  const off = () => { clearTimeout(t); b.classList.remove("on"); last = Date.now(); };
+  b.addEventListener("pointerdown", on); b.addEventListener("keydown", on);
+  for (const v of ["pointerup", "pointerleave", "pointercancel", "keyup", "blur"]) b.addEventListener(v, off);
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+  b.addEventListener("click", (e) => { if (e.detail === 0 && Date.now() - last > 1000) go(); }); // โปรแกรมอ่านจอสั่งกดโดยตรง
+};
+const fail = (t) => { $("err").textContent = t || ""; $("err").hidden = !t; };
+const closeAll = () => document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+const mmss = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+const right = (w) => w.cells.every((i, k) => g.cells[i] === w.a[k]);
+const score = () => Math.max(0, words.filter(right).length * 100 - g.hints * 20);
+const word = () => at[sel][dir] || at[sel][1 - dir];
+
+// ---------- สร้างหน้าจอ ----------
+$("grid").style.gridTemplateColumns = `repeat(${cols},auto)`;
+const cell = {}, popped = {};
+for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+  const i = r * W + c, e = document.createElement("div");
+  e.className = "c";
+  if (key[i]) {
+    e.classList.add("on"); e.dataset.i = i; e.setAttribute("role", "gridcell");
+    const s = words.find((w) => w.cells[0] === i);
+    if (s) { const m = document.createElement("small"); m.textContent = s.n; e.append(m); }
+    const t = document.createElement("span"); e.append(t); cell[i] = e;
+  }
+  $("grid").append(e);
+}
+const list = () => [0, 1].map((d) => `<h3>${DIR[d]}</h3><ol>` + words.map((w, k) => (w.d === d ? `<li><button data-w="${k}"><b>${w.n}</b><span>${w.clue} (${w.a.length})</span></button></li>` : "")).join("") + "</ol>").join("");
+$("side").innerHTML = $("cluesIn").innerHTML = list();
+$("cluesIn").style.cssText = "margin-bottom:12px"; $("cluesIn").className = "cl";
+const digits = /\d/.test(Object.values(key).join(""));
+$("keys").innerHTML = [...(digits ? ["1234567890"] : []), "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].map((r, k, a) => "<div>" + [...r].map((x) => `<button data-k="${x}">${x}</button>`).join("") + (k === a.length - 1 ? '<button class="wide" data-k="del">ลบ</button>' : "") + "</div>").join("");
+$("tiles").innerHTML = [["L",236,0],["O",288,0],["O",340,0],["P",392,0],["C",340,-1],["D",340,1],["E",340,2]].map(([t, x, y]) => `<g transform="translate(${x} ${128 + y * 52})"><rect x="4" y="5" width="52" height="52" rx="6" fill="#1c1b3a"/><rect width="52" height="52" rx="6" fill="${t === "O" && x === 340 ? "#ff5a3c" : "#fffdf5"}" stroke="#1c1b3a" stroke-width="4"/><text x="26" y="39" fill="#1c1b3a">${t}</text></g>`).join("");
+
+const fit = () => { const b = $("stage"), s = Math.min((b.clientWidth - 14) / cols, (b.clientHeight - 14) / rows, 58); if (s > 0) $("grid").style.setProperty("--s", Math.floor(s) + "px"); };
+const ro = new ResizeObserver(fit); ro.observe($("stage"));
+
+function draw() {
+  if (!g) return;
+  const w = word();
+  for (const i in cell) {
+    const e = cell[i], ch = g.cells[i] || "", p = Object.entries(cursors).find(([, v]) => v === +i);
+    e.lastChild.textContent = ch;
+    e.className = "c on" + (g.rev[i] === 2 ? " good" : "") + (Date.now() - (popped[i] || 0) < 160 ? " pop" : "") + (w.cells.includes(+i) ? " w" : "") + (+i === sel ? " sel" : "") + (g.rev[i] === 1 ? " rev" : "") + (bad.has(+i) ? " bad" : "") + (p ? " peer" : "");
+    if (p) e.style.setProperty("--p", colorOf(p[0]));
+    e.setAttribute("aria-label", `แถว ${Math.floor(i / W) + 1} คอลัมน์ ${(i % W) + 1} ${ch || "ว่าง"}`);
+  }
+  const full = words.filter((x) => x.cells.every((i) => g.cells[i])).length, was = +$("prog").dataset.n || 0;
+  $("prog").textContent = `เติมแล้ว ${full}/${words.length}`; $("prog").dataset.n = full; if (full > was) replay($("prog"), "bump");
+  $("now").textContent = `${w.n} ${DIR[w.d]}: ${w.clue} (${w.a.length} ตัวอักษร)`;
+  document.querySelectorAll("[data-w]").forEach((b) => { const x = words[b.dataset.w]; b.classList.toggle("sel", x === w); b.classList.toggle("full", x.cells.every((i) => g.cells[i])); });
+}
+const colorOf = (pid) => COLORS[Math.max(0, players.findIndex((p) => p.id === pid)) % COLORS.length];
+const title = () => g.team || (g.mode === "solo" ? store("cw-name") || "" : "") || MODE[g.mode];
+
+const boss = () => g.mode !== "class" || host; // โหมดทั้งห้อง ครูคนเดียวคุมเกม
+let drawnQr = "";
+function drawQr() {
+  if (!room || drawnQr === room) return; drawnQr = room;
+  const u = `${location.origin}/?r=${room}`, q = qrcode(0, "M"); q.addData(u); q.make();
+  const k = q.getModuleCount(); let d = "";
+  for (let r = 0; r < k; r++) for (let c = 0; c < k; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+  document.querySelectorAll(".qr").forEach((e) => (e.innerHTML = `<svg viewBox="0 0 ${k + 8} ${k + 8}" role="img" aria-label="QR code เข้าห้อง" shape-rendering="crispEdges"><path d="${d}" fill="#000"/></svg>`));
+  document.querySelectorAll(".url").forEach((e) => (e.textContent = u)); $("qrCode").textContent = room;
+}
+function render() {
+  if (g) {
+    drawQr(); $("qrBtn").hidden = !room;
+    for (const b of ["hint", "check", "finishYes"]) $(b).hidden = !boss();
+    $("again").hidden = !boss();
+  }
+  if (!g) { show("home"); return; }
+  if (g.phase === "lobby") {
+    show("lobby");
+    $("lobbyTitle").textContent = title(); $("code").textContent = room;
+    $("count").textContent = `เข้าห้องแล้ว ${players.length} คน จากไม่เกิน ${LIMIT[g.mode]} คน`;
+    $("who").replaceChildren(...players.map((p) => { const li = document.createElement("li"); li.textContent = p.name + (p.id === my ? " (ฉัน)" : ""); return li; }));
+    $("start").disabled = !live; $("start").hidden = !boss();
+    $("startNote").textContent = boss() ? "กดเริ่มแล้วเวลาจะเดินพร้อมกันทุกเครื่อง เพื่อนที่มาทีหลังยังเข้าห้องได้" : "รอครูกดเริ่มเกม";
+    if (players.length > seen) replay($("count"), "bump"); seen = players.length;
+  } else if (g.phase === "play") {
+    const first = $("play").hidden; show("play"); $("playTitle").textContent = title();
+    $("quitText").textContent = room ? `ออกแล้วกลับเข้าห้องเดิมได้ด้วยรหัส ${room}` : "ถ้าออก ตารางที่เติมไว้จะหายไป";
+    $("moreRoom").textContent = room ? `รหัสห้อง ${room} มีผู้เล่น ${players.map((p) => p.name).join(", ")}` : "";
+    draw(); if (first) { fit(); $("grid").focus({ preventScroll: true }); }
+  } else {
+    show("end"); scrollTo(0, 0);
+    $("endWho").textContent = `${title()} · ตอนที่ 1 ${part.name}`;
+    $("endTitle").textContent = g.solved ? "ครบทุกคำแล้ว เก่งมาก!" : `ตอบถูก ${words.filter(right).length} จาก ${words.length} คำ`;
+    $("eScore").textContent = score(); $("eTime").textContent = mmss(g.end - g.start); $("eHint").textContent = g.hints;
+    $("ans").replaceChildren(...words.map((w) => { const li = document.createElement("li"), i = document.createElement("i"), b = document.createElement("b"), p = document.createElement("p"); i.textContent = right(w) ? "ถูก" : "ยังไม่ถูก"; i.style.color = right(w) ? "#12713c" : "#a52610"; b.textContent = `${w.a} ${w.th}`; p.textContent = w.clue; li.append(i, b, p); return li; }));
+  }
+}
+setInterval(() => { if (g?.phase === "play") $("time").textContent = mmss(Date.now() + skew - g.start); }, 500);
+
+// ---------- คำสั่งเล่น ----------
+function took(op, now) {
+  const was = g.phase, old = g.cells[op.i];
+  if (!applyOp(g, op, now)) return;
+  if (op.t === "set" || op.t === "hint") { bad.delete(op.i); if (op.ch && op.ch !== old) popped[op.i] = Date.now(); }
+  if (op.t === "check") { bad = new Set(Object.keys(g.cells).map(Number).filter((i) => g.cells[i] !== key[i])); toast(bad.size ? `ยังผิดอยู่ ${bad.size} ช่อง` : "ที่เติมไว้ถูกทั้งหมด"); }
+  if (op.t === "start" || op.t === "again") { bad.clear(); cursors = {}; sent = fullTold = false; sel = words[0].cells[0]; dir = words[0].d; }
+  if (!room) store("cw-solo", g.phase === "play" ? JSON.stringify(g) : null);
+  if (g.phase !== was) { closeAll(); render(); } else draw();
+  if (op.t === "check") bad.forEach((i) => replay(cell[i].lastChild, "shake"));
+  if (g.phase === "play" && Object.keys(g.cells).length === Object.keys(key).length) {
+    if (words.every(right)) { if (!sent) { sent = true; act({ t: "done", solved: true }); } }
+    else if (!fullTold) { fullTold = true; toast("เติมครบแล้ว แต่ยังมีช่องที่ผิด ลองกดปุ่มตรวจ"); }
+  }
+}
+function act(op) {
+  if (room) {
+    if (!live) { toast("กำลังเชื่อมต่อใหม่ รอสักครู่"); return false; }
+    ws.send(JSON.stringify(op));
+    if (op.t === "set") took(op, Date.now() + skew); // แสดงผลทันที แล้วเซิร์ฟเวอร์จะยืนยันลำดับ
+  } else took(op, Date.now());
+  return true;
+}
+function move(i, d = dir) { sel = i; dir = at[i][d] ? d : 1 - d; if (live && g.mode !== "class") ws.send(JSON.stringify({ t: "cur", i })); draw(); }
+function type(ch) {
+  if (g?.phase !== "play" || !act({ t: "set", i: sel, ch })) return;
+  if (g.phase !== "play") return;
+  const c = word().cells, k = c.indexOf(sel); if (k < c.length - 1) move(c[k + 1], word().d);
+}
+function del() {
+  if (g?.phase !== "play") return;
+  const c = word().cells, k = c.indexOf(sel);
+  if (g.cells[sel] && !g.rev[sel]) act({ t: "set", i: sel, ch: "" });
+  else if (k > 0) { const d = word().d; move(c[k - 1], d); act({ t: "set", i: sel, ch: "" }); }
+}
+const hop = (s) => { const w = words[(words.indexOf(word()) + s + words.length) % words.length]; move(w.cells.find((i) => !g.cells[i]) ?? w.cells[0], w.d); };
+const press = (k) => (k === "del" ? del() : type(k));
+
+// ---------- ห้องออนไลน์ ----------
+function connect() {
+  clearTimeout(retry);
+  const s = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/${room}?pid=${me}&name=${encodeURIComponent(store("cw-name") || "")}`);
+  ws = s;
+  s.onmessage = (e) => {
+    if (s !== ws) return;
+    const m = JSON.parse(e.data);
+    if (m.t === "state") { live = true; tries = 0; skew = m.now - Date.now(); g = m.s; my = m.you; host = m.host; sent = false; cursors = {}; tab("cw-room", room); busy(false); fail(); render(); }
+    else if (m.t === "players") { players = m.list; for (const p in cursors) if (!players.some((x) => x.id === p)) delete cursors[p]; if (g && g.phase !== "done") render(); }
+    else if (m.t === "cur") { cursors[m.id] = m.i; if (g?.phase === "play") draw(); }
+    else if (m.t === "op") { skew = m.now - Date.now(); took(m.op, m.now); if (m.op.t === "check") toast(`${m.by} กดตรวจ: ` + (bad.size ? `ยังผิดอยู่ ${bad.size} ช่อง` : "ที่เติมไว้ถูกทั้งหมด")); if (m.op.t === "hint") toast(`${m.by} ใช้ตัวช่วย หัก 20 คะแนน`); }
+  };
+  s.onclose = (e) => {
+    if (s !== ws) return;
+    live = false; busy(false);
+    const why = { 4004: "ไม่พบห้องนี้ ตรวจรหัสอีกครั้ง ห้องจะถูกลบหลังสร้าง 6 ชั่วโมง", 4003: "ห้องนี้เต็มแล้ว", 4001: "เปิดห้องนี้ในหน้าต่างอื่นแล้ว" }[e.code];
+    if (why || (!g && tries >= 3)) { leave(); fail(why || "เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่"); return; }
+    if (g?.phase === "lobby") render();
+    if (g) toast("หลุดการเชื่อมต่อ กำลังต่อใหม่");
+    retry = setTimeout(connect, Math.min(8000, 700 * 2 ** tries++));
+  };
+}
+const busy = (b) => { $("make").disabled = $("enter").disabled = b; if (!b) { busyBtn($("make")); busyBtn($("enter")); } };
+function leave() {
+  if (invited) { invited = ""; $("invite").hidden = true; for (const e of [$("modes"), $("makeBox"), $("make"), $("joinLabel"), $("join")]) e.hidden = false; $("enter").classList.remove("go"); }
+  const s = ws; ws = null; live = false; clearTimeout(retry); try { s?.close(1000); } catch {}
+  if (!room) store("cw-solo", null);
+  room = null; g = null; host = false; seen = 0; players = []; cursors = {}; bad.clear(); tries = 0; skew = 0; tab("cw-room", null); closeAll(); render();
+}
+function joinRoom(code) { room = code; g = null; busy(true); connect(); }
+const named = () => { const v = $("name").value.trim(); if (!invalid("name", v ? "" : "ใส่ชื่อเล่นก่อนนะ")) { $("name").focus(); return false; } store("cw-name", v); fail(); return true; };
+
+// ---------- ปุ่มต่างๆ ----------
+let invited = "";
+const setMode = (m) => { mode = m; $("teamLabel").textContent = m === "class" ? "ชื่อห้องเรียน เช่น ม.4/1" : "ชื่อทีม (สำหรับคนสร้างห้อง)"; document.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m)); $("soloBox").hidden = m !== "solo"; $("netBox").hidden = m === "solo" || !ONLINE; $("offline").hidden = ONLINE || m === "solo"; fail(); };
+$("modes").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b) setMode(b.dataset.m); };
+$("solo").onclick = () => { if (!named()) return; room = null; skew = 0; g = newGame(1, "solo", ""); took({ t: "start" }, Date.now()); };
+$("make").onclick = async () => {
+  if (!named()) return; busy(true); busyBtn($("make"), "กำลังสร้างห้อง");
+  try {
+    const r = await fetch("/api/room", { method: "POST", body: JSON.stringify({ part: 1, mode, team: $("team").value.trim(), pid: me }) });
+    if (!r.ok) throw 0; const { code } = await r.json(); store("cw-host", JSON.stringify({ code, pid: me })); joinRoom(code);
+  } catch { busy(false); fail("สร้างห้องไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่"); }
+};
+$("enter").onclick = () => { if (!named()) return; const c = $("join").value.trim(); if (!invalid("join", /^\d{5}$/.test(c) ? "" : "รหัสห้องเป็นตัวเลข 5 หลัก")) { $("join").focus(); return; } busyBtn($("enter"), "กำลังเข้าห้อง");
+  if (!invited) try { const h = JSON.parse(store("cw-host")); if (h?.code === c) { me = h.pid; tab("cw-pid", me); } } catch {} // ครูปิดแท็บไปแล้วกลับเข้าห้องเดิม ยังคุมเกมได้
+  joinRoom(c); };
+$("name").oninput = () => { if ($("name").value.trim()) invalid("name", ""); };
+$("name").onblur = () => { if (store("cw-name") && !$("name").value.trim()) invalid("name", "ใส่ชื่อเล่นก่อนนะ"); };
+$("join").oninput = () => { const v = $("join").value.trim(); invalid("join", /\D/.test(v) ? "ใส่เฉพาะตัวเลข" : ""); };
+$("join").onblur = () => { const v = $("join").value.trim(); if (v && !/\D/.test(v)) invalid("join", v.length < 5 ? `ยังขาดอีก ${5 - v.length} หลัก` : ""); };
+$("join").onkeydown = (e) => { if (e.key === "Enter") $("enter").click(); };
+let copyT = 0;
+$("copy").onclick = async () => { const u = `${location.origin}/?r=${room}`; try { await navigator.clipboard.writeText(u); $("copy").textContent = "✓ คัดลอกแล้ว ส่งให้เพื่อนได้เลย"; $("copy").setAttribute("aria-live", "polite"); clearTimeout(copyT); copyT = setTimeout(() => ($("copy").textContent = "คัดลอกลิงก์เข้าห้อง"), 1500); } catch { toast(u); } };
+$("start").onclick = () => act({ t: "start" });
+$("check").onclick = () => act({ t: "check", lock: g.mode === "class" ? Object.keys(g.cells).map(Number).filter((i) => g.cells[i] === key[i]) : [] });
+$("hint").onclick = () => {
+  if (g.cells[sel] === key[sel]) { toast("ช่องนี้ถูกแล้ว เลือกช่องอื่นก่อนใช้ตัวช่วย"); return; }
+  if (act({ t: "hint", i: sel, ch: key[sel] }) && !room) toast("เปิดตัวอักษรให้แล้ว หัก 20 คะแนน");
+};
+$("prev").onclick = () => hop(-1); $("next").onclick = () => hop(1);
+$("cluesBtn").onclick = () => $("clues").showModal();
+hold($("finishYes"), () => { closeAll(); act({ t: "done", solved: words.every(right) }); });
+hold($("quitYes"), leave); $("leaveLobby").onclick = leave; $("home2").onclick = leave;
+$("wipe").onclick = () => { // Undo toast: ล้างทั้งคำ แต่คงช่องที่คำอื่นเติมครบแล้วและช่องตัวช่วยไว้
+  closeAll(); const w = word();
+  const gone = w.cells.filter((i) => g.cells[i] && !g.rev[i] && !at[i].some((x) => x && x !== w && x.cells.every((j) => g.cells[j]))).map((i) => [i, g.cells[i]]);
+  if (!gone.length) { toast("คำนี้ไม่มีตัวอักษรให้ล้าง"); return; }
+  if (!gone.every(([i]) => act({ t: "set", i, ch: "" }))) return;
+  const game = g.start; toast("ล้างคำนี้แล้ว", () => { if (g?.start === game && g.phase === "play") gone.forEach(([i, ch]) => { if (!g.cells[i]) act({ t: "set", i, ch }); }); });
+};
+document.addEventListener("pointerdown", (e) => { // Press feedback: วงคลื่นจากจุดที่แตะ
+  const b = e.target.closest?.("button"); if (!b || b.disabled || b.classList.contains("hold")) return;
+  const r = b.getBoundingClientRect(), z = Math.max(r.width, r.height), d = document.createElement("span"); d.className = "rip"; d.setAttribute("aria-hidden", "true");
+  d.style.cssText = `width:${z}px;height:${z}px;left:${e.clientX - r.left - z / 2}px;top:${e.clientY - r.top - z / 2}px`; b.append(d); setTimeout(() => d.remove(), 450);
+});
+$("again").onclick = () => { if (act({ t: "again" }) && !room) act({ t: "start" }); };
+$("grid").onclick = (e) => { const c = e.target.closest("[data-i]"); if (!c) return; const i = +c.dataset.i; move(i, i === sel ? 1 - dir : dir); };
+for (const id of ["side", "cluesIn"]) $(id).onclick = (e) => { const b = e.target.closest("[data-w]"); if (!b) return; const w = words[b.dataset.w]; $("clues").close(); move(w.cells.find((i) => !g.cells[i]) ?? w.cells[0], w.d); $("grid").focus({ preventScroll: true }); };
+$("keys").onpointerdown = (e) => { const b = e.target.closest("[data-k]"); if (b) { e.preventDefault(); press(b.dataset.k); } };
+$("keys").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b && e.detail === 0) press(b.dataset.k); }; // กดด้วยคีย์บอร์ดหรือโปรแกรมอ่านจอ
+document.addEventListener("click", (e) => {
+  const o = e.target.closest("[data-open]"), c = e.target.closest("[data-close]");
+  if (c) c.closest("dialog").close();
+  if (o) { closeAll(); $(o.dataset.open).showModal(); }
+});
+addEventListener("keydown", (e) => {
+  if (g?.phase !== "play" || document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const onBtn = e.target.closest?.("button"), k = /^Key([A-Z])$/.exec(e.code)?.[1] || /^(?:Digit|Numpad)(\d)$/.exec(e.code)?.[1] || (/^[a-z0-9]$/i.test(e.key) ? e.key.toUpperCase() : ""); // ใช้ตำแหน่งปุ่ม จึงพิมพ์ได้แม้แป้นเป็นภาษาไทย
+  if (k) { e.preventDefault(); type(k); }
+  else if (e.key === "Backspace") { e.preventDefault(); del(); }
+  else if (/^Arrow/.test(e.key)) {
+    e.preventDefault(); const d = /Up|Down/.test(e.key) ? 1 : 0, s = (d ? W : 1) * (/Up|Left/.test(e.key) ? -1 : 1);
+    if (d !== dir && at[sel][d]) move(sel, d); else if (key[sel + s] && (sel + s) >= 0) move(sel + s, d);
+  } else if (!onBtn && (e.key === "Enter" || e.key === "Tab")) { if (e.key === "Enter") { e.preventDefault(); hop(1); } }
+  else if (!onBtn && e.key === " ") { e.preventDefault(); move(sel, 1 - dir); }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && room && !live) { tries = 0; connect(); } });
+
+// ---------- เปิดหน้า ----------
+$("name").value = store("cw-name") || "";
+const link = ONLINE ? new URLSearchParams(location.search).get("r") : null, back = ONLINE ? tab("cw-room") : null;
+setMode(link ? "team" : "solo");
+if (link && /^\d{5}$/.test(link)) { // เปิดจาก QR code หรือลิงก์: ใส่แค่ชื่อเล่นแล้วเข้าห้องได้เลย
+  invited = link; $("join").value = link; history.replaceState(null, "", "/");
+  $("invite").textContent = `ใส่ชื่อเล่น แล้วเข้าห้อง ${link}`; $("invite").hidden = false;
+  for (const e of [$("modes"), $("makeBox"), $("make"), $("joinLabel"), $("join")]) e.hidden = true;
+  $("enter").classList.add("go"); $("name").focus();
+}
+let saved = null; try { saved = JSON.parse(store("cw-solo")); } catch {}
+$("load").firstElementChild.innerHTML = [..."1111111" + "0001000" + "0111110" + "0001000" + "0001111"].map((x) => `<i${x === "0" ? ' class="no"' : ""}></i>`).join("");
+if (back && !link) { joinRoom(back); show("load"); }
+else if (saved?.phase === "play" && !link) { g = saved; render(); }
+else show("home");
+}
+</script>
+</body>
+</html>
