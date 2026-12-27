@@ -3534,3 +3534,9 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .td-hot-pick { border:1px solid var(--border-color); border-radius:999px; padding:.15rem .65rem; font-size:.86rem; cursor:pointer; }
 .td-hot-pick:has(input:checked) { background:#ede9fe; border-color:#7c3aed; color:#5b21b6; font-weight:600; }
 .td-hot-msg { margin:.4rem 0; font-size:.9rem; }
+
+/* เมนูซ้าย: เกมการเรียนรู้วิทยาการคำนวณ */
+.sb-games { padding-bottom: .5rem; }
+.sb-games-head { cursor: default; }
+.sb-games-head .sb-title { white-space: normal; line-height: 1.35; }
+.sb-games .sb-features { padding: 0 .5rem; }
