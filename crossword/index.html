@@ -166,6 +166,7 @@ dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
       <button data-m="solo">เล่นเดี่ยว</button><button data-m="pair">เล่นเป็นคู่</button><button data-m="team">เล่นเป็นทีม</button><button data-m="class" aria-describedby="classNote" disabled>เล่นทั้งห้อง</button>
     </div>
     <p id="modeInfo" aria-live="polite"></p>
+    <p class="note" id="account"></p>
     <p class="note" id="classNote"><b>เล่นทั้งห้อง</b> <span id="classSoon">(ยังไม่เปิดใช้)</span> ครูเป็นคนเปิดห้องให้เท่านั้น นักเรียนกดเลือกเองไม่ได้ เมื่อครูเปิดแล้ว ให้สแกน QR code หรือใส่รหัสที่ครูแจ้ง</p>
     <div><label for="name">ชื่อเล่น</label><input id="name" maxlength="20" autocomplete="off" aria-describedby="nameMsg"><p class="hintmsg" id="nameMsg" aria-live="polite"></p></div>
     <div id="soloBox"><button class="go" id="solo" style="width:100%">เริ่มเล่น</button></div>
@@ -212,6 +213,7 @@ dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
   <div class="big"><div><b id="eScore"></b>คะแนนรวม</div><div><b id="eTime"></b>เวลา</div><div><b id="eHint"></b>ตัวช่วย</div></div>
   <div class="row"><button class="go" id="again">เล่นอีกครั้ง</button><button id="home2">กลับหน้าแรก</button></div>
   <p id="eSum" style="text-align:center;font-weight:600"></p>
+  <p class="note" id="eSaved" style="text-align:center" role="status"></p>
   <section id="eachBox" hidden><h2>คะแนนคำศัพท์ของแต่ละคน</h2><ul id="each" class="each"></ul></section>
   <h2>เฉลยและคำอธิบาย</h2>
   <ul id="ans"></ul>
@@ -2538,6 +2540,9 @@ var qrcode = function() {
 }));
 
 </script>
+<!-- บัญชีนักเรียนและตัวส่งคะแนนลงชีต ใช้ร่วมกับแอป CT-M4 (โดเมนเดียวกัน) ถ้าโหลดไม่ได้เกมยังเล่นได้ตามปกติ -->
+<script src="../app/assets/js/student-store.js"></script>
+<script src="../app/assets/js/sheets-sync.js"></script>
 <script>
 {
 // กติกาของเกม: ใช้ชุดเดียวกันทั้งในหน้าเว็บและในเซิร์ฟเวอร์ เพื่อให้ทุกเครื่องได้ตารางเดียวกัน
@@ -2754,7 +2759,7 @@ function render() {
     for (const b of ["hint", "check", "finishYes"]) $(b).hidden = !boss();
     $("again").hidden = !boss();
   }
-  if (!g) { show("home"); return; }
+  if (!g) { account(); show("home"); return; }
   if (g.phase === "lobby") {
     show("lobby");
     $("lobbyTitle").textContent = `${title()} · ตอนที่ ${partNo} ${part.name}`; $("code").textContent = room;
@@ -2772,9 +2777,41 @@ function render() {
     show("end"); scrollTo(0, 0);
     $("endWho").textContent = `${title()} · ตอนที่ ${partNo} ${part.name}`;
     $("endTitle").textContent = g.solved ? "ครบทุกคำแล้ว เก่งมาก!" : `ตอบถูก ${words.filter(right).length} จาก ${words.length} คำ`;
-    const t = tally(), fast = bonus(); $("eScore").textContent = t.total + fast; $("eSum").textContent = `คำศัพท์ ${t.total} จาก ${words.length * FULL} คะแนน + โบนัสเวลา ${fast} คะแนน` + (g.solved ? "" : " (โบนัสได้เมื่อเติมถูกครบทุกคำ)"); $("eachBox").hidden = !room; people($("each"), room ? t.list : [], true); $("eTime").textContent = mmss(g.end - g.start); $("eHint").textContent = g.hints;
+    const t = tally(), fast = bonus(); $("eScore").textContent = t.total + fast; $("eSum").textContent = `คำศัพท์ ${t.total} จาก ${words.length * FULL} คะแนน + โบนัสเวลา ${fast} คะแนน` + (g.solved ? "" : " (โบนัสได้เมื่อเติมถูกครบทุกคำ)"); $("eachBox").hidden = !room; people($("each"), room ? t.list : [], true); $("eTime").textContent = mmss(g.end - g.start); $("eHint").textContent = g.hints; report(t, fast);
     $("ans").replaceChildren(...words.map((w) => { const li = document.createElement("li"), i = document.createElement("i"), b = document.createElement("b"), p = document.createElement("p"); i.textContent = right(w) ? "ถูก" : "ยังไม่ถูก"; i.style.color = right(w) ? "#12713c" : "#a52610"; b.textContent = `${w.a} ${w.th}`; p.textContent = w.clue; li.append(i, b, p); return li; }));
   }
+}
+
+// ---------- ส่งคะแนนให้ครู (แท็บ Game_Logs) เฉพาะนักเรียนที่เข้าสู่ระบบในแอปแล้ว ----------
+const LOGIN = '<a href="../app/login.html" target="_blank" rel="noopener">เข้าสู่ระบบ</a>';
+const pupil = () => { try { const S = window.StudentStore, s = S && S.getActiveStudent(); return s && s.email && s.id !== S.GUEST_ID ? s : null; } catch { return null; } };
+const isStaff = () => { try { return !!window.SheetsSync?.getTeacherSession(); } catch { return false; } };
+const memo = (k) => { try { return JSON.parse(store(k)) || {}; } catch { return {}; } };
+function account() {
+  const s = pupil(), e = $("account");
+  if (s) e.textContent = `คะแนนจะส่งให้ครูในชื่อ ${s.name}`;
+  else if (isStaff()) e.textContent = "เข้าใช้ด้วยบัญชีครู คะแนนจะไม่ถูกบันทึก";
+  else e.innerHTML = `ยังไม่ได้เข้าสู่ระบบ คะแนนจะไม่ถึงครู ${LOGIN}ก่อนเริ่มเล่น`;
+}
+function report(t, fast) { // เรียกเมื่อแสดงหน้าจบเกม แต่ละรอบส่งครั้งเดียว แม้โหลดหน้าใหม่
+  const s = pupil(), out = $("eSaved");
+  if (!s) { if (isStaff()) out.textContent = "เข้าใช้ด้วยบัญชีครู รอบนี้ไม่ได้บันทึกคะแนน"; else out.innerHTML = `รอบนี้ไม่ได้ส่งคะแนนให้ครู เพราะยังไม่ได้${LOGIN}`; return; }
+  if (!window.SheetsSync?.logGame) { out.textContent = "ส่งคะแนนให้ครูไม่ได้ ตรวจอินเทอร์เน็ตแล้วเล่นใหม่อีกครั้ง"; return; }
+  if (!(room ? Object.values(g.by || {}).includes(my) : Object.keys(g.cells).length)) { out.textContent = "รอบนี้ไม่ได้ส่งคะแนนให้ครู เพราะยังไม่ได้เติมตัวอักษร"; return; }
+  const id = `${s.id}|${room || "solo"}|${g.start}`, sentLog = memo("cw-logged"), ok = `ส่งคะแนนให้ครูแล้วในชื่อ ${s.name}`;
+  if (sentLog[id]) { out.textContent = ok; return; }
+  const plays = memo("cw-plays"), k = `${s.id}|${partNo}`, n = (plays[k] || 0) + 1;
+  const mine = room ? t.list.find((p) => p.id === my)?.pts || 0 : 0; // คู่/ทีม: คะแนนหลักคือคะแนนรวมของทีม ส่วนคะแนนที่ทำเองอยู่ในช่องผล
+  const mark = (done) => { const m = memo("cw-logged"); if (done) m[id] = 1; else delete m[id]; store("cw-logged", JSON.stringify(Object.fromEntries(Object.entries(m).slice(-30)))); };
+  mark(true); out.textContent = "กำลังส่งคะแนนให้ครู";
+  window.SheetsSync.logGame({
+    game: "Crossword", level: `ตอนที่ ${partNo} ${part.name}`, mode: MODE[g.mode], attempt: n,
+    result: `ถูก ${words.filter(right).length}/${words.length} คำ ช่วย ${g.hints}` + (room ? ` เอง ${mine}` : ""),
+    score: t.total, max: words.length * FULL, bonus: fast, seconds: Math.round((g.end - g.start) / 1000)
+  }).then((r) => {
+    if (r?.ok) { plays[k] = n; store("cw-plays", JSON.stringify(plays)); out.textContent = ok; }
+    else { mark(false); out.textContent = "ส่งคะแนนให้ครูไม่ได้ ตรวจอินเทอร์เน็ต "; const b = document.createElement("button"); b.textContent = "ส่งอีกครั้ง"; b.onclick = () => report(t, fast); out.append(b); }
+  });
 }
 setInterval(() => { if (g?.phase === "play") $("time").textContent = mmss(Date.now() + skew - g.start); }, 500);
 
@@ -2932,6 +2969,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && ro
 // ---------- เปิดหน้า ----------
 $("name").value = store("cw-name") || "";
 const link = ONLINE ? new URLSearchParams(location.search).get("r") : null, back = ONLINE ? tab("cw-room") : null;
+account(); addEventListener("focus", () => { account(); if (g?.phase === "done") report(tally(), bonus()); }); // กลับมาจากแท็บเข้าสู่ระบบ
 setPick(store("cw-part") || 1); setPart(1); lockClass(); setMode(link ? "team" : "solo");
 if (link && /^\d{5}$/.test(link)) { // เปิดจาก QR code หรือลิงก์: ใส่แค่ชื่อเล่นแล้วเข้าห้องได้เลย
   invited = link; $("join").value = link; history.replaceState(null, "", location.pathname);

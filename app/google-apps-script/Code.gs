@@ -812,6 +812,25 @@ function appendGameLog_(ss, payload) {
   return { ok: true };
 }
 
+/* คะแนนเกมของแต่ละคนสำหรับหน้าครู: { อีเมล: { เกม: { ด่าน: { n, last, s, t, b, sec, mode, res } } } }
+   s/t/b/sec/mode/res = รอบที่ได้คะแนนรวม (ความถูกต้อง + โบนัส) สูงสุด, n = จำนวนรอบ, last = เล่นล่าสุด */
+function gamesAll_(ss) {
+  const out = {};
+  const sh = ss.getSheetByName(GAME_LOG_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 15).getValues().forEach(function (r) {
+    const email = rStr_(r[5]).toLowerCase(), game = rStr_(r[6]), level = rStr_(r[7]);
+    if (!email || !game || !level) return;
+    const g = (out[email] = out[email] || {}), lv = (g[game] = g[game] || {});
+    const x = (lv[level] = lv[level] || { n: 0, last: "", s: -1, t: 0, b: 0 });
+    const s = Number(r[11]) || 0, b = Number(r[13]) || 0, iso = rIso_(r[0]);
+    x.n++;
+    if (iso > x.last) x.last = iso;
+    if (s + b > x.s + x.b) { x.s = s; x.t = Number(r[12]) || 0; x.b = b; x.sec = Number(r[14]) || 0; x.mode = rStr_(r[8]); x.res = rStr_(r[9]); }
+  });
+  return out;
+}
+
 const TRY_LOG_HEADERS = ["เวลา", "รหัสนักเรียน", "ชื่อ-สกุล", "ห้อง", "เลขที่", "อีเมล", "บทเรียน", "รหัสข้อ", "ข้อย่อย", "คำตอบ", "ผลตรวจ", "ประเด็นที่ผ่าน", "ประเด็นที่ยังขาด", "ครั้งที่"];
 
 function appendTryLog_(ss, payload) {
@@ -1206,6 +1225,9 @@ function teacherReport_(ss, who) {
   const hot = hotAll_(ss);
   out.students.forEach(function (s) { if (s.email && hot[s.email]) s.hot = hot[s.email]; });
   out.hotGate = hotGateRead_();
+  const games = gamesAll_(ss);
+  out.hasGames = true;
+  out.students.forEach(function (s) { if (s.email && games[s.email]) s.games = games[s.email]; });
   const rooms = {};
   out.students.forEach(function (s) { if (s.active && s.room) rooms[s.room] = 1; });
   out.rooms = Object.keys(rooms).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });

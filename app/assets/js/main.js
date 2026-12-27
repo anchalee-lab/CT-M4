@@ -440,6 +440,7 @@
           { href: "teacher-dashboard.html#hot", label: "🧩 แบบวัดการคิดขั้นสูง · เปิด/ปิด + ให้ระดับ" },
           { href: "teacher-dashboard.html#unit2", label: "หน่วยที่ 2 คะแนน + ตรวจกิจกรรม" },
           { href: "teacher-dashboard.html#unit3", label: "หน่วยที่ 3 งานรายกลุ่ม" },
+          { href: "teacher-dashboard.html#games", label: "🎮 คะแนนเกมการเรียนรู้" },
           { href: "teacher-dashboard.html#queue", label: "ภาระงาน · งานรอตรวจ" }
         ]
       },
