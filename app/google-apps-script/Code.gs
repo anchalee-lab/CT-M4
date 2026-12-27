@@ -27,6 +27,7 @@
  *  - (default / syncProgress) บันทึกคะแนนนักเรียน
  *  - action="addTeacher" (Admin only) เพิ่มครูผู้สอนลงแท็บ Teachers
  *  - action="simLog" บันทึกผลห้องทดลอง Arduino จำลอง ลงแท็บ Sim_Lab_Logs (สร้างอัตโนมัติ)
+ *  - action="gameLog" บันทึกผลเกมการเรียนรู้ เช่น นักสืบแยกปัญหา ลงแท็บ Game_Logs (สร้างอัตโนมัติ)
  *  - action="addStudent" (Admin only) เพิ่มนักเรียนลง Students_Roster + Student_Summary
  *  - action="importRoster" (Admin only) นำเข้ารายชื่อนักเรียนหลายห้องจากไฟล์ (dryRun=ตรวจก่อน) เพิ่มใหม่/แก้ไขตามรหัสนักเรียน
  *  - action="saveTeacher" (Admin only) เพิ่ม/แก้ไขบัญชีครู (ชื่อ, สิทธิ์, ห้องที่สอน, สถานะ) ตามอีเมล
@@ -44,6 +45,7 @@ const PREPOST_SHEET_NAME = "PrePost_Tests";  // แบบทดสอบก่�
 const HOT_SHEET_NAME = "HOT_Tests";         // แบบวัดสมรรถนะการคิดขั้นสูง (สถานการณ์ ชุด ก/ข) คำตอบ + ระดับที่ครูให้
 const TRY_LOG_SHEET_NAME = "Try_Logs";       // ร่องรอย "ลองคิด" หน่วยที่ 1 (ทุกครั้งที่กดตรวจ)
 const SIM_LOG_SHEET_NAME = "Sim_Lab_Logs";   // ผลห้องทดลอง Arduino จำลอง (ทุกครั้งที่ลอง)
+const GAME_LOG_SHEET_NAME = "Game_Logs";     // ผลเกมการเรียนรู้ (ทุกรอบที่เล่นจบ)
 const VISITORS_SHEET_NAME = "Visitors";
 const CERT_SHEET_NAME = "Certificates";
 const CERT_HEADERS = ["อีเมลนักเรียน", "ชื่อโครงงาน", "วันที่นำเสนอ", "สมาชิกกลุ่ม (ถ้ามี)", "หมายเหตุ"];
@@ -317,6 +319,11 @@ function doPost(e) {
     // 0.8) แบบวัดสมรรถนะการคิดขั้นสูง (คำตอบปลายเปิด 4 ข้อ ส่งได้ครั้งเดียวต่อหน่วย/ประเภท)
     if (payload.action === "hotLog") {
       return jsonResponse_(appendHot_(ss, payload));
+    }
+
+    // 0.9) ผลเกมการเรียนรู้ (ทุกรอบที่เล่นจบ)
+    if (payload.action === "gameLog") {
+      return jsonResponse_(appendGameLog_(ss, payload));
     }
 
     // 1) Admin Action: Add Teacher
@@ -779,6 +786,29 @@ function appendSimLog_(ss, payload) {
     clip(payload.answer, 300), clip(payload.result, 800),
     payload.passed ? "ผ่าน" : "ไม่ผ่าน", Number(payload.attempt || 1)
   ]);
+  return { ok: true };
+}
+
+/* ผลเกมการเรียนรู้ 1 แถวต่อ 1 รอบ; "แยก/หา/ตัด/เรียง" = จำนวนการ์ดที่ถูกตั้งแต่ครั้งแรก จากการ์ดทั้งหมดของช่องนั้น */
+const GAME_LOG_HEADERS = ["เวลา", "รหัสนักเรียน", "ชื่อ-สกุล", "ห้อง", "เลขที่", "อีเมล", "เกม", "ด่าน", "วิธีเล่น", "ผล", "รอบที่",
+  "คะแนนความถูกต้อง", "คะแนนเต็ม", "โบนัสเวลา", "เวลาที่ใช้ (วินาที)",
+  "แยก ถูกครั้งแรก", "แยก ทั้งหมด", "หา ถูกครั้งแรก", "หา ทั้งหมด", "ตัด ถูกครั้งแรก", "ตัด ทั้งหมด", "เรียง ถูกครั้งแรก", "เรียง ทั้งหมด", "จำนวนครั้งที่ตรวจลำดับ", "เรียงลำดับสำเร็จ"];
+
+function appendGameLog_(ss, payload) {
+  const st = findStudentByEmail_(ss, payload.email);
+  if (!st) return { ok: false, error: "not_registered" };
+  const sh = ensureSheetWithHeaders_(ss, GAME_LOG_SHEET_NAME, GAME_LOG_HEADERS);
+  const clip = (v, n) => String(v == null ? "" : v).slice(0, n || 80);
+  const num = (v) => Math.max(0, Math.min(9999, Math.round(Number(v) || 0)));
+  const first = payload.first || {}, total = payload.total || {};
+  const row = [
+    new Date(), st.id, st.name, st.room, st.no, st.email,
+    clip(payload.game), clip(payload.level), clip(payload.mode, 30), clip(payload.result, 30), num(payload.attempt) || 1,
+    num(payload.score), num(payload.max), num(payload.bonus), num(payload.seconds)
+  ];
+  ["split", "find", "cut", "order"].forEach(function (k) { row.push(num(first[k]), num(total[k])); });
+  row.push(num(payload.orderTries), payload.orderSolved ? "ใช่" : "ไม่");
+  sh.appendRow(row);
   return { ok: true };
 }
 

@@ -95,16 +95,25 @@
   window.CTHotGate = { open: hotGateOpen, refresh: () => { hotGateFetched = false; return refreshHotGate(); } };
 
   /* เมนู "เกมการเรียนรู้วิทยาการคำนวณ" (ครูสั่ง 2026-12-27): เพิ่มเกมใหม่ = เพิ่ม 1 รายการใน LEARNING_GAMES
-     เกมเปิดในแท็บใหม่ เพราะหน้าเกมอยู่นอกแอปและไม่มีปุ่มกลับ */
+     เกมที่อยู่นอกแอปเปิดในแท็บใหม่ เพราะไม่มีปุ่มกลับ ส่วนเกมที่เป็นหน้าในแอป (href เป็นชื่อไฟล์) เปิดในแท็บเดิม */
   const LEARNING_GAMES = [
     {
       href: "https://anchalee-lab.github.io/CT-M4/crossword/", icon: "🧩", g1: "#f97316", g2: "#db2777",
       title: { th: "เกม Crossword", en: "Crossword Game" },
       sub: { th: "ทายคำศัพท์แนวคิดเชิงคำนวณ", en: "Computational thinking words" }
+    },
+    {
+      href: "detective-game.html", icon: "🕵️", g1: "#1e3a8a", g2: "#0f766e",
+      title: { th: "นักสืบแยกปัญหา", en: "Problem Detective" },
+      sub: { th: "แยก หา ตัด เรียง แข่งกับเวลา", en: "Sort the clues against the clock" }
     }
   ];
   function learningGamesHtml(isTh) {
     const lang = isTh ? "th" : "en";
+    const curFile = getCurrentFileName();
+    const linkAttrs = (g) => /^https?:/.test(g.href)
+      ? `class="sb-feature" target="_blank" rel="noopener" title="${isTh ? "เปิดในแท็บใหม่" : "Opens in a new tab"}"`
+      : `class="sb-feature ${curFile === g.href ? "active" : ""}"`;
     return `
         <li class="sb-card sb-games" style="--c:#db2777">
           <div class="sidebar-link sb-plain sb-games-head">
@@ -112,7 +121,7 @@
             <span class="sb-text"><span class="sb-title">${isTh ? "เกมการเรียนรู้วิทยาการคำนวณ" : "Computing Science Learning Games"}</span></span>
           </div>
           <div class="sb-features">
-            ${LEARNING_GAMES.map((g) => `<a href="${g.href}" target="_blank" rel="noopener" class="sb-feature" title="${isTh ? "เปิดในแท็บใหม่" : "Opens in a new tab"}" style="--g1:${g.g1};--g2:${g.g2}">
+            ${LEARNING_GAMES.map((g) => `<a href="${g.href}" ${linkAttrs(g)} style="--g1:${g.g1};--g2:${g.g2}">
               <span class="sb-feature-icon" aria-hidden="true">${g.icon}</span>
               <span class="sb-text"><span class="sb-title">${g.title[lang]}</span><span class="sb-sub">${g.sub[lang]}</span></span>
             </a>`).join("")}

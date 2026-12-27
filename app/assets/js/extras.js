@@ -100,6 +100,7 @@
     "unit2-2-pseudocode.html": ["รหัสลำลองเขียนเป็นภาษาคนได้เลย ขอแค่เรียงขั้นตอนชัดเจนและมีเงื่อนไขครบ"],
     "unit2-3-flowchart.html": ["สี่เหลี่ยมข้าวหลามตัดคือการตัดสินใจ ต้องมีทางออก 2 ทางเสมอ: ใช่ / ไม่ใช่"],
     "unit2-4-embedded-systems.html": ["ก่อนต่อวงจรจริง ลองเล่นห้องทดลองจำลองก่อน จะได้รู้ว่าเงื่อนไขของเราถูกไหม"],
+    "detective-game.html": ["ถ้าลังเลว่าจะตัดการ์ดไหน ลองถามว่า \"ถ้าไม่รู้เรื่องนี้ ยังแก้คดีได้ไหม\""],
     "arduino-lab.html": ["สังเกตค่าที่อยู่ตรงขอบพอดี เช่น 500 กับ < หรือ <= ให้ผลต่างกันนะ"],
     "unit2-4-1-automatic-lighting.html": ["ค่า LDR ยิ่งมืดยิ่งน้อย ดังนั้นไฟควรติดเมื่อค่าแสง \"น้อยกว่า\" ค่าที่ตั้งไว้"],
     "unit3-step1-identify-problem.html": ["ขอบเขตที่ดีทำให้โครงงานเสร็จทันเวลา อย่าตั้งเป้าใหญ่เกินกว่าที่ทำได้"],
@@ -231,5 +232,5 @@
     setTimeout(greet, 600);
   });
   window.addEventListener("ct:celebrate", (e) => celebrate((e.detail && e.detail.text) || "เยี่ยมมาก!"));
-  window.CTBuddy = { say, confetti, celebrate };
+  window.CTBuddy = { say, confetti, celebrate, svg: BIT_SVG };
 })();
