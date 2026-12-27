@@ -36,6 +36,9 @@ label{display:block;font-weight:600;margin-bottom:4px}
 .msg{font-size:15px;color:#a52610;font-weight:600}
 .note{font-size:15px;color:var(--mute)}
 
+button.plain{border:0;background:none;text-decoration:underline;font-weight:400;font-size:15px;min-height:44px}
+.seg button:disabled{opacity:1;color:var(--mute);background:none;border-style:dashed;cursor:not-allowed}
+
 /* ห้องรอ */
 #lobby{max-width:960px;margin:auto;padding:32px 16px;min-height:100%;display:grid;align-content:center}
 #code{font-size:clamp(52px,16vw,84px);line-height:1;font-weight:600;letter-spacing:.06em}
@@ -161,20 +164,23 @@ dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
       <div class="off">ตอนที่ 3 โครงงานเทคโนโลยี (กำลังจัดทำ)</div>
     </div>
     <div class="seg" id="modes" role="group" aria-label="วิธีเล่น">
-      <button data-m="solo">เล่นเดี่ยว</button><button data-m="pair">เล่นเป็นคู่</button><button data-m="team">เล่นเป็นทีม</button><button data-m="class">เล่นทั้งห้อง</button>
+      <button data-m="solo">เล่นเดี่ยว</button><button data-m="pair">เล่นเป็นคู่</button><button data-m="team">เล่นเป็นทีม</button><button data-m="class" aria-describedby="classNote" disabled>เล่นทั้งห้อง</button>
     </div>
+    <p id="modeInfo" aria-live="polite"></p>
+    <p class="note" id="classNote"><b>เล่นทั้งห้อง</b> ครูเป็นคนเปิดห้องให้เท่านั้น นักเรียนกดเลือกเองไม่ได้ เมื่อครูเปิดแล้ว ให้สแกน QR code หรือใส่รหัสที่ครูแจ้ง</p>
     <div><label for="name">ชื่อเล่น</label><input id="name" maxlength="20" autocomplete="off" aria-describedby="nameMsg"><p class="hintmsg" id="nameMsg" aria-live="polite"></p></div>
     <div id="soloBox"><button class="go" id="solo" style="width:100%">เริ่มเล่น</button></div>
     <div id="netBox" style="display:grid;gap:12px">
-      <p id="invite" hidden style="font-size:18px;font-weight:600"></p>
       <div id="makeBox"><label for="team" id="teamLabel">ชื่อทีม (สำหรับคนสร้างห้อง)</label><input id="team" maxlength="24" autocomplete="off"></div>
       <button class="go" id="make">สร้างห้องใหม่</button>
-      <div><label for="join" id="joinLabel">หรือใส่รหัสห้องของเพื่อน</label>
-        <div class="row"><input id="join" inputmode="numeric" maxlength="5" placeholder="รหัส 5 หลัก" aria-describedby="joinMsg" autocomplete="off"><button id="enter">เข้าห้อง</button></div><p class="hintmsg" id="joinMsg" aria-live="polite"></p></div>
     </div>
+    <p id="invite" hidden style="font-size:18px;font-weight:600"></p>
+    <div id="joinBox"><label for="join" id="joinLabel">มีรหัสห้องจากเพื่อนหรือครูแล้ว</label>
+        <div class="row"><input id="join" inputmode="numeric" maxlength="5" placeholder="รหัส 5 หลัก" aria-describedby="joinMsg" autocomplete="off"><button id="enter">เข้าห้อง</button></div><p class="hintmsg" id="joinMsg" aria-live="polite"></p></div>
     <p class="note" id="offline">โหมดคู่ ทีม และทั้งห้องกำลังเตรียมเปิดใช้ ตอนนี้เล่นโหมดเดี่ยวได้เลย</p>
     <p class="msg" id="err" role="alert" hidden></p>
     <button data-open="help">วิธีเล่น</button>
+    <button id="teacher" class="plain">สำหรับครู: เปิดห้องเล่นทั้งห้อง</button>
   </div>
 </main>
 
@@ -213,8 +219,9 @@ dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
 <dialog id="help"><h2>วิธีเล่น</h2><ul>
   <li>อ่านคำใบ้ภาษาไทย แล้วเติมคำตอบเป็นภาษาอังกฤษ ช่องละ 1 ตัวอักษร</li>
   <li>แตะช่องเดิมซ้ำเพื่อสลับระหว่างแนวนอนกับแนวตั้ง</li>
-  <li>เล่นคู่ได้ห้องละ 2 คน เล่นทีมได้ห้องละไม่เกิน 6 คน คนหนึ่งสร้างห้องแล้วบอกรหัสให้เพื่อน ทุกคนเติมตารางเดียวกันจากเครื่องของตัวเอง</li>
-  <li>เล่นทั้งห้องได้ไม่เกิน 60 คน ครูสร้างห้องแล้วฉาย QR code ให้นักเรียนสแกน ทุกคนช่วยกันเติมตารางเดียว ครูเป็นคนเริ่ม ตรวจ และใช้ตัวช่วย เมื่อครูกดตรวจ ช่องที่ถูกจะล็อกเป็นสีเขียว</li>
+  <li><b>เล่นเป็นคู่ (2 คน)</b> จับคู่กับเพื่อน 1 คน ใช้คนละเครื่อง คนหนึ่งสร้างห้องแล้วบอกรหัสให้เพื่อน ทั้งสองคนช่วยกันเติมตารางเดียวกัน และได้คะแนนร่วมกัน เช่น คนหนึ่งทำแนวนอน อีกคนทำแนวตั้ง</li>
+  <li><b>เล่นเป็นทีม (ไม่เกิน 6 คน)</b> หัวหน้าทีมสร้างห้อง ตั้งชื่อทีม แล้วบอกรหัสให้สมาชิก ทุกคนใช้เครื่องของตัวเอง แบ่งคำใบ้กันแล้วเติมตารางเดียวกัน จบเกมแล้วนำคะแนนและเวลาไปเทียบกับทีมอื่น</li>
+  <li><b>เล่นทั้งห้อง (ไม่เกิน 60 คน)</b> ครูเป็นคนเปิดห้องให้เท่านั้น โดยฉาย QR code ให้นักเรียนสแกน ทุกคนช่วยกันเติมตารางเดียว ครูเป็นคนเริ่ม ตรวจ และใช้ตัวช่วย เมื่อครูกดตรวจ ช่องที่ถูกจะล็อกเป็นสีเขียว</li>
   <li>ตอบถูกได้คำละ 100 คะแนน ปุ่มตัวช่วยจะเปิดตัวอักษร 1 ช่องและหัก 20 คะแนน</li>
   <li>ปุ่มตรวจจะขีดฆ่าตัวอักษรที่ผิด โดยไม่หักคะแนน</li>
   <li>ในเมนู ล้างคำที่เลือกแล้วกดเลิกทำได้ภายใน 5 วินาที ส่วนการส่งคำตอบและออกจากเกมต้องกดค้างไว้</li>
@@ -223,6 +230,7 @@ dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
 <dialog id="more"><h2>เมนู</h2><p id="moreRoom" style="margin-bottom:12px"></p><div style="display:grid;gap:10px">
   <button id="qrBtn" data-open="qrBox">แสดง QR code ให้เพื่อนเข้าห้อง</button><button data-open="help">วิธีเล่น</button><button id="wipe">ล้างคำที่เลือกอยู่</button><button class="hold" id="finishYes"><span class="fill"></span><b>กดค้างเพื่อส่งคำตอบและดูเฉลย</b></button><button class="hold" id="quitYes"><span class="fill"></span><b>กดค้างเพื่อออกจากเกม</b></button><p class="note" id="quitText"></p><button class="go" data-close>เล่นต่อ</button></div></dialog>
 <dialog id="qrBox"><h2>สแกนเพื่อเข้าห้อง <span id="qrCode"></span></h2><div class="qr" style="max-width:380px;margin:auto"></div><p class="url" style="margin:10px 0;overflow-wrap:anywhere"></p><button class="go" data-close>ปิด</button></dialog>
+<dialog id="teach"><h2>สำหรับครู</h2><label for="key">รหัสครู</label><input id="key" type="password" autocomplete="off" aria-describedby="keyMsg"><p class="hintmsg" id="keyMsg" aria-live="polite"></p><div class="row" style="margin-top:12px"><button data-close>ยกเลิก</button><button class="go" id="keyOk">ใช้รหัสนี้</button></div></dialog>
 <dialog id="clues"><h2>คำใบ้ทั้งหมด</h2><div id="cluesIn"></div><button class="go" data-close>ปิด</button></dialog>
 <div id="toast" role="status" hidden></div>
 
@@ -261,7 +269,8 @@ function applyOp(s, op, now) {
   return false;
 }
 
-const ONLINE = false;
+const API = "", ONLINE = !!API; // ที่อยู่ระบบห้อง (Cloudflare) ถ้าว่างจะเล่นได้เฉพาะโหมดเดี่ยว
+const HERE = location.origin + location.pathname;
 // r = แถว, c = คอลัมน์, d = 0 แนวนอน / 1 แนวตั้ง
 const PARTS = { 1: { name: "แนวคิดเชิงคำนวณ", words: [
   ["PSEUDOCODE",0,2,0,"รหัสจำลอง","การเขียนขั้นตอนของโปรแกรมด้วยภาษาที่คนอ่านเข้าใจ โดยไม่ยึดไวยากรณ์ของภาษาโปรแกรมใด"],
@@ -373,7 +382,7 @@ const boss = () => g.mode !== "class" || host; // โหมดทั้งห้
 let drawnQr = "";
 function drawQr() {
   if (!room || drawnQr === room) return; drawnQr = room;
-  const u = `${location.origin}/?r=${room}`, q = qrcode(0, "M"); q.addData(u); q.make();
+  const u = `${HERE}?r=${room}`, q = qrcode(0, "M"); q.addData(u); q.make();
   const k = q.getModuleCount(); let d = "";
   for (let r = 0; r < k; r++) for (let c = 0; c < k; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
   document.querySelectorAll(".qr").forEach((e) => (e.innerHTML = `<svg viewBox="0 0 ${k + 8} ${k + 8}" role="img" aria-label="QR code เข้าห้อง" shape-rendering="crispEdges"><path d="${d}" fill="#000"/></svg>`));
@@ -450,7 +459,7 @@ const press = (k) => (k === "del" ? del() : type(k));
 // ---------- ห้องออนไลน์ ----------
 function connect() {
   clearTimeout(retry);
-  const s = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/${room}?pid=${me}&name=${encodeURIComponent(store("cw-name") || "")}`);
+  const s = new WebSocket(`${API.replace(/^http/, "ws")}/ws/${room}?pid=${me}&name=${encodeURIComponent(store("cw-name") || "")}`);
   ws = s;
   s.onmessage = (e) => {
     if (s !== ws) return;
@@ -472,7 +481,7 @@ function connect() {
 }
 const busy = (b) => { $("make").disabled = $("enter").disabled = b; if (!b) { busyBtn($("make")); busyBtn($("enter")); } };
 function leave() {
-  if (invited) { invited = ""; $("invite").hidden = true; for (const e of [$("modes"), $("makeBox"), $("make"), $("joinLabel"), $("join")]) e.hidden = false; $("enter").classList.remove("go"); }
+  if (invited) { invited = ""; $("invite").hidden = true; for (const e of HOME) $(e).hidden = false; $("enter").classList.remove("go"); lockClass(); setMode("solo"); }
   const s = ws; ws = null; live = false; clearTimeout(retry); try { s?.close(1000); } catch {}
   if (!room) store("cw-solo", null);
   room = null; g = null; host = false; seen = 0; players = []; cursors = {}; bad.clear(); tries = 0; skew = 0; tab("cw-room", null); closeAll(); render();
@@ -481,14 +490,25 @@ function joinRoom(code) { room = code; g = null; busy(true); connect(); }
 const named = () => { const v = $("name").value.trim(); if (!invalid("name", v ? "" : "ใส่ชื่อเล่นก่อนนะ")) { $("name").focus(); return false; } store("cw-name", v); fail(); return true; };
 
 // ---------- ปุ่มต่างๆ ----------
+const INFO = {
+  solo: "เล่นคนเดียว เติมให้ครบทั้งตารางด้วยตัวเอง",
+  pair: "เล่น 2 คน ใช้คนละเครื่อง คนหนึ่งกดสร้างห้องแล้วบอกรหัสให้เพื่อน ช่วยกันเติมตารางเดียวกันและได้คะแนนร่วมกัน เช่น คนหนึ่งทำแนวนอน อีกคนทำแนวตั้ง",
+  team: "เล่นทีมละไม่เกิน 6 คน ใช้คนละเครื่อง หัวหน้าทีมสร้างห้องแล้วบอกรหัสให้สมาชิก แบ่งคำใบ้กันแล้วเติมตารางเดียวกัน จบแล้วเทียบคะแนนและเวลากับทีมอื่น",
+  class: "ครูสร้างห้องแล้วฉาย QR code ให้นักเรียนเข้ามาช่วยกันเติมตารางเดียว ไม่เกิน 60 คน" };
+const lockClass = () => { const t = ONLINE && !!store("cw-key"); document.querySelector("[data-m=class]").disabled = !t; $("classNote").hidden = t; $("teacher").hidden = !ONLINE || t; };
+const HOME = ["modes", "modeInfo", "classNote", "teacher", "netBox", "joinLabel", "join"];
 let invited = "";
-const setMode = (m) => { mode = m; $("teamLabel").textContent = m === "class" ? "ชื่อห้องเรียน เช่น ม.4/1" : "ชื่อทีม (สำหรับคนสร้างห้อง)"; document.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m)); $("soloBox").hidden = m !== "solo"; $("netBox").hidden = m === "solo" || !ONLINE; $("offline").hidden = ONLINE || m === "solo"; fail(); };
+const setMode = (m) => { mode = m; $("teamLabel").textContent = m === "class" ? "ชื่อห้องเรียน เช่น ม.4/1" : "ชื่อทีม (สำหรับคนสร้างห้อง)"; document.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m)); $("soloBox").hidden = m !== "solo"; $("netBox").hidden = m === "solo" || !ONLINE; $("offline").hidden = ONLINE; $("joinBox").hidden = !ONLINE; $("modeInfo").textContent = INFO[m]; fail(); };
+$("teacher").onclick = () => { $("key").value = ""; invalid("key", ""); $("teach").showModal(); };
+$("keyOk").onclick = () => { const v = $("key").value.trim(); if (!invalid("key", v ? "" : "ใส่รหัสครูก่อนนะ")) return; store("cw-key", v); $("teach").close(); lockClass(); setMode("class"); };
+$("key").onkeydown = (e) => { if (e.key === "Enter") $("keyOk").click(); };
 $("modes").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b) setMode(b.dataset.m); };
 $("solo").onclick = () => { if (!named()) return; room = null; skew = 0; g = newGame(1, "solo", ""); took({ t: "start" }, Date.now()); };
 $("make").onclick = async () => {
   if (!named()) return; busy(true); busyBtn($("make"), "กำลังสร้างห้อง");
   try {
-    const r = await fetch("/api/room", { method: "POST", body: JSON.stringify({ part: 1, mode, team: $("team").value.trim(), pid: me }) });
+    const r = await fetch(API + "/api/room", { method: "POST", body: JSON.stringify({ part: 1, mode, team: $("team").value.trim(), pid: me, key: mode === "class" ? store("cw-key") || "" : undefined }) });
+    if (r.status === 403 && mode === "class") { busy(false); store("cw-key", null); lockClass(); setMode("solo"); $("teach").showModal(); invalid("key", "รหัสครูไม่ถูกต้อง ลองใส่ใหม่"); return; }
     if (!r.ok) throw 0; const { code } = await r.json(); store("cw-host", JSON.stringify({ code, pid: me })); joinRoom(code);
   } catch { busy(false); fail("สร้างห้องไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่"); }
 };
@@ -501,7 +521,7 @@ $("join").oninput = () => { const v = $("join").value.trim(); invalid("join", /\
 $("join").onblur = () => { const v = $("join").value.trim(); if (v && !/\D/.test(v)) invalid("join", v.length < 5 ? `ยังขาดอีก ${5 - v.length} หลัก` : ""); };
 $("join").onkeydown = (e) => { if (e.key === "Enter") $("enter").click(); };
 let copyT = 0;
-$("copy").onclick = async () => { const u = `${location.origin}/?r=${room}`; try { await navigator.clipboard.writeText(u); $("copy").textContent = "✓ คัดลอกแล้ว ส่งให้เพื่อนได้เลย"; $("copy").setAttribute("aria-live", "polite"); clearTimeout(copyT); copyT = setTimeout(() => ($("copy").textContent = "คัดลอกลิงก์เข้าห้อง"), 1500); } catch { toast(u); } };
+$("copy").onclick = async () => { const u = `${HERE}?r=${room}`; try { await navigator.clipboard.writeText(u); $("copy").textContent = "✓ คัดลอกแล้ว ส่งให้เพื่อนได้เลย"; $("copy").setAttribute("aria-live", "polite"); clearTimeout(copyT); copyT = setTimeout(() => ($("copy").textContent = "คัดลอกลิงก์เข้าห้อง"), 1500); } catch { toast(u); } };
 $("start").onclick = () => act({ t: "start" });
 $("check").onclick = () => act({ t: "check", lock: g.mode === "class" ? Object.keys(g.cells).map(Number).filter((i) => g.cells[i] === key[i]) : [] });
 $("hint").onclick = () => {
@@ -550,11 +570,11 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && ro
 // ---------- เปิดหน้า ----------
 $("name").value = store("cw-name") || "";
 const link = ONLINE ? new URLSearchParams(location.search).get("r") : null, back = ONLINE ? tab("cw-room") : null;
-setMode(link ? "team" : "solo");
+lockClass(); setMode(link ? "team" : "solo");
 if (link && /^\d{5}$/.test(link)) { // เปิดจาก QR code หรือลิงก์: ใส่แค่ชื่อเล่นแล้วเข้าห้องได้เลย
-  invited = link; $("join").value = link; history.replaceState(null, "", "/");
+  invited = link; $("join").value = link; history.replaceState(null, "", location.pathname);
   $("invite").textContent = `ใส่ชื่อเล่น แล้วเข้าห้อง ${link}`; $("invite").hidden = false;
-  for (const e of [$("modes"), $("makeBox"), $("make"), $("joinLabel"), $("join")]) e.hidden = true;
+  for (const e of HOME) $(e).hidden = true;
   $("enter").classList.add("go"); $("name").focus();
 }
 let saved = null; try { saved = JSON.parse(store("cw-solo")); } catch {}
