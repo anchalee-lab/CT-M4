@@ -94,6 +94,32 @@
   }
   window.CTHotGate = { open: hotGateOpen, refresh: () => { hotGateFetched = false; return refreshHotGate(); } };
 
+  /* เมนู "เกมการเรียนรู้วิทยาการคำนวณ" (ครูสั่ง 2026-12-27): เพิ่มเกมใหม่ = เพิ่ม 1 รายการใน LEARNING_GAMES
+     เกมเปิดในแท็บใหม่ เพราะหน้าเกมอยู่นอกแอปและไม่มีปุ่มกลับ */
+  const LEARNING_GAMES = [
+    {
+      href: "https://anchalee-lab.github.io/CT-M4/crossword/", icon: "🧩", g1: "#f97316", g2: "#db2777",
+      title: { th: "เกม Crossword", en: "Crossword Game" },
+      sub: { th: "ทายคำศัพท์แนวคิดเชิงคำนวณ", en: "Computational thinking words" }
+    }
+  ];
+  function learningGamesHtml(isTh) {
+    const lang = isTh ? "th" : "en";
+    return `
+        <li class="sb-card sb-games" style="--c:#db2777">
+          <div class="sidebar-link sb-plain sb-games-head">
+            <span class="sb-tile" aria-hidden="true">🎮</span>
+            <span class="sb-text"><span class="sb-title">${isTh ? "เกมการเรียนรู้วิทยาการคำนวณ" : "Computing Science Learning Games"}</span></span>
+          </div>
+          <div class="sb-features">
+            ${LEARNING_GAMES.map((g) => `<a href="${g.href}" target="_blank" rel="noopener" class="sb-feature" title="${isTh ? "เปิดในแท็บใหม่" : "Opens in a new tab"}" style="--g1:${g.g1};--g2:${g.g2}">
+              <span class="sb-feature-icon" aria-hidden="true">${g.icon}</span>
+              <span class="sb-text"><span class="sb-title">${g.title[lang]}</span><span class="sb-sub">${g.sub[lang]}</span></span>
+            </a>`).join("")}
+          </div>
+        </li>`;
+  }
+
   function renderLeftSidebar() {
     const isTh = currentLang === "th";
     const curFile = getCurrentFileName();
@@ -324,6 +350,7 @@
           </a>
         </li>
         ${groupsHtml}
+        ${learningGamesHtml(isTh)}
       </ul>
       <div class="sidebar-section-label sb-label-2">${isTh ? "สำรวจเพิ่มเติม" : "Explore"}</div>
       <div class="sb-features">
@@ -480,7 +507,7 @@
     sw.push(`<a href="index.html?as=student" class="sb-feature" style="--g1:#059669;--g2:#0d9488"><span class="sb-feature-icon" aria-hidden="true">👁️</span><span class="sb-text"><span class="sb-title">ดูหน้าจอแบบนักเรียน</span><span class="sb-sub">เปิดบทเรียนและกิจกรรมแบบที่นักเรียนเห็น</span></span></a>`);
     leftSidebarEl.innerHTML = `
       <div class="sidebar-section-label">${mode === "admin" ? "เมนูผู้ดูแลระบบ" : "เมนูครูผู้สอน"}</div>
-      <ul class="sidebar-nav">${groupsHtml}</ul>
+      <ul class="sidebar-nav">${groupsHtml}${mode === "teacher" ? learningGamesHtml(isTh) : ""}</ul>
       <div class="sidebar-section-label sb-label-2">สลับมุมมอง</div>
       <div class="sb-features">${sw.join("")}</div>`;
     leftSidebarEl.querySelectorAll(".sidebar-toggle-sub").forEach((btn) => {
