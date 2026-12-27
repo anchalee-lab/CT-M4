@@ -85,7 +85,7 @@ button.plain{border:0;background:none;text-decoration:underline;font-weight:400;
   #home{grid-template-columns:minmax(0,1fr);align-content:start;gap:12px}
   #home .art{max-width:270px;margin:4px auto 0}
   #stage{padding:4px}
-  #bar{padding:5px 8px;gap:5px}#bar h2{flex:1 1 calc(100% - 136px);font-size:16px;line-height:1.3}#bar button{padding:4px 10px}#time{margin-right:auto}
+  #bar{padding:5px 8px;gap:5px}#bar h2{flex:1 1 calc(100% - 172px);font-size:16px;line-height:1.3}#bar button{padding:4px 10px}#time{margin-right:auto}
 }
 @media(min-width:821px){#cluesBtn{display:none}}
 @media(min-width:821px) and (pointer:coarse){#cluesBtn{display:block}}
@@ -126,6 +126,10 @@ input[aria-invalid=true]{border-color:#c22a0e}
 #end h1{font-size:clamp(32px,6vw,48px);line-height:1.15;font-weight:600}
 .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--ink);color:#fff;border-radius:22px;padding:20px 10px;text-align:center}
 .big b{display:block;font:600 clamp(28px,8vw,54px)/1.1 Kanit,sans-serif;color:var(--sun)}
+.each{list-style:none;margin:8px 0 0;padding:4px 18px;background:var(--paper);border:2px solid var(--line);border-radius:22px}.each:empty{display:none}
+#moreScore{margin:0 0 12px;max-height:170px;overflow:auto}
+.each li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:8px 0;border-bottom:1px solid #d9d5c3}.each li:last-child{border:0}
+.each span{overflow-wrap:anywhere}.each b{font:600 19px/1.3 Kanit,sans-serif}.each small{grid-column:1/-1;font-size:15px;color:var(--mute)}
 #ans{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:6px 20px;margin:0;list-style:none}
 #ans li{padding:12px 0;border-bottom:1px solid #d9d5c3}#ans li:last-child{border:0}
 #ans b{font:500 19px/1.3 Kanit,sans-serif;overflow-wrap:anywhere}
@@ -205,8 +209,10 @@ dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
 
 <main id="end" hidden>
   <div><p id="endWho" style="font-size:18px"></p><h1 id="endTitle"></h1></div>
-  <div class="big"><div><b id="eScore"></b>คะแนน</div><div><b id="eTime"></b>เวลา</div><div><b id="eHint"></b>ตัวช่วย</div></div>
+  <div class="big"><div><b id="eScore"></b>คะแนนรวม</div><div><b id="eTime"></b>เวลา</div><div><b id="eHint"></b>ตัวช่วย</div></div>
   <div class="row"><button class="go" id="again">เล่นอีกครั้ง</button><button id="home2">กลับหน้าแรก</button></div>
+  <p id="eSum" style="text-align:center;font-weight:600"></p>
+  <section id="eachBox" hidden><h2>คะแนนคำศัพท์ของแต่ละคน</h2><ul id="each" class="each"></ul></section>
   <h2>เฉลยและคำอธิบาย</h2>
   <ul id="ans"></ul>
 </main>
@@ -217,12 +223,15 @@ dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
   <li><b>เล่นเป็นคู่ (2 คน)</b> จับคู่กับเพื่อน 1 คน ใช้คนละเครื่อง คนหนึ่งสร้างห้องแล้วบอกรหัสให้เพื่อน ทั้งสองคนช่วยกันเติมตารางเดียวกัน และได้คะแนนร่วมกัน เช่น คนหนึ่งทำแนวนอน อีกคนทำแนวตั้ง</li>
   <li><b>เล่นเป็นทีม (ไม่เกิน 6 คน)</b> หัวหน้าทีมสร้างห้อง ตั้งชื่อทีม แล้วบอกรหัสให้สมาชิก ทุกคนใช้เครื่องของตัวเอง แบ่งคำใบ้กันแล้วเติมตารางเดียวกัน จบเกมแล้วนำคะแนนและเวลาไปเทียบกับทีมอื่น</li>
   <li><b>เล่นทั้งห้อง (ไม่เกิน 60 คน)</b> ครูเป็นคนเปิดห้องให้เท่านั้น โดยฉาย QR code ให้นักเรียนสแกน ทุกคนช่วยกันเติมตารางเดียว ครูเป็นคนเริ่ม ตรวจ และใช้ตัวช่วย เมื่อครูกดตรวจ ช่องที่ถูกจะล็อกเป็นสีเขียว</li>
-  <li>ตอบถูกได้คำละ 100 คะแนน ปุ่มตัวช่วยจะเปิดตัวอักษร 1 ช่องและหัก 20 คะแนน</li>
+  <li>คำที่ถูกทั้งคำได้ 10 คะแนน คะแนนขึ้นทันทีที่มุมบนของหน้าจอ</li>
+  <li>ปุ่มตัวช่วยเปิดตัวอักษรให้ 1 ช่อง แต่ช่องนั้นจะไม่ได้คะแนน</li>
+  <li>เล่นคู่และทีมมีคะแนนรวมของทีม และแบ่งคะแนนให้แต่ละคนตามช่องที่เติมถูก ดูได้ในเมนูและตอนจบเกม</li>
+  <li><b>โบนัสเวลา</b> ได้เมื่อเติมถูกครบทุกคำ เวลาเป้าหมายคือคำละ 1 นาที เสร็จเร็วกว่าเป้าหมายทุก 1 นาทีเต็ม ได้เพิ่ม 5 คะแนน และลดลง 5 คะแนนต่อการใช้ตัวช่วย 1 ครั้ง คู่และทีมนับโบนัสเข้าคะแนนรวม</li>
   <li>ปุ่มตรวจจะขีดฆ่าตัวอักษรที่ผิด โดยไม่หักคะแนน</li>
   <li>ในเมนู ล้างคำที่เลือกแล้วกดเลิกทำได้ภายใน 5 วินาที ส่วนการส่งคำตอบและออกจากเกมต้องกดค้างไว้</li>
   <li>เติมถูกครบทุกคำ เกมจะจบและแสดงเฉลยให้ทันที</li></ul>
   <button class="go" data-close>เข้าใจแล้ว</button></dialog>
-<dialog id="more"><h2>เมนู</h2><p id="moreRoom" style="margin-bottom:12px"></p><div style="display:grid;gap:10px">
+<dialog id="more"><h2>เมนู</h2><p id="moreRoom" style="margin-bottom:12px"></p><ul id="moreScore" class="each" aria-label="คะแนนตอนนี้"></ul><div style="display:grid;gap:10px">
   <button id="qrBtn" data-open="qrBox">แสดง QR code ให้เพื่อนเข้าห้อง</button><button data-open="help">วิธีเล่น</button><button id="wipe">ล้างคำที่เลือกอยู่</button><button class="hold" id="finishYes"><span class="fill"></span><b>กดค้างเพื่อส่งคำตอบและดูเฉลย</b></button><button class="hold" id="quitYes"><span class="fill"></span><b>กดค้างเพื่อออกจากเกม</b></button><p class="note" id="quitText"></p><button class="go" data-close>เล่นต่อ</button></div></dialog>
 <dialog id="qrBox"><h2>สแกนเพื่อเข้าห้อง <span id="qrCode"></span></h2><div class="qr" style="max-width:380px;margin:auto"></div><p class="url" style="margin:10px 0;overflow-wrap:anywhere"></p><button class="go" data-close>ปิด</button></dialog>
 <dialog id="teach"><h2>สำหรับครู</h2><label for="key">รหัสครู</label><input id="key" type="password" autocomplete="off" aria-describedby="keyMsg"><p class="hintmsg" id="keyMsg" aria-live="polite"></p><div class="row" style="margin-top:12px"><button data-close>ยกเลิก</button><button class="go" id="keyOk">ใช้รหัสนี้</button></div></dialog>
@@ -2533,7 +2542,7 @@ var qrcode = function() {
 {
 // กติกาของเกม: ใช้ชุดเดียวกันทั้งในหน้าเว็บและในเซิร์ฟเวอร์ เพื่อให้ทุกเครื่องได้ตารางเดียวกัน
 function newGame(part, mode, team) {
-  return { part, mode, team, phase: "lobby", start: 0, end: 0, solved: false, cells: {}, rev: {}, hints: 0 };
+  return { part, mode, team, phase: "lobby", start: 0, end: 0, solved: false, cells: {}, rev: {}, hints: 0, by: {}, who: {} }; // by = ใครเติมช่องไหน, who = ชื่อของแต่ละคน
 }
 function cleanOp(m) {
   if (!m || typeof m !== "object") return null;
@@ -2550,14 +2559,21 @@ function allowed(s, op, host) {
   return s.mode !== "class" || host || op.t === "set" || (op.t === "done" && op.solved);
 }
 // คืนค่า true เมื่อสถานะเปลี่ยน (หรือเป็นคำสั่งที่ต้องส่งต่อให้ทุกคน)
-function applyOp(s, op, now) {
+// who = คนที่สั่ง, own = เจ้าของช่องตามที่เซิร์ฟเวอร์ยืนยัน (ใช้คิดคะแนนรายคน)
+function applyOp(s, op, now, who, own) {
+  s.by ||= {}; s.who ||= {};
   const playing = s.phase === "play";
   if (op.t === "start" && s.phase === "lobby") { s.phase = "play"; s.start = now; return true; }
-  if (op.t === "set" && playing && !s.rev[op.i]) { if (op.ch) s.cells[op.i] = op.ch; else delete s.cells[op.i]; return true; }
-  if (op.t === "hint" && playing && !s.rev[op.i]) { s.cells[op.i] = op.ch; s.rev[op.i] = 1; s.hints++; return true; }
+  if (op.t === "set" && playing && !s.rev[op.i]) {
+    const o = own !== undefined ? own : op.ch === s.cells[op.i] ? s.by[op.i] : who; // เติมตัวเดิมซ้ำไม่แย่งคะแนนคนแรก
+    if (op.ch) s.cells[op.i] = op.ch; else delete s.cells[op.i];
+    if (op.ch && o) s.by[op.i] = o; else delete s.by[op.i];
+    return true;
+  }
+  if (op.t === "hint" && playing && !s.rev[op.i]) { s.cells[op.i] = op.ch; s.rev[op.i] = 1; delete s.by[op.i]; s.hints++; return true; }
   if (op.t === "check" && playing) { if (s.mode === "class") for (const i of op.lock || []) if (s.cells[i] && !s.rev[i]) s.rev[i] = 2; return true; } // rev: 1 = ตัวช่วย, 2 = ตรวจแล้วถูก ล็อกไว้
   if (op.t === "done" && playing) { s.phase = "done"; s.end = now; s.solved = op.solved; return true; }
-  if (op.t === "again" && s.phase === "done") { Object.assign(s, newGame(s.part, s.mode, s.team)); return true; }
+  if (op.t === "again" && s.phase === "done") { Object.assign(s, newGame(s.part, s.mode, s.team), { who: s.who }); return true; }
   return false;
 }
 
@@ -2658,7 +2674,24 @@ const fail = (t) => { $("err").textContent = t || ""; $("err").hidden = !t; };
 const closeAll = () => document.querySelectorAll("dialog[open]").forEach((d) => d.close());
 const mmss = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
 const right = (w) => w.cells.every((i, k) => g.cells[i] === w.a[k]);
-const score = () => Math.max(0, words.filter(right).length * 100 - g.hints * 20);
+// คำที่ถูกทั้งคำได้ 10 คะแนน แบ่งเท่ากันทุกช่อง ช่องตัวช่วยไม่ได้คะแนน คะแนนของแต่ละคนรวมกันได้เท่าคะแนนทีม
+const FULL = 10;
+function tally() {
+  const pts = {}, won = {}; let all = 0, owned = 0;
+  for (const id in g.who || {}) { pts[id] = 0; won[id] = new Set(); }
+  for (const w of words) if (right(w)) for (const i of w.cells) if (g.rev[i] !== 1) {
+    const s = FULL / w.a.length, o = g.by?.[i]; all += s;
+    if (o in pts) { pts[o] += s; owned += s; won[o].add(i); }
+  }
+  const list = Object.keys(pts).map((id) => ({ id, name: g.who[id], cells: won[id].size, pts: Math.floor(pts[id] + 1e-6), rest: (pts[id] + 1e-6) % 1 }));
+  let left = Math.round(owned) - list.reduce((n, p) => n + p.pts, 0);
+  for (const p of [...list].sort((a, b) => b.rest - a.rest)) if (left-- > 0) p.pts++; // ปัดเศษให้ผลรวมตรง
+  return { total: Math.round(all), list: list.sort((a, b) => b.pts - a.pts || b.cells - a.cells) };
+}
+// โบนัสเวลา: เฉพาะเมื่อถูกครบทั้งตาราง เวลาเป้าหมายคำละ 1 นาที เร็วกว่าทุก 1 นาทีเต็มได้ 5 คะแนน ใช้ตัวช่วยครั้งละลด 5
+const STEP = 5;
+const bonus = () => (g.solved && words.every(right) ? Math.max(0, Math.floor((words.length * 60000 - (g.end - g.start)) / 60000) * STEP - g.hints * STEP) : 0);
+const people = (box, list, end) => box.replaceChildren(...list.map((p) => { const li = document.createElement("li"), n = document.createElement("span"), b = document.createElement("b"); n.textContent = p.name + (p.id === my ? " (ฉัน)" : ""); b.textContent = `${p.pts} คะแนน`; li.append(n, b); if (end) { const s = document.createElement("small"); s.textContent = `เติมถูก ${p.cells} ช่อง`; li.append(s); } return li; }));
 const word = () => at[sel][dir] || at[sel][1 - dir];
 
 // ---------- สร้างหน้าจอ ----------
@@ -2696,8 +2729,9 @@ function draw() {
     if (p) e.style.setProperty("--p", colorOf(p[0]));
     e.setAttribute("aria-label", `แถว ${Math.floor(i / W) + 1} คอลัมน์ ${(i % W) + 1} ${ch || "ว่าง"}`);
   }
-  const full = words.filter((x) => x.cells.every((i) => g.cells[i])).length, was = +$("prog").dataset.n || 0;
-  $("prog").textContent = `เติมแล้ว ${full}/${words.length}`; $("prog").dataset.n = full; if (full > was) replay($("prog"), "bump");
+  const full = words.filter((x) => x.cells.every((i) => g.cells[i])).length, t = tally(), was = +$("prog").dataset.n || 0;
+  $("prog").textContent = `${t.total} คะแนน · ${full}/${words.length} คำ`; $("prog").dataset.n = t.total; if (t.total > was) replay($("prog"), "bump");
+  if (room) people($("moreScore"), t.list);
   $("now").textContent = `${w.n} ${DIR[w.d]}: ${w.clue} (${w.a.length} ช่อง)`;
   document.querySelectorAll("[data-w]").forEach((b) => { const x = words[b.dataset.w]; b.classList.toggle("sel", x === w); b.classList.toggle("full", x.cells.every((i) => g.cells[i])); });
 }
@@ -2738,16 +2772,16 @@ function render() {
     show("end"); scrollTo(0, 0);
     $("endWho").textContent = `${title()} · ตอนที่ ${partNo} ${part.name}`;
     $("endTitle").textContent = g.solved ? "ครบทุกคำแล้ว เก่งมาก!" : `ตอบถูก ${words.filter(right).length} จาก ${words.length} คำ`;
-    $("eScore").textContent = score(); $("eTime").textContent = mmss(g.end - g.start); $("eHint").textContent = g.hints;
+    const t = tally(), fast = bonus(); $("eScore").textContent = t.total + fast; $("eSum").textContent = `คำศัพท์ ${t.total} จาก ${words.length * FULL} คะแนน + โบนัสเวลา ${fast} คะแนน` + (g.solved ? "" : " (โบนัสได้เมื่อเติมถูกครบทุกคำ)"); $("eachBox").hidden = !room; people($("each"), room ? t.list : [], true); $("eTime").textContent = mmss(g.end - g.start); $("eHint").textContent = g.hints;
     $("ans").replaceChildren(...words.map((w) => { const li = document.createElement("li"), i = document.createElement("i"), b = document.createElement("b"), p = document.createElement("p"); i.textContent = right(w) ? "ถูก" : "ยังไม่ถูก"; i.style.color = right(w) ? "#12713c" : "#a52610"; b.textContent = `${w.a} ${w.th}`; p.textContent = w.clue; li.append(i, b, p); return li; }));
   }
 }
 setInterval(() => { if (g?.phase === "play") $("time").textContent = mmss(Date.now() + skew - g.start); }, 500);
 
 // ---------- คำสั่งเล่น ----------
-function took(op, now) {
+function took(op, now, who = my, own) {
   const was = g.phase, old = g.cells[op.i];
-  if (!applyOp(g, op, now)) return;
+  if (!applyOp(g, op, now, room ? who : "", own)) return;
   if (op.t === "set" || op.t === "hint") { bad.delete(op.i); if (op.ch && op.ch !== old) popped[op.i] = Date.now(); }
   if (op.t === "check") { bad = new Set(Object.keys(g.cells).map(Number).filter((i) => g.cells[i] !== key[i])); toast(bad.size ? `ยังผิดอยู่ ${bad.size} ช่อง` : "ที่เติมไว้ถูกทั้งหมด"); }
   if (op.t === "start" || op.t === "again") { bad.clear(); cursors = {}; sent = fullTold = false; sel = words[0].cells[0]; dir = words[0].d; }
@@ -2791,9 +2825,9 @@ function connect() {
     if (s !== ws) return;
     const m = JSON.parse(e.data);
     if (m.t === "state") { live = true; tries = 0; skew = m.now - Date.now(); g = m.s; setPart(g.part); my = m.you; host = m.host; sent = false; cursors = {}; tab("cw-room", room); busy(false); fail(); render(); }
-    else if (m.t === "players") { players = m.list; for (const p in cursors) if (!players.some((x) => x.id === p)) delete cursors[p]; if (g && g.phase !== "done") render(); }
+    else if (m.t === "players") { players = m.list; if (g && m.who) g.who = m.who; for (const p in cursors) if (!players.some((x) => x.id === p)) delete cursors[p]; if (g && g.phase !== "done") render(); }
     else if (m.t === "cur") { cursors[m.id] = m.i; if (g?.phase === "play") draw(); }
-    else if (m.t === "op") { skew = m.now - Date.now(); took(m.op, m.now); if (m.op.t === "check") toast(`${m.by} กดตรวจ: ` + (bad.size ? `ยังผิดอยู่ ${bad.size} ช่อง` : "ที่เติมไว้ถูกทั้งหมด")); if (m.op.t === "hint") toast(`${m.by} ใช้ตัวช่วย หัก 20 คะแนน`); }
+    else if (m.t === "op") { skew = m.now - Date.now(); took(m.op, m.now, "", m.own); if (m.op.t === "check") toast(`${m.by} กดตรวจ: ` + (bad.size ? `ยังผิดอยู่ ${bad.size} ช่อง` : "ที่เติมไว้ถูกทั้งหมด")); if (m.op.t === "hint") toast(`${m.by} ใช้ตัวช่วย ช่องนี้ไม่ได้คะแนน`); }
   };
   s.onclose = (e) => {
     if (s !== ws) return;
@@ -2854,7 +2888,7 @@ $("start").onclick = () => act({ t: "start" });
 $("check").onclick = () => act({ t: "check", lock: g.mode === "class" ? Object.keys(g.cells).map(Number).filter((i) => g.cells[i] === key[i]) : [] });
 $("hint").onclick = () => {
   if (g.cells[sel] === key[sel]) { toast("ช่องนี้ถูกแล้ว เลือกช่องอื่นก่อนใช้ตัวช่วย"); return; }
-  if (act({ t: "hint", i: sel, ch: key[sel] }) && !room) toast("เปิดตัวอักษรให้แล้ว หัก 20 คะแนน");
+  if (act({ t: "hint", i: sel, ch: key[sel] }) && !room) toast("เปิดตัวอักษรให้แล้ว ช่องนี้ไม่ได้คะแนน");
 };
 $("prev").onclick = () => hop(-1); $("next").onclick = () => hop(1);
 $("cluesBtn").onclick = () => $("clues").showModal();
