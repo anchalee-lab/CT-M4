@@ -2578,7 +2578,6 @@ const PARTS = { 1: { name: "แนวคิดเชิงคำนวณ", word
   ["DECOMPOSITION",10,0,0,"การแบ่งปัญหาย่อย","การแตกปัญหาใหญ่ให้เป็นส่วนเล็กๆ ที่จัดการได้ง่ายขึ้น"]] },
 2: { name: "ไมโครคอนโทรลเลอร์และเซนเซอร์พื้นฐาน", words: [
   ["MICROCONTROLLER",6,0,0,"ไมโครคอนโทรลเลอร์","คอมพิวเตอร์ขนาดเล็กบนชิปตัวเดียว มีหน่วยประมวลผล หน่วยความจำ และขารับส่งสัญญาณ"],
-  ["ACTUATOR",0,6,1,"ตัวกระทำ","ชื่อเรียกรวมของอุปกรณ์ที่เปลี่ยนสัญญาณควบคุมให้เป็นการเคลื่อนไหวหรือการกระทำ เช่น มอเตอร์"],
   ["ARDUINO",0,4,1,"อาดุยโน","บอร์ดแบบโอเพนซอร์สยอดนิยม มีรุ่น Uno และเขียนโปรแกรมที่เรียกว่า Sketch"],
   ["ANALOG",0,4,0,"แอนะล็อก","สัญญาณที่มีค่าต่อเนื่อง เปลี่ยนแปลงได้ละเอียด เช่น แรงดันไฟฟ้าจากตัวต้านทานปรับค่าได้"],
   ["DIGITAL",4,1,0,"ดิจิทัล","สัญญาณที่มีค่าไม่ต่อเนื่อง เช่น 0 กับ 1 หรือ LOW กับ HIGH"],
@@ -2755,7 +2754,7 @@ function took(op, now) {
   if (!room) store("cw-solo", g.phase === "play" ? JSON.stringify(g) : null);
   if (g.phase !== was) { closeAll(); render(); } else draw();
   if (op.t === "check") bad.forEach((i) => replay(cell[i].lastChild, "shake"));
-  if (g.phase === "play" && Object.keys(g.cells).length === Object.keys(key).length) {
+  if (g.phase === "play" && Object.keys(key).every((i) => g.cells[i])) {
     if (words.every(right)) { if (!sent) { sent = true; act({ t: "done", solved: true }); } }
     else if (!fullTold) { fullTold = true; toast("เติมครบแล้ว แต่ยังมีช่องที่ผิด ลองกดปุ่มตรวจ"); }
   }
