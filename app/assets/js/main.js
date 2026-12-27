@@ -94,7 +94,7 @@
   }
   window.CTHotGate = { open: hotGateOpen, refresh: () => { hotGateFetched = false; return refreshHotGate(); } };
 
-  /* เมนู "เกมการเรียนรู้วิทยาการคำนวณ" (ครูสั่ง 2026-12-27): เพิ่มเกมใหม่ = เพิ่ม 1 รายการใน LEARNING_GAMES
+  /* เมนู "เกมการเรียนรู้วิทยาการคำนวณ" (ครูสั่ง 2026-12-27) แสดงเฉพาะมุมมองนักเรียน ไม่แสดงในโหมดครู/admin: เพิ่มเกมใหม่ = เพิ่ม 1 รายการใน LEARNING_GAMES
      เกมที่อยู่นอกแอปเปิดในแท็บใหม่ เพราะไม่มีปุ่มกลับ ส่วนเกมที่เป็นหน้าในแอป (href เป็นชื่อไฟล์) เปิดในแท็บเดิม */
   const LEARNING_GAMES = [
     {
@@ -517,7 +517,7 @@
     sw.push(`<a href="index.html?as=student" class="sb-feature" style="--g1:#059669;--g2:#0d9488"><span class="sb-feature-icon" aria-hidden="true">👁️</span><span class="sb-text"><span class="sb-title">ดูหน้าจอแบบนักเรียน</span><span class="sb-sub">เปิดบทเรียนและกิจกรรมแบบที่นักเรียนเห็น</span></span></a>`);
     leftSidebarEl.innerHTML = `
       <div class="sidebar-section-label">${mode === "admin" ? "เมนูผู้ดูแลระบบ" : "เมนูครูผู้สอน"}</div>
-      <ul class="sidebar-nav">${groupsHtml}${mode === "teacher" ? learningGamesHtml(isTh) : ""}</ul>
+      <ul class="sidebar-nav">${groupsHtml}</ul>
       <div class="sidebar-section-label sb-label-2">สลับมุมมอง</div>
       <div class="sb-features">${sw.join("")}</div>`;
     leftSidebarEl.querySelectorAll(".sidebar-toggle-sub").forEach((btn) => {
