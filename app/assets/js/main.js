@@ -128,6 +128,11 @@
       href: "kamome-game.html", icon: "🐦", g1: "#0e7490", g2: "#1e3a8a",
       title: { th: "พา Kamome กลับรัง", en: "Bring Kamome Home" },
       sub: { th: "เรียงบล็อกคำสั่งให้สั้นที่สุด", en: "Guide the gull with few blocks" }
+    },
+    {
+      href: "inventor-game.html", icon: "🛠️", g1: "#b45309", g2: "#0f766e",
+      title: { th: "นักประดิษฐ์จับคู่", en: "Inventor Match" },
+      sub: { th: "เลือกอุปกรณ์แก้ปัญหาให้อยู่ในงบ", en: "Pick parts that solve it on budget" }
     }
   ];
   function learningGamesHtml(isTh) {
