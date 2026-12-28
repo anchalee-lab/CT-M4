@@ -113,6 +113,11 @@
       href: "pattern-game.html", icon: "🔐", g1: "#6d28d9", g2: "#1d4ed8",
       title: { th: "ถอดรหัสรูปแบบ", en: "Pattern Escape" },
       sub: { th: "หากฎ ไขประตูทีละบาน", en: "Find the rule, open the doors" }
+    },
+    {
+      href: "inventor-game.html", icon: "🛠️", g1: "#b45309", g2: "#0f766e",
+      title: { th: "นักประดิษฐ์จับคู่", en: "Inventor Match" },
+      sub: { th: "เลือกอุปกรณ์แก้ปัญหาให้อยู่ในงบ", en: "Pick parts that solve it on budget" }
     }
   ];
   function learningGamesHtml(isTh) {
