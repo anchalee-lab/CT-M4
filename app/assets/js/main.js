@@ -120,6 +120,11 @@
       sub: { th: "เติมสัญลักษณ์ แล้วกดรันดูผล", en: "Fill the gaps, then run it" }
     },
     {
+      href: "debug-game.html", icon: "🐞", g1: "#b91c1c", g2: "#b45309",
+      title: { th: "หาบั๊กให้เจอ", en: "Bug Hunt" },
+      sub: { th: "ซ่อมโค้ดและวงจร Arduino", en: "Fix Arduino code and circuits" }
+    },
+    {
       href: "kamome-game.html", icon: "🐦", g1: "#0e7490", g2: "#1e3a8a",
       title: { th: "พา Kamome กลับรัง", en: "Bring Kamome Home" },
       sub: { th: "เรียงบล็อกคำสั่งให้สั้นที่สุด", en: "Guide the gull with few blocks" }
