@@ -1,0 +1,26 @@
+/* ===== แบบประเมินความพึงพอใจ (satisfaction.html, teacher-satisfaction.html) ===== */
+.sat-progress { position: sticky; top: 72px; z-index: 5; display: flex; align-items: center; gap: .8rem; padding: .6rem .9rem; margin-bottom: 1rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); font-weight: 600; }
+#ts-app .sat-progress { top: 128px; } /* หน้าครูมีแถบโหมดใต้หัวเว็บ */
+.sat-track { flex: 1; height: 8px; border-radius: 4px; background: var(--bg-subtle); overflow: hidden; }
+.sat-track span { display: block; width: 0; height: 100%; background: var(--brand-primary); transition: width .2s; }
+.sat-q { border: 0; border-top: 1px solid var(--border-color); margin: 0; padding: .9rem .4rem; min-width: 0; scroll-margin-top: 140px; }
+.sat-q legend { float: left; width: 100%; padding: 0; margin-bottom: .55rem; font-weight: 600; color: var(--text-primary); }
+.sat-opts { clear: both; display: grid; grid-template-columns: repeat(5, 1fr); gap: .45rem; }
+.sat-opts.sat-3 { grid-template-columns: repeat(3, 1fr); }
+.sat-opts label { position: relative; cursor: pointer; }
+.sat-opts input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.sat-opts span { display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 44px; padding: .3rem; text-align: center; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-secondary); font-size: .92rem; line-height: 1.25; }
+.sat-opts label:hover span { background: var(--bg-tint); }
+.sat-opts input:checked + span { background: #1e3a8a; border-color: #1e3a8a; color: #fff; font-weight: 600; }
+.sat-opts input:focus-visible + span { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.sat-miss { box-shadow: inset 0 0 0 2px var(--error-text); border-radius: var(--radius-sm); }
+.sat-open { display: block; font-weight: 600; margin-bottom: .9rem; }
+.sat-open textarea { display: block; width: 100%; margin-top: .35rem; padding: .6rem; font: inherit; font-weight: 400; color: inherit; background: var(--bg-surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); }
+.sat-thanks { text-align: center; padding: 2rem 1rem; }
+.sat-table .sat-g > * { background: var(--bg-tint); font-weight: 700; text-align: left; color: var(--text-primary); }
+.sat-dist { display: flex; gap: 2px; min-width: 200px; height: 22px; }
+.sat-dist span { min-width: 16px; font-size: .75rem; line-height: 22px; text-align: center; border-radius: 3px; }
+.sat-l5 { background: #1e3a8a; color: #fff; } .sat-l4 { background: #3b6fd4; color: #fff; } .sat-l3 { background: #cbd5e1; color: #0f172a; } .sat-l2 { background: #f0a35e; color: #0f172a; } .sat-l1 { background: #b4441a; color: #fff; }
+.sat-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .4rem 0; font-size: .88rem; color: var(--text-secondary); }
+.sat-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
+@media (max-width: 640px) { .sat-opts:not(.sat-3) span { flex-direction: column; gap: 0; font-size: .74rem; } .sat-opts:not(.sat-3) span b { font-size: 1.1rem; } .sat-opts { gap: .3rem; } }
