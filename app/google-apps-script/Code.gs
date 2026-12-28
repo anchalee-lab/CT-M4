@@ -43,6 +43,7 @@
  *  - action="attendanceImport" (ครู/Admin แนบ idToken) นำเข้าผลเช็คชื่อจากระบบเดิม (แท็บ Attendance ของชีตที่วางลิงก์) dryRun=ตรวจก่อน ไม่ทับวันที่เช็คแล้ว
  *  GET ?action=attendance&idToken=...&room=4/12 ผลเช็คชื่อของห้อง + วันที่เช็คแล้วของทุกห้องที่ครูสอน
  *  GET ?action=midtermScore&idToken=... คะแนนกลางภาคของนักเรียนเจ้าของบัญชี Google เท่านั้น (ไม่รับอีเมลจากผู้เรียก) เฉพาะห้องที่ครูเปิด
+ *  GET ?action=myProgress&idToken=... รายงานความก้าวหน้าของนักเรียนเจ้าของบัญชี Google เท่านั้น (คะแนน ก่อน–หลังเรียน เวลาเรียน เกม กลางภาคที่ครูเปิดแล้ว)
  *  GET ?action=rosterExport&idToken=... (Admin only) รายชื่อนักเรียน+ครูทั้งหมด สำหรับดาวน์โหลดแม่แบบ
  * ============================================================================
  */
@@ -577,6 +578,12 @@ function doGet(e) {
       const g = verifyGoogleIdToken_(params.idToken);
       if (!g) return jsonResponse_({ ok: false, error: "login_required" });
       return jsonResponse_(midtermScore_(ss, g.email));
+    }
+    // รายงานความก้าวหน้าของนักเรียนที่ลงชื่อเข้าใช้ (ยืนยันตัวตนจาก Google ID token เช่นเดียวกัน)
+    if (params.action === "myProgress") {
+      const g = verifyGoogleIdToken_(params.idToken);
+      if (!g) return jsonResponse_({ ok: false, error: "login_required" });
+      return jsonResponse_(myProgress_(ss, g.email));
     }
     // 03) แกลเลอรีผลงาน
     if (params.action === "showcase") {
@@ -1287,6 +1294,84 @@ function midtermScore_(ss, email) {
       at: m.rawAt > m.extraAt ? m.rawAt : m.extraAt };
   });
   if (!out.midterm && !out.midterm2) out.closed = true;
+  return out;
+}
+
+/* ---------- รายงานความก้าวหน้าของฉัน (my-progress.html) — ครูสั่ง 2026-12-28 ----------
+   คืนเฉพาะข้อมูลของนักเรียน 1 คน แต่ละส่วนอ่านแยกกัน ถ้าส่วนใดอ่านไม่ได้จะเป็น null และส่วนอื่นยังแสดงได้ */
+function myProgress_(ss, email) {
+  const st = findStudentByEmail_(ss, email);
+  if (!st) return { ok: false, error: "not_registered" };
+  const part = function (fn) { try { return fn(); } catch (err) { console.error(err); return null; } };
+  const mid = part(function () { return midtermScore_(ss, st.email); });
+  return {
+    ok: true, progress: true, generatedAt: new Date().toISOString(),
+    student: { id: st.id, name: st.name, room: st.room, no: st.no },
+    items: part(function () { return myItems_(ss, st.id); }),
+    prepost: part(function () { return prePostStatus_(ss, st.email).units; }),
+    hot: part(function () { return hotStatus_(ss, st.email).units; }),
+    tries: part(function () { return tryStatus_(ss, st.email).items; }),
+    games: part(function () { return gamesAll_(ss)[st.email] || {}; }),
+    sim: part(function () { return mySim_(ss, st.id); }),
+    attendance: part(function () { return myAttendance_(st.id); }),
+    midterm: mid && mid.ok ? { m1: mid.midterm || null, m2: mid.midterm2 || null } : null
+  };
+}
+/** { รหัสหัวข้อ: { s, t, p, n, last } } คะแนนสูงสุดจากแท็บสรุปและประวัติทุกครั้ง (แท็บสรุปถูกเขียนทับได้เมื่อนักเรียนเปลี่ยนเครื่อง) */
+function myItems_(ss, id) {
+  const out = {};
+  const put = function (key, s, t, p) {
+    const x = out[key] = out[key] || { s: s, t: t, p: false, n: 0, last: "" };
+    if (s > x.s) { x.s = s; x.t = t; }
+    x.p = x.p || p;
+    return x;
+  };
+  const summary = ss.getSheetByName(SUMMARY_SHEET_NAME);
+  if (summary && summary.getLastRow() > 1) {
+    summary.getDataRange().getValues().slice(1).forEach(function (r) {
+      if (rStr_(r[0]) !== id) return;
+      REPORT_ITEM_COLS.forEach(function (ic) { const c = rCell_(r[ic[1]]); if (c) put(ic[0], c.s, c.t, c.p); });
+    });
+  }
+  const logs = ss.getSheetByName(LOG_SHEET_NAME);
+  if (logs && logs.getLastRow() > 1) {
+    logs.getRange(2, 1, logs.getLastRow() - 1, 9).getValues().forEach(function (r) {
+      const tid = rStr_(r[5]);
+      if (rStr_(r[1]) !== id || !/^(u\d-c\d+|unit\d)$/.test(tid)) return;
+      const x = put(tid.indexOf("unit") === 0 ? "quiz-" + tid : tid, Number(r[6]) || 0, Number(r[7]) || 5, rStr_(r[8]) === "ผ่านเกณฑ์");
+      const at = rIso_(r[0]);
+      x.n++;
+      if (at > x.last) x.last = at;
+    });
+  }
+  return out;
+}
+/** ห้องทดลอง Arduino: { n: ลองทั้งหมด, done: จำนวนภารกิจที่ผ่าน (ไม่นับซ้ำ) } */
+function mySim_(ss, id) {
+  const sh = ss.getSheetByName(SIM_LOG_SHEET_NAME), done = {};
+  let n = 0;
+  if (sh && sh.getLastRow() > 1) {
+    sh.getRange(2, 1, sh.getLastRow() - 1, 12).getValues().forEach(function (r) {
+      if (rStr_(r[1]) !== id) return;
+      n++;
+      if (rStr_(r[11]) === "ผ่าน") done[rStr_(r[6]) + "|" + rStr_(r[7])] = 1;
+    });
+  }
+  return { n: n, done: Object.keys(done).length };
+}
+/** ผลเช็คชื่อของตนเอง (ไม่ส่งหมายเหตุของครู) */
+function myAttendance_(id) {
+  const out = { total: 0, present: 0, counts: {}, from: "", to: "", other: [] };
+  attendanceRows_(attendanceBook_(false)).forEach(function (x) {
+    if (x.id !== id) return;
+    out.total++;
+    out.counts[x.s] = (out.counts[x.s] || 0) + 1;
+    if (ATTENDANCE_PRESENT.indexOf(x.s) >= 0) out.present++;
+    if (x.s !== "มา") out.other.push({ date: x.date, s: x.s });
+    if (!out.from || x.date < out.from) out.from = x.date;
+    if (x.date > out.to) out.to = x.date;
+  });
+  out.other.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
   return out;
 }
 

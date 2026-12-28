@@ -109,6 +109,7 @@
     "unit3-step5-test-improve.html": ["ทดสอบหลาย ๆ กรณี รวมถึงกรณีขอบ แล้วจดผลลงตาราง จะเขียนบทที่ 4 ได้ง่ายขึ้นมาก"],
     "unit3-1-problem-scope.html": ["ขอบเขตที่ดีทำให้โครงงานเสร็จทันเวลา อย่าตั้งเป้าใหญ่เกินกว่าที่ทำได้ใน 6 สัปดาห์"],
     "unit3-4-testing-report.html": ["ทดสอบหลาย ๆ กรณี รวมถึงกรณีขอบ แล้วจดผลลงตาราง จะเขียนบทที่ 4 ได้ง่ายขึ้นมาก"],
+    "my-progress.html": ["ดูช่อง “สิ่งที่ควรทำต่อ” ก่อน แล้วเริ่มจากข้อแรกได้เลย"],
     "gallery.html": ["ดูผลงานรุ่นพี่และเพื่อน ๆ แล้วลองคิดว่าจะต่อยอดให้ดีขึ้นได้อย่างไร"],
     "certificate.html": ["เกียรติบัตรจะขึ้นเมื่อครูบันทึกว่าเรานำเสนอโครงงานแล้ว"]
   };
@@ -218,7 +219,7 @@
       `<button type="button" class="bn-item" id="bn-menu"><span class="bn-icon" aria-hidden="true">📚</span><span>บทเรียน</span></button>` +
       item("index.html#quest", "🗺️", "ภารกิจ", file === "index.html" && location.hash === "#quest") +
       item("arduino-lab.html", "🔬", "ทดลอง", file === "arduino-lab.html") +
-      item(st || t ? "index.html#learning-records" : "login.html", st || t ? "👤" : "🔑", st || t ? "ของฉัน" : "เข้าระบบ", file === "login.html");
+      item(st ? "my-progress.html" : t ? "index.html#learning-records" : "login.html", st || t ? "👤" : "🔑", st || t ? "ของฉัน" : "เข้าระบบ", file === "login.html" || file === "my-progress.html");
     document.body.appendChild(nav);
     document.body.classList.add("has-bottom-nav");
     nav.querySelector("#bn-menu").addEventListener("click", () => {

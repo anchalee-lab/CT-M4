@@ -357,6 +357,10 @@
       </ul>
       <div class="sidebar-section-label sb-label-2">${isTh ? "สำรวจเพิ่มเติม" : "Explore"}</div>
       <div class="sb-features">
+        ${isLoggedIn() ? `<a href="my-progress.html" class="sb-feature ${curFile === "my-progress.html" ? "active" : ""}" style="--g1:#1d4ed8;--g2:#0f766e">
+          <span class="sb-feature-icon" aria-hidden="true">📊</span>
+          <span class="sb-text"><span class="sb-title">${isTh ? "รายงานความก้าวหน้าของฉัน" : "My Progress Report"}</span><span class="sb-sub">${isTh ? "คะแนน · งาน · เวลาเรียน" : "Scores · Work · Attendance"}</span></span>
+        </a>` : ""}
         <a href="arduino-lab.html" class="sb-feature ${curFile === "arduino-lab.html" ? "active" : ""}" style="--g1:#0ea5e9;--g2:#2563eb">
           <span class="sb-feature-icon" aria-hidden="true">🔬</span>
           <span class="sb-text"><span class="sb-title">${isTh ? "ห้องทดลอง Arduino" : "Arduino Lab"}</span><span class="sb-sub">${isTh ? "ลองตั้งเงื่อนไขก่อนต่อจริง" : "Try before you build"}</span></span>
@@ -984,7 +988,7 @@
 
   // ครูสั่ง 2026-12-19: ผู้อื่นเปิดดูได้ทุกหน้า แต่ทำกิจกรรม/ตอบคำถามไม่ได้ (โหมดเยี่ยมชม)
   // ยกเว้นหน้าที่เป็นงานส่วนตัวของนักเรียน ยังต้องเข้าสู่ระบบก่อนเหมือนเดิม
-  const PRIVATE_PAGES = ["project-team.html", "activity-revise.html", "midterm-score.html", "satisfaction.html"];
+  const PRIVATE_PAGES = ["project-team.html", "activity-revise.html", "midterm-score.html", "my-progress.html", "satisfaction.html"];
   function applyViewOnly(on) {
     let bar = document.getElementById("ct-vo-banner");
     if (!on) { if (bar) bar.remove(); return; }
@@ -1123,7 +1127,7 @@
       <div class="ct-account-menu" role="menu">
         <div class="ct-account-head"><strong>${name}</strong>${roleLabel ? `<span class="bloom-tag">${roleLabel}</span>` : ""}</div>
         ${studentInfo}
-        ${hasStudent ? `<a class="ct-account-item" href="index.html#learning-records">📊 ${isTh ? "สรุปผลการเรียนของฉัน" : "My learning record"}</a><a class="ct-account-item" href="midterm-score.html">📝 ${isTh ? "คะแนนกลางภาคของฉัน" : "My midterm score"}</a>` : ""}
+        ${hasStudent ? `<a class="ct-account-item" href="my-progress.html">📊 ${isTh ? "รายงานความก้าวหน้าของฉัน" : "My progress report"}</a><a class="ct-account-item" href="midterm-score.html">📝 ${isTh ? "คะแนนกลางภาคของฉัน" : "My midterm score"}</a>` : ""}
         ${teacherTools}
         <div class="ct-account-sep"></div>
         <button type="button" class="ct-account-item ct-account-logout" data-act="logout">↩ ${isTh ? "ออกจากระบบ" : "Sign out"}</button>
