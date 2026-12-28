@@ -24,7 +24,7 @@
   async function load() {
     const st = window.StudentStore.getActiveStudent();
     if (!st || st.id === window.StudentStore.GUEST_ID || !st.email) {
-      if (SS.getTeacherSession()) card(`<p>หน้านี้สำหรับนักเรียน ครูดูตัวอย่างได้ที่ <a href="teacher-satisfaction.html#preview">ความพึงพอใจต่อแอป</a></p>`);
+      if (SS.getTeacherSession()) card(`<p>หน้านี้สำหรับนักเรียน ครูทำแบบประเมินฉบับครูได้ที่ <a href="teacher-satisfaction.html#form">ความพึงพอใจต่อแอป</a></p>`);
       else root.innerHTML = ""; // main.js แสดงกล่องให้เข้าสู่ระบบ (PRIVATE_PAGES)
       return;
     }
