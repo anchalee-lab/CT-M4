@@ -245,6 +245,7 @@
       renderStaffSidebar(viewMode, isAdmin, isTh, curFile, curHash);
       return;
     }
+    delete leftSidebarEl.dataset.staff;
 
     // ครูสั่ง 2026-12-28: มุมมองนักเรียนต้องเหมือนที่นักเรียนเห็นจริง จึงไม่แสดงกลุ่ม "เครื่องมือครู" ที่นี่
     // (ครูเข้าเครื่องมือห้องเรียนได้จากเมนูซ้ายโหมดครู และเมนูบัญชีมุมขวาบน)
@@ -424,6 +425,7 @@
 
   /* แถบเมนูซ้ายสำหรับโหมดครู / ผู้ดูแลระบบ (ครูสั่ง 2026-12-18: แยกหน้าจอนักเรียน ครู admin ให้ชัดเจน) */
   function renderStaffSidebar(mode, isAdmin, isTh, curFile, curHash) {
+    leftSidebarEl.dataset.staff = mode;
     const chevronSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
     const teacherGroups = [
       // หมวดตรงกับ TAB_GROUPS ใน teacher-dashboard.js และเรียง/ใช้สีตามเมนูของนักเรียน (ครูสั่ง 2026-12-28)
@@ -575,7 +577,40 @@
       });
     });
     leftSidebarEl.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeLeftSidebar));
+    syncStaffSidebar();
   }
+
+  /** หน้าครู/admin บนจอคอมใช้เมนูซ้ายอย่างเดียว (แท็บด้านบนซ่อนใน style.css ครูสั่ง 2026-12-28)
+      จึงต้องเน้นลิงก์ของแท็บปัจจุบันเสมอ · queue = จำนวนงานรอตรวจที่แสดงในเมนู */
+  const TAB_PAGES = ["teacher-dashboard.html", "admin-dashboard.html", "teacher-assessment.html", "teacher-satisfaction.html"];
+  let staffQueue = 0;
+  function syncStaffSidebar(queue) {
+    if (typeof queue === "number") staffQueue = queue;
+    if (!leftSidebarEl || !leftSidebarEl.dataset.staff) return;
+    const file = getCurrentFileName();
+    const links = [...leftSidebarEl.querySelectorAll(".sidebar-sublink")];
+    const badge = staffQueue ? ` <span class="td-badge">${staffQueue}</span>` : "";
+    links.forEach((a) => {
+      if (a.getAttribute("href") !== "teacher-dashboard.html#queue") return;
+      [a, a.closest(".sidebar-group").querySelector(".sb-title")].forEach((el) => {
+        el.querySelectorAll(".td-badge").forEach((b) => b.remove());
+        el.insertAdjacentHTML("beforeend", badge);
+      });
+    });
+    const here = links.find((a) => a.getAttribute("href") === file + window.location.hash)
+      || (TAB_PAGES.includes(file) ? links.find((a) => a.getAttribute("href").startsWith(file + "#")) : null);
+    if (!here || here.classList.contains("active")) return;
+    links.forEach((a) => a.classList.toggle("active", a === here));
+    const li = here.closest(".sidebar-group");
+    leftSidebarEl.querySelectorAll(".sidebar-group").forEach((g) => {
+      g.classList.toggle("is-current", g === li);
+      g.classList.toggle("expanded", g === li);
+      g.querySelector(".sidebar-toggle-sub").setAttribute("aria-expanded", g === li ? "true" : "false");
+    });
+    here.scrollIntoView({ block: "nearest" });
+  }
+  window.CTStaffNav = { sync: syncStaffSidebar };
+  window.addEventListener("hashchange", () => syncStaffSidebar());
 
   /* โหมดของครู: ?as=teacher|admin|student ในลิงก์ใช้สลับโหมด
      หน้าของครู (STAFF_PAGES) ใช้โหมดครู/admin; หน้าบทเรียนใช้โหมดนักเรียน; หน้าหลักในโหมดครูพาไปแผงควบคุม */

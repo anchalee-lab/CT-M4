@@ -3089,6 +3089,8 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .td-cat-text b, .td-cat-text small { display: block; }
 .td-cat-text small { font-size: 0.78rem; color: var(--text-secondary); }
 .td-subtabs .td-tab.on { color: var(--text-primary); border-bottom-color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+/* จอที่มีเมนูซ้ายถาวร: ไม่แสดงเมนูหมวด/แท็บด้านบนซ้ำ (จอ ≤980px เมนูซ้ายถูกซ่อน จึงยังใช้แท็บด้านบน) */
+@media (min-width: 981px) { body.has-left-sidebar :is(.td-cats, .td-tabs) { display: none; } }
 @media (max-width: 1280px) { .td-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .td-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
