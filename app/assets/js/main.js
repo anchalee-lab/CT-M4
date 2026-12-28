@@ -120,6 +120,11 @@
       sub: { th: "เติมสัญลักษณ์ แล้วกดรันดูผล", en: "Fill the gaps, then run it" }
     },
     {
+      href: "debug-game.html", icon: "🐞", g1: "#b91c1c", g2: "#b45309",
+      title: { th: "หาบั๊กให้เจอ", en: "Bug Hunt" },
+      sub: { th: "ซ่อมโค้ดและวงจร Arduino", en: "Fix Arduino code and circuits" }
+    },
+    {
       href: "inventor-game.html", icon: "🛠️", g1: "#b45309", g2: "#0f766e",
       title: { th: "นักประดิษฐ์จับคู่", en: "Inventor Match" },
       sub: { th: "เลือกอุปกรณ์แก้ปัญหาให้อยู่ในงบ", en: "Pick parts that solve it on budget" }
