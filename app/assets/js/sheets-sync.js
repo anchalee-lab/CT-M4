@@ -239,10 +239,38 @@
     return gsiPromise;
   }
 
+  function tokenEmail(tok) {
+    try {
+      const part = String(tok || "").split(".")[1];
+      return String(JSON.parse(decodeURIComponent(escape(atob(part.replace(/-/g, "+").replace(/_/g, "/"))))).email || "").toLowerCase();
+    } catch (_) { return ""; }
+  }
+
+  /* ---------- Google ID token ของนักเรียน (ใช้ดูคะแนนกลางภาค) ----------
+     เก็บใน sessionStorage: ปิดแท็บแล้วหาย, ใช้ได้เฉพาะเมื่อเป็นบัญชีเดียวกับนักเรียนที่เข้าสู่ระบบอยู่ */
+  const STUDENT_TOKEN_KEY = "ct_m4_student_token";
+  function activeStudentEmail() {
+    const st = window.StudentStore && window.StudentStore.getActiveStudent();
+    return st && st.id !== window.StudentStore.GUEST_ID && st.email ? String(st.email).trim().toLowerCase() : "";
+  }
+  function setStudentToken(tok) {
+    try {
+      if (tok) sessionStorage.setItem(STUDENT_TOKEN_KEY, tok);
+      else sessionStorage.removeItem(STUDENT_TOKEN_KEY);
+    } catch (_) {}
+  }
+  function getStudentToken() {
+    let tok = "";
+    try { tok = sessionStorage.getItem(STUDENT_TOKEN_KEY) || ""; } catch (_) {}
+    const email = activeStudentEmail();
+    return tok && email && tokenValid(tok) && tokenEmail(tok) === email ? tok : null;
+  }
+
   let reauthWaiters = [];
   function onFreshCredential(resp) {
     const tok = resp && resp.credential;
     const t = getTeacherSession();
+    if (tok && !t) setStudentToken(tok);
     if (tok && t) setTeacherSession(Object.assign({}, t, { idToken: tok, tokenAt: Date.now() }));
     const w = reauthWaiters; reauthWaiters = [];
     w.forEach((fn) => fn(tok || null));
@@ -254,7 +282,7 @@
       const t = getTeacherSession();
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID, callback: onFreshCredential, auto_select: true, ux_mode: "popup",
-        login_hint: t && t.email ? t.email : undefined
+        login_hint: (t && t.email) || activeStudentEmail() || undefined
       });
       gsiInited = true;
     }
@@ -280,7 +308,7 @@
     });
   }
 
-  /** แสดงปุ่ม Google ให้ครูลงชื่อเข้าใช้อีกครั้งเพื่อต่ออายุ token แล้วเรียก onDone(token) */
+  /** แสดงปุ่ม Google ให้ครู (หรือนักเรียนในหน้าคะแนน) ลงชื่อเข้าใช้อีกครั้งเพื่อต่ออายุ token แล้วเรียก onDone(token) */
   async function renderReauthButton(el, onDone) {
     if (!el || !(await initGsi())) return false;
     reauthWaiters.push((tok) => { if (tok && onDone) onDone(tok); });
@@ -453,6 +481,8 @@
     googleLogin,
     getTeacherSession,
     setTeacherSession,
+    setStudentToken,
+    getStudentToken,
     getFreshIdToken,
     renderReauthButton,
     getViewMode,

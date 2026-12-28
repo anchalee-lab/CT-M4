@@ -31,6 +31,9 @@
  *  - action="addStudent" (Admin only) เพิ่มนักเรียนลง Students_Roster + Student_Summary
  *  - action="importRoster" (Admin only) นำเข้ารายชื่อนักเรียนหลายห้องจากไฟล์ (dryRun=ตรวจก่อน) เพิ่มใหม่/แก้ไขตามรหัสนักเรียน
  *  - action="saveTeacher" (Admin only) เพิ่ม/แก้ไขบัญชีครู (ชื่อ, สิทธิ์, ห้องที่สอน, สถานะ) ตามอีเมล
+ *  - action="midtermSave" (ครู/Admin แนบ idToken) บันทึกคะแนนกลางภาค ลงแท็บ Midterm_Scores (สร้างอัตโนมัติ)
+ *      kind="raw" คะแนนข้อสอบเต็ม 32 จากไฟล์ (ระบบหาร 2 = 16) / kind="extra" คะแนนเพิ่มเต็ม 4 ที่ครูกรอกรายคน
+ *  GET ?action=midtermMine&idToken=... คะแนนกลางภาคของนักเรียนเจ้าของบัญชี Google เท่านั้น (ไม่รับอีเมลจากผู้เรียก)
  *  GET ?action=rosterExport&idToken=... (Admin only) รายชื่อนักเรียน+ครูทั้งหมด สำหรับดาวน์โหลดแม่แบบ
  * ============================================================================
  */
@@ -46,6 +49,7 @@ const HOT_SHEET_NAME = "HOT_Tests";         // แบบวัดสมรรถ
 const TRY_LOG_SHEET_NAME = "Try_Logs";       // ร่องรอย "ลองคิด" หน่วยที่ 1 (ทุกครั้งที่กดตรวจ)
 const SIM_LOG_SHEET_NAME = "Sim_Lab_Logs";   // ผลห้องทดลอง Arduino จำลอง (ทุกครั้งที่ลอง)
 const GAME_LOG_SHEET_NAME = "Game_Logs";     // ผลเกมการเรียนรู้ (ทุกรอบที่เล่นจบ)
+const MIDTERM_SHEET_NAME = "Midterm_Scores"; // คะแนนกลางภาค 1 แถวต่อนักเรียน 1 คน (32 ÷ 2 + 4 = 20)
 const VISITORS_SHEET_NAME = "Visitors";
 const CERT_SHEET_NAME = "Certificates";
 const CERT_HEADERS = ["อีเมลนักเรียน", "ชื่อโครงงาน", "วันที่นำเสนอ", "สมาชิกกลุ่ม (ถ้ามี)", "หมายเหตุ"];
@@ -326,6 +330,14 @@ function doPost(e) {
       return jsonResponse_(appendGameLog_(ss, payload));
     }
 
+    // 0.95) คะแนนกลางภาค (ครูอัปโหลดคะแนนข้อสอบ / กรอกคะแนนเพิ่ม)
+    if (payload.action === "midtermSave") {
+      const g = verifyGoogleIdToken_(payload.idToken);
+      const who = g ? verifyTeacherCredentials_(ss, g.email, "") : null;
+      if (!who) return jsonResponse_({ ok: false, error: "teacher_only" });
+      return jsonResponse_(midtermSave_(ss, who, payload));
+    }
+
     // 1) Admin Action: Add Teacher
     if (payload.action === "addTeacher") {
       const admin = adminFromPayload_(ss, payload);
@@ -504,6 +516,12 @@ function doGet(e) {
       const who = g ? verifyTeacherCredentials_(ss, g.email, "") : null;
       if (!who) return jsonResponse_({ ok: false, error: "teacher_only" });
       return jsonResponse_(gradeHot_(ss, who, params));
+    }
+    // คะแนนกลางภาคของนักเรียนที่ลงชื่อเข้าใช้ (ยืนยันตัวตนจาก Google ID token ไม่รับอีเมลที่พิมพ์มา)
+    if (params.action === "midtermMine") {
+      const g = verifyGoogleIdToken_(params.idToken);
+      if (!g) return jsonResponse_({ ok: false, error: "login_required" });
+      return jsonResponse_(midtermMine_(ss, g.email));
     }
     // 03) แกลเลอรีผลงาน
     if (params.action === "showcase") {
@@ -1001,6 +1019,104 @@ function gradeHot_(ss, who, params) {
   return { ok: false, error: "not_found" };
 }
 
+/* ---------- คะแนนกลางภาค (Midterm_Scores) — ครูสั่ง 2026-12-28 ----------
+   ข้อสอบเต็ม 32 ÷ 2 = 16 + คะแนนเพิ่มที่ครูกรอก 4 = 20 คะแนน
+   ระบบอ่านเฉพาะช่องคะแนนดิบและคะแนนเพิ่ม แล้วคำนวณใหม่ทุกครั้ง (ช่อง /16 และ /20 ในชีตมีไว้ให้ครูดู) */
+const MIDTERM_RAW_MAX = 32, MIDTERM_EXTRA_MAX = 4;
+const MIDTERM_HEADERS = ["รหัสนักเรียน", "ชื่อ-สกุล", "ห้อง", "เลขที่", "อีเมล",
+  "คะแนนข้อสอบดิบ (/32)", "คะแนนข้อสอบ (/16)", "คะแนนเพิ่ม (/4)", "รวมกลางภาค (/20)",
+  "ไฟล์ที่อัปโหลด", "ผู้อัปโหลด", "เวลาอัปโหลด", "ผู้กรอกคะแนนเพิ่ม", "เวลากรอกคะแนนเพิ่ม"];
+/** ช่องคะแนนในชีต → ตัวเลข หรือ null ถ้าว่าง/ไม่ใช่ตัวเลข/เกินคะแนนเต็ม */
+function midScore_(v, max) {
+  const t = rStr_(v);
+  if (t === "") return null;
+  const n = Number(t);
+  return isFinite(n) && n >= 0 && n <= max ? Math.round(n * 100) / 100 : null;
+}
+/** { รหัส: { raw, extra, rawAt, extraAt } } */
+function midtermAll_(ss) {
+  const out = {};
+  const sh = ss.getSheetByName(MIDTERM_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, MIDTERM_HEADERS.length).getValues().forEach(function (r) {
+    const id = rStr_(r[0]);
+    if (!id) return;
+    out[id] = { raw: midScore_(r[5], MIDTERM_RAW_MAX), extra: midScore_(r[7], MIDTERM_EXTRA_MAX), rawAt: rIso_(r[11]), extraAt: rIso_(r[13]) };
+  });
+  return out;
+}
+/** บันทึกหลายคนพร้อมกัน: ถ้ามีแถวใดผิด จะไม่บันทึกเลยทั้งชุด */
+function midtermSave_(ss, who, p) {
+  const kind = p.kind === "raw" || p.kind === "extra" ? p.kind : "";
+  const input = Array.isArray(p.rows) ? p.rows : [];
+  if (!kind) return { ok: false, error: "bad_kind" };
+  if (!input.length) return { ok: false, error: "no_rows" };
+  if (input.length > 3000) return { ok: false, error: "too_many_rows" };
+  const roster = ss.getSheetByName(ROSTER_SHEET_NAME);
+  const byId = {};
+  if (roster && roster.getLastRow() > 1) {
+    roster.getRange(2, 1, roster.getLastRow() - 1, 8).getValues().forEach(function (r) {
+      const o = rosterRowObj_(r);
+      if (o.id) byId[o.id] = o;
+    });
+  }
+  const max = kind === "raw" ? MIDTERM_RAW_MAX : MIDTERM_EXTRA_MAX;
+  const errors = [], todo = {};
+  input.forEach(function (x) {
+    const id = rStr_(x && x.id), t = rStr_(x && x.v), st = byId[id];
+    const clear = t === "" && kind === "extra"; // ลบคะแนนเพิ่มที่กรอกผิดได้
+    const v = clear ? "" : midScore_(t, max);
+    let bad = "";
+    if (!st || !st.active) bad = "not_in_roster";
+    else if (!teacherSeesRoom_(who, st.room)) bad = "not_your_room";
+    else if (v === null) bad = "bad_score";
+    else if (todo[id]) bad = "duplicate";
+    if (bad) errors.push({ id: id, error: bad });
+    else todo[id] = { v: v };
+  });
+  if (errors.length) return { ok: false, error: "invalid_rows", errors: errors.slice(0, 100), errorCount: errors.length };
+
+  const W = MIDTERM_HEADERS.length;
+  const sh = ensureSheetWithHeaders_(ss, MIDTERM_SHEET_NAME, MIDTERM_HEADERS);
+  const n = sh.getLastRow() - 1;
+  const rows = n > 0 ? sh.getRange(2, 1, n, W).getValues() : [];
+  const at = {};
+  rows.forEach(function (r, i) { const id = rStr_(r[0]); if (id) at[id] = i; });
+  const now = new Date(), by = who.name || who.email, file = rStr_(p.fileName).slice(0, 120);
+  Object.keys(todo).forEach(function (id) {
+    if (at[id] === undefined) {
+      at[id] = rows.length;
+      const blank = []; for (let k = 0; k < W; k++) blank.push("");
+      rows.push(blank);
+    }
+    const r = rows[at[id]], st = byId[id];
+    r[0] = id; r[1] = (st.prefix + st.first + (st.last ? " " + st.last : "")).trim(); r[2] = st.room; r[3] = st.no; r[4] = st.email;
+    if (kind === "raw") { r[5] = todo[id].v; r[9] = file; r[10] = by; r[11] = now; }
+    else { r[7] = todo[id].v; r[12] = by; r[13] = now; }
+    const raw = midScore_(r[5], MIDTERM_RAW_MAX), extra = midScore_(r[7], MIDTERM_EXTRA_MAX);
+    r[6] = raw === null ? "" : raw / 2;
+    r[8] = raw === null || extra === null ? "" : raw / 2 + extra;
+  });
+  // ตั้งเป็นข้อความก่อนเขียน กันชีตเปลี่ยนห้อง 4/12 เป็นวันที่ และกันชื่อไฟล์ที่ขึ้นต้นด้วย = กลายเป็นสูตร
+  sh.getRange(2, 1, rows.length, 5).setNumberFormat("@");
+  sh.getRange(2, 10, rows.length, 1).setNumberFormat("@");
+  sh.getRange(2, 1, rows.length, W).setValues(rows);
+  SpreadsheetApp.flush();
+  return { ok: true, saved: Object.keys(todo).length, at: rIso_(now) };
+}
+/** คะแนนของนักเรียนเจ้าของบัญชี (ไม่ส่งคะแนนดิบเต็ม 32 ให้นักเรียน) */
+function midtermMine_(ss, email) {
+  const st = findStudentByEmail_(ss, email);
+  if (!st) return { ok: false, error: "not_registered" };
+  const m = midtermAll_(ss)[st.id] || { raw: null, extra: null, rawAt: "", extraAt: "" };
+  const exam = m.raw === null ? null : m.raw / 2;
+  return {
+    ok: true, student: { name: st.name, room: st.room, no: st.no },
+    midterm: { exam: exam, extra: m.extra, total: exam === null || m.extra === null ? null : exam + m.extra,
+      at: m.rawAt > m.extraAt ? m.rawAt : m.extraAt }
+  };
+}
+
 function prePostStatus_(ss, email) {
   const clean = String(email || "").trim().toLowerCase();
   if (!clean) return { ok: false, error: "missing_email" };
@@ -1228,6 +1344,9 @@ function teacherReport_(ss, who) {
   const games = gamesAll_(ss);
   out.hasGames = true;
   out.students.forEach(function (s) { if (s.email && games[s.email]) s.games = games[s.email]; });
+  const mid = midtermAll_(ss);
+  out.hasMidterm = true;
+  out.students.forEach(function (s) { if (mid[s.id]) s.midterm = mid[s.id]; });
   const rooms = {};
   out.students.forEach(function (s) { if (s.active && s.room) rooms[s.room] = 1; });
   out.rooms = Object.keys(rooms).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });

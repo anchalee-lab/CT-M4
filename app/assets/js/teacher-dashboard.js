@@ -44,7 +44,7 @@
   const REVISE_MAX = 2;
   const TABS = [
     ["overview", "📈 ภาพรวม"], ["students", "👤 รายบุคคล"], ["unit1", "🧠 หน่วยที่ 1"],
-    ["unit2", "🤖 หน่วยที่ 2"], ["unit3", "🚀 หน่วยที่ 3 รายกลุ่ม"], ["hot", "🧩 การคิดขั้นสูง"], ["games", "🎮 เกม"], ["queue", "📥 ภาระงาน · รอตรวจ"]
+    ["unit2", "🤖 หน่วยที่ 2"], ["unit3", "🚀 หน่วยที่ 3 รายกลุ่ม"], ["midterm", "📝 กลางภาค"], ["hot", "🧩 การคิดขั้นสูง"], ["games", "🎮 เกม"], ["queue", "📥 ภาระงาน · รอตรวจ"]
   ];
   /* เกมการเรียนรู้: key = ชื่อเกมในแท็บ Game_Logs, ด่านจับคู่ด้วยคำขึ้นต้น เช่น "ตอนที่ 1" (เกมใหม่เพิ่มที่นี่) */
   const GAMES = [
@@ -351,6 +351,7 @@
           ${tile("ความคืบหน้า", s.prog + "%")}${tile("คะแนนสะสม", s.score)}
           ${tile("เข้าแอป", (s.visits || 0) + " ครั้ง", s.firstSeen ? "ครั้งแรก " + fmtDate(s.firstSeen) : "")}
           ${tile("ทำแบบประเมิน", (s.attempts || 0) + " ครั้ง", (s.activeDays || 0) + " วันที่เข้าเรียน")}
+          ${s.midterm ? (() => { const x = window.TDMidterm.scoreOf(s), f = window.TDMidterm.fmt; return tile("กลางภาค", f(x.total) + "/20", `ข้อสอบ ${f(x.exam)}/16 · เพิ่ม ${f(x.extra)}/4`); })() : ""}
           ${tile("ห้องทดลองจำลอง", (s.sim ? s.sim.n : 0) + " ครั้ง", s.sim && s.sim.n ? "ผ่าน " + s.sim.pass + " ครั้ง" : "")}
         </div>
         <div class="td-grid2">
@@ -950,6 +951,9 @@
       head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ"];
       G.levels.forEach(([p]) => { head = head.concat([p + " คะแนน", p + " เต็ม", p + " โบนัส", p + " เวลา (วินาที)", p + " วิธีเล่น", p + " ผล", p + " จำนวนรอบ"]); });
       rows = list.map((s) => G.levels.reduce((r, [p]) => { const x = gameLevel(s, G, p); return r.concat(x ? [x.s, x.t, x.b, x.sec, x.mode, x.res, x.n] : ["", "", "", "", "", "", ""]); }, base(s)));
+    } else if (kind === "midterm") {
+      head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ", "ข้อสอบดิบ (/32)", "ข้อสอบหาร 2 (/16)", "คะแนนเพิ่ม (/4)", "รวมกลางภาค (/20)"];
+      rows = list.map((s) => { const x = window.TDMidterm.scoreOf(s); return base(s).concat([x.raw, x.exam, x.extra, x.total]); });
     } else if (kind === "hot") {
       head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ"];
       HOT_KEYS.map((k) => HOT_ADM[k].short).forEach((l) => { head = head.concat([l + " ชุด", l + " STM", l + " CTC", l + " PRB", l + " CRT", l + " วางข้อความ", l + " นาที"]); });
@@ -980,7 +984,7 @@
     }
     if (state.error === "old_code") { root.innerHTML = `<section class="td-card"><div class="callout"><b>สคริปต์ของชีตหลัก (data-CT-M4) ยังเป็นรุ่นเก่า</b> ยังไม่มีคำสั่ง teacherReport — กรุณาวางโค้ด <code>app/google-apps-script/Code.gs</code> รุ่นใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`; return; }
     if (state.error) { root.innerHTML = `<section class="td-card"><div class="callout">${state.error}</div><button class="btn btn-outline" data-reload="1" type="button">ลองใหม่</button></section>`; return; }
-    const views = { overview: viewOverview, students: viewStudents, unit1: viewUnit1, unit2: viewUnit2, unit3: viewUnit3, hot: viewHot, games: viewGames, queue: viewQueue };
+    const views = { overview: viewOverview, students: viewStudents, unit1: viewUnit1, unit2: viewUnit2, unit3: viewUnit3, midterm: window.TDMidterm.view, hot: viewHot, games: viewGames, queue: viewQueue };
     const q = queueCounts();
     const open = state.open && state.students.find((s) => s.id === state.open);
     root.innerHTML = `
@@ -1057,6 +1061,7 @@
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (state.open || state.grade || state.hotg)) { state.open = null; state.grade = null; state.hotg = null; render(); } });
 
+  window.TDMidterm.init({ root, state, visible, render });
   state.tab = TABS.some((t) => t[0] === (location.hash || "").slice(1)) ? location.hash.slice(1) : "overview";
   load();
 })();
