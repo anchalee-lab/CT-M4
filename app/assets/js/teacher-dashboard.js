@@ -1011,6 +1011,7 @@
     if (state.error) { root.innerHTML = `<section class="td-card"><div class="callout">${state.error}</div><button class="btn btn-outline" data-reload="1" type="button">ลองใหม่</button></section>`; return; }
     const views = { overview: viewOverview, students: viewStudents, attendance: window.TDAttendance.view, unit1: viewUnit1, "unit1-test": () => prePostCard("unit1"), unit2: viewUnit2, "unit2-act": viewUnit2Acts, "unit2-test": () => prePostCard("unit2"), unit3: viewUnit3, "unit3-step": viewUnit3Steps, midterm: window.TDMidterm.view, hot: viewHot, hot3: viewHot, games: viewGames, queue: viewQueue };
     const q = queueCounts();
+    window.CTStaffNav.sync(q.total);
     const cur = TAB_GROUPS.find((g) => g.tabs.some((t) => t[0] === state.tab));
     const badge = (tabs) => (q.total && tabs.some((t) => t[0] === "queue") ? ` <span class="td-badge">${q.total}</span>` : "");
     const open = state.open && state.students.find((s) => s.id === state.open);
@@ -1032,25 +1033,11 @@
       ${state.grade ? viewGrade() : ""}`;
   }
 
-  /** เมนูซ้าย: เน้นลิงก์ของแท็บปัจจุบัน และเปิดหมวดที่แท็บนั้นอยู่ */
-  function syncSidebar() {
-    const links = [...document.querySelectorAll(".left-sidebar .sidebar-sublink")];
-    const here = links.find((a) => a.getAttribute("href") === "teacher-dashboard.html#" + state.tab);
-    links.forEach((a) => a.classList.toggle("active", a === here));
-    if (!here) return;
-    const li = here.closest(".sidebar-group");
-    document.querySelectorAll(".left-sidebar .sidebar-group").forEach((g) => {
-      g.classList.toggle("is-current", g === li);
-      g.classList.toggle("expanded", g === li);
-      const btn = g.querySelector(".sidebar-toggle-sub");
-      if (btn) btn.setAttribute("aria-expanded", g === li ? "true" : "false");
-    });
-  }
   function setTab(k) {
     if (!TABS.some((t) => t[0] === k)) k = "overview";
     state.tab = k;
     if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k);
-    syncSidebar();
+    window.CTStaffNav.sync();
     render();
   }
   window.addEventListener("hashchange", () => setTab((location.hash || "").slice(1)));

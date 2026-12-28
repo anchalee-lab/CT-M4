@@ -183,7 +183,7 @@
     if (!TABS.some((t) => t[0] === k)) k = "usage";
     state.tab = k;
     if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k);
-    document.querySelectorAll(".sidebar-sublink").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "admin-dashboard.html#" + k));
+    window.CTStaffNav.sync();
     render();
   }
   window.addEventListener("hashchange", () => setTab((location.hash || "").slice(1)));

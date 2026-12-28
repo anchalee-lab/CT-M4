@@ -338,7 +338,7 @@
     if (!TABS.some((t) => t[0] === k)) k = "plan";
     state.tab = k; state.flash = "";
     if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k);
-    document.querySelectorAll(".sidebar-sublink").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "teacher-assessment.html#" + k));
+    window.CTStaffNav.sync();
     render();
   }
 
