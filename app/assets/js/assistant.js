@@ -72,18 +72,29 @@
     }
   }
 
+  // A device can have several voices for one language: prefer the natural-sounding ones (e.g. Edge's
+  // "Online (Natural)" Thai voices) over the older built-in ones.
+  function voiceScore(v) {
+    if (/natural|neural|premium|enhanced/i.test(v.name)) return 2;
+    if (/google/i.test(v.name)) return 1;
+    return 0;
+  }
+
   function pickVoice(lang) {
     if (!("speechSynthesis" in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
     const targetPrefix = lang === "en" ? "en" : "th";
-    return (
-      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(targetPrefix)) ||
-      voices.find((v) => v.default) ||
-      null
-    );
+    const matches = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(targetPrefix));
+    if (matches.length) return matches.reduce((best, v) => (voiceScore(v) > voiceScore(best) ? v : best));
+    return voices.find((v) => v.default) || null;
   }
 
+  // Utterances of the current reading. Kept referenced so the browser cannot drop one before it ends,
+  // and compared in the handlers so that a cancelled reading does not clear the highlight of the next one.
+  let currentUtters = [];
+
   function stopSpeech() {
+    currentUtters = [];
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -101,12 +112,12 @@
       alert(TTS_LABELS[getLang()].unsupported);
       return;
     }
-    const clean = (text || "").replace(/\s+/g, " ").trim();
-    if (!clean) return;
+    const lang = getLang();
+    const blocks = (text || "").split(/\n+/).map((b) => cleanForSpeech(b, lang)).filter((b) => /[\p{L}\p{N}]/u.test(b));
+    if (!blocks.length) return;
 
     stopSpeech();
 
-    const lang = getLang();
     const voice = pickVoice(lang);
 
     if (targetEl) {
@@ -114,58 +125,90 @@
       targetEl.classList.add("tts-reading-highlight");
     }
 
-    // Long texts are spoken in short pieces: some browsers stop a single long utterance part-way.
-    const chunks = splitForSpeech(clean);
-    chunks.forEach((chunk, i) => {
+    // There is a short silence between two utterances, so use as few as possible. Chrome's online voices
+    // stop a long utterance after about 14 seconds and need short ones; voices on the device do not.
+    const chunks = splitForSpeech(blocks, voice && voice.localService ? 1200 : 220);
+    const utters = chunks.map((chunk) => {
       const utter = new SpeechSynthesisUtterance(chunk);
       utter.lang = lang === "en" ? "en-US" : "th-TH";
       utter.rate = ttsState.rate;
       if (voice) utter.voice = voice;
-      if (i === chunks.length - 1) {
-        utter.onend = () => {
-          clearHighlight();
-          updatePauseBtnLabel();
-        };
-      }
-      utter.onerror = () => {
-        clearHighlight();
-        updatePauseBtnLabel();
-      };
-      window.speechSynthesis.speak(utter);
+      return utter;
     });
+    const finish = () => {
+      if (currentUtters !== utters) return;
+      clearHighlight();
+      updatePauseBtnLabel();
+    };
+    utters[utters.length - 1].onend = finish;
+    utters.forEach((u) => { u.onerror = finish; });
+    currentUtters = utters;
+    utters.forEach((u) => window.speechSynthesis.speak(u));
     updatePauseBtnLabel();
   }
 
-  function splitForSpeech(text) {
-    const MAX = 220;
-    const pieces = text.split(/(?<=[.!?。])\s+|\s+(?=ข้อ \d)/);
+  // Quotes, brackets, bullets and arrows make some voices stop in the middle of a sentence.
+  function cleanForSpeech(text, lang) {
+    return text
+      .replace(/[\u200B-\u200D\uFEFF]/g, "")
+      .replace(/(\d)\s*[–—]\s*(?=\d)/g, lang === "en" ? "$1 to " : "$1 ถึง ")
+      .replace(/\s*[→⇒➜➝]\s*/g, ", ")
+      .replace(/[“”"„()[\]{}•·|←↑↓]/g, " ")
+      .replace(/\s[–—]\s/g, " ")
+      .replace(/\s+([,.!?])/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // Joins blocks (heading, paragraph, list item...) into utterances of at most about `max` characters.
+  // Short blocks such as headings and list items get a comma, so they do not each end like a full sentence.
+  function splitForSpeech(blocks, max) {
     const out = [];
     let cur = "";
-    pieces.forEach((p) => {
-      if ((cur + " " + p).length > MAX && cur) {
-        out.push(cur);
-        cur = p;
-      } else {
-        cur = cur ? cur + " " + p : p;
-      }
+    blocks.forEach((block, n) => {
+      const beforeNumbered = /^(ข้อ )?\d+[.)]?( |$)/.test(blocks[n + 1] || ""); // next question or step
+      const end = /[.!?,:;]$/.test(block) || !/\p{L}/u.test(block) ? " " : block.length < 60 && !beforeNumbered ? ", " : ". ";
+      cutLongBlock(block, max).forEach((piece, i, all) => {
+        if (cur && cur.length + piece.length > max) {
+          out.push(cur.trim());
+          cur = "";
+        }
+        cur += piece + (i === all.length - 1 ? end : " ");
+      });
     });
-    if (cur) out.push(cur);
-    // A single piece that is still too long is cut at a space.
-    const final = [];
-    out.forEach((c) => {
-      while (c.length > MAX * 1.5) {
-        let cut = c.lastIndexOf(" ", MAX);
-        if (cut < 40) cut = MAX;
-        final.push(c.slice(0, cut));
-        c = c.slice(cut).trim();
-      }
-      if (c) final.push(c);
-    });
-    return final;
+    if (cur.trim()) out.push(cur.trim());
+    return out.map((c) => c.replace(/,$/, ""));
+  }
+
+  // Thai has no full stops, so a block that is too long is cut at a space (a phrase break in Thai), and only
+  // when there is none, between two words.
+  function cutLongBlock(block, max) {
+    const pieces = [];
+    let rest = block;
+    while (rest.length > max) {
+      const head = rest.slice(0, max + 1);
+      const stop = Math.max(head.lastIndexOf(". "), head.lastIndexOf("? "), head.lastIndexOf("! "));
+      let cut = stop > max / 2 ? stop + 1 : head.lastIndexOf(" ");
+      if (cut < max / 4) cut = wordBreakBefore(rest, max);
+      pieces.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut).trim();
+    }
+    if (rest) pieces.push(rest);
+    return pieces;
+  }
+
+  function wordBreakBefore(text, max) {
+    if (!("Segmenter" in Intl)) return max;
+    let cut = 0;
+    for (const w of new Intl.Segmenter(getLang(), { granularity: "word" }).segment(text)) {
+      if (w.index > max) break;
+      cut = w.index;
+    }
+    return cut || max;
   }
 
   /* ---------- Collecting readable text (lessons, quizzes, activities) ---------- */
-  const SKIP_SEL = ".tts-toolbar, .chatbot-root, .tts-item-btn, .site-header, [aria-hidden='true'], script, style, template";
+  const SKIP_SEL = ".tts-toolbar, .chatbot-root, .tts-item-btn, .site-header, .toc-sidebar, .breadcrumb, .try-strip, [aria-hidden='true'], script, style, template";
 
   function fieldLabel(f) {
     const L = TTS_LABELS[getLang()];
@@ -191,7 +234,7 @@
   const FIELD_SEL = "textarea, input[type='text'], input:not([type]), select";
 
   // Walks the visible content in reading order. Each block (paragraph, option, button, cell...) becomes one
-  // spoken sentence; images give their alt text and answer boxes say what they are for.
+  // line; images give their alt text and answer boxes say what they are for.
   function collectText(root) {
     if (!root) return "";
     const win = root.ownerDocument.defaultView;
@@ -246,7 +289,7 @@
     };
     walk(root);
     flush();
-    return parts.join(". ");
+    return parts.join("\n");
   }
 
   // Same-origin activity frames (activities/*) inside a page
@@ -276,7 +319,7 @@
     if (!main) return;
     const parts = [collectText(main)];
     frameDocs(main).forEach((d) => parts.push(collectText(d.body)));
-    const text = parts.filter(Boolean).join(". ");
+    const text = parts.filter(Boolean).join("\n");
     if (text) speakText(text, main);
   }
 
@@ -390,6 +433,7 @@
         const b = doc.createElement("button");
         b.type = "button";
         b.className = "tts-item-btn";
+        b.setAttribute("data-viewok", ""); // listening is allowed in visitor mode
         b.setAttribute("aria-label", L.readItemAria);
         b.innerHTML = '<span aria-hidden="true">🔊</span> ' + L.readItem;
         b.addEventListener("click", (e) => {
@@ -496,11 +540,16 @@
       }
     });
 
+    // Pressing "Read this" with a mouse or finger also focuses it: do not start reading its label just before the question.
+    let pointerAt = 0;
+    doc.addEventListener("pointerdown", () => { pointerAt = Date.now(); }, true);
+
     // Keyboard focus-to-read for interactive controls when TTS mode is ON
     doc.addEventListener("focusin", (e) => {
       if (!ttsState.enabled) return;
       const el = e.target;
       if (!el || el.closest(".tts-toolbar")) return;
+      if (el.matches(".tts-item-btn") && Date.now() - pointerAt < 1000) return;
       if (el.matches("textarea, input[type='text'], input:not([type]), select")) {
         speakText(fieldLabel(el));
         return;
