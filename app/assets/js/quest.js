@@ -151,13 +151,13 @@
   }
 
   function nextNode(ctx) {
-    for (const z of ZONES) {
-      for (const n of z.nodes) {
-        if (n.type === "soon") continue;
-        if (nodeStatus(n, ctx) !== "done") return { zone: z, node: n };
-      }
-    }
-    return null;
+    const all = [].concat(...ZONES.map((z) => z.nodes.map((node) => ({ zone: z, node }))));
+    const first = all.find((x) => x.node.type !== "soon" && nodeStatus(x.node, ctx) !== "done") || null;
+    // ระบบเปิดทีละกิจกรรม: พาไปกิจกรรมที่เปิดอยู่จริง รวมแบบทดสอบก่อนเรียนซึ่งไม่มีในแผนที่ (ห้องทดลองไม่อยู่ในลำดับ)
+    const p = ctx.st && first && first.node.type !== "sim" && window.CTPath ? window.CTPath.next() : null;
+    if (!p) return first;
+    return all.find((x) => x.node.href.split("#")[0] === p.href.split("#")[0]) ||
+      { zone: ZONES.find((z) => z.id === p.unit), node: { type: p.type, title: p.title, href: p.href } };
   }
 
   function render(serverActs) {
@@ -185,7 +185,7 @@
       cont = `<div class="quest-continue"><div class="qc-icon">${next.node.type === "act" ? "🛠️" : next.node.boss ? "🏆" : "▶️"}</div><div class="qc-body">
         <div class="qc-kicker">ทำต่อจากที่ค้างไว้ · ${esc(next.zone.title)}</div>
         <div class="qc-title">${esc(next.node.type === "check" ? next.node.label + " " + next.node.title : next.node.title)}</div>
-        <div class="qc-sub">ผ่านด่านนี้รับ +${next.node.type === "quiz" ? XP.quiz : XP[next.node.type]} XP</div></div>
+        <div class="qc-sub">${next.node.type === "pre" ? "ส่งแล้วบทเรียนแรกของหน่วยจะเปิดให้ทำ" : `ผ่านด่านนี้รับ +${XP[next.node.type]} XP`}</div></div>
         <a class="btn btn-primary qc-btn" href="${esc(next.node.href)}">ไปต่อเลย →</a></div>`;
     } else {
       cont = `<div class="quest-continue is-complete"><div class="qc-icon">🎉</div><div class="qc-body">
@@ -237,6 +237,7 @@
       <div class="quest-rooms" id="quest-rooms"></div>
       <p class="quest-note">XP: ผ่านบทเรียน +${XP.check} · ผ่านแบบทดสอบท้ายหน่วย +${XP.quiz} (เต็ม +${XP.quizPerfect}) · ส่งกิจกรรม +${XP.act} · ห้องทดลองจำลอง +${XP.sim}</p>`;
 
+    if (window.CTPath) window.CTPath.decorate();
     if (ctx.st) celebrateNew(badges, ctx.st.id);
     renderRooms(ctx);
   }
@@ -308,6 +309,7 @@
 
   document.addEventListener("DOMContentLoaded", init);
   window.addEventListener("ct:studentchange", () => render(serverCache));
+  window.addEventListener("ct:pathchange", () => render(serverCache));
   window.CTQuest = {
     render: () => render(serverCache), ZONES, simMissionsDone,
     next: () => {

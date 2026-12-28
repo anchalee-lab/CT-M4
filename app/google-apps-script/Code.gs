@@ -44,6 +44,8 @@
  *  GET ?action=attendance&idToken=...&room=4/12 ผลเช็คชื่อของห้อง + วันที่เช็คแล้วของทุกห้องที่ครูสอน
  *  GET ?action=midtermScore&idToken=... คะแนนกลางภาคของนักเรียนเจ้าของบัญชี Google เท่านั้น (ไม่รับอีเมลจากผู้เรียก) เฉพาะห้องที่ครูเปิด
  *  GET ?action=myProgress&idToken=... รายงานความก้าวหน้าของนักเรียนเจ้าของบัญชี Google เท่านั้น (คะแนน ก่อน–หลังเรียน เวลาเรียน เกม กลางภาคที่ครูเปิดแล้ว)
+ *  - action="pathGrant" (ครู/Admin แนบ idToken) อนุญาต/ยกเลิกให้ทำกิจกรรมข้ามลำดับ รายคนหรือรายห้อง ลงแท็บ Lesson_Grants (สร้างอัตโนมัติ)
+ *  GET ?action=lessonPath&email=... กิจกรรมที่เสร็จ/เคยทำ/ครูอนุญาต ของนักเรียน 1 คน (เฉพาะรหัสกิจกรรม ไม่มีคะแนนและชื่อ)
  *  GET ?action=rosterExport&idToken=... (Admin only) รายชื่อนักเรียน+ครูทั้งหมด สำหรับดาวน์โหลดแม่แบบ
  * ============================================================================
  */
@@ -64,6 +66,7 @@ const SATIS_STUDENT_SHEET_NAME = "Satisfaction_Student"; // แบบประ�
 const SATIS_TEACHER_SHEET_NAME = "Satisfaction_Teacher"; // แบบประเมินความพึงพอใจของครู (ไม่มีชื่อผู้ตอบ)
 const SATIS_DONE_SHEET_NAME = "Satisfaction_Done";       // รายการผู้ที่ส่งแล้ว (กันส่งซ้ำ) แยกจากคำตอบ
 const MIDTERM2_SHEET_NAME = "Midterm_Scores_2"; // กลางภาคครั้งที่ 2
+const PATH_SHEET_NAME = "Lesson_Grants"; // ครูอนุญาตให้ทำกิจกรรมข้ามลำดับ รายคน/รายห้อง (แถวล่าสุดของแต่ละคู่ = สถานะปัจจุบัน)
 const VISITORS_SHEET_NAME = "Visitors";
 const CERT_SHEET_NAME = "Certificates";
 const CERT_HEADERS = ["อีเมลนักเรียน", "ชื่อโครงงาน", "วันที่นำเสนอ", "สมาชิกกลุ่ม (ถ้ามี)", "หมายเหตุ"];
@@ -369,6 +372,14 @@ function doPost(e) {
       return jsonResponse_(midtermGateSet_(who, payload));
     }
 
+    // 0.955) ลำดับการเรียน: ครูอนุญาตเป็นกรณี
+    if (payload.action === "pathGrant") {
+      const g = verifyGoogleIdToken_(payload.idToken);
+      const who = g ? verifyTeacherCredentials_(ss, g.email, "") : null;
+      if (!who) return jsonResponse_({ ok: false, error: "teacher_only" });
+      return jsonResponse_(pathGrantSet_(ss, who, payload));
+    }
+
     // 0.96) เช็คชื่อเข้าเรียนรายวัน (เก็บในไฟล์ Google Sheet แยก)
     if (payload.action === "attendanceSave" || payload.action === "attendanceDelete" || payload.action === "attendanceImport") {
       const g = verifyGoogleIdToken_(payload.idToken);
@@ -544,6 +555,9 @@ function doGet(e) {
     }
     if (params.action === "prePostStatus") {
       return jsonResponse_(prePostStatus_(ss, params.email));
+    }
+    if (params.action === "lessonPath") {
+      return jsonResponse_(lessonPath_(ss, params.email));
     }
     if (params.action === "hotStatus") {
       return jsonResponse_(hotStatus_(ss, params.email));
@@ -1317,6 +1331,68 @@ function myProgress_(ss, email) {
     midterm: mid && mid.ok ? { m1: mid.midterm || null, m2: mid.midterm2 || null } : null
   };
 }
+/* ---------- ลำดับการเรียน (assets/js/learning-path.js) — ครูสั่ง 2026-12-28 ----------
+   กติกาว่ากิจกรรมใดเปิดอยู่คำนวณในหน้าเว็บ ที่นี่เก็บเฉพาะสิทธิ์ที่ครูอนุญาต
+   รหัส: pre-unit1, u1-c1, quiz-unit1, 2.1#1, skip-unit2 (หน่วยที่ 2 ข้ามได้), * (เปิดทุกกิจกรรม) */
+const PATH_HEADERS = ["เวลา", "ขอบเขต", "ห้อง/รหัสนักเรียน", "ชื่อ-สกุล", "ห้อง", "รหัสกิจกรรม", "กิจกรรม", "สถานะ", "ครูผู้อนุญาต"];
+const PATH_KEY_RE = /^(\*|skip-unit2|pre-unit[12]|quiz-unit[123]|u\d-c\d+|2\.[1-4]#[12])$/;
+/** { rooms: { "4/12": { รหัสกิจกรรม: { by, at } } }, students: { รหัสนักเรียน: {...} } } */
+function pathGrants_(ss) {
+  const out = { rooms: {}, students: {} };
+  const sh = ss.getSheetByName(PATH_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, PATH_HEADERS.length).getValues().forEach(function (r) {
+    const isRoom = rStr_(r[1]) === "ห้อง";
+    const target = isRoom ? roomKey_(r[2]) : rStr_(r[2]), key = rStr_(r[5]);
+    if (!target || !key) return;
+    const all = isRoom ? out.rooms : out.students;
+    const mine = all[target] = all[target] || {};
+    if (rStr_(r[7]) === "อนุญาต") mine[key] = { by: rStr_(r[8]), at: rIso_(r[0]) };
+    else delete mine[key];
+  });
+  return out;
+}
+/** เรียกจาก doPost ซึ่งถือ script lock อยู่แล้ว: { scope: "room"|"student", targets: [...], key, label, open } */
+function pathGrantSet_(ss, who, p) {
+  const isRoom = p.scope === "room";
+  const key = String(p.key || "");
+  if (!PATH_KEY_RE.test(key)) return { ok: false, error: "bad_key" };
+  const targets = (Array.isArray(p.targets) ? p.targets : []).map(function (t) { return isRoom ? roomKey_(t) : rStr_(t); }).filter(String);
+  if (!targets.length) return { ok: false, error: "no_target" };
+  const roster = {};
+  if (!isRoom) {
+    const rs = ss.getSheetByName(ROSTER_SHEET_NAME);
+    if (rs) rs.getDataRange().getValues().slice(1).forEach(function (r) {
+      roster[rStr_(r[0])] = { room: roomKey_(r[1]), name: (rStr_(r[3]) + rStr_(r[4]) + " " + rStr_(r[5])).trim() };
+    });
+    if (!targets.every(function (t) { return roster[t]; })) return { ok: false, error: "not_in_roster" };
+  }
+  if (!targets.every(function (t) { return teacherSeesRoom_(who, isRoom ? t : roster[t].room); })) return { ok: false, error: "not_your_room" };
+  const sh = ensureSheetWithHeaders_(ss, PATH_SHEET_NAME, PATH_HEADERS);
+  const now = formatThaiTimestamp_();
+  // ใส่ ' นำหน้า กันชีตแปลง 4/12 เป็นวันที่ และกันเลข 0 นำหน้าหาย
+  const rows = targets.map(function (t) {
+    const st = isRoom ? { room: t, name: "" } : roster[t];
+    return [now, isRoom ? "ห้อง" : "นักเรียน", "'" + t, st.name, "'" + st.room, "'" + key, "'" + String(p.label || "").slice(0, 120), p.open === true ? "อนุญาต" : "ยกเลิก", who.name || who.email];
+  });
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, PATH_HEADERS.length).setValues(rows);
+  SpreadsheetApp.flush();
+  return { ok: true, grants: pathGrants_(ss) };
+}
+function lessonPath_(ss, email) {
+  const st = findStudentByEmail_(ss, email);
+  if (!st) return { ok: false, error: "not_registered", path: true };
+  const items = myItems_(ss, st.id), units = prePostStatus_(ss, st.email).units || {}, g = pathGrants_(ss);
+  const keys = Object.keys(items);
+  const open = {};
+  [g.rooms[roomKey_(st.room)], g.students[st.id]].forEach(function (x) { Object.keys(x || {}).forEach(function (k) { open[k] = 1; }); });
+  return {
+    ok: true, path: true,
+    done: keys.filter(function (k) { return items[k].p; }).concat(Object.keys(units).filter(function (u) { return units[u].pre; }).map(function (u) { return "pre-" + u; })),
+    tried: keys.filter(function (k) { return !items[k].p; }),
+    open: Object.keys(open)
+  };
+}
 /** { รหัสหัวข้อ: { s, t, p, n, last } } คะแนนสูงสุดจากแท็บสรุปและประวัติทุกครั้ง (แท็บสรุปถูกเขียนทับได้เมื่อนักเรียนเปลี่ยนเครื่อง) */
 function myItems_(ss, id) {
   const out = {};
@@ -1849,6 +1925,8 @@ function teacherReport_(ss, who) {
       if (tid && tid !== "summary") {
         st.tries = st.tries || {};
         st.tries[tid] = (st.tries[tid] || 0) + 1;
+        // เคยผ่านแล้ว แม้แท็บสรุปถูกเขียนทับเมื่อนักเรียนเปลี่ยนเครื่อง (ใช้ในหน้าลำดับการเรียน)
+        if (rStr_(r[8]) === "ผ่านเกณฑ์") { st.passed = st.passed || {}; st.passed[tid] = 1; }
       }
     });
     Object.keys(days).forEach(function (id) { byId[id].activeDays = Object.keys(days[id]).length; });
@@ -1870,6 +1948,7 @@ function teacherReport_(ss, who) {
   const hot = hotAll_(ss);
   out.students.forEach(function (s) { if (s.email && hot[s.email]) s.hot = hot[s.email]; });
   out.hotGate = hotGateRead_();
+  out.pathGrants = pathGrants_(ss);
   const games = gamesAll_(ss);
   out.hasGames = true;
   out.students.forEach(function (s) { if (s.email && games[s.email]) s.games = games[s.email]; });

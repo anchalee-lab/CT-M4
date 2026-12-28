@@ -73,7 +73,10 @@
       if (x && !x.p) out.push(["🔁", titleOf(n), `ได้ ${x.s}/${x.t} ทบทวนแล้วทำใหม่ให้ผ่านเกณฑ์ 80%`, n.href, "ทำอีกครั้ง"]);
     });
     const todo = all.find((n) => (n.type === "act" ? !actOf(n).sent : n.type !== "sim" && !itemOf(n)));
-    if (todo) out.push(["▶️", titleOf(todo), "ยังไม่ได้ทำ", todo.href, "เริ่มทำ"]);
+    // ระบบเปิดทีละกิจกรรม: แนะนำกิจกรรมที่เปิดอยู่จริง
+    const open = !state.sample && window.CTPath ? window.CTPath.next() : null;
+    if (open && !out.some((x) => x[3] === open.href)) out.push(["▶️", open.title, "กิจกรรมถัดไปที่เปิดให้ทำ", open.href, "ไปทำ"]);
+    else if (!open && todo) out.push(["▶️", titleOf(todo), "ยังไม่ได้ทำ", todo.href, "เริ่มทำ"]);
     return out.slice(0, 4);
   }
   function headHtml() {
