@@ -1,15 +1,16 @@
 /* ==========================================================================
    แท็บ "เช็คชื่อเข้าเรียน" ในแผงควบคุมครู — ครูสั่ง 2026-12-28
-   เลือกห้อง + วันที่ → กดสถานะรายคน (มา สาย ลาป่วย ลากิจ ขาด) → บันทึกทั้งห้อง
+   เลือกห้อง + วันที่ → กดสถานะรายคน (มา สาย กิจกรรม ลาป่วย ลากิจ ขาด) → บันทึกทั้งห้อง
    ฝั่งชีต: Code.gs GET attendance / POST attendanceSave, attendanceDelete
    → ไฟล์ Google Sheet แยก "CT-M4 เช็คชื่อเข้าเรียน" (สร้างอัตโนมัติในบัญชีเจ้าของสคริปต์)
    ใช้: window.TDAttendance.init({ root, state, visible, render }) แล้วเรียก .view()
    ========================================================================== */
 (function () {
   "use strict";
-  const STATUS = [["มา", "P"], ["สาย", "L"], ["ลาป่วย", "S"], ["ลากิจ", "B"], ["ขาด", "A"]];
-  const MARK = { "มา": "/", "สาย": "ส", "ลาป่วย": "ป", "ลากิจ": "ล", "ขาด": "ข" };
+  const STATUS = [["มา", "P"], ["สาย", "L"], ["กิจกรรม", "E"], ["ลาป่วย", "S"], ["ลากิจ", "B"], ["ขาด", "A"]];
+  const MARK = { "มา": "/", "สาย": "ส", "กิจกรรม": "ก", "ลาป่วย": "ป", "ลากิจ": "ล", "ขาด": "ข" };
   const CLS = STATUS.reduce((o, [s, c]) => { o[s] = c; return o; }, {});
+  const PRESENT = ["มา", "สาย", "กิจกรรม"]; // นับเป็นเวลาเรียน (กิจกรรม = ร่วมกิจกรรมของโรงเรียน)
   const MIN_RATE = 80;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const today = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); // วันที่ตามเวลาไทย
@@ -38,6 +39,9 @@
     if (!Object.keys(box).length) delete S.draft[k];
     S.msg = "";
   }
+  /** สคริปต์รุ่นก่อนยังไม่รู้จัก "กิจกรรม" จึงซ่อนปุ่มไว้จนกว่าจะวาง Code.gs ใหม่ */
+  const hasEvent = () => (C.state.R.attendanceStatus || []).indexOf("กิจกรรม") >= 0;
+  const choices = () => STATUS.filter(([s]) => s !== "กิจกรรม" || hasEvent());
   const isDirty = () => !!S.draft[key()];
 
   const ERR = {
@@ -117,7 +121,7 @@
     list.forEach((s) => { const v = current(s.id).s; if (v) n[v] = (n[v] || 0) + 1; else left++; });
     const canSave = !S.busy && !left && isDirty();
     return `<button type="button" class="btn btn-primary" data-at="save" ${canSave ? "" : "disabled"}>${S.busy === "save" ? "⏳ กำลังบันทึก..." : "💾 บันทึกเช็คชื่อ"}</button>
-      <span class="at-counts">${STATUS.map(([s, c]) => `<span class="at-n at-${c}">${s} <b>${n[s] || 0}</b></span>`).join("")}${left ? `<span class="at-n">ยังไม่เช็ค <b>${left}</b></span>` : ""}</span>`;
+      <span class="at-counts">${choices().map(([s, c]) => `<span class="at-n at-${c}">${s} <b>${n[s] || 0}</b></span>`).join("")}${left ? `<span class="at-n">ยังไม่เช็ค <b>${left}</b></span>` : ""}</span>`;
   }
   function viewEntry() {
     const st = C.state, room = st.room;
@@ -134,22 +138,23 @@
     const list = C.visible().slice().sort((a, b) => (Number(a.no) || 999) - (Number(b.no) || 999)), meta = dayMeta(), dis = S.busy ? "disabled" : "";
     return `<section class="td-card">${head}
       <div class="aa-actions"><button type="button" class="btn btn-outline btn-sm" data-at="rest" ${dis}>คนที่ยังไม่เช็ค = มา ทั้งหมด</button>
-        <span class="td-mut">กดปุ่มนี้ก่อน แล้วแก้เฉพาะคนที่สาย ลา หรือขาด</span></div>
+        <span class="td-mut">กดปุ่มนี้ก่อน แล้วแก้เฉพาะคนที่สาย ${hasEvent() ? "ไปกิจกรรม " : ""}ลา หรือขาด</span></div>
+      ${hasEvent() ? "" : `<div class="callout">ปุ่ม <b>กิจกรรม</b> จะขึ้นหลังวาง Code.gs ชุดใหม่ แล้ว Deploy → Manage deployments → New version</div>`}
       ${meta ? `<p class="td-mut">บันทึกล่าสุดโดย ${esc(meta.by)} เวลา ${esc(meta.at.slice(11, 16))} น. (${shortDate(meta.at.slice(0, 10))}) แก้แล้วบันทึกซ้ำได้ <button type="button" class="td-link" data-at="delete" ${dis}>ลบผลของวันที่ ${shortDate(S.date)}</button></p>` : ""}
       <div class="at-list">${list.map((s) => { const v = current(s.id);
         return `<div class="at-row" role="group" aria-label="เลขที่ ${esc(s.no)} ${esc(s.name)}">
           <span class="at-no">${esc(s.no)}</span><span class="at-name">${esc(s.name)} <small class="td-mut">${esc(s.id)}</small></span>
-          <span class="at-opts">${STATUS.map(([t, c]) => `<label class="at-opt at-${c}"><input type="radio" name="at-${esc(s.id)}" data-at-id="${esc(s.id)}" value="${t}" ${v.s === t ? "checked" : ""} ${dis}><span>${t}</span></label>`).join("")}</span>
+          <span class="at-opts">${choices().map(([t, c]) => `<label class="at-opt at-${c}"><input type="radio" name="at-${esc(s.id)}" data-at-id="${esc(s.id)}" value="${t}" ${v.s === t ? "checked" : ""} ${dis}><span>${t}</span></label>`).join("")}</span>
           <input class="at-note" data-at-note="${esc(s.id)}" value="${esc(v.note)}" maxlength="200" placeholder="หมายเหตุ" aria-label="หมายเหตุของ ${esc(s.name)}" ${dis}></div>`; }).join("") || `<p class="td-mut">ไม่พบนักเรียน</p>`}</div>
       <div class="aa-actions mt-bar"><span data-at-bar class="at-bar">${barHtml()}</span><span role="status" class="${S.bad ? "aa-bad" : ""}" data-at-msg>${esc(S.msg)}</span></div></section>`;
   }
-  /** สรุปรายคนของห้อง: ร้อยละ = (มา + สาย) ÷ จำนวนวันที่มีผลเช็คชื่อของคนนั้น */
+  /** สรุปรายคนของห้อง: ร้อยละ = (มา + สาย + กิจกรรม) ÷ จำนวนวันที่มีผลเช็คชื่อของคนนั้น */
   function summary(room) {
     const rec = S.recs[room] || {}, dates = Object.keys(rec).sort();
     const rows = roomList(room).map((s) => {
       const n = {}; let all = 0;
       dates.forEach((d) => { const r = rec[d][s.id]; if (r) { n[r.s] = (n[r.s] || 0) + 1; all++; } });
-      return { s, n, all, rate: all ? Math.round(((n["มา"] || 0) + (n["สาย"] || 0)) / all * 1000) / 10 : null };
+      return { s, n, all, rate: all ? Math.round(PRESENT.reduce((a, s) => a + (n[s] || 0), 0) / all * 1000) / 10 : null };
     });
     return { rec, dates, rows };
   }
@@ -161,7 +166,7 @@
     const low = rows.filter((r) => r.rate != null && r.rate < MIN_RATE).length;
     return `<section class="td-card"><div class="td-toolbar"><h2>📋 สรุปการเข้าเรียน ม.${esc(room)} <small class="td-mut">(เช็คแล้ว ${dates.length} วัน)</small></h2>
       <button type="button" class="btn btn-outline btn-sm" data-csv="attendance">⬇️ CSV</button></div>
-      <p class="td-mut">ร้อยละนับ มา + สาย ต่อจำนวนวันที่เช็คชื่อ · กดวันที่เพื่อเปิดแก้ไข${low ? ` · <span class="td-chip td-chip-bad">ต่ำกว่า ${MIN_RATE}% ${low} คน</span>` : ""}</p>
+      <p class="td-mut">ร้อยละนับ มา + สาย + กิจกรรม ต่อจำนวนวันที่เช็คชื่อ · กดวันที่เพื่อเปิดแก้ไข${low ? ` · <span class="td-chip td-chip-bad">ต่ำกว่า ${MIN_RATE}% ${low} คน</span>` : ""}</p>
       <p class="at-legend">${STATUS.map(([s, c]) => `<span class="at-m at-${c}">${MARK[s]}</span> ${s}`).join(" &nbsp; ")}</p>
       <div class="td-scroll" tabindex="0" role="region" aria-label="ตารางสรุปการเข้าเรียน"><table class="td-table td-small mt-num at-sum"><thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th><th>เข้าเรียน</th>${STATUS.map(([s]) => `<th>${s}</th>`).join("")}
         ${dates.map((d) => `<th><button type="button" class="td-link" data-at-open="${d}">${shortDate(d)}</button></th>`).join("")}</tr></thead><tbody>

@@ -1302,9 +1302,10 @@ const ATTENDANCE_FILE_NAME = "CT-M4 เช็คชื่อเข้าเร�
 const ATTENDANCE_PROP = "ATTENDANCE_SPREADSHEET_ID";
 const ATTENDANCE_LOG_NAME = "บันทึกเช็คชื่อ";
 const ATTENDANCE_HEADERS = ["วันที่", "ห้อง", "เลขที่", "รหัสนักเรียน", "ชื่อ-สกุล", "สถานะ", "หมายเหตุ", "ผู้เช็คชื่อ", "เวลาบันทึก"];
-const ATTENDANCE_STATUS = ["มา", "สาย", "ลาป่วย", "ลากิจ", "ขาด"];
-const ATTENDANCE_MARK = { "มา": "/", "สาย": "ส", "ลาป่วย": "ป", "ลากิจ": "ล", "ขาด": "ข" };
-const ATTENDANCE_COLOR = { "สาย": "#fef3c7", "ลาป่วย": "#dbeafe", "ลากิจ": "#e0e7ff", "ขาด": "#fecaca" };
+const ATTENDANCE_STATUS = ["มา", "สาย", "กิจกรรม", "ลาป่วย", "ลากิจ", "ขาด"];
+const ATTENDANCE_PRESENT = ["มา", "สาย", "กิจกรรม"]; // นับเป็นเวลาเรียน (กิจกรรม = ร่วมกิจกรรมของโรงเรียน ครูสั่ง 2026-12-28)
+const ATTENDANCE_MARK = { "มา": "/", "สาย": "ส", "กิจกรรม": "ก", "ลาป่วย": "ป", "ลากิจ": "ล", "ขาด": "ข" };
+const ATTENDANCE_COLOR = { "สาย": "#fef3c7", "กิจกรรม": "#cffafe", "ลาป่วย": "#dbeafe", "ลากิจ": "#e0e7ff", "ขาด": "#fecaca" };
 
 /** เปิดไฟล์เช็คชื่อ; ถ้ารหัสไฟล์บันทึกไว้แล้วแต่เปิดไม่ได้ จะแจ้งข้อผิดพลาด ไม่สร้างไฟล์ซ้ำ */
 function attendanceBook_(create) {
@@ -1431,7 +1432,7 @@ function attendanceDelete_(ss, who, p) {
   attendanceRoomSheet_(book, room);
   return { ok: true, deleted: rows.length };
 }
-/** ตารางสรุปของห้อง: นักเรียน × วันที่ + จำนวนครั้งแต่ละสถานะ + ร้อยละการเข้าเรียน (มา + สาย) */
+/** ตารางสรุปของห้อง: นักเรียน × วันที่ + จำนวนครั้งแต่ละสถานะ + ร้อยละการเข้าเรียน (มา + สาย + กิจกรรม) */
 function attendanceRoomSheet_(book, room) {
   const rows = attendanceRows_(book).filter(function (x) { return x.room === room; });
   const name = "ม." + room.replace("/", "-");
@@ -1450,14 +1451,15 @@ function attendanceRoomSheet_(book, room) {
   const blank = function (first) { const r = []; for (let i = 0; i < W; i++) r.push(i ? "" : first); return r; };
   const values = [
     blank("เช็คชื่อเข้าเรียน ม." + room + " · เช็คแล้ว " + D.length + " วัน"),
-    blank("/ มา · ส สาย · ป ลาป่วย · ล ลากิจ · ข ขาด · ร้อยละนับ มา + สาย · ตารางนี้สร้างอัตโนมัติ ให้แก้ผลเช็คชื่อในแอป"),
+    blank("/ มา · ส สาย · ก กิจกรรมของโรงเรียน · ป ลาป่วย · ล ลากิจ · ข ขาด · ร้อยละนับ มา + สาย + กิจกรรม · ตารางนี้สร้างอัตโนมัติ ให้แก้ผลเช็คชื่อในแอป"),
     fixed.concat(D.map(function (d) { return Number(d.slice(8)) + " " + thMonth[Number(d.slice(5, 7)) - 1] + " " + String(Number(d.slice(0, 4)) + 543).slice(2); }))
   ];
   const colors = values.map(function (_, i) { return blank("").map(function () { return i === 2 ? "#dbeafe" : null; }); });
   P.forEach(function (o) {
     const n = ATTENDANCE_STATUS.map(function (s) { return D.filter(function (d) { return o.by[d] === s; }).length; });
     const all = n.reduce(function (a, b) { return a + b; }, 0);
-    const rate = all ? Math.round((n[0] + n[1]) / all * 1000) / 10 : "";
+    const here = ATTENDANCE_STATUS.reduce(function (a, s, i) { return a + (ATTENDANCE_PRESENT.indexOf(s) >= 0 ? n[i] : 0); }, 0);
+    const rate = all ? Math.round(here / all * 1000) / 10 : "";
     values.push([o.no, o.id, o.name].concat(n, [rate], D.map(function (d) { return ATTENDANCE_MARK[o.by[d]] || ""; })));
     colors.push(fixed.map(function (_, i) { return i === fixed.length - 1 && rate !== "" && rate < 80 ? "#fecaca" : null; })
       .concat(D.map(function (d) { return ATTENDANCE_COLOR[o.by[d]] || null; })));
@@ -1708,6 +1710,7 @@ function teacherReport_(ss, who) {
   out.midtermGate2 = midtermGateRead_(MIDTERM_ROUNDS["2"]);
   out.students.forEach(function (s) { if (mid[s.id]) s.midterm = mid[s.id]; if (mid2[s.id]) s.midterm2 = mid2[s.id]; });
   out.hasAttendance = true;
+  out.attendanceStatus = ATTENDANCE_STATUS;
   const rooms = {};
   out.students.forEach(function (s) { if (s.active && s.room) rooms[s.room] = 1; });
   out.rooms = Object.keys(rooms).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
