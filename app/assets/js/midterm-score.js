@@ -12,17 +12,22 @@
   const fmt = (n) => (n == null ? "–" : String(Math.round(n * 100) / 100));
   const card = (html) => { root.innerHTML = `<section class="td-card">${html}</section>`; };
 
-  function show(student, m, sample) {
+  function roundHtml(no, m) {
     const wait = '<span class="td-chip td-chip-warn">รอครูบันทึก</span>';
-    const none = m.exam == null && m.extra == null;
-    card(`${sample ? `<div class="callout">👁️ มุมมองครู: นี่คือตัวอย่างหน้าจอด้วยคะแนนสมมุติ</div>` : ""}
-      <h2>${esc(student.name)}</h2><p class="td-mut">ม.${esc(student.room)} เลขที่ ${esc(student.no)}</p>
-      ${none ? `<p>ครูยังไม่ได้บันทึกคะแนนกลางภาคของนักเรียน</p>` : `
-      <div class="ms-total"><span>คะแนนกลางภาครวม</span><strong>${m.total == null ? "–" : fmt(m.total)}<small>/20</small></strong>${m.total == null ? "<span>จะแสดงเมื่อมีคะแนนครบทั้งสองส่วน</span>" : ""}</div>
+    const head = `<h3>กลางภาค ครั้งที่ ${no}</h3>`;
+    if (!m) return `${head}<p>🔒 ครูยังไม่เปิดให้ดูคะแนน</p>`;
+    if (m.exam == null && m.extra == null) return `${head}<p>ครูยังไม่ได้บันทึกคะแนนของนักเรียน</p>`;
+    return `${head}
+      <div class="ms-total"><span>คะแนนรวม</span><strong>${m.total == null ? "–" : fmt(m.total)}<small>/20</small></strong>${m.total == null ? "<span>จะแสดงเมื่อมีคะแนนครบทั้งสองส่วน</span>" : ""}</div>
       <table class="td-table"><tbody>
         <tr><td>คะแนนข้อสอบกลางภาค</td><td class="ms-n">${m.exam == null ? wait : `<b>${fmt(m.exam)}</b>/16`}</td></tr>
         <tr><td>คะแนนที่ครูให้เพิ่ม</td><td class="ms-n">${m.extra == null ? wait : `<b>${fmt(m.extra)}</b>/4`}</td></tr></tbody></table>
-      ${m.at ? `<p class="td-mut">ปรับปรุงล่าสุด ${esc(new Date(m.at).toLocaleString("th-TH", { dateStyle: "long", timeStyle: "short" }))} น.</p>` : ""}`}
+      ${m.at ? `<p class="td-mut">ปรับปรุงล่าสุด ${esc(new Date(m.at).toLocaleString("th-TH", { dateStyle: "long", timeStyle: "short" }))} น.</p>` : ""}`;
+  }
+  function show(student, m1, m2, sample) {
+    card(`${sample ? `<div class="callout">👁️ มุมมองครู: นี่คือตัวอย่างหน้าจอด้วยคะแนนสมมุติ</div>` : ""}
+      <h2>${esc(student.name)}</h2><p class="td-mut">ม.${esc(student.room)} เลขที่ ${esc(student.no)}</p>
+      ${roundHtml(1, m1)}${roundHtml(2, m2)}
       <p class="td-mut">หากคะแนนไม่ถูกต้อง ให้แจ้งครูผู้สอน</p>`);
   }
   async function askSignIn(note) {
@@ -37,18 +42,18 @@
     const st = window.StudentStore.getActiveStudent();
     const tok = SS.getStudentToken();
     if (!tok && SS.getTeacherSession()) {
-      show({ name: "เด็กชายตัวอย่าง ใจดี", room: "4/12", no: "1" }, { exam: 12.5, extra: 3.5, total: 16, at: "" }, true);
+      show({ name: "เด็กชายตัวอย่าง ใจดี", room: "4/12", no: "1" }, { exam: 12.5, extra: 3.5, total: 16, at: "" }, { exam: 14, extra: 4, total: 18, at: "" }, true);
       return;
     }
     if (!st || st.id === window.StudentStore.GUEST_ID || !st.email) { root.innerHTML = ""; return; } // main.js แสดงกล่องให้เข้าสู่ระบบ (PRIVATE_PAGES)
     if (!tok) { askSignIn(); return; }
     card("<p>⏳ กำลังโหลดคะแนน...</p>");
     const d = await SS.apiGet("midtermScore", { idToken: tok });
-    if (d && d.ok && !d.midterm) { // ครูยังไม่เปิดห้องนี้ (closed) หรือสคริปต์รุ่นก่อนที่ยังไม่มีคำสั่งนี้
+    if (d && d.ok && !d.midterm && !d.midterm2) { // ครูยังไม่เปิดห้องนี้ (closed) หรือสคริปต์รุ่นก่อนที่ยังไม่มีคำสั่งนี้
       card(`<h2>🔒 ครูยังไม่เปิดให้ดูคะแนนกลางภาค</h2><p>ครูกำลังตรวจสอบคะแนน เมื่อครูเปิดแล้วจะเห็นคะแนนที่หน้านี้</p>`);
       return;
     }
-    if (d && d.ok) { show(d.student, d.midterm); return; }
+    if (d && d.ok) { show(d.student, d.midterm, d.midterm2); return; }
     if (d && d.error === "login_required") { SS.setStudentToken(null); askSignIn(); return; }
     card(`<div class="callout">${d && d.error === "not_registered" ? "ไม่พบบัญชีนี้ในรายชื่อนักเรียน กรุณาแจ้งครูผู้สอน"
       : "โหลดคะแนนไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่"}</div>
