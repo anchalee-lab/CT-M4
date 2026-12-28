@@ -34,6 +34,9 @@
  *  - action="midtermSave" (ครู/Admin แนบ idToken) บันทึกคะแนนกลางภาค ลงแท็บ Midterm_Scores (สร้างอัตโนมัติ)
  *      kind="raw" คะแนนข้อสอบเต็ม 32 จากไฟล์ (ระบบหาร 2 = 16) / kind="extra" คะแนนเพิ่มเต็ม 4 ที่ครูกรอกรายคน
  *  - action="midtermGate" (ครู/Admin แนบ idToken) เปิด/ปิดให้นักเรียนเห็นคะแนนกลางภาครายห้อง (ค่าเริ่มต้น = ปิด)
+ *  - action="attendanceSave" / "attendanceDelete" (ครู/Admin แนบ idToken) เช็คชื่อเข้าเรียนรายวันของห้อง
+ *      บันทึกลง "ไฟล์ Google Sheet แยก" ชื่อ ATTENDANCE_FILE_NAME ซึ่งสร้างอัตโนมัติในบัญชีเจ้าของสคริปต์เมื่อเช็คชื่อครั้งแรก
+ *  GET ?action=attendance&idToken=...&room=4/12 ผลเช็คชื่อของห้อง + วันที่เช็คแล้วของทุกห้องที่ครูสอน
  *  GET ?action=midtermScore&idToken=... คะแนนกลางภาคของนักเรียนเจ้าของบัญชี Google เท่านั้น (ไม่รับอีเมลจากผู้เรียก) เฉพาะห้องที่ครูเปิด
  *  GET ?action=rosterExport&idToken=... (Admin only) รายชื่อนักเรียน+ครูทั้งหมด สำหรับดาวน์โหลดแม่แบบ
  * ============================================================================
@@ -346,6 +349,14 @@ function doPost(e) {
       return jsonResponse_(midtermGateSet_(who, payload));
     }
 
+    // 0.96) เช็คชื่อเข้าเรียนรายวัน (เก็บในไฟล์ Google Sheet แยก)
+    if (payload.action === "attendanceSave" || payload.action === "attendanceDelete") {
+      const g = verifyGoogleIdToken_(payload.idToken);
+      const who = g ? verifyTeacherCredentials_(ss, g.email, "") : null;
+      if (!who) return jsonResponse_({ ok: false, error: "teacher_only" });
+      return jsonResponse_(payload.action === "attendanceSave" ? attendanceSave_(ss, who, payload) : attendanceDelete_(ss, who, payload));
+    }
+
     // 1) Admin Action: Add Teacher
     if (payload.action === "addTeacher") {
       const admin = adminFromPayload_(ss, payload);
@@ -524,6 +535,13 @@ function doGet(e) {
       const who = g ? verifyTeacherCredentials_(ss, g.email, "") : null;
       if (!who) return jsonResponse_({ ok: false, error: "teacher_only" });
       return jsonResponse_(gradeHot_(ss, who, params));
+    }
+    // ผลเช็คชื่อเข้าเรียน (ครูเท่านั้น)
+    if (params.action === "attendance") {
+      const g = verifyGoogleIdToken_(params.idToken);
+      const who = g ? verifyTeacherCredentials_(ss, g.email, "") : null;
+      if (!who) return jsonResponse_({ ok: false, error: "teacher_only" });
+      return jsonResponse_(attendanceRead_(who, params.room));
     }
     // คะแนนกลางภาคของนักเรียนที่ลงชื่อเข้าใช้ (ยืนยันตัวตนจาก Google ID token ไม่รับอีเมลที่พิมพ์มา)
     if (params.action === "midtermScore") {
@@ -1143,6 +1161,190 @@ function midtermScore_(ss, email) {
   };
 }
 
+/* ===========================================================================
+ * เช็คชื่อเข้าเรียนรายวัน — ครูสั่ง 2026-12-28 ให้เก็บใน Google Sheet แยกไฟล์
+ *  - ไฟล์สร้างอัตโนมัติเมื่อเช็คชื่อครั้งแรก ในบัญชีเจ้าของสคริปต์ (Deploy แบบ Execute as: Me)
+ *    รหัสไฟล์เก็บใน Script Properties ชื่อ ATTENDANCE_SPREADSHEET_ID
+ *  - แท็บ "บันทึกเช็คชื่อ" = ข้อมูลหลัก 1 แถวต่อนักเรียน 1 คนต่อ 1 วัน
+ *  - แท็บ "ม.4-12" ฯลฯ = ตารางสรุปของห้อง สร้างใหม่จากข้อมูลหลักทุกครั้งที่บันทึก (อย่าแก้ในแท็บนี้)
+ * =========================================================================== */
+const ATTENDANCE_FILE_NAME = "CT-M4 เช็คชื่อเข้าเรียน";
+const ATTENDANCE_PROP = "ATTENDANCE_SPREADSHEET_ID";
+const ATTENDANCE_LOG_NAME = "บันทึกเช็คชื่อ";
+const ATTENDANCE_HEADERS = ["วันที่", "ห้อง", "เลขที่", "รหัสนักเรียน", "ชื่อ-สกุล", "สถานะ", "หมายเหตุ", "ผู้เช็คชื่อ", "เวลาบันทึก"];
+const ATTENDANCE_STATUS = ["มา", "สาย", "ลาป่วย", "ลากิจ", "ขาด"];
+const ATTENDANCE_MARK = { "มา": "/", "สาย": "ส", "ลาป่วย": "ป", "ลากิจ": "ล", "ขาด": "ข" };
+const ATTENDANCE_COLOR = { "สาย": "#fef3c7", "ลาป่วย": "#dbeafe", "ลากิจ": "#e0e7ff", "ขาด": "#fecaca" };
+
+/** เปิดไฟล์เช็คชื่อ; ถ้ารหัสไฟล์บันทึกไว้แล้วแต่เปิดไม่ได้ จะแจ้งข้อผิดพลาด ไม่สร้างไฟล์ซ้ำ */
+function attendanceBook_(create) {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty(ATTENDANCE_PROP);
+  if (id) return SpreadsheetApp.openById(id);
+  if (!create) return null;
+  const book = SpreadsheetApp.create(ATTENDANCE_FILE_NAME);
+  props.setProperty(ATTENDANCE_PROP, book.getId());
+  book.setSpreadsheetTimeZone("Asia/Bangkok");
+  book.getSheets()[0].setName(ATTENDANCE_LOG_NAME);
+  return book;
+}
+/** ข้อมูลหลักทุกแถว: [{ row, date, room, no, id, name, s, note, by, at }] */
+function attendanceRows_(book) {
+  const sh = book && book.getSheetByName(ATTENDANCE_LOG_NAME);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, ATTENDANCE_HEADERS.length).getValues().map(function (r, i) {
+    return { row: i + 2, date: rDay_(r[0]), room: roomKey_(r[1]), no: rStr_(r[2]), id: rStr_(r[3]), name: rStr_(r[4]),
+      s: rStr_(r[5]), note: rStr_(r[6]), by: rStr_(r[7]), at: rIso_(r[8]) };
+  }).filter(function (x) { return x.date && x.room && x.id && ATTENDANCE_STATUS.indexOf(x.s) >= 0; });
+}
+function attendanceRead_(who, roomRaw) {
+  const room = roomKey_(roomRaw);
+  if (room && !teacherSeesRoom_(who, room)) return { ok: false, error: "not_your_room" };
+  const book = attendanceBook_(false);
+  const out = { ok: true, room: room, url: book ? book.getUrl() : "", days: {}, recs: {} };
+  attendanceRows_(book).forEach(function (x) {
+    if (!teacherSeesRoom_(who, x.room)) return;
+    const d = out.days[x.room] = out.days[x.room] || {};
+    const m = d[x.date] = d[x.date] || { by: x.by, at: x.at };
+    if (x.at > m.at) { m.at = x.at; m.by = x.by; }
+    if (x.room === room) (out.recs[x.date] = out.recs[x.date] || {})[x.id] = { s: x.s, note: x.note };
+  });
+  return out;
+}
+/** เวลาบันทึกล่าสุดของห้อง+วัน ใช้กันครูสองคนบันทึกทับกัน */
+function attendanceStamp_(rows) {
+  return rows.reduce(function (a, x) { return x.at > a ? x.at : a; }, "");
+}
+/** บันทึกทั้งห้องของวันนั้น: ถ้ามีรายการใดผิด จะไม่บันทึกเลย */
+function attendanceSave_(ss, who, p) {
+  const room = roomKey_(p.room), date = String(p.date || "");
+  const input = Array.isArray(p.rows) ? p.rows : [];
+  if (!room || !teacherSeesRoom_(who, room)) return { ok: false, error: "not_your_room" };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(new Date(date + "T00:00:00Z").getTime())) return { ok: false, error: "bad_date" };
+  if (date > Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd")) return { ok: false, error: "future_date" };
+  if (!input.length || input.length > 200) return { ok: false, error: "no_rows" };
+
+  const inRoom = {};
+  const roster = ss.getSheetByName(ROSTER_SHEET_NAME);
+  if (roster && roster.getLastRow() > 1) {
+    roster.getRange(2, 1, roster.getLastRow() - 1, 8).getValues().forEach(function (r) {
+      const o = rosterRowObj_(r);
+      if (o.id && o.active && o.room === room) inRoom[o.id] = o;
+    });
+  }
+  const errors = [], todo = {};
+  input.forEach(function (x) {
+    const id = rStr_(x && x.id), s = rStr_(x && x.s);
+    if (!inRoom[id]) errors.push({ id: id, error: "not_in_roster" });
+    else if (ATTENDANCE_STATUS.indexOf(s) < 0) errors.push({ id: id, error: "bad_status" });
+    else if (todo[id]) errors.push({ id: id, error: "duplicate" });
+    else todo[id] = { s: s, note: rStr_(x.note).replace(/^[=+@-]+/, "").slice(0, 200) };
+  });
+  if (errors.length) return { ok: false, error: "invalid_rows", errors: errors };
+
+  const book = attendanceBook_(true);
+  const old = attendanceRows_(book).filter(function (x) { return x.room === room && x.date === date; });
+  const stamp = attendanceStamp_(old);
+  if (stamp !== String(p.baseAt || "")) return { ok: false, error: "conflict" };
+
+  const W = ATTENDANCE_HEADERS.length;
+  const sh = ensureSheetWithHeaders_(book, ATTENDANCE_LOG_NAME, ATTENDANCE_HEADERS);
+  // เวลาต้องไม่ซ้ำกับการบันทึกครั้งก่อนในวินาทีเดียวกัน จึงเก็บเป็นข้อความระดับวินาทีและขยับถ้าซ้ำ
+  let t = new Date(), now = attendanceTime_(t);
+  while (stamp && rIso_(now) <= stamp) { t = new Date(t.getTime() + 1000); now = attendanceTime_(t); }
+  const line = function (id) {
+    const o = inRoom[id], v = todo[id];
+    return [date, room, o.no, id, (o.prefix + o.first + (o.last ? " " + o.last : "")).trim(), v.s, v.note, who.name || who.email, now];
+  };
+  const put = function (row, lines) {
+    if (row + lines.length - 1 > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), row + lines.length - 1 - sh.getMaxRows());
+    const range = sh.getRange(row, 1, lines.length, W);
+    range.setNumberFormat("@"); // กันชีตเปลี่ยน 4/12 เป็นวันที่
+    range.setValues(lines);
+  };
+  const ids = Object.keys(todo).sort(function (a, b) { return Number(inRoom[a].no || 0) - Number(inRoom[b].no || 0); });
+  const rowOf = {};
+  old.forEach(function (x) { rowOf[x.id] = x.row; });
+  // แถวเดิมเขียนทับที่เดิม (รวมแถวที่ติดกันเป็นช่วงเดียว) แถวใหม่ต่อท้าย
+  const edits = ids.filter(function (id) { return rowOf[id]; }).sort(function (a, b) { return rowOf[a] - rowOf[b]; });
+  for (let i = 0; i < edits.length;) {
+    let j = i + 1;
+    while (j < edits.length && rowOf[edits[j]] === rowOf[edits[j - 1]] + 1) j++;
+    put(rowOf[edits[i]], edits.slice(i, j).map(line));
+    i = j;
+  }
+  const fresh = ids.filter(function (id) { return !rowOf[id]; });
+  if (fresh.length) put(sh.getLastRow() + 1, fresh.map(line));
+  SpreadsheetApp.flush();
+  attendanceRoomSheet_(book, room);
+  return { ok: true, saved: ids.length, at: rIso_(now), by: who.name || who.email, url: book.getUrl() };
+}
+function attendanceTime_(d) { return Utilities.formatDate(d, "Asia/Bangkok", "yyyy-MM-dd HH:mm:ss"); }
+/** ลบผลเช็คชื่อทั้งวันของห้อง (กรณีเลือกวันผิด) */
+function attendanceDelete_(ss, who, p) {
+  const room = roomKey_(p.room), date = String(p.date || "");
+  if (!room || !teacherSeesRoom_(who, room)) return { ok: false, error: "not_your_room" };
+  const book = attendanceBook_(false);
+  const old = attendanceRows_(book).filter(function (x) { return x.room === room && x.date === date; });
+  if (!old.length) return { ok: false, error: "no_rows" };
+  if (attendanceStamp_(old) !== String(p.baseAt || "")) return { ok: false, error: "conflict" };
+  const sh = book.getSheetByName(ATTENDANCE_LOG_NAME);
+  const rows = old.map(function (x) { return x.row; }).sort(function (a, b) { return b - a; });
+  for (let i = 0; i < rows.length;) {
+    let j = i + 1;
+    while (j < rows.length && rows[j] === rows[j - 1] - 1) j++;
+    if (rows[j - 1] === 2 && rows[i] === sh.getMaxRows()) sh.insertRowsAfter(rows[i], 1); // ชีตต้องเหลือแถวที่ไม่ตรึงอย่างน้อย 1 แถว
+    sh.deleteRows(rows[j - 1], j - i);
+    i = j;
+  }
+  SpreadsheetApp.flush();
+  attendanceRoomSheet_(book, room);
+  return { ok: true, deleted: rows.length };
+}
+/** ตารางสรุปของห้อง: นักเรียน × วันที่ + จำนวนครั้งแต่ละสถานะ + ร้อยละการเข้าเรียน (มา + สาย) */
+function attendanceRoomSheet_(book, room) {
+  const rows = attendanceRows_(book).filter(function (x) { return x.room === room; });
+  const name = "ม." + room.replace("/", "-");
+  const sh = book.getSheetByName(name) || book.insertSheet(name);
+  const dates = {}, people = {};
+  rows.forEach(function (x) {
+    dates[x.date] = 1;
+    const o = people[x.id] = people[x.id] || { id: x.id, by: {} };
+    o.no = x.no; o.name = x.name; o.by[x.date] = x.s;
+  });
+  const D = Object.keys(dates).sort();
+  const P = Object.keys(people).map(function (k) { return people[k]; }).sort(function (a, b) { return Number(a.no || 0) - Number(b.no || 0); });
+  const fixed = ["เลขที่", "รหัสนักเรียน", "ชื่อ-สกุล"].concat(ATTENDANCE_STATUS, ["เข้าเรียน (%)"]);
+  const W = fixed.length + D.length;
+  const thMonth = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+  const blank = function (first) { const r = []; for (let i = 0; i < W; i++) r.push(i ? "" : first); return r; };
+  const values = [
+    blank("เช็คชื่อเข้าเรียน ม." + room + " · เช็คแล้ว " + D.length + " วัน"),
+    blank("/ มา · ส สาย · ป ลาป่วย · ล ลากิจ · ข ขาด · ร้อยละนับ มา + สาย · ตารางนี้สร้างอัตโนมัติ ให้แก้ผลเช็คชื่อในแอป"),
+    fixed.concat(D.map(function (d) { return Number(d.slice(8)) + " " + thMonth[Number(d.slice(5, 7)) - 1] + " " + String(Number(d.slice(0, 4)) + 543).slice(2); }))
+  ];
+  const colors = values.map(function (_, i) { return blank("").map(function () { return i === 2 ? "#dbeafe" : null; }); });
+  P.forEach(function (o) {
+    const n = ATTENDANCE_STATUS.map(function (s) { return D.filter(function (d) { return o.by[d] === s; }).length; });
+    const all = n.reduce(function (a, b) { return a + b; }, 0);
+    const rate = all ? Math.round((n[0] + n[1]) / all * 1000) / 10 : "";
+    values.push([o.no, o.id, o.name].concat(n, [rate], D.map(function (d) { return ATTENDANCE_MARK[o.by[d]] || ""; })));
+    colors.push(fixed.map(function (_, i) { return i === fixed.length - 1 && rate !== "" && rate < 80 ? "#fecaca" : null; })
+      .concat(D.map(function (d) { return ATTENDANCE_COLOR[o.by[d]] || null; })));
+  });
+  sh.clear();
+  if (sh.getMaxColumns() < W) sh.insertColumnsAfter(sh.getMaxColumns(), W - sh.getMaxColumns());
+  if (sh.getMaxRows() < values.length) sh.insertRowsAfter(sh.getMaxRows(), values.length - sh.getMaxRows());
+  sh.getRange(1, 1, values.length, 3).setNumberFormat("@");
+  if (D.length) sh.getRange(1, fixed.length + 1, values.length, D.length).setNumberFormat("@").setHorizontalAlignment("center");
+  sh.getRange(1, 1, values.length, W).setValues(values).setBackgrounds(colors);
+  sh.getRange(1, 1, 1, W).setFontWeight("bold");
+  sh.getRange(3, 1, 1, W).setFontWeight("bold");
+  sh.setFrozenRows(3);
+  sh.setFrozenColumns(3);
+  sh.setColumnWidth(1, 55); sh.setColumnWidth(2, 100); sh.setColumnWidth(3, 210);
+}
+
 function prePostStatus_(ss, email) {
   const clean = String(email || "").trim().toLowerCase();
   if (!clean) return { ok: false, error: "missing_email" };
@@ -1373,6 +1575,7 @@ function teacherReport_(ss, who) {
   const mid = midtermAll_(ss);
   out.hasMidterm = true;
   out.midtermGate = midtermGateRead_();
+  out.hasAttendance = true;
   out.students.forEach(function (s) { if (mid[s.id]) s.midterm = mid[s.id]; });
   const rooms = {};
   out.students.forEach(function (s) { if (s.active && s.room) rooms[s.room] = 1; });

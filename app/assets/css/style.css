@@ -3582,3 +3582,33 @@ html:not([data-theme="dark"]) .code-block > code > .kw { color: #0369a1; }
 [data-theme="dark"] :is(.ig-tree .root, .ig-funnel .box.keep .chip) { color: #0b1120; }
 [data-theme="dark"] .qn-current .qn-dot { color: #e2e8f0; }
 [data-theme="dark"] .lab-tab.active .lt-count { background: rgba(255, 255, 255, .35); }
+
+/* ===== เช็คชื่อเข้าเรียน (แผงควบคุมครู) ===== */
+.at-P { --at: #047857; } .at-L { --at: #b45309; } .at-S { --at: #1d4ed8; } .at-B { --at: #6d28d9; } .at-A { --at: #b91c1c; }
+.at-date { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+.at-date input, .at-note { font: inherit; padding: .35rem .5rem; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-surface); color: var(--text-primary); }
+.at-row { display: grid; grid-template-columns: 2.2rem minmax(11rem, 1fr) auto minmax(7rem, 12rem); gap: .3rem .7rem; align-items: center; padding: .4rem .2rem; border-bottom: 1px solid var(--border-color); }
+.at-no { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.at-note { width: 100%; min-width: 0; font-size: .88rem; }
+.at-opts { display: flex; gap: .3rem; }
+.at-opt { position: relative; cursor: pointer; }
+.at-opt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.at-opt span { display: flex; align-items: center; justify-content: center; min-width: 3.4rem; min-height: 2.4rem; padding: 0 .55rem; border: 1px solid var(--border-strong); border-radius: 8px; font-size: .9rem; font-weight: 600; }
+.at-opt:hover span { border-color: var(--at); }
+.at-opt input:checked + span { background: var(--at); border-color: var(--at); color: #fff; }
+.at-opt input:focus-visible + span { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.at-opt input:disabled + span { opacity: .6; }
+.at-bar, .at-counts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; }
+.at-n { font-size: .9rem; }
+.at-n b { color: var(--at, inherit); }
+.at-m { display: inline-block; min-width: 1.6rem; padding: .05rem .25rem; border-radius: 6px; text-align: center; font-weight: 700; color: #fff; background: var(--at); }
+.at-m.at-P { background: none; color: var(--at); }
+.at-nw { white-space: nowrap; }
+[data-theme="dark"] :is(.at-n, .at-m).at-P { --at: #34d399; }
+[data-theme="dark"] .at-n.at-L { --at: #fbbf24; } [data-theme="dark"] .at-n.at-S { --at: #93c5fd; } [data-theme="dark"] .at-n.at-B { --at: #c4b5fd; } [data-theme="dark"] .at-n.at-A { --at: #fca5a5; }
+@media (max-width: 860px) {
+  .at-row { grid-template-columns: 2.2rem 1fr; }
+  .at-opts, .at-note { grid-column: 1 / -1; }
+  .at-opt { flex: 1; }
+  .at-opt span { min-width: 0; min-height: 2.75rem; padding: 0 .2rem; }
+}

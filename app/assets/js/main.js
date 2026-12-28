@@ -440,6 +440,7 @@
         children: [
           { href: "teacher-dashboard.html#overview", label: "ภาพรวมการเข้าร่วมกิจกรรม" },
           { href: "teacher-dashboard.html#students", label: "รายบุคคล" },
+          { href: "teacher-dashboard.html#attendance", label: "✅ เช็คชื่อเข้าเรียนรายวัน" },
           { href: "teacher-dashboard.html#unit1", label: "หน่วยที่ 1 คะแนนรายหัวข้อ" },
           { href: "teacher-dashboard.html#hot", label: "🧩 แบบวัดการคิดขั้นสูง · เปิด/ปิด + ให้ระดับ" },
           { href: "teacher-dashboard.html#unit2", label: "หน่วยที่ 2 คะแนน + ตรวจกิจกรรม" },

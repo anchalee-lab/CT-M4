@@ -43,7 +43,7 @@
   const GRADE_MAX = 10;
   const REVISE_MAX = 2;
   const TABS = [
-    ["overview", "📈 ภาพรวม"], ["students", "👤 รายบุคคล"], ["unit1", "🧠 หน่วยที่ 1"],
+    ["overview", "📈 ภาพรวม"], ["students", "👤 รายบุคคล"], ["attendance", "✅ เช็คชื่อ"], ["unit1", "🧠 หน่วยที่ 1"],
     ["unit2", "🤖 หน่วยที่ 2"], ["unit3", "🚀 หน่วยที่ 3 รายกลุ่ม"], ["midterm", "📝 กลางภาค"], ["hot", "🧩 การคิดขั้นสูง"], ["games", "🎮 เกม"], ["queue", "📥 ภาระงาน · รอตรวจ"]
   ];
   /* เกมการเรียนรู้: key = ชื่อเกมในแท็บ Game_Logs, ด่านจับคู่ด้วยคำขึ้นต้น เช่น "ตอนที่ 1" (เกมใหม่เพิ่มที่นี่) */
@@ -954,6 +954,8 @@
     } else if (kind === "midterm") {
       head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ", "ข้อสอบดิบ (/32)", "ข้อสอบหาร 2 (/16)", "คะแนนเพิ่ม (/4)", "รวมกลางภาค (/20)"];
       rows = list.map((s) => { const x = window.TDMidterm.scoreOf(s); return base(s).concat([x.raw, x.exam, x.extra, x.total]); });
+    } else if (kind === "attendance") {
+      ({ head, rows } = window.TDAttendance.table());
     } else if (kind === "hot") {
       head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ"];
       HOT_KEYS.map((k) => HOT_ADM[k].short).forEach((l) => { head = head.concat([l + " ชุด", l + " STM", l + " CTC", l + " PRB", l + " CRT", l + " วางข้อความ", l + " นาที"]); });
@@ -984,7 +986,7 @@
     }
     if (state.error === "old_code") { root.innerHTML = `<section class="td-card"><div class="callout"><b>สคริปต์ของชีตหลัก (data-CT-M4) ยังเป็นรุ่นเก่า</b> ยังไม่มีคำสั่ง teacherReport — กรุณาวางโค้ด <code>app/google-apps-script/Code.gs</code> รุ่นใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`; return; }
     if (state.error) { root.innerHTML = `<section class="td-card"><div class="callout">${state.error}</div><button class="btn btn-outline" data-reload="1" type="button">ลองใหม่</button></section>`; return; }
-    const views = { overview: viewOverview, students: viewStudents, unit1: viewUnit1, unit2: viewUnit2, unit3: viewUnit3, midterm: window.TDMidterm.view, hot: viewHot, games: viewGames, queue: viewQueue };
+    const views = { overview: viewOverview, students: viewStudents, attendance: window.TDAttendance.view, unit1: viewUnit1, unit2: viewUnit2, unit3: viewUnit3, midterm: window.TDMidterm.view, hot: viewHot, games: viewGames, queue: viewQueue };
     const q = queueCounts();
     const open = state.open && state.students.find((s) => s.id === state.open);
     root.innerHTML = `
@@ -1061,6 +1063,7 @@
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (state.open || state.grade || state.hotg)) { state.open = null; state.grade = null; state.hotg = null; render(); } });
 
+  window.TDAttendance.init({ root, state, visible, render });
   window.TDMidterm.init({ root, state, visible, render });
   state.tab = TABS.some((t) => t[0] === (location.hash || "").slice(1)) ? location.hash.slice(1) : "overview";
   load();
