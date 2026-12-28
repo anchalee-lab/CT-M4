@@ -90,6 +90,8 @@
       if (li.querySelector(".active")) return;
       li.hidden = !hotGateOpen(li.getAttribute("data-hot"));
     });
+    const satisLink = document.querySelector("[data-satis]"); // แบบประเมินความพึงพอใจ: เห็นเมนูเมื่อครูเปิดห้อง
+    if (satisLink) satisLink.hidden = !hotGateOpen("satis|open") && !satisLink.classList.contains("active");
     window.dispatchEvent(new CustomEvent("ct:hotgate", { detail: d.units || {} }));
   }
   window.CTHotGate = { open: hotGateOpen, refresh: () => { hotGateFetched = false; return refreshHotGate(); } };
@@ -383,6 +385,10 @@
           <span class="sb-feature-icon" aria-hidden="true">📝</span>
           <span class="sb-text"><span class="sb-title">${isTh ? "คะแนนกลางภาคของฉัน" : "My Midterm Score"}</span><span class="sb-sub">${isTh ? "เห็นเฉพาะคะแนนของตนเอง" : "Only you can see it"}</span></span>
         </a>` : ""}
+        ${isStudentLoggedIn() ? `<a href="satisfaction.html" data-satis ${hotGateOpen("satis|open") || curFile === "satisfaction.html" ? "" : "hidden"} class="sb-feature ${curFile === "satisfaction.html" ? "active" : ""}" style="--g1:#be185d;--g2:#7c3aed">
+          <span class="sb-feature-icon" aria-hidden="true">💬</span>
+          <span class="sb-text"><span class="sb-title">${isTh ? "ประเมินความพึงพอใจ" : "Satisfaction Survey"}</span><span class="sb-sub">${isTh ? "ไม่บันทึกชื่อผู้ตอบ" : "Your name is not recorded"}</span></span>
+        </a>` : ""}
         <a href="tutor.html" class="sb-feature ${curFile === "tutor.html" ? "active" : ""}" style="--g1:#10b981;--g2:#0d9488">
           <span class="sb-feature-icon" aria-hidden="true">🎓</span>
           <span class="sb-text"><span class="sb-title">${isTh ? "Tutor ผู้ช่วย AI" : "AI Tutor"}</span><span class="sb-sub">${isTh ? "ถามได้ทุกบทเรียน" : "Ask about any lesson"}</span></span>
@@ -456,6 +462,15 @@
           { href: "teacher-assessment.html#plan", label: "🗂️ แผนการประเมินรายหน่วย/ชิ้นงาน" },
           { href: "teacher-assessment.html#record", label: "✍️ บันทึกผลรายห้อง" },
           { href: "teacher-assessment.html#summary", label: "📋 สรุปผลรายคน" }
+        ]
+      },
+      {
+        short: "ความพึงพอใจต่อแอป", sub: "ฉบับนักเรียน · ฉบับครู · สรุปผล", color: "#be185d", icon: "💬",
+        href: "teacher-satisfaction.html",
+        children: [
+          { href: "teacher-satisfaction.html#results", label: "📊 สรุปผล และเปิด/ปิดแบบประเมิน" },
+          { href: "teacher-satisfaction.html#form", label: "✍️ ทำแบบประเมินฉบับครู" },
+          { href: "teacher-satisfaction.html#preview", label: "👁️ ดูฉบับนักเรียน" }
         ]
       },
       {
@@ -537,7 +552,7 @@
 
   /* โหมดของครู: ?as=teacher|admin|student ในลิงก์ใช้สลับโหมด
      หน้าของครู (STAFF_PAGES) ใช้โหมดครู/admin; หน้าบทเรียนใช้โหมดนักเรียน; หน้าหลักในโหมดครูพาไปแผงควบคุม */
-  const STAFF_PAGES = ["teacher-dashboard.html", "admin-dashboard.html", "classroom-tools.html", "project-review.html", "teacher-assessment.html"];
+  const STAFF_PAGES = ["teacher-dashboard.html", "admin-dashboard.html", "classroom-tools.html", "project-review.html", "teacher-assessment.html", "teacher-satisfaction.html"];
   function resolveViewMode() {
     const SS = window.SheetsSync;
     if (!SS || !SS.getViewMode) return;
@@ -554,7 +569,7 @@
     const file = getCurrentFileName();
     let mode = SS.getViewMode();
     if (file === "admin-dashboard.html" && t.role === "admin") mode = "admin";
-    else if (file === "teacher-dashboard.html" || file === "project-review.html" || file === "teacher-assessment.html") mode = "teacher";
+    else if (file === "teacher-dashboard.html" || file === "project-review.html" || file === "teacher-assessment.html" || file === "teacher-satisfaction.html") mode = "teacher";
     else if (file === "classroom-tools.html" && mode === "student") mode = "teacher";
     else if (!STAFF_PAGES.includes(file) && file !== "index.html" && file !== "project-team.html" && mode !== "student") mode = "student";
     SS.setViewMode(mode);
@@ -901,7 +916,7 @@
 
   // ครูสั่ง 2026-12-19: ผู้อื่นเปิดดูได้ทุกหน้า แต่ทำกิจกรรม/ตอบคำถามไม่ได้ (โหมดเยี่ยมชม)
   // ยกเว้นหน้าที่เป็นงานส่วนตัวของนักเรียน ยังต้องเข้าสู่ระบบก่อนเหมือนเดิม
-  const PRIVATE_PAGES = ["project-team.html", "activity-revise.html", "midterm-score.html"];
+  const PRIVATE_PAGES = ["project-team.html", "activity-revise.html", "midterm-score.html", "satisfaction.html"];
   function applyViewOnly(on) {
     let bar = document.getElementById("ct-vo-banner");
     if (!on) { if (bar) bar.remove(); return; }
