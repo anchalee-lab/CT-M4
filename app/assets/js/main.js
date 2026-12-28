@@ -113,6 +113,11 @@
       href: "pattern-game.html", icon: "🔐", g1: "#6d28d9", g2: "#1d4ed8",
       title: { th: "ถอดรหัสรูปแบบ", en: "Pattern Escape" },
       sub: { th: "หากฎ ไขประตูทีละบาน", en: "Find the rule, open the doors" }
+    },
+    {
+      href: "debug-game.html", icon: "🐞", g1: "#b91c1c", g2: "#b45309",
+      title: { th: "หาบั๊กให้เจอ", en: "Bug Hunt" },
+      sub: { th: "ซ่อมโค้ดและวงจร Arduino", en: "Fix Arduino code and circuits" }
     }
   ];
   function learningGamesHtml(isTh) {
