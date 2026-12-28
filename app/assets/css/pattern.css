@@ -1,0 +1,115 @@
+/* เกมถอดรหัสรูปแบบ (pattern-game.html) ใช้คู่กับ detective.css (คลาส dt-*) */
+#pattern h2, #pattern h3, #pattern h4 { margin: 0; line-height: 1.35; }
+#pattern :is(h2, h3):focus { outline: none; }
+#pattern p { margin: 0; }
+.pt-two { margin: .8rem 0 0; padding-left: 1.4rem; color: var(--text-secondary); display: grid; gap: .3rem; }
+.pt-two b { color: var(--text-primary); }
+
+/* ทางเดินบอกว่าอยู่ประตูที่เท่าไร */
+.pt-play { display: block; padding-bottom: 1rem; }
+body.dt-playing .bottom-nav { display: none; } /* ระหว่างเล่นใช้ปุ่ม "ออก" แทน จอมือถือจึงเห็นแป้นครบ */
+.pt-hall { list-style: none; margin: 0; padding: .9rem 1rem .2rem; display: flex; justify-content: center; gap: .7rem; }
+.pt-hall li { width: 38px; height: 50px; border-radius: 8px 8px 0 0; background: #16316b; border: 2px solid #48619e; border-bottom-width: 4px; display: grid; place-items: center; font: 700 1.05rem var(--font-heading); color: #cfdcff; }
+.pt-hall .now { background: #fcd34d; border-color: #fcd34d; color: #0b1f4d; }
+.pt-hall .open { background: #0f766e; border-color: #5eead4; color: #fff; }
+
+/* บานประตู */
+.pt-door { position: relative; overflow: hidden; width: min(100% - 1.6rem, 820px); margin: .5rem auto 0; padding: 1.2rem clamp(.8rem, 3vw, 1.8rem) 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; justify-items: center; text-align: center; background: #16316b; border: 3px solid #48619e; border-radius: 16px 16px 6px 6px; }
+#pattern .pt-door .pt-step { color: #cfdcff; font-weight: 600; }
+#pattern .pt-door h3 { color: #fff; font-size: clamp(1.2rem, 4vw, 1.55rem); }
+.pt-view { max-width: 100%; color: #0f172a; }
+.pt-door .dt-msg { max-width: 60ch; }
+
+/* ลำดับ */
+/* #pattern นำหน้าเพื่อให้ชนะ .dt-review :is(ul, ol) ในหน้าเฉลย */
+#pattern :is(.pt-seq, .pt-frames, .pt-code) { list-style: none; margin: 0; padding: 0; }
+#pattern .pt-seq { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.pt-seq li { min-width: 62px; min-height: 62px; padding: .3rem .6rem; display: grid; place-items: center; background: #fffdf5; border-radius: 10px; font: 700 1.45rem/1.3 var(--font-heading); font-variant-numeric: tabular-nums; }
+.pt-seq small, .pt-frames small { font: 500 .92rem/1.4 var(--font-body); color: #475569; }
+.pt-pic { width: 46px; height: 46px; display: block; }
+.pt-seq .pt-miss, .pt-frames .pt-miss, .pt-table .pt-miss, b.pt-miss { background: #fde68a; color: #0f172a; box-shadow: inset 0 0 0 3px #b45309; }
+.pt-days li { min-width: 84px; font-size: 1.1rem; align-content: center; }
+#pattern .pt-frames { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: .5rem; }
+.pt-frames li { background: #fffdf5; border-radius: 10px; padding: .45rem .8rem .6rem; display: grid; gap: .3rem; justify-items: center; align-content: center; font: 700 1.3rem/1.3 var(--font-heading); }
+#pattern .pt-stick { display: flex; flex-wrap: wrap; }
+.pt-stick b { font-size: 1.05rem; }
+.pt-sticks { height: auto; display: block; }
+#pattern .pt-leds { display: inline-flex; gap: 6px; background: #0f172a; padding: 7px 9px; border-radius: 8px; }
+.pt-leds i { width: 19px; height: 19px; border-radius: 50%; border: 2px solid #94a3b8; }
+.pt-leds i.on { background: #fbbf24; border-color: #fff; box-shadow: 0 0 8px #fbbf24; }
+.pt-table { border-collapse: separate; border-spacing: 3px; margin: 0 auto; font-variant-numeric: tabular-nums; }
+.pt-table :is(th, td) { background: #fffdf5; color: #0f172a; border: 0; padding: .45rem .8rem; border-radius: 6px; font-size: 1.1rem; text-align: center; }
+.pt-table th { background: #dbe6ff; font-size: 1rem; font-weight: 600; }
+.pt-table .pt-miss { font-weight: 700; }
+#pattern .pt-code { counter-reset: c; display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); gap: 3px 1.4rem; background: #fffdf5; border-radius: 10px; padding: .7rem 1.1rem; text-align: start; }
+.pt-code li { counter-increment: c; font-size: 1.05rem; }
+.pt-code li:not(:last-child)::before { content: counter(c); display: inline-block; width: 1.9rem; color: #64748b; font-variant-numeric: tabular-nums; }
+.pt-view .pt-loop { margin-top: .6rem; background: #fffdf5; border-radius: 10px; padding: .5rem 1rem; font-size: 1.1rem; }
+b.pt-miss { display: inline-block; min-width: 2.4rem; border-radius: 6px; padding: 0 .5rem; }
+
+/* ตัวล็อก */
+.pt-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; width: min(100%, 560px); }
+.pt-door kbd { font: 600 .85rem/1.5 var(--font-body); background: #dbe6ff; color: #0b1f4d; border: 0; box-shadow: none; border-radius: 6px; padding: 0 .45rem; }
+.pt-opt { position: relative; min-height: 84px; display: grid; place-items: center; padding: .5rem; background: #fffdf5; color: #0f172a; border: 3px solid #fffdf5; border-radius: 12px; font: 700 1.25rem/1.3 var(--font-heading); cursor: pointer; }
+.pt-opt kbd { position: absolute; top: 4px; left: 4px; }
+#pattern .pt-opt .pt-leds { gap: 4px; padding: 6px; }
+.pt-opt:hover, .pt-rule:hover { border-color: #fcd34d; }
+.pt-opt:disabled, .pt-rule:disabled { opacity: .4; cursor: not-allowed; border-color: transparent; }
+.pt-lock { display: grid; grid-template-columns: 130px 330px; gap: .8rem; align-items: center; }
+.pt-lcd { display: grid; place-items: center; min-height: 84px; background: #052e2b; color: #5eead4; border: 2px solid #0f766e; border-radius: 10px; font: 600 2.1rem/1 "JetBrains Mono", monospace; }
+.pt-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; }
+.pt-keys button { min-height: 46px; background: #e2e8f0; color: #0f172a; border: 0; border-radius: 9px; font: 700 1.25rem var(--font-heading); cursor: pointer; touch-action: manipulation; }
+.pt-keys button:active { background: #fff; transform: translateY(1px); }
+.pt-keys .ok, .pt-next { background: #fcd34d; color: #0b1f4d; }
+.pt-next { min-height: 48px; border-color: #fcd34d; }
+.pt-help { background: none; border: 0; color: #cfdcff; text-decoration: underline; font: 600 1rem var(--font-body); min-height: 44px; cursor: pointer; }
+.pt-rules { display: grid; gap: .5rem; width: min(100%, 600px); }
+.pt-rule { display: flex; gap: .8rem; align-items: center; text-align: start; min-height: 54px; padding: .5rem 1rem; background: #fffdf5; color: #0f172a; border: 3px solid #fffdf5; border-radius: 12px; font: 600 1.1rem/1.45 var(--font-body); cursor: pointer; }
+
+/* ประตูเปิด: บานเลื่อนออกสองข้างแล้วเห็นคำอธิบายข้างหลัง */
+.pt-behind { display: grid; gap: .9rem; justify-items: center; line-height: 1.6; }
+#pattern .pt-behind > p { max-width: 60ch; color: #fff; }
+.pt-leaf { position: absolute; inset: 0 50% 0 0; background: #24407f; border-right: 3px solid #fcd34d; transform: translateX(-101%); animation: pt-left .75s cubic-bezier(.6, 0, .3, 1); pointer-events: none; }
+.pt-leaf.r { inset: 0 0 0 50%; border-right: 0; border-left: 3px solid #fcd34d; transform: translateX(101%); animation-name: pt-right; }
+@keyframes pt-left { from { transform: none; } }
+@keyframes pt-right { from { transform: none; } }
+
+/* ผลและเฉลย */
+.dt-meter.pt-meter li { grid-template-columns: 5rem minmax(0, 1fr) 5rem; }
+.pt-review { margin-top: .8rem; }
+.pt-review h4 { background: #0b1f4d; }
+.pt-review .pt-view { background: #16316b; padding: .9rem; overflow-x: auto; }
+.pt-review p { padding: .8rem 1rem 1rem; }
+.pt-review p span { display: block; color: var(--text-secondary); }
+.pt-review .pt-seq li { min-width: 46px; min-height: 46px; font-size: 1.1rem; }
+.pt-review .pt-pic { width: 32px; height: 32px; }
+.pt-review .pt-frames li { padding: .4rem .5rem .5rem; }
+#pattern .pt-review .pt-leds { gap: 3px; padding: 5px; }
+.pt-review .pt-leds i { width: 14px; height: 14px; border-width: 1.5px; }
+
+@media (max-width: 720px) {
+  .pt-hall { padding-top: .6rem; gap: .5rem; }
+  .pt-hall li { width: 32px; height: 38px; }
+  .pt-door { padding-top: .8rem; gap: .7rem; }
+  .pt-door kbd { display: none; }
+  #pattern .pt-seq { gap: .35rem; }
+  .pt-seq li { min-width: 50px; min-height: 50px; font-size: 1.15rem; padding: .2rem .4rem; }
+  .pt-days li { min-width: 72px; font-size: 1rem; }
+  .pt-pic { width: 36px; height: 36px; }
+  #pattern .pt-frames { grid-template-columns: repeat(2, auto); }
+  .pt-frames li { padding: .3rem .5rem .45rem; }
+  #pattern .pt-leds { gap: 4px; padding: 6px; }
+  .pt-leds i { width: 16px; height: 16px; }
+  .pt-table :is(th, td) { padding: .35rem .4rem; font-size: 1rem; }
+  .pt-table th { font-size: .92rem; }
+  #pattern .pt-code { padding: .6rem .7rem; column-gap: .8rem; grid-template-rows: repeat(7, auto); }
+  .pt-code li { font-size: .95rem; }
+  .pt-code li:not(:last-child)::before { width: 1.5rem; }
+  .pt-opts { gap: .4rem; }
+  .pt-opt { min-height: 66px; font-size: 1.05rem; padding: .3rem; }
+  .pt-opts:has(.pt-leds) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pt-lock { grid-template-columns: minmax(0, 1fr); width: 100%; gap: .5rem; }
+  .pt-lcd { min-height: 52px; font-size: 1.6rem; }
+}
+@media (hover: none) { .pt-door kbd { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pt-leaf { animation: none; } }
