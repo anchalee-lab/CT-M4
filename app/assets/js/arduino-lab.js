@@ -408,7 +408,7 @@ void loop() {
           </div>
           <div class="lab-card">
             <div class="lab-card-title lab-code-head">4) โค้ด Arduino จากเงื่อนไขของฉัน <button type="button" class="btn btn-outline btn-sm" id="lab-copy">คัดลอกโค้ด</button></div>
-            <pre class="lab-code" id="lab-code"></pre>
+            <pre class="lab-code" id="lab-code" tabindex="0" role="region" aria-label="โค้ด Arduino จากเงื่อนไขของฉัน"></pre>
             <p class="lab-hint">นำโค้ดนี้ไปวางใน Tinkercad Circuits แล้วต่อวงจรให้ตรงขาที่กำหนด เพื่อตรวจว่าผลตรงกับที่จำลองไว้</p>
           </div>
         </div>

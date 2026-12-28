@@ -14,12 +14,12 @@
 
   --text-primary: #0f172a;
   --text-secondary: #334155;
-  --text-muted: #64748b;
+  --text-muted: #475569;
   --text-inverse: #ffffff;
 
   --brand-primary: #1d4ed8;
   --brand-primary-hover: #1e40af;
-  --brand-sky: #0284c7;
+  --brand-sky: #0369a1;
   --brand-sky-light: #e0f2fe;
   --brand-gradient: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 52%, #0284c7 100%);
 
@@ -2320,8 +2320,8 @@ body.ct-gated > section:not(.ct-login-gate) { display: none !important; }
    ========================================================================== */
 .pc-dec { --pc: #2563eb; --pc-bg: #eff6ff; }
 .pc-abs { --pc: #7c3aed; --pc-bg: #f5f3ff; }
-.pc-pat { --pc: #0d9488; --pc-bg: #f0fdfa; }
-.pc-alg { --pc: #ea580c; --pc-bg: #fff7ed; }
+.pc-pat { --pc: #0f766e; --pc-bg: #f0fdfa; }
+.pc-alg { --pc: #c2410c; --pc-bg: #fff7ed; }
 [data-theme="dark"] .pc-dec { --pc: #60a5fa; --pc-bg: rgba(96,165,250,.10); }
 [data-theme="dark"] .pc-abs { --pc: #a78bfa; --pc-bg: rgba(167,139,250,.10); }
 [data-theme="dark"] .pc-pat { --pc: #2dd4bf; --pc-bg: rgba(45,212,191,.10); }
@@ -2353,7 +2353,7 @@ body.ct-gated > section:not(.ct-login-gate) { display: none !important; }
 .ig-funnel .box h4 { margin: 0 0 0.45rem; font-size: 0.95rem; }
 .ig-funnel .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .ig-funnel .chip { padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.82rem; background: var(--bg-subtle); }
-.ig-funnel .chip.x { text-decoration: line-through; opacity: 0.55; }
+.ig-funnel .chip.x { text-decoration: line-through; opacity: 0.8; }
 .ig-funnel .box.keep .chip { background: var(--pc); color: #fff; }
 .ig-funnel .arrow { font-size: 1.8rem; color: var(--pc); text-align: center; line-height: 1; }
 .ig-funnel .arrow small { display: block; font-size: 0.72rem; color: var(--text-muted); }
@@ -2506,7 +2506,7 @@ a.qn:hover .qn-dot { transform: scale(1.1); }
 .lab-tab { border: 2px solid var(--border-color); background: var(--bg-surface); color: var(--text-secondary); border-radius: var(--radius-full); padding: .45rem .95rem; font: inherit; font-weight: 600; cursor: pointer; }
 .lab-tab.active { border-color: var(--brand-primary); background: var(--brand-primary); color: #fff; }
 .lt-count { font-size: .75rem; background: rgba(0, 0, 0, .08); border-radius: var(--radius-full); padding: .05rem .45rem; margin-left: .2rem; }
-.lab-tab.active .lt-count { background: rgba(255, 255, 255, .25); }
+.lab-tab.active .lt-count { background: rgba(0, 0, 0, .25); }
 .lab-progress { font-size: .88rem; color: var(--text-muted); margin-bottom: .8rem; }
 .lab-progress strong { color: var(--brand-primary); }
 .lab-story { background: var(--bg-tint); border-radius: var(--radius-sm); padding: .65rem .85rem; }
@@ -2550,14 +2550,14 @@ a.qn:hover .qn-dot { transform: scale(1.1); }
 .lab-slider { display: grid; gap: .3rem; margin-top: .7rem; font-size: .9rem; }
 .lab-slider input[type=range] { width: 100%; accent-color: var(--brand-primary); height: 28px; }
 .lab-pins { display: flex; flex-wrap: wrap; gap: .4rem .9rem; margin-top: .5rem; font-family: var(--font-mono); font-size: .78rem; color: var(--text-muted); }
-.lab-pins b.hi { color: #16a34a; } .lab-pins b.lo { color: #94a3b8; }
+.lab-pins b.hi { color: #16a34a; } .lab-pins b.lo { color: var(--text-muted); }
 .lab-rule { background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-sm); padding: .7rem .8rem; display: grid; gap: .45rem; font-size: .92rem; }
 .lab-rule.mono, .lab-serial, .lab-code { font-family: var(--font-mono); }
 .lab-rule .kw { color: #f472b6; font-weight: 600; }
 .lab-rule select, .lab-rule input { font: inherit; background: #1e293b; color: #fde68a; border: 1px solid #475569; border-radius: 6px; padding: .15rem .35rem; }
 .lab-rule input { width: 5.2em; }
 .lab-rule .tag { display: inline-block; border-radius: 6px; padding: .05rem .45rem; font-family: var(--font-body); font-size: .82rem; font-weight: 700; }
-.tag.red { background: #ef4444; color: #fff; } .tag.yellow { background: #facc15; color: #422006; } .tag.green { background: #22c55e; color: #052e16; } .tag.gray { background: #64748b; color: #fff; }
+.tag.red { background: #dc2626; color: #fff; } .tag.yellow { background: #facc15; color: #422006; } .tag.green { background: #22c55e; color: #052e16; } .tag.gray { background: #64748b; color: #fff; }
 .lab-rule-read { font-family: var(--font-body); font-size: .82rem; color: #93c5fd; }
 .lab-warn { font-family: var(--font-body); font-size: .82rem; color: #fca5a5; }
 .lab-now { margin-top: .6rem; font-size: .95rem; }
@@ -2944,7 +2944,7 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .case-pager .btn:disabled { opacity: 0.4; cursor: default; }
 
 /* ===== หน่วยที่ 3: STEM 6 ขั้น (tools/build_unit3_pages.py) ===== */
-.u3-page { --u3: #d97706; --u3-bg: #fff7ed; }
+.u3-page { --u3: #b45309; --u3-bg: #fff7ed; }
 [data-theme="dark"] .u3-page { --u3: #fbbf24; --u3-bg: rgba(251,191,36,.08); }
 .u3-stepper { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.4rem; margin: 0 0 1.1rem; counter-reset: none; }
 .u3-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.6rem 0.3rem 0.55rem; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-surface); text-decoration: none; color: var(--text-secondary); text-align: center; font-size: 0.8rem; line-height: 1.25; transition: transform .15s, box-shadow .15s; }
@@ -3555,3 +3555,30 @@ button.aa-room { font: inherit; font-weight: 600; color: inherit; }
 .ms-total strong { font-family: var(--font-heading); font-size: 3.2rem; line-height: 1.1; color: var(--brand-primary); }
 .ms-total small { font-size: 1.3rem; color: var(--text-secondary); }
 .ms-n { text-align: right !important; }
+/* ===== Accessibility (WCAG 2.2 AA) additions ===== */
+/* 1.4.1: links inside running text are underlined, not colour-only */
+:is(p, li, td, figcaption, .callout, .pp-compare) a:not([class]) { text-decoration: underline; text-underline-offset: 2px; }
+/* 2.4.7: one clear focus ring across the app */
+:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+[data-theme="dark"] :focus-visible { outline-color: #93c5fd; }
+/* light-theme code keywords on light code panels */
+html:not([data-theme="dark"]) .code-block > code > .kw { color: #0369a1; }
+/* Read-aloud: per-question "Read this" button and missing-voice notice */
+.tts-item-btn { display: inline-flex; align-items: center; gap: .3rem; margin: 0 0 .45rem; padding: .25rem .7rem; border: 1.5px solid var(--brand-primary); border-radius: var(--radius-full); background: var(--bg-tint); color: var(--brand-primary); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.tts-item-btn:hover, .tts-item-btn:focus-visible { background: var(--brand-primary); color: #fff; }
+[data-theme="dark"] .tts-item-btn:hover, [data-theme="dark"] .tts-item-btn:focus-visible { color: #0b1120; }
+.tts-novoice { flex-basis: 100%; font-size: .8rem; color: var(--warning-text); background: var(--warning-bg); border-radius: var(--radius-sm); padding: .3rem .6rem; }
+/* Dark theme: text on light-blue / amber fills must be dark to stay readable (WCAG 1.4.3) */
+[data-theme="dark"] :is(.lab-tab.active, .u2x-tab.active, .ts-badge) { color: #0b1120; }
+[data-theme="dark"] .quest-continue .qc-btn { color: #1d4ed8; }
+[data-theme="dark"] .u3-step.is-active { color: #1c1917; }
+[data-theme="dark"] .u3-step.is-active .u3-step-no { background: #1c1917; color: var(--u3); }
+[data-theme="dark"] main [style*="--c:#2563eb"] { --c: #60a5fa !important; }
+[data-theme="dark"] main [style*="--c:#0f766e"] { --c: #2dd4bf !important; }
+[data-theme="dark"] main [style*="--c:#b45309"] { --c: #fbbf24 !important; }
+[data-theme="dark"] main [style*="--c:#7c3aed"] { --c: #a78bfa !important; }
+[data-theme="dark"] :is(.u3-chip:hover, .u3-sec h2 .num-pill, .u3-deliver h2 .num-pill, .pt-tabs button.on, .u3-chip.on) { color: #1c1917; }
+[data-theme="dark"] .u3-submit { color: #1c1917 !important; }
+[data-theme="dark"] :is(.ig-tree .root, .ig-funnel .box.keep .chip) { color: #0b1120; }
+[data-theme="dark"] .qn-current .qn-dot { color: #e2e8f0; }
+[data-theme="dark"] .lab-tab.active .lt-count { background: rgba(255, 255, 255, .35); }

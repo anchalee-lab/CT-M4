@@ -198,7 +198,7 @@
         <div class="ql-badge" aria-hidden="true">${lv.cur.icon}</div>
         <div class="ql-body">
           <div class="ql-top"><span class="ql-name">ระดับ ${lv.idx} · ${esc(lv.cur.name)}</span><span class="ql-xp"><strong>${xp.toLocaleString("th-TH")}</strong> XP</span></div>
-          <div class="ql-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lv.pct}"><div class="ql-fill" style="width:${lv.pct}%"></div></div>
+          <div class="ql-track" role="progressbar" aria-label="ความก้าวหน้าสู่ระดับถัดไป" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lv.pct}"><div class="ql-fill" style="width:${lv.pct}%"></div></div>
           <div class="ql-next">${lv.next ? `อีก ${(lv.next.min - xp).toLocaleString("th-TH")} XP จะเป็น ${lv.next.icon} ${esc(lv.next.name)}` : "ระดับสูงสุดแล้ว เก่งมาก!"}</div>
         </div></div>`;
 

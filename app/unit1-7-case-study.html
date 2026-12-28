@@ -202,6 +202,8 @@
           var pager = document.querySelector(".case-pager");
           if (!nav || !cases.length) return;
           nav.classList.add("is-tabs"); nav.setAttribute("role", "tablist");
+          nav.querySelectorAll("a").forEach(function (a) { a.setAttribute("role", "tab"); a.setAttribute("aria-controls", a.getAttribute("data-case")); });
+          cases.forEach(function (c) { c.setAttribute("role", "tabpanel"); });
           pager.hidden = false;
           var ids = cases.map(function (c) { return c.id; });
           function show(id, scroll) {

@@ -6,6 +6,10 @@
 (function () {
   "use strict";
 
+  // Pages that must not show the AI chatbot (e.g. the HOT tests) load this file with data-no-chat:
+  // read-aloud stays available, the chatbot is not rendered.
+  const NO_CHAT = !!(document.currentScript && document.currentScript.hasAttribute("data-no-chat"));
+
   const STORAGE = {
     ttsEnabled: "ct_m4_tts_enabled",
     ttsRate: "ct_m4_tts_rate"
@@ -28,7 +32,12 @@
       stop: "หยุด",
       close: "ปิด",
       speedLabel: "ความเร็ว",
-      enabledMsg: "เปิดระบบอ่านออกเสียงแล้ว สามารถกดปุ่มอ่านเนื้อหาหน้านี้ หรือคลิกที่ข้อความบนหน้าเว็บเพื่อฟังได้ทันที",
+      enabledMsg: "เปิดระบบอ่านออกเสียงแล้ว สามารถกดปุ่มอ่านเนื้อหาหน้านี้ กดปุ่มอ่านข้อนี้ที่แต่ละข้อ หรือคลิกที่ข้อความบนหน้าเว็บเพื่อฟังได้ทันที",
+      readItem: "อ่านข้อนี้",
+      readItemAria: "อ่านข้อนี้ ออกเสียงโจทย์และตัวเลือก",
+      field: "ช่องพิมพ์คำตอบ",
+      typed: "คำตอบที่พิมพ์ไว้",
+      noVoice: "เครื่องนี้ยังไม่มีเสียงภาษาไทย ให้ติดตั้งเสียงภาษาไทยในการตั้งค่า การแปลงข้อความเป็นเสียง (Text-to-speech) ของเครื่อง",
       unsupported: "เบราว์เซอร์นี้ไม่รองรับระบบอ่านออกเสียง (Web Speech API)"
     },
     en: {
@@ -39,7 +48,12 @@
       stop: "Stop",
       close: "Off",
       speedLabel: "Speed",
-      enabledMsg: "Read-aloud mode enabled. Press Read Page, or click any text on the page to hear it.",
+      enabledMsg: "Read-aloud mode enabled. Press Read Page, press Read this on any question, or click any text on the page to hear it.",
+      readItem: "Read this",
+      readItemAria: "Read this: question aloud, including the choices",
+      field: "Answer box",
+      typed: "Your answer so far",
+      noVoice: "This device has no Thai voice. Install one in the device's Text-to-speech settings.",
       unsupported: "This browser does not support Web Speech API read-aloud."
     }
   };
@@ -93,28 +107,157 @@
     stopSpeech();
 
     const lang = getLang();
-    const utter = new SpeechSynthesisUtterance(clean);
-    utter.lang = lang === "en" ? "en-US" : "th-TH";
-    utter.rate = ttsState.rate;
     const voice = pickVoice(lang);
-    if (voice) utter.voice = voice;
 
     if (targetEl) {
       ttsState.highlightedEl = targetEl;
       targetEl.classList.add("tts-reading-highlight");
     }
 
-    utter.onend = () => {
-      clearHighlight();
-      updatePauseBtnLabel();
-    };
-    utter.onerror = () => {
-      clearHighlight();
-      updatePauseBtnLabel();
-    };
-
-    window.speechSynthesis.speak(utter);
+    // Long texts are spoken in short pieces: some browsers stop a single long utterance part-way.
+    const chunks = splitForSpeech(clean);
+    chunks.forEach((chunk, i) => {
+      const utter = new SpeechSynthesisUtterance(chunk);
+      utter.lang = lang === "en" ? "en-US" : "th-TH";
+      utter.rate = ttsState.rate;
+      if (voice) utter.voice = voice;
+      if (i === chunks.length - 1) {
+        utter.onend = () => {
+          clearHighlight();
+          updatePauseBtnLabel();
+        };
+      }
+      utter.onerror = () => {
+        clearHighlight();
+        updatePauseBtnLabel();
+      };
+      window.speechSynthesis.speak(utter);
+    });
     updatePauseBtnLabel();
+  }
+
+  function splitForSpeech(text) {
+    const MAX = 220;
+    const pieces = text.split(/(?<=[.!?。])\s+|\s+(?=ข้อ \d)/);
+    const out = [];
+    let cur = "";
+    pieces.forEach((p) => {
+      if ((cur + " " + p).length > MAX && cur) {
+        out.push(cur);
+        cur = p;
+      } else {
+        cur = cur ? cur + " " + p : p;
+      }
+    });
+    if (cur) out.push(cur);
+    // A single piece that is still too long is cut at a space.
+    const final = [];
+    out.forEach((c) => {
+      while (c.length > MAX * 1.5) {
+        let cut = c.lastIndexOf(" ", MAX);
+        if (cut < 40) cut = MAX;
+        final.push(c.slice(0, cut));
+        c = c.slice(cut).trim();
+      }
+      if (c) final.push(c);
+    });
+    return final;
+  }
+
+  /* ---------- Collecting readable text (lessons, quizzes, activities) ---------- */
+  const SKIP_SEL = ".tts-toolbar, .chatbot-root, .tts-item-btn, .site-header, [aria-hidden='true'], script, style, template";
+
+  function fieldLabel(f) {
+    const L = TTS_LABELS[getLang()];
+    const doc = f.ownerDocument;
+    let name = f.getAttribute("aria-label") || "";
+    if (!name && f.id) {
+      const lab = doc.querySelector(`label[for="${f.id}"]`);
+      if (lab) name = lab.innerText;
+    }
+    if (!name && f.closest("label")) name = f.closest("label").innerText;
+    if (!name) {
+      const q = f.closest(".quiz-question");
+      const t = q && q.querySelector(".quiz-q-title");
+      if (t) name = t.innerText;
+    }
+    if (!name) name = f.getAttribute("placeholder") || "";
+    let txt = L.field + (name ? ": " + name.trim() : "");
+    if (f.value && f.value.trim()) txt += ". " + L.typed + ": " + f.value.trim();
+    return txt;
+  }
+
+  const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{2B50}\u{2B55}\u{2705}\u{274C}]/gu;
+  const FIELD_SEL = "textarea, input[type='text'], input:not([type]), select";
+
+  // Walks the visible content in reading order. Each block (paragraph, option, button, cell...) becomes one
+  // spoken sentence; images give their alt text and answer boxes say what they are for.
+  function collectText(root) {
+    if (!root) return "";
+    const win = root.ownerDocument.defaultView;
+    const parts = [];
+    let cur = "";
+    const flush = () => {
+      const t = cur.replace(EMOJI_RE, " ").replace(/\s+/g, " ").trim();
+      if (t && /[\p{L}\p{N}]/u.test(t)) parts.push(t);
+      cur = "";
+    };
+    const walk = (node) => {
+      if (node.nodeType === 3) {
+        cur += node.nodeValue;
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      const el = node;
+      if (el !== root && el.matches(SKIP_SEL)) return;
+      if (el.matches("script, style, template, noscript, iframe") || el.hidden) return;
+      if (el.matches("svg, [role='img']")) {
+        const name = el.getAttribute("aria-label") || (el.querySelector("title") ? el.querySelector("title").textContent : "");
+        if (name && name.trim()) {
+          flush();
+          cur = name;
+          flush();
+        }
+        return;
+      }
+      const cs = win.getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden") return;
+      if (el.matches("img")) {
+        const alt = el.getAttribute("alt");
+        if (alt) cur += " " + alt + " ";
+        return;
+      }
+      if (el.matches(FIELD_SEL)) {
+        flush();
+        cur = fieldLabel(el);
+        flush();
+        return;
+      }
+      if (el.matches("input")) return;
+      const block = !/^inline/.test(cs.display) || el.matches("button, label, br, td, th");
+      if (block) flush();
+      if (el.matches("details:not([open])")) {
+        const sum = el.querySelector(":scope > summary");
+        if (sum) walk(sum);
+      } else {
+        el.childNodes.forEach(walk);
+      }
+      if (block) flush();
+    };
+    walk(root);
+    flush();
+    return parts.join(". ");
+  }
+
+  // Same-origin activity frames (activities/*) inside a page
+  function frameDocs(root) {
+    const out = [];
+    (root || document).querySelectorAll("iframe").forEach((f) => {
+      try {
+        if (f.contentDocument && f.contentDocument.body) out.push(f.contentDocument);
+      } catch (e) { /* cross-origin frame: skip */ }
+    });
+    return out;
   }
 
   function readMainPage() {
@@ -131,16 +274,10 @@
 
     const main = document.getElementById("main-content");
     if (!main) return;
-    const blocks = main.querySelectorAll("h1, h2, h3, p, li, td, figcaption");
-    const parts = [];
-    blocks.forEach((el) => {
-      if (el.closest(".chatbot-root") || el.closest(".tts-toolbar")) return;
-      const txt = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
-      if (txt) parts.push(txt);
-    });
-    if (parts.length > 0) {
-      speakText(parts.join(". "), main);
-    }
+    const parts = [collectText(main)];
+    frameDocs(main).forEach((d) => parts.push(collectText(d.body)));
+    const text = parts.filter(Boolean).join(". ");
+    if (text) speakText(text, main);
   }
 
   function updatePauseBtnLabel() {
@@ -184,9 +321,11 @@
       <button type="button" class="tts-btn primary" data-tts-action="read">${L.readPage}</button>
       <button type="button" class="tts-btn" data-tts-action="pause">${L.pause}</button>
       <button type="button" class="tts-btn" data-tts-action="stop">${L.stop}</button>
-      <button type="button" class="tts-btn" data-tts-action="rate" aria-label="${L.speedLabel}">${ttsState.rate}x</button>
+      <button type="button" class="tts-btn" data-tts-action="rate" aria-label="${L.speedLabel} ${ttsState.rate}x">${ttsState.rate}x</button>
       <button type="button" class="tts-btn" data-tts-action="off">${L.close}</button>
+      <span class="tts-novoice" role="status" hidden>${L.noVoice}</span>
     `;
+    updateVoiceNotice();
 
     ttsState.toolbarEl.querySelector("[data-tts-action='read']").addEventListener("click", readMainPage);
     ttsState.toolbarEl.querySelector("[data-tts-action='pause']").addEventListener("click", () => {
@@ -223,11 +362,94 @@
     });
   }
 
+  function updateVoiceNotice() {
+    if (!ttsState.toolbarEl || !("speechSynthesis" in window)) return;
+    const note = ttsState.toolbarEl.querySelector(".tts-novoice");
+    if (!note) return;
+    const voices = window.speechSynthesis.getVoices() || [];
+    // Voices load late in some browsers: only warn once the list is known.
+    const missing = getLang() === "th" && voices.length > 0 && !voices.some((v) => v.lang && v.lang.toLowerCase().startsWith("th"));
+    note.hidden = !(ttsState.enabled && missing);
+  }
+
+  /* ---------- "Read this" buttons on each question / game item / HOT scenario ---------- */
+  const ITEM_SEL = ".quiz-question, .hot-scn, .gq";
+  const ITEM_CSS = ".tts-item-btn{display:inline-flex;align-items:center;gap:.3rem;margin:0 0 .45rem;padding:.25rem .7rem;border:1.5px solid #1d4ed8;border-radius:999px;background:#eff6ff;color:#1d4ed8;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}.tts-item-btn:hover,.tts-item-btn:focus-visible{background:#1d4ed8;color:#fff;outline:3px solid #1d4ed8;outline-offset:2px}.tts-reading-highlight{outline:3px solid #0369a1!important;outline-offset:4px;border-radius:6px}";
+
+  function readItem(item) {
+    const text = collectText(item);
+    if (text) speakText(text, item);
+  }
+
+  function syncItemButtons(doc) {
+    const L = TTS_LABELS[getLang()];
+    doc.querySelectorAll(ITEM_SEL).forEach((item) => {
+      if (item.closest(SKIP_SEL)) return;
+      const has = item.querySelector(":scope > .tts-item-btn");
+      if (ttsState.enabled && !has) {
+        const b = doc.createElement("button");
+        b.type = "button";
+        b.className = "tts-item-btn";
+        b.setAttribute("aria-label", L.readItemAria);
+        b.innerHTML = '<span aria-hidden="true">🔊</span> ' + L.readItem;
+        b.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          readItem(item);
+        });
+        item.insertBefore(b, item.firstChild);
+      } else if (!ttsState.enabled && has) {
+        has.remove();
+      }
+    });
+  }
+
+  const watchedDocs = new WeakSet();
+  function watchDoc(doc) {
+    if (!doc || !doc.body) return;
+    syncItemButtons(doc);
+    if (watchedDocs.has(doc)) return;
+    watchedDocs.add(doc);
+    if (doc !== document) {
+      const st = doc.createElement("style");
+      st.textContent = ITEM_CSS;
+      doc.head.appendChild(st);
+      attachReadHandlers(doc);
+    }
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      setTimeout(() => {
+        queued = false;
+        syncItemButtons(doc);
+      }, 60);
+    }).observe(doc.body, { childList: true, subtree: true });
+  }
+
+  function watchFrames() {
+    document.querySelectorAll("iframe").forEach((f) => {
+      const hook = () => {
+        try {
+          watchDoc(f.contentDocument);
+        } catch (e) { /* cross-origin */ }
+      };
+      hook();
+      f.addEventListener("load", hook);
+    });
+  }
+
+  function syncAll() {
+    syncItemButtons(document);
+    frameDocs().forEach(syncItemButtons);
+  }
+
   function setTTSEnabled(enabled, announce) {
     ttsState.enabled = enabled;
     localStorage.setItem(STORAGE.ttsEnabled, enabled ? "true" : "false");
     updateNavbarTTSButton();
     renderTTSToolbar();
+    syncAll();
     if (!enabled) {
       stopSpeech();
     } else if (announce) {
@@ -246,8 +468,20 @@
       });
     }
 
+    attachReadHandlers(document);
+    watchDoc(document);
+    watchFrames();
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.addEventListener("voiceschanged", updateVoiceNotice);
+    }
+
+    // Ensure speech stops cleanly when leaving page
+    window.addEventListener("beforeunload", stopSpeech);
+  }
+
+  function attachReadHandlers(doc) {
     // Click-to-read on readable lesson content when TTS mode is ON
-    document.addEventListener("click", (e) => {
+    doc.addEventListener("click", (e) => {
       if (!ttsState.enabled) return;
       const target = e.target;
       if (!target || target.closest(".tts-toolbar") || target.closest(".chatbot-root") || target.closest(".site-header")) {
@@ -255,7 +489,7 @@
       }
       if (target.closest("a, button, input, label")) return;
 
-      const readable = target.closest("h1, h2, h3, h4, p, li, td, th, figcaption, .callout, .standard-box, .quiz-q-title, .quiz-explanation, .quiz-result-banner");
+      const readable = target.closest("h1, h2, h3, h4, p, li, td, th, figcaption, .callout, .standard-box, .quiz-q-title, .quiz-explanation, .quiz-result-banner, .fb, .note, .scn");
       if (readable) {
         const text = (readable.innerText || readable.textContent || "").trim();
         if (text) speakText(text, readable);
@@ -263,10 +497,14 @@
     });
 
     // Keyboard focus-to-read for interactive controls when TTS mode is ON
-    document.addEventListener("focusin", (e) => {
+    doc.addEventListener("focusin", (e) => {
       if (!ttsState.enabled) return;
       const el = e.target;
       if (!el || el.closest(".tts-toolbar")) return;
+      if (el.matches("textarea, input[type='text'], input:not([type]), select")) {
+        speakText(fieldLabel(el));
+        return;
+      }
       if (el.matches("a, button, input[type='checkbox'], input[type='radio']")) {
         const label =
           el.getAttribute("aria-label") ||
@@ -276,9 +514,6 @@
         if (label.trim()) speakText(label.trim());
       }
     });
-
-    // Ensure speech stops cleanly when leaving page
-    window.addEventListener("beforeunload", stopSpeech);
   }
 
   window.CT_TTS = {
@@ -600,11 +835,13 @@
      ======================================================================== */
   document.addEventListener("DOMContentLoaded", () => {
     initTTS();
-    renderChatbotUI();
+    if (!NO_CHAT) renderChatbotUI();
   });
 
   window.addEventListener("ct:langchange", () => {
     renderTTSToolbar();
-    renderChatbotUI();
+    document.querySelectorAll(".tts-item-btn").forEach((b) => b.remove());
+    syncAll();
+    if (!NO_CHAT) renderChatbotUI();
   });
 })();
