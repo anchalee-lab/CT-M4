@@ -19,7 +19,7 @@
 
   let C = null; // { root, state, visible, render }
   // draft เก็บแยกตาม "ห้อง|วันที่" จึงไม่หายเมื่อสลับห้องหรือวันก่อนบันทึก
-  const S = { date: today(), src: null, days: {}, recs: {}, url: "", loading: "", error: "", any: false, draft: {}, busy: "", msg: "", bad: false, imp: { src: "" } };
+  const S = { date: today(), src: null, days: {}, recs: {}, url: "", loading: "", error: "", any: false, draft: {}, busy: "", msg: "", bad: false, imp: { src: "" }, many: false };
   const key = () => C.state.room + "|" + S.date;
 
   /* ---------- ข้อมูล ---------- */
@@ -150,8 +150,8 @@
       <div class="aa-actions mt-bar"><span data-at-bar class="at-bar">${barHtml()}</span><span role="status" class="${S.bad ? "aa-bad" : ""}" data-at-msg>${esc(S.msg)}</span></div></section>`;
   }
   /** สรุปรายคนของห้อง: ร้อยละ = (มา + สาย + กิจกรรม) ÷ จำนวนวันที่มีผลเช็คชื่อของคนนั้น */
-  function summary(room) {
-    const rec = S.recs[room] || {}, dates = Object.keys(rec).sort();
+  function summary(room, keep) {
+    const rec = S.recs[room] || {}, dates = Object.keys(rec).filter(keep || (() => true)).sort();
     const rows = roomList(room).map((s) => {
       const n = {}; let all = 0;
       dates.forEach((d) => { const r = rec[d][s.id]; if (r) { n[r.s] = (n[r.s] || 0) + 1; all++; } });
@@ -166,7 +166,8 @@
     if (!dates.length) return "";
     const low = rows.filter((r) => r.rate != null && r.rate < MIN_RATE).length;
     return `<section class="td-card"><div class="td-toolbar"><h2>📋 สรุปการเข้าเรียน ม.${esc(room)} <small class="td-mut">(เช็คแล้ว ${dates.length} วัน)</small></h2>
-      <button type="button" class="btn btn-outline btn-sm" data-csv="attendance">⬇️ CSV</button></div>
+      <span class="aa-actions"><button type="button" class="btn btn-outline btn-sm" data-tab="attendance-report">📊 รายงานทั้งภาคเรียน</button>
+      <button type="button" class="btn btn-outline btn-sm" data-csv="attendance">⬇️ CSV</button></span></div>
       <p class="td-mut">ร้อยละนับ มา + สาย + กิจกรรม ต่อจำนวนวันที่เช็คชื่อ · กดวันที่เพื่อเปิดแก้ไข${low ? ` · <span class="td-chip td-chip-bad">ต่ำกว่า ${MIN_RATE}% ${low} คน</span>` : ""}</p>
       <p class="at-legend">${cols.map(([s, c]) => `<span class="at-m at-${c}">${MARK[s]}</span> ${s === "ลา" ? "ลา (ไม่ระบุประเภท)" : s}`).join(" &nbsp; ")}</p>
       <div class="td-scroll" tabindex="0" role="region" aria-label="ตารางสรุปการเข้าเรียน"><table class="td-table td-small mt-num at-sum"><thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th><th>เข้าเรียน</th>${cols.map(([s]) => `<th>${s}</th>`).join("")}
@@ -174,9 +175,35 @@
       ${rows.map((r) => `<tr><td>${esc(r.s.no)}</td><td class="at-nw">${esc(r.s.name)}</td><td>${r.rate == null ? "–" : `<span class="${r.rate < MIN_RATE ? "td-chip td-chip-bad" : ""}">${r.rate}%</span>`}</td>${cols.map(([s]) => `<td>${r.n[s] || 0}</td>`).join("")}
         ${dates.map((d) => { const x = rec[d][r.s.id]; return `<td>${x ? `<span class="at-m at-${CLS[x.s]}" title="${esc(x.s + (x.note ? " · " + x.note : ""))}">${MARK[x.s]}</span>` : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div></section>`;
   }
+  /** กดโหลดใหม่ = ข้อมูลชุดใหม่ จึงล้างผลเช็คชื่อที่จำไว้ */
+  function fresh() {
+    if (S.src === C.state.R) return;
+    S.src = C.state.R; S.days = {}; S.recs = {}; S.error = ""; S.loading = ""; S.any = false; S.many = false;
+  }
+  /** โหลดผลของหลายห้องพร้อมกัน (ใช้ในรายงานทั้งภาคเรียน) เรียกซ้ำได้ทุกครั้งที่วาดหน้า */
+  function loadRooms(rooms) {
+    fresh();
+    const need = rooms.filter((r) => !S.recs[r]);
+    if (!need.length || S.error) return { ready: !need.length, error: S.error };
+    if (!S.many) {
+      S.many = true;
+      const src = C.state.R;
+      (async () => {
+        const tok = await window.SheetsSync.getFreshIdToken();
+        const got = tok ? await Promise.all(need.map((room) => window.SheetsSync.apiGet("attendance", { idToken: tok, room }))) : [{ ok: false, error: "teacher_only" }];
+        if (src !== C.state.R) return;
+        S.many = false;
+        const bad = got.find((d) => !d || !d.ok || !d.days);
+        if (bad !== undefined || got.length !== need.length) S.error = errText(bad || { error: "network" });
+        else got.forEach((d, i) => { S.recs[need[i]] = d.recs || {}; S.days = d.days; S.url = d.url || S.url; });
+        C.render();
+      })();
+    }
+    return { ready: false, error: "" };
+  }
   function view() {
     if (!C.state.R.hasAttendance) return `<section class="td-card"><div class="callout"><b>ยังใช้ระบบเช็คชื่อไม่ได้</b> สคริปต์ของชีตหลัก (data-CT-M4) ยังเป็นรุ่นเก่า กรุณาวาง Code.gs ชุดใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`;
-    if (S.src !== C.state.R) { S.src = C.state.R; S.days = {}; S.recs = {}; S.error = ""; S.loading = ""; S.any = false; }
+    fresh();
     const room = C.state.room;
     if (!S.error && S.loading !== (room || "*") && (room ? !S.recs[room] : !S.any)) {
       S.any = true; S.loading = room || "*";
@@ -274,5 +301,6 @@
     window.addEventListener("beforeunload", (e) => { if (Object.keys(S.draft).length) { e.preventDefault(); e.returnValue = ""; } });
   }
 
-  window.TDAttendance = { init, view, table };
+  window.TDAttendance = { init, view, table,
+    api: { STATUS, MARK, CLS, PRESENT, MIN_RATE, esc, thDate, shortDate, today, summary, load: loadRooms, dates: (room) => Object.keys(S.recs[room] || {}) } };
 })();
