@@ -1,6 +1,6 @@
 /* ==========================================================================
    ความพึงพอใจต่อแอป (teacher-satisfaction.html) — ครูสั่ง 2026-12-28
-   #results สรุปค่าเฉลี่ย / S.D. / แปลผล รายข้อ รายด้าน + เปิด/ปิดรายห้อง, #form ฉบับครู, #preview ดูฉบับนักเรียน
+   โหมด admin: #results สรุปค่าเฉลี่ย / S.D. / แปลผล รายข้อ รายด้าน + เปิด/ปิดรายห้อง, #form ฉบับครู, #preview ดูฉบับนักเรียน
    S.D. = ส่วนเบี่ยงเบนมาตรฐานของกลุ่มตัวอย่าง (หาร n−1); รายด้านและภาพรวมคิดจากค่าเฉลี่ยของผู้ตอบแต่ละคน
    ========================================================================== */
 (function () {
@@ -8,7 +8,10 @@
   const root = document.getElementById("ts-app");
   if (!root) return;
   const SS = window.SheetsSync, SF = window.SatisForm, esc = SF.esc;
-  const TABS = [["results", "📊 สรุปผล"], ["form", "✍️ ทำแบบประเมินฉบับครู"], ["preview", "👁️ ดูฉบับนักเรียน"]];
+  // ครูสั่ง 2026-12-28: ครูเห็นเฉพาะแบบประเมินฉบับครู; ผู้ดูแลระบบ (โหมด admin) ดูผลทั้งสองฉบับ + เปิด/ปิด
+  const ADMIN_TABS = [["results", "📊 สรุปผล"], ["preview", "👁️ ดูฉบับนักเรียน"], ["previewT", "👁️ ดูฉบับครู"]];
+  const TEACHER_TABS = [["form", "✍️ แบบประเมินฉบับครู"]];
+  let TABS = TEACHER_TABS;
   const S = { tab: "", d: null, kind: "student", room: "", busy: false, msg: "" };
 
   const f2 = (n) => (n == null ? "–" : n.toFixed(2));
@@ -119,12 +122,24 @@
   async function show() {
     const me = ++seq, t = SS.getTeacherSession();
     const h = (location.hash || "").slice(1);
-    S.tab = TABS.some((x) => x[0] === h) ? h : "results";
+    const adminView = !!t && t.role === "admin" && SS.getViewMode && SS.getViewMode() === "admin";
+    TABS = adminView ? ADMIN_TABS : TEACHER_TABS;
+    if (adminView) {
+      const bd = document.getElementById("ts-hero-badge"), sb = document.getElementById("ts-hero-sub");
+      if (bd) bd.textContent = "สำหรับผู้ดูแลระบบ";
+      if (sb) sb.textContent = "ผลแบบประเมินฉบับนักเรียนและฉบับครู พร้อมค่าเฉลี่ย S.D. การแปลผล ค่าคุณภาพเครื่องมือ และการเปิด/ปิดแบบประเมิน";
+    }
+    S.tab = TABS.some((x) => x[0] === h) ? h : TABS[0][0];
     document.querySelectorAll(".sidebar-sublink").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "teacher-satisfaction.html#" + S.tab));
     if (!t || (t.role !== "teacher" && t.role !== "admin")) { root.innerHTML = note(`<div class="callout">หน้านี้สำหรับครูผู้สอน กรุณา <a href="login.html?next=teacher-satisfaction.html">ลงชื่อเข้าใช้ด้วยบัญชีครู</a></div>`); return; }
     if (S.tab === "preview") {
       const v = shell(`<div class="callout">👁️ ตัวอย่างที่นักเรียนเห็น กดเลือกได้แต่ไม่บันทึก</div><div id="ts-pre"></div>`);
       SF.mount(v.querySelector("#ts-pre"), "student", { preview: true });
+      return;
+    }
+    if (S.tab === "previewT") {
+      const v = shell(`<div class="callout">👁️ ตัวอย่างฉบับครู กดเลือกได้แต่ไม่บันทึก</div><div id="ts-pre"></div>`);
+      SF.mount(v.querySelector("#ts-pre"), "teacher", { preview: true });
       return;
     }
     if (S.tab === "results" && S.d) { shell(resultsView()); return; }
@@ -140,7 +155,7 @@
     if (S.tab === "results") { S.d = d; shell(resultsView()); return; }
     if (d.done) { shell(SF.THANKS); return; }
     if (d.open) { SF.mount(shell(""), "teacher", { submit }); return; }
-    const v = shell(`<div class="callout">🔒 ยังไม่เปิดรับคำตอบฉบับครู (Admin เปิดได้ในหน้าสรุปผล) ด้านล่างเป็นตัวอย่างข้อคำถาม</div><div id="ts-pre"></div>`);
+    const v = shell(`<div class="callout">🔒 ยังไม่เปิดรับคำตอบฉบับครู (ผู้ดูแลระบบจะเปิดให้ตอบ) ด้านล่างเป็นตัวอย่างข้อคำถาม</div><div id="ts-pre"></div>`);
     SF.mount(v.querySelector("#ts-pre"), "teacher", { preview: true });
   }
   async function setGate(rooms, open) {
@@ -168,5 +183,7 @@
     if (e.target.matches("[data-room]")) { S.room = e.target.value; shell(resultsView()); }
   });
   window.addEventListener("hashchange", show);
-  show();
+  // รอให้ main.js ตั้งโหมดครู/admin (?as=) ก่อน จึงเลือกแท็บตามโหมดได้ถูกต้อง
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show);
+  else show();
 })();

@@ -451,12 +451,11 @@
         ]
       },
       {
-        short: "ความพึงพอใจต่อแอป", sub: "ฉบับนักเรียน · ฉบับครู · สรุปผล", color: "#be185d", icon: "💬",
-        href: "teacher-satisfaction.html",
+        // ครูสั่ง 2026-12-28: ครูเห็นเฉพาะแบบประเมินฉบับครู (สรุปผล + เปิด/ปิด ย้ายไปเมนูผู้ดูแลระบบ)
+        short: "ความพึงพอใจต่อแอป", sub: "แบบประเมินฉบับครู", color: "#be185d", icon: "💬",
+        href: "teacher-satisfaction.html#form",
         children: [
-          { href: "teacher-satisfaction.html#results", label: "📊 สรุปผล และเปิด/ปิดแบบประเมิน" },
-          { href: "teacher-satisfaction.html#form", label: "✍️ ทำแบบประเมินฉบับครู" },
-          { href: "teacher-satisfaction.html#preview", label: "👁️ ดูฉบับนักเรียน" }
+          { href: "teacher-satisfaction.html#form", label: "✍️ ทำแบบประเมินฉบับครู" }
         ]
       },
       {
@@ -493,6 +492,15 @@
         children: [
           { href: "admin-dashboard.html#roster", label: "👥 นำเข้ารายชื่อนักเรียน (Excel)" },
           { href: "admin-dashboard.html#teachers", label: "👩‍🏫 บัญชีครูและห้องที่สอน" }
+        ]
+      },
+      {
+        short: "ความพึงพอใจต่อแอป", sub: "ผลฉบับนักเรียน · ฉบับครู · เปิด/ปิด", color: "#be185d", icon: "💬",
+        href: "teacher-satisfaction.html#results",
+        children: [
+          { href: "teacher-satisfaction.html#results", label: "📊 สรุปผล และเปิด/ปิดแบบประเมิน" },
+          { href: "teacher-satisfaction.html#preview", label: "👁️ ดูฉบับนักเรียน" },
+          { href: "teacher-satisfaction.html#previewT", label: "👁️ ดูฉบับครู" }
         ]
       }
     ];
@@ -555,7 +563,8 @@
     const file = getCurrentFileName();
     let mode = SS.getViewMode();
     if (file === "admin-dashboard.html" && t.role === "admin") mode = "admin";
-    else if (file === "teacher-dashboard.html" || file === "project-review.html" || file === "teacher-assessment.html" || file === "teacher-satisfaction.html") mode = "teacher";
+    else if (file === "teacher-dashboard.html" || file === "project-review.html" || file === "teacher-assessment.html") mode = "teacher";
+    else if (file === "teacher-satisfaction.html") mode = t.role === "admin" && mode === "admin" ? "admin" : "teacher";
     else if (file === "classroom-tools.html" && mode === "student") mode = "teacher";
     else if (!STAFF_PAGES.includes(file) && file !== "index.html" && file !== "project-team.html" && mode !== "student") mode = "student";
     SS.setViewMode(mode);
