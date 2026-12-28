@@ -466,6 +466,7 @@
           { href: "teacher-dashboard.html#overview", label: "📈 ภาพรวมการเข้าร่วมกิจกรรม" },
           { href: "teacher-dashboard.html#students", label: "👤 รายบุคคล" },
           { href: "teacher-dashboard.html#attendance", label: "✅ เช็คชื่อเข้าเรียนรายวัน" },
+          { href: "teacher-dashboard.html#attendance-report", label: "📊 รายงานการเข้าเรียนทั้งภาคเรียน" },
           { href: "teacher-dashboard.html#path", label: "🔓 ลำดับการเรียน · อนุญาตเป็นกรณี" }
         ]
       },

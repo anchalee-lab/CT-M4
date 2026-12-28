@@ -46,7 +46,7 @@
      เพิ่ม/ย้ายแท็บที่นี่ แล้วปรับ teacherGroups ใน main.js ให้ตรงกัน · รหัสแท็บ (#...) ใช้เป็นลิงก์ อย่าเปลี่ยน */
   const TAB_GROUPS = [
     { icon: "🏫", title: "ชั้นเรียน", sub: "ภาพรวม · เช็คชื่อ", color: "#1e3a8a",
-      tabs: [["overview", "📈 ภาพรวม"], ["students", "👤 รายบุคคล"], ["attendance", "✅ เช็คชื่อ"], ["path", "🔓 ลำดับการเรียน"]] },
+      tabs: [["overview", "📈 ภาพรวม"], ["students", "👤 รายบุคคล"], ["attendance", "✅ เช็คชื่อ"], ["attendance-report", "📊 รายงานการเข้าเรียน"], ["path", "🔓 ลำดับการเรียน"]] },
     { icon: "🧠", title: "หน่วยที่ 1", sub: "แนวคิดเชิงคำนวณ", color: UNITS.unit1.color,
       tabs: [["unit1", "📖 บทเรียน 1.1–1.8"], ["unit1-test", "📝 ก่อนเรียน–หลังเรียน"], ["hot", "🧩 การคิดขั้นสูง"]] },
     { icon: "🤖", title: "หน่วยที่ 2", sub: "อัลกอริทึม & สมองกลฝังตัว", color: UNITS.unit2.color,
@@ -1024,7 +1024,7 @@
     }
     if (state.error === "old_code") { root.innerHTML = `<section class="td-card"><div class="callout"><b>สคริปต์ของชีตหลัก (data-CT-M4) ยังเป็นรุ่นเก่า</b> ยังไม่มีคำสั่ง teacherReport — กรุณาวางโค้ด <code>app/google-apps-script/Code.gs</code> รุ่นใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`; return; }
     if (state.error) { root.innerHTML = `<section class="td-card"><div class="callout">${state.error}</div><button class="btn btn-outline" data-reload="1" type="button">ลองใหม่</button></section>`; return; }
-    const views = { overview: viewOverview, students: viewStudents, attendance: window.TDAttendance.view, path: window.TDPath.view, unit1: viewUnit1, "unit1-test": () => prePostCard("unit1"), unit2: viewUnit2, "unit2-act": viewUnit2Acts, "unit2-test": () => prePostCard("unit2"), unit3: viewUnit3, "unit3-step": viewUnit3Steps, midterm: window.TDMidterm.view, hot: viewHot, hot3: viewHot, games: viewGames, queue: viewQueue };
+    const views = { overview: viewOverview, students: viewStudents, attendance: window.TDAttendance.view, "attendance-report": window.TDAttendanceReport.view, path: window.TDPath.view, unit1: viewUnit1, "unit1-test": () => prePostCard("unit1"), unit2: viewUnit2, "unit2-act": viewUnit2Acts, "unit2-test": () => prePostCard("unit2"), unit3: viewUnit3, "unit3-step": viewUnit3Steps, midterm: window.TDMidterm.view, hot: viewHot, hot3: viewHot, games: viewGames, queue: viewQueue };
     const q = queueCounts();
     window.CTStaffNav.sync(q.total);
     const cur = TAB_GROUPS.find((g) => g.tabs.some((t) => t[0] === state.tab));
@@ -1107,6 +1107,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (state.open || state.grade || state.hotg)) { state.open = null; state.grade = null; state.hotg = null; render(); } });
 
   window.TDAttendance.init({ root, state, visible, render });
+  window.TDAttendanceReport.init({ root, state, visible, render });
   window.TDMidterm.init({ root, state, visible, render });
   window.TDPath.init({ root, state, visible, render });
   state.tab = TABS.some((t) => t[0] === (location.hash || "").slice(1)) ? location.hash.slice(1) : "overview";

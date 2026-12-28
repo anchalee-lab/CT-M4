@@ -3625,6 +3625,33 @@ html:not([data-theme="dark"]) .code-block > code > .kw { color: #0369a1; }
 .at-m.at-P { background: none; color: var(--at); }
 .at-nw { white-space: nowrap; }
 .at-date .at-src { flex: 1 1 20rem; min-width: 0; }
+/* รายงานการเข้าเรียนทั้งภาคเรียน */
+.ar-report h3 { margin: 1.2rem 0 .5rem; }
+.ar-sub { font-weight: 600; margin: 0; }
+.ar-report select { font: inherit; padding: .3rem .5rem; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-surface); color: var(--text-primary); }
+.ar-away { display: inline-block; margin: .1rem .7rem .1rem 0; white-space: nowrap; }
+.ar-d { text-align: center !important; }
+.ar-sign, #ar-print { display: none; }
+@media print {
+  body.ar-printing { padding: 0 !important; background: #fff; }
+  body.ar-printing, #ar-print, #ar-print * { transition: none !important; }
+  body.ar-printing > :not(#ar-print) { display: none !important; }
+  #ar-print { display: block; }
+  #ar-print, #ar-print * { visibility: visible; }
+  #ar-print .no-print { display: none !important; }
+  #ar-print .td-card { border: 0; box-shadow: none; padding: 0; margin: 0; }
+  #ar-print .td-scroll { overflow: visible; }
+  #ar-print .td-table { font-size: 9.5pt; }
+  #ar-print .td-table :is(th, td) { padding: 2px 4px; }
+  #ar-print .td-table thead th { position: static; }
+  #ar-print .ar-days { font-size: 8pt; }
+  #ar-print tr, #ar-print .td-tile, #ar-print .ar-sign { break-inside: avoid; }
+  #ar-print h3 { break-after: avoid; }
+  #ar-print .td-tiles { grid-template-columns: repeat(5, 1fr); }
+  #ar-print .ar-away { white-space: normal; }
+  #ar-print * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #ar-print .ar-sign { display: block; margin: 12mm 0 0 auto; width: 115mm; text-align: center; }
+}
 [data-theme="dark"] :is(.at-n, .at-m).at-P { --at: #34d399; }
 [data-theme="dark"] .at-n.at-L { --at: #fbbf24; } [data-theme="dark"] .at-n.at-E { --at: #67e8f9; } [data-theme="dark"] .at-n.at-S { --at: #93c5fd; } [data-theme="dark"] .at-n.at-B { --at: #c4b5fd; } [data-theme="dark"] .at-n.at-V { --at: #cbd5e1; } [data-theme="dark"] .at-n.at-A { --at: #fca5a5; }
 @media (max-width: 860px) {
