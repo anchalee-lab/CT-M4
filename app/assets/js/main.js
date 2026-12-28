@@ -115,7 +115,12 @@
       sub: { th: "หากฎ ไขประตูทีละบาน", en: "Find the rule, open the doors" }
     },
     {
-      href: "kamome-game.html", icon: "🧭", g1: "#0369a1", g2: "#1e3a8a",
+      href: "flowchart-game.html", icon: "🧭", g1: "#0369a1", g2: "#15803d",
+      title: { th: "ผังงานต่อให้ครบ", en: "Flowchart Fix-up" },
+      sub: { th: "เติมสัญลักษณ์ แล้วกดรันดูผล", en: "Fill the gaps, then run it" }
+    },
+    {
+      href: "kamome-game.html", icon: "🐦", g1: "#0e7490", g2: "#1e3a8a",
       title: { th: "พา Kamome กลับรัง", en: "Bring Kamome Home" },
       sub: { th: "เรียงบล็อกคำสั่งให้สั้นที่สุด", en: "Guide the gull with few blocks" }
     }
