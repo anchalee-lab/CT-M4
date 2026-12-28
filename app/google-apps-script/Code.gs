@@ -28,8 +28,8 @@
  *  - action="addTeacher" (Admin only) เพิ่มครูผู้สอนลงแท็บ Teachers
  *  - action="simLog" บันทึกผลห้องทดลอง Arduino จำลอง ลงแท็บ Sim_Lab_Logs (สร้างอัตโนมัติ)
  *  - action="satisSave" (นักเรียน/ครู แนบ idToken) ส่งแบบประเมินความพึงพอใจ 1 ครั้งต่อคน ไม่บันทึกชื่อคู่กับคำตอบ
- *  - action="satisGate" (ครู/Admin แนบ idToken) เปิด/ปิดแบบประเมินความพึงพอใจรายห้อง (ฉบับครู: Admin เท่านั้น)
- *    GET ?action=satisStatus&idToken=... สถานะของผู้ลงชื่อเข้าใช้ / ?action=satisReport&idToken=... คำตอบแบบไม่ระบุชื่อ (ครู/Admin)
+ *  - action="satisGate" (Admin only แนบ idToken) เปิด/ปิดแบบประเมินความพึงพอใจรายห้องและฉบับครู
+ *    GET ?action=satisStatus&idToken=... สถานะของผู้ลงชื่อเข้าใช้ / ?action=satisReport&idToken=... คำตอบแบบไม่ระบุชื่อ (Admin only)
  *  - action="gameLog" บันทึกผลเกมการเรียนรู้ เช่น นักสืบแยกปัญหา ลงแท็บ Game_Logs (สร้างอัตโนมัติ)
  *  - action="addStudent" (Admin only) เพิ่มนักเรียนลง Students_Roster + Student_Summary
  *  - action="importRoster" (Admin only) นำเข้ารายชื่อนักเรียนหลายห้องจากไฟล์ (dryRun=ตรวจก่อน) เพิ่มใหม่/แก้ไขตามรหัสนักเรียน
@@ -1037,10 +1037,9 @@ function satisGateRead_() {
 }
 /** เรียกจาก doPost ซึ่งถือ script lock อยู่แล้ว; ห้อง "teacher" = ฉบับครู */
 function satisGateSet_(who, p) {
+  if (who.role !== "admin") return { ok: false, error: "admin_only" }; // ครูสั่ง 2026-12-28: เปิด/ปิดได้เฉพาะ Admin
   const rooms = (Array.isArray(p.rooms) ? p.rooms : []).map(function (r) { return r === "teacher" ? r : roomKey_(r); }).filter(String);
   if (!rooms.length) return { ok: false, error: "no_rooms" };
-  if (rooms.indexOf("teacher") >= 0 && who.role !== "admin") return { ok: false, error: "admin_only" };
-  if (!rooms.every(function (r) { return r === "teacher" || teacherSeesRoom_(who, r); })) return { ok: false, error: "not_your_room" };
   const gate = satisGateRead_();
   rooms.forEach(function (r) {
     if (p.open === true) gate[r] = { by: who.name || who.email, at: new Date().toISOString() };
@@ -1096,21 +1095,19 @@ function satisRows_(ss, name) {
   }).filter(function (x) { return x.a.every(function (n) { return n >= 1 && n <= 5; }); });
 }
 function satisReport_(ss, who) {
-  const admin = who.role === "admin";
-  const out = { ok: true, admin: admin, gate: satisGateRead_(), rooms: {}, teacherTotal: 0, teacher: null,
-    student: satisRows_(ss, SATIS_STUDENT_SHEET_NAME).filter(function (x) { return teacherSeesRoom_(who, x.room); }) };
+  if (who.role !== "admin") return { ok: false, error: "admin_only" }; // ครูสั่ง 2026-12-28: ครูไม่เห็นสรุปผลและคำตอบ
+  const out = { ok: true, admin: true, gate: satisGateRead_(), rooms: {}, teacherTotal: 0, teacher: null,
+    student: satisRows_(ss, SATIS_STUDENT_SHEET_NAME) };
   const ro = ss.getSheetByName(ROSTER_SHEET_NAME);
   if (ro && ro.getLastRow() > 1) {
     ro.getRange(2, 1, ro.getLastRow() - 1, 8).getValues().forEach(function (r) {
       const k = roomKey_(r[1]);
-      if (rStr_(r[0]) && k && rStr_(r[7] || "TRUE").toUpperCase() !== "FALSE" && teacherSeesRoom_(who, k)) out.rooms[k] = (out.rooms[k] || 0) + 1;
+      if (rStr_(r[0]) && k && rStr_(r[7] || "TRUE").toUpperCase() !== "FALSE") out.rooms[k] = (out.rooms[k] || 0) + 1;
     });
   }
-  if (admin) { // ครูมีไม่กี่คน จึงให้เห็นคำตอบฉบับครูเฉพาะ Admin
-    out.teacher = satisRows_(ss, SATIS_TEACHER_SHEET_NAME);
-    const te = ss.getSheetByName(TEACHERS_SHEET_NAME);
-    if (te && te.getLastRow() > 1) out.teacherTotal = te.getRange(2, 1, te.getLastRow() - 1, 6).getValues().filter(function (r) { return rStr_(r[2]) && rStr_(r[5] || "TRUE").toUpperCase() !== "FALSE"; }).length;
-  }
+  out.teacher = satisRows_(ss, SATIS_TEACHER_SHEET_NAME);
+  const te = ss.getSheetByName(TEACHERS_SHEET_NAME);
+  if (te && te.getLastRow() > 1) out.teacherTotal = te.getRange(2, 1, te.getLastRow() - 1, 6).getValues().filter(function (r) { return rStr_(r[2]) && rStr_(r[5] || "TRUE").toUpperCase() !== "FALSE"; }).length;
   return out;
 }
 /* เปิด/ปิดแบบวัด: Script Properties "HOT_GATE" = { unit1: { pre: { "4/12": {by, at} }, post: {…} } } */

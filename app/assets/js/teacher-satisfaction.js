@@ -155,8 +155,7 @@
     if (S.tab === "results") { S.d = d; shell(resultsView()); return; }
     if (d.done) { shell(SF.THANKS); return; }
     if (d.open) { SF.mount(shell(""), "teacher", { submit }); return; }
-    const v = shell(`<div class="callout">🔒 ยังไม่เปิดรับคำตอบฉบับครู (ผู้ดูแลระบบจะเปิดให้ตอบ) ด้านล่างเป็นตัวอย่างข้อคำถาม</div><div id="ts-pre"></div>`);
-    SF.mount(v.querySelector("#ts-pre"), "teacher", { preview: true });
+    shell(note("<h2>🔒 ยังไม่เปิดแบบประเมินฉบับครู</h2><p>เมื่อผู้ดูแลระบบเปิดแล้วจะทำแบบประเมินได้ที่หน้านี้</p>"));
   }
   async function setGate(rooms, open) {
     if (S.busy || !rooms.length) return;
