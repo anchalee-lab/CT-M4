@@ -927,13 +927,17 @@ function actPreviewNote(){ if(document.getElementById("actpreview")) return; con
   app.prepend(box); }
 async function actCheckLock(){
   if(!ACT_REQ || ACT_LOCK==="nologin" || ACT_LOCK==="preview") return;
+  /* ครูอนุญาตเป็นกรณี (learning-path.js ในหน้าแอปหลัก) */
+  if(actGranted()){ ACT_LOCK="open"; render(); return; }
   const S=window.ActivitySync, u=S&&S.getUser();
   const loc=S?S.getProgress(S.whoKey(D.room,D.no))[ACT_REQ]:null;
   if(loc&&loc.submitted){ ACT_LOCK="open"; render(); return; }
   if(!u){ ACT_LOCK="login"; render(); return; }
   const sv=await S.fetchStatus(u.id);
-  ACT_LOCK = (sv===null || sv[ACT_REQ]) ? "open" : "locked"; render();
+  ACT_LOCK = (sv===null || sv[ACT_REQ] || actGranted()) ? "open" : "locked"; render();
 }
+function actGranted(){ try{ return EMBED && !!window.parent.CTPath && window.parent.CTPath.granted(ACT_ID); }catch(e){ return false; } }
+if(EMBED && ACT_REQ) window.parent.addEventListener("ct:pathchange", ()=>{ if(ACT_LOCK==="locked" && actGranted()) actCheckLock(); });
 function actLockPanel(){
   nav.innerHTML="";
   const here = location.pathname.replace(/\/index\.html$/,"/").split("/").filter(Boolean).slice(-2).join("/") + "/";

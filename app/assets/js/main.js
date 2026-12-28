@@ -430,6 +430,7 @@
     leftSidebarEl.querySelectorAll("a").forEach((a) => {
       a.addEventListener("click", closeLeftSidebar);
     });
+    if (window.CTPath) window.CTPath.decorate(); // 🔒 กิจกรรมที่ยังไม่ถึงลำดับ
   }
 
   /* แถบเมนูซ้ายสำหรับโหมดครู / ผู้ดูแลระบบ (ครูสั่ง 2026-12-18: แยกหน้าจอนักเรียน ครู admin ให้ชัดเจน) */
@@ -444,7 +445,8 @@
         children: [
           { href: "teacher-dashboard.html#overview", label: "📈 ภาพรวมการเข้าร่วมกิจกรรม" },
           { href: "teacher-dashboard.html#students", label: "👤 รายบุคคล" },
-          { href: "teacher-dashboard.html#attendance", label: "✅ เช็คชื่อเข้าเรียนรายวัน" }
+          { href: "teacher-dashboard.html#attendance", label: "✅ เช็คชื่อเข้าเรียนรายวัน" },
+          { href: "teacher-dashboard.html#path", label: "🔓 ลำดับการเรียน · อนุญาตเป็นกรณี" }
         ]
       },
       {
@@ -1615,6 +1617,7 @@
 
         listEl.appendChild(li);
       });
+      if (window.CTPath) window.CTPath.decorate();
     }
 
     if (resetBtn && !resetBtn.dataset.bound) {

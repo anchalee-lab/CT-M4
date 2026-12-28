@@ -180,6 +180,7 @@
         const s = correct.reduce((a, b) => a + b, 0);
         const at = new Date().toISOString();
         saveRec(unit, "pre", { s, t: T.items.length, at, correct });
+        window.dispatchEvent(new CustomEvent("ct:prepostchange")); // เปิดบทเรียนแรกของหน่วย (learning-path.js)
         if (window.SheetsSync && window.SheetsSync.logPrePost) {
           window.SheetsSync.logPrePost({ unit, kind: "pre", score: s, total: T.items.length, correct, answers: T.items.map((_, i) => `${i + 1}:${L[chosen[i]]}`).join(",") });
         }
