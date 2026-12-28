@@ -113,6 +113,26 @@
       href: "pattern-game.html", icon: "🔐", g1: "#6d28d9", g2: "#1d4ed8",
       title: { th: "ถอดรหัสรูปแบบ", en: "Pattern Escape" },
       sub: { th: "หากฎ ไขประตูทีละบาน", en: "Find the rule, open the doors" }
+    },
+    {
+      href: "flowchart-game.html", icon: "🧭", g1: "#0369a1", g2: "#15803d",
+      title: { th: "ผังงานต่อให้ครบ", en: "Flowchart Fix-up" },
+      sub: { th: "เติมสัญลักษณ์ แล้วกดรันดูผล", en: "Fill the gaps, then run it" }
+    },
+    {
+      href: "debug-game.html", icon: "🐞", g1: "#b91c1c", g2: "#b45309",
+      title: { th: "หาบั๊กให้เจอ", en: "Bug Hunt" },
+      sub: { th: "ซ่อมโค้ดและวงจร Arduino", en: "Fix Arduino code and circuits" }
+    },
+    {
+      href: "kamome-game.html", icon: "🐦", g1: "#0e7490", g2: "#1e3a8a",
+      title: { th: "พา Kamome กลับรัง", en: "Bring Kamome Home" },
+      sub: { th: "เรียงบล็อกคำสั่งให้สั้นที่สุด", en: "Guide the gull with few blocks" }
+    },
+    {
+      href: "inventor-game.html", icon: "🛠️", g1: "#b45309", g2: "#0f766e",
+      title: { th: "นักประดิษฐ์จับคู่", en: "Inventor Match" },
+      sub: { th: "เลือกอุปกรณ์แก้ปัญหาให้อยู่ในงบ", en: "Pick parts that solve it on budget" }
     }
   ];
   function learningGamesHtml(isTh) {
