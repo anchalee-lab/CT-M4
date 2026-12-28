@@ -83,6 +83,9 @@ b.pt-miss { display: inline-block; min-width: 2.4rem; border-radius: 6px; paddin
 .pt-review p span { display: block; color: var(--text-secondary); }
 .pt-review .pt-seq li { min-width: 46px; min-height: 46px; font-size: 1.1rem; }
 .pt-review .pt-pic { width: 32px; height: 32px; }
+.pt-review .pt-frames li { padding: .4rem .5rem .5rem; }
+#pattern .pt-review .pt-leds { gap: 3px; padding: 5px; }
+.pt-review .pt-leds i { width: 14px; height: 14px; border-width: 1.5px; }
 
 @media (max-width: 720px) {
   .pt-hall { padding-top: .6rem; gap: .5rem; }
