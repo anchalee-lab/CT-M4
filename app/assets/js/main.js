@@ -426,20 +426,58 @@
   function renderStaffSidebar(mode, isAdmin, isTh, curFile, curHash) {
     const chevronSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
     const teacherGroups = [
+      // หมวดตรงกับ TAB_GROUPS ใน teacher-dashboard.js และเรียง/ใช้สีตามเมนูของนักเรียน (ครูสั่ง 2026-12-28)
       {
-        short: "แผงควบคุมครู", sub: "รายงานการเรียนของนักเรียน", color: "#1e3a8a", icon: "📊",
-        href: "teacher-dashboard.html",
+        short: "ชั้นเรียน", sub: "ภาพรวม · รายบุคคล · เช็คชื่อ", color: "#1e3a8a", icon: "🏫",
+        href: "teacher-dashboard.html#overview",
         children: [
-          { href: "teacher-dashboard.html#overview", label: "ภาพรวมการเข้าร่วมกิจกรรม" },
-          { href: "teacher-dashboard.html#students", label: "รายบุคคล" },
-          { href: "teacher-dashboard.html#attendance", label: "✅ เช็คชื่อเข้าเรียนรายวัน" },
-          { href: "teacher-dashboard.html#unit1", label: "หน่วยที่ 1 คะแนนรายหัวข้อ" },
-          { href: "teacher-dashboard.html#hot", label: "🧩 แบบวัดการคิดขั้นสูง · เปิด/ปิด + ให้ระดับ" },
-          { href: "teacher-dashboard.html#unit2", label: "หน่วยที่ 2 คะแนน + ตรวจกิจกรรม" },
-          { href: "teacher-dashboard.html#unit3", label: "หน่วยที่ 3 งานรายกลุ่ม" },
-          { href: "teacher-dashboard.html#midterm", label: "📝 คะแนนกลางภาค · อัปโหลด + กรอกเพิ่ม" },
-          { href: "teacher-dashboard.html#games", label: "🎮 คะแนนเกมการเรียนรู้" },
-          { href: "teacher-dashboard.html#queue", label: "ภาระงาน · งานรอตรวจ" }
+          { href: "teacher-dashboard.html#overview", label: "📈 ภาพรวมการเข้าร่วมกิจกรรม" },
+          { href: "teacher-dashboard.html#students", label: "👤 รายบุคคล" },
+          { href: "teacher-dashboard.html#attendance", label: "✅ เช็คชื่อเข้าเรียนรายวัน" }
+        ]
+      },
+      {
+        short: "หน่วยที่ 1", sub: "แนวคิดเชิงคำนวณ", color: "#2563eb", icon: "🧠",
+        href: "teacher-dashboard.html#unit1",
+        children: [
+          { href: "teacher-dashboard.html#unit1", label: "📖 คะแนนบทเรียน 1.1–1.8" },
+          { href: "teacher-dashboard.html#unit1-test", label: "📝 แบบทดสอบก่อนเรียน–หลังเรียน" },
+          { href: "teacher-dashboard.html#hot", label: "🧩 แบบวัดการคิดขั้นสูง · เปิด/ปิด + ให้ระดับ" }
+        ]
+      },
+      {
+        short: "หน่วยที่ 2", sub: "อัลกอริทึม & สมองกลฝังตัว", color: "#059669", icon: "🤖",
+        href: "teacher-dashboard.html#unit2",
+        children: [
+          { href: "teacher-dashboard.html#unit2", label: "📖 คะแนนบทเรียน 2.1–2.3" },
+          { href: "teacher-dashboard.html#unit2-act", label: "🔧 กิจกรรม 2.4 ระบบสมองกลฝังตัว" },
+          { href: "teacher-dashboard.html#unit2-test", label: "📝 แบบทดสอบก่อนเรียน–หลังเรียน" }
+        ]
+      },
+      {
+        short: "หน่วยที่ 3", sub: "พัฒนาโครงงาน", color: "#d97706", icon: "🚀",
+        href: "teacher-dashboard.html#unit3",
+        children: [
+          { href: "teacher-dashboard.html#unit3", label: "👥 โครงงานกลุ่ม" },
+          { href: "project-review.html", label: "📝 ตรวจข้อเสนอโครงร่าง" },
+          { href: "project-team.html", label: "🔎 ความคืบหน้าและตรวจงานกลุ่ม" },
+          { href: "teacher-dashboard.html#unit3-step", label: "📖 แบบประเมินรายขั้น" },
+          { href: "teacher-dashboard.html#hot3", label: "🧩 แบบวัดการคิดขั้นสูง (หลังจบหน่วย)" }
+        ]
+      },
+      {
+        short: "เกมการเรียนรู้", sub: "Crossword · นักสืบแยกปัญหา", color: "#db2777", icon: "🎮",
+        href: "teacher-dashboard.html#games",
+        children: [
+          { href: "teacher-dashboard.html#games", label: "🎮 คะแนนเกม" }
+        ]
+      },
+      {
+        short: "ตรวจงาน", sub: "งานรอตรวจ · กลางภาค", color: "#7c3aed", icon: "📥",
+        href: "teacher-dashboard.html#queue",
+        children: [
+          { href: "teacher-dashboard.html#queue", label: "📥 งานรอตรวจ" },
+          { href: "teacher-dashboard.html#midterm", label: "📝 คะแนนกลางภาค · อัปโหลด + กรอกเพิ่ม" }
         ]
       },
       {
@@ -460,15 +498,7 @@
         ]
       },
       {
-        short: "ตรวจงานหน่วยที่ 3", sub: "โครงงานกลุ่ม", color: "#d97706", icon: "🚀",
-        href: "project-review.html",
-        children: [
-          { href: "project-review.html", label: "📝 ตรวจข้อเสนอโครงร่าง" },
-          { href: "project-team.html", label: "👥 ความคืบหน้าและตรวจงานกลุ่ม" }
-        ]
-      },
-      {
-        short: "เครื่องมือห้องเรียน", sub: "จับเวลา · สุ่มชื่อ · ปากกา", color: "#7c3aed", icon: "🧰",
+        short: "เครื่องมือห้องเรียน", sub: "จับเวลา · สุ่มชื่อ · ปากกา", color: "#475569", icon: "🧰",
         href: "classroom-tools.html",
         children: [
           { href: "classroom-tools.html#timer", label: "⏱ นาฬิกาจับเวลา" },
@@ -508,10 +538,12 @@
     const groups = mode === "admin" ? adminGroups : teacherGroups;
     const isAct = (href) => {
       const [f, h] = href.split("#");
-      return curFile === f && (!h || curHash === "#" + h);
+      return curFile === f && (!h || (curHash || (f === "teacher-dashboard.html" ? "#overview" : "")) === "#" + h);
     };
     const groupsHtml = groups.map((g, idx) => {
-      const current = curFile === g.href.split("#")[0] || g.children.some((c) => c.href.split("#")[0] === curFile);
+      // แผงควบคุมครูมีหลายหมวดในไฟล์เดียว จึงเปิดเฉพาะหมวดของแท็บปัจจุบัน
+      const current = curFile === "teacher-dashboard.html" ? g.children.some((c) => isAct(c.href))
+        : curFile === g.href.split("#")[0] || g.children.some((c) => c.href.split("#")[0] === curFile);
       return `
         <li class="sidebar-group sb-card ${current ? "expanded is-current" : ""}" data-group-idx="${idx}" style="--c:${g.color}">
           <div class="sidebar-group-row">
