@@ -149,6 +149,7 @@
     });
   }
   function getGrades() { return lastGrades; }
+  function getRevise() { return lastRevise; }
 
   /** หน้าแก้ไขงาน: คำตอบล่าสุดของตนเองจากชีต */
   async function fetchMine(activity) {
@@ -170,5 +171,5 @@
     } catch (e) { return { ok: false, error: "network_error" }; }
   }
 
-  window.ActivitySync = { url, isConfigured, getUser, isTeacher, submit, fetchStatus, getGrades, fetchMine, submitRevision, record, getProgress, whoKey };
+  window.ActivitySync = { url, isConfigured, getUser, isTeacher, submit, fetchStatus, getGrades, getRevise, fetchMine, submitRevision, record, getProgress, whoKey };
 })();
