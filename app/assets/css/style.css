@@ -3540,3 +3540,18 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .sb-games-head { cursor: default; }
 .sb-games-head .sb-title { white-space: normal; line-height: 1.35; }
 .sb-games .sb-features { padding: 0 .5rem; }
+
+/* คะแนนกลางภาค (แผงครู + หน้านักเรียน) */
+button.aa-room { font: inherit; font-weight: 600; color: inherit; }
+.mt-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.aa-drop:focus-within { outline: 3px solid var(--brand-primary); outline-offset: 2px; }
+.mt-short { max-height: 320px; overflow-y: auto; margin: .5rem 0; }
+.mt-num td { font-variant-numeric: tabular-nums; }
+.mt-in { width: 5rem; font: inherit; text-align: center; padding: .35rem .4rem; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-surface); color: var(--text-primary); }
+.mt-in.mt-dirty { border-color: #d97706; background: var(--warning-bg); color: var(--warning-text); }
+.mt-in[aria-invalid=true] { border: 2px solid #dc2626; background: var(--error-bg); color: var(--error-text); }
+.mt-bar { position: sticky; bottom: 0; background: var(--bg-surface); padding: .6rem 0; border-top: 1px solid var(--border-color); }
+.ms-total { text-align: center; padding: 1.2rem; margin: .8rem 0; border-radius: var(--radius-md); background: var(--bg-tint); display: grid; gap: .2rem; }
+.ms-total strong { font-family: var(--font-heading); font-size: 3.2rem; line-height: 1.1; color: var(--brand-primary); }
+.ms-total small { font-size: 1.3rem; color: var(--text-secondary); }
+.ms-n { text-align: right !important; }

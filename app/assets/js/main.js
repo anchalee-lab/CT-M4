@@ -379,6 +379,10 @@
           <span class="sb-feature-icon" aria-hidden="true">🌱</span>
           <span class="sb-text"><span class="sb-title">${isTh ? "ประเมินตนเองและเพื่อน" : "Self & Peer Assessment"}</span><span class="sb-sub">${isTh ? "คุณลักษณะ · สมรรถนะ" : "Characteristics · Competencies"}</span></span>
         </a>
+        ${isLoggedIn() ? `<a href="midterm-score.html" class="sb-feature ${curFile === "midterm-score.html" ? "active" : ""}" style="--g1:#1e3a8a;--g2:#0ea5e9">
+          <span class="sb-feature-icon" aria-hidden="true">📝</span>
+          <span class="sb-text"><span class="sb-title">${isTh ? "คะแนนกลางภาคของฉัน" : "My Midterm Score"}</span><span class="sb-sub">${isTh ? "เห็นเฉพาะคะแนนของตนเอง" : "Only you can see it"}</span></span>
+        </a>` : ""}
         <a href="tutor.html" class="sb-feature ${curFile === "tutor.html" ? "active" : ""}" style="--g1:#10b981;--g2:#0d9488">
           <span class="sb-feature-icon" aria-hidden="true">🎓</span>
           <span class="sb-text"><span class="sb-title">${isTh ? "Tutor ผู้ช่วย AI" : "AI Tutor"}</span><span class="sb-sub">${isTh ? "ถามได้ทุกบทเรียน" : "Ask about any lesson"}</span></span>
@@ -440,6 +444,7 @@
           { href: "teacher-dashboard.html#hot", label: "🧩 แบบวัดการคิดขั้นสูง · เปิด/ปิด + ให้ระดับ" },
           { href: "teacher-dashboard.html#unit2", label: "หน่วยที่ 2 คะแนน + ตรวจกิจกรรม" },
           { href: "teacher-dashboard.html#unit3", label: "หน่วยที่ 3 งานรายกลุ่ม" },
+          { href: "teacher-dashboard.html#midterm", label: "📝 คะแนนกลางภาค · อัปโหลด + กรอกเพิ่ม" },
           { href: "teacher-dashboard.html#games", label: "🎮 คะแนนเกมการเรียนรู้" },
           { href: "teacher-dashboard.html#queue", label: "ภาระงาน · งานรอตรวจ" }
         ]
@@ -896,7 +901,7 @@
 
   // ครูสั่ง 2026-12-19: ผู้อื่นเปิดดูได้ทุกหน้า แต่ทำกิจกรรม/ตอบคำถามไม่ได้ (โหมดเยี่ยมชม)
   // ยกเว้นหน้าที่เป็นงานส่วนตัวของนักเรียน ยังต้องเข้าสู่ระบบก่อนเหมือนเดิม
-  const PRIVATE_PAGES = ["project-team.html", "activity-revise.html"];
+  const PRIVATE_PAGES = ["project-team.html", "activity-revise.html", "midterm-score.html"];
   function applyViewOnly(on) {
     let bar = document.getElementById("ct-vo-banner");
     if (!on) { if (bar) bar.remove(); return; }
@@ -1035,7 +1040,7 @@
       <div class="ct-account-menu" role="menu">
         <div class="ct-account-head"><strong>${name}</strong>${roleLabel ? `<span class="bloom-tag">${roleLabel}</span>` : ""}</div>
         ${studentInfo}
-        ${hasStudent ? `<a class="ct-account-item" href="index.html#learning-records">📊 ${isTh ? "สรุปผลการเรียนของฉัน" : "My learning record"}</a>` : ""}
+        ${hasStudent ? `<a class="ct-account-item" href="index.html#learning-records">📊 ${isTh ? "สรุปผลการเรียนของฉัน" : "My learning record"}</a><a class="ct-account-item" href="midterm-score.html">📝 ${isTh ? "คะแนนกลางภาคของฉัน" : "My midterm score"}</a>` : ""}
         ${teacherTools}
         <div class="ct-account-sep"></div>
         <button type="button" class="ct-account-item ct-account-logout" data-act="logout">↩ ${isTh ? "ออกจากระบบ" : "Sign out"}</button>
@@ -1056,6 +1061,7 @@
           try { localStorage.setItem("ct_m4_g_noauto", "1"); } catch (_) {}
           if (teacher && window.SheetsSync) window.SheetsSync.setTeacherSession(null);
           if (hasStudent) window.StudentStore.setActiveStudent(window.StudentStore.GUEST_ID);
+          if (window.SheetsSync) window.SheetsSync.setStudentToken(null);
           window.location.href = "index.html";
         } else if (act === "csv-all") {
           window.StudentStore.exportCSV(true);

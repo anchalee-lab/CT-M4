@@ -323,6 +323,7 @@
           } else if (res.ok && res.found && res.kind === "student") {
             const st = res.student;
             window.StudentStore.registerOrLogin(st.id, st.name, st.room, st.email, st.no);
+            window.SheetsSync.setStudentToken(resp.credential);
             refreshSessionBox();
             showStatus("ok", `<strong>เข้าสู่ระบบสำเร็จ!</strong> ยินดีต้อนรับ <strong>${st.name}</strong> (ห้อง ${st.room} เลขที่ ${st.no})`);
             setTimeout(() => { window.location.href = safeNext(); }, 900);
@@ -408,6 +409,7 @@
             `;
             sessionBox.querySelector("#btn-logout-guest").addEventListener("click", () => {
               window.StudentStore.setActiveStudent(window.StudentStore.GUEST_ID);
+              window.SheetsSync.setStudentToken(null);
               localStorage.setItem("ct_m4_g_noauto", "1");
               refreshSessionBox();
               showStatus("warn", "ออกจากระบบผู้เรียนเรียบร้อยแล้ว");
