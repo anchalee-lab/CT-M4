@@ -1,6 +1,6 @@
 /* ==========================================================================
    คะแนนกลางภาคของฉัน (midterm-score.html) — ครูสั่ง 2026-12-28
-   นักเรียนเห็นเฉพาะคะแนนของตนเองหลังเข้าสู่ระบบ: ส่ง Google ID token ให้ Code.gs (midtermMine)
+   นักเรียนเห็นเฉพาะคะแนนของตนเองหลังเข้าสู่ระบบ: ส่ง Google ID token ให้ Code.gs (midtermScore)
    สคริปต์หาอีเมลจาก token เอง จึงเปิดดูคะแนนของคนอื่นด้วยอีเมลไม่ได้
    ========================================================================== */
 (function () {
@@ -43,11 +43,15 @@
     if (!st || st.id === window.StudentStore.GUEST_ID || !st.email) { root.innerHTML = ""; return; } // main.js แสดงกล่องให้เข้าสู่ระบบ (PRIVATE_PAGES)
     if (!tok) { askSignIn(); return; }
     card("<p>⏳ กำลังโหลดคะแนน...</p>");
-    const d = await SS.apiGet("midtermMine", { idToken: tok });
-    if (d && d.ok && d.midterm) { show(d.student, d.midterm); return; }
+    const d = await SS.apiGet("midtermScore", { idToken: tok });
+    if (d && d.ok && !d.midterm) { // ครูยังไม่เปิดห้องนี้ (closed) หรือสคริปต์รุ่นก่อนที่ยังไม่มีคำสั่งนี้
+      card(`<h2>🔒 ครูยังไม่เปิดให้ดูคะแนนกลางภาค</h2><p>ครูกำลังตรวจสอบคะแนน เมื่อครูเปิดแล้วจะเห็นคะแนนที่หน้านี้</p>`);
+      return;
+    }
+    if (d && d.ok) { show(d.student, d.midterm); return; }
     if (d && d.error === "login_required") { SS.setStudentToken(null); askSignIn(); return; }
     card(`<div class="callout">${d && d.error === "not_registered" ? "ไม่พบบัญชีนี้ในรายชื่อนักเรียน กรุณาแจ้งครูผู้สอน"
-      : d && d.ok ? "ระบบคะแนนกลางภาคยังไม่เปิดใช้ กรุณากลับมาดูภายหลัง" : "โหลดคะแนนไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่"}</div>
+      : "โหลดคะแนนไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่"}</div>
       <button type="button" class="btn btn-outline" id="ms-retry">ลองใหม่</button>`);
     document.getElementById("ms-retry").addEventListener("click", load);
   }

@@ -33,7 +33,8 @@
  *  - action="saveTeacher" (Admin only) เพิ่ม/แก้ไขบัญชีครู (ชื่อ, สิทธิ์, ห้องที่สอน, สถานะ) ตามอีเมล
  *  - action="midtermSave" (ครู/Admin แนบ idToken) บันทึกคะแนนกลางภาค ลงแท็บ Midterm_Scores (สร้างอัตโนมัติ)
  *      kind="raw" คะแนนข้อสอบเต็ม 32 จากไฟล์ (ระบบหาร 2 = 16) / kind="extra" คะแนนเพิ่มเต็ม 4 ที่ครูกรอกรายคน
- *  GET ?action=midtermMine&idToken=... คะแนนกลางภาคของนักเรียนเจ้าของบัญชี Google เท่านั้น (ไม่รับอีเมลจากผู้เรียก)
+ *  - action="midtermGate" (ครู/Admin แนบ idToken) เปิด/ปิดให้นักเรียนเห็นคะแนนกลางภาครายห้อง (ค่าเริ่มต้น = ปิด)
+ *  GET ?action=midtermScore&idToken=... คะแนนกลางภาคของนักเรียนเจ้าของบัญชี Google เท่านั้น (ไม่รับอีเมลจากผู้เรียก) เฉพาะห้องที่ครูเปิด
  *  GET ?action=rosterExport&idToken=... (Admin only) รายชื่อนักเรียน+ครูทั้งหมด สำหรับดาวน์โหลดแม่แบบ
  * ============================================================================
  */
@@ -338,6 +339,13 @@ function doPost(e) {
       return jsonResponse_(midtermSave_(ss, who, payload));
     }
 
+    if (payload.action === "midtermGate") {
+      const g = verifyGoogleIdToken_(payload.idToken);
+      const who = g ? verifyTeacherCredentials_(ss, g.email, "") : null;
+      if (!who) return jsonResponse_({ ok: false, error: "teacher_only" });
+      return jsonResponse_(midtermGateSet_(who, payload));
+    }
+
     // 1) Admin Action: Add Teacher
     if (payload.action === "addTeacher") {
       const admin = adminFromPayload_(ss, payload);
@@ -518,10 +526,10 @@ function doGet(e) {
       return jsonResponse_(gradeHot_(ss, who, params));
     }
     // คะแนนกลางภาคของนักเรียนที่ลงชื่อเข้าใช้ (ยืนยันตัวตนจาก Google ID token ไม่รับอีเมลที่พิมพ์มา)
-    if (params.action === "midtermMine") {
+    if (params.action === "midtermScore") {
       const g = verifyGoogleIdToken_(params.idToken);
       if (!g) return jsonResponse_({ ok: false, error: "login_required" });
-      return jsonResponse_(midtermMine_(ss, g.email));
+      return jsonResponse_(midtermScore_(ss, g.email));
     }
     // 03) แกลเลอรีผลงาน
     if (params.action === "showcase") {
@@ -1104,10 +1112,28 @@ function midtermSave_(ss, who, p) {
   SpreadsheetApp.flush();
   return { ok: true, saved: Object.keys(todo).length, at: rIso_(now) };
 }
+/* การมองเห็นของนักเรียน: Script Properties "MIDTERM_GATE" = { "4/12": { by, at } } ห้องที่ไม่มีในนี้ = ปิด (ครูสั่ง 2026-12-28) */
+function midtermGateRead_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("MIDTERM_GATE") || "{}") || {}; } catch (_) { return {}; }
+}
+/** เรียกจาก doPost ซึ่งถือ script lock อยู่แล้ว */
+function midtermGateSet_(who, p) {
+  const rooms = (Array.isArray(p.rooms) ? p.rooms : []).map(roomKey_).filter(String);
+  if (!rooms.length) return { ok: false, error: "no_rooms" };
+  if (!rooms.every(function (r) { return teacherSeesRoom_(who, r); })) return { ok: false, error: "not_your_room" };
+  const gate = midtermGateRead_();
+  rooms.forEach(function (r) {
+    if (p.open === true) gate[r] = { by: who.name || who.email, at: new Date().toISOString() };
+    else delete gate[r];
+  });
+  PropertiesService.getScriptProperties().setProperty("MIDTERM_GATE", JSON.stringify(gate));
+  return { ok: true, gate: gate };
+}
 /** คะแนนของนักเรียนเจ้าของบัญชี (ไม่ส่งคะแนนดิบเต็ม 32 ให้นักเรียน) */
-function midtermMine_(ss, email) {
+function midtermScore_(ss, email) {
   const st = findStudentByEmail_(ss, email);
   if (!st) return { ok: false, error: "not_registered" };
+  if (!midtermGateRead_()[roomKey_(st.room)]) return { ok: true, closed: true };
   const m = midtermAll_(ss)[st.id] || { raw: null, extra: null, rawAt: "", extraAt: "" };
   const exam = m.raw === null ? null : m.raw / 2;
   return {
@@ -1346,6 +1372,7 @@ function teacherReport_(ss, who) {
   out.students.forEach(function (s) { if (s.email && games[s.email]) s.games = games[s.email]; });
   const mid = midtermAll_(ss);
   out.hasMidterm = true;
+  out.midtermGate = midtermGateRead_();
   out.students.forEach(function (s) { if (mid[s.id]) s.midterm = mid[s.id]; });
   const rooms = {};
   out.students.forEach(function (s) { if (s.active && s.room) rooms[s.room] = 1; });

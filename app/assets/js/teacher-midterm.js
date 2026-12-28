@@ -4,7 +4,7 @@
      1) อัปโหลดไฟล์คะแนนข้อสอบ .xlsx/.csv → จับคู่ด้วยรหัสนักเรียน (หรือห้อง+เลขที่) → ตรวจตัวอย่าง → ยืนยัน
      2) กรอกคะแนนเพิ่มในตารางของห้อง → บันทึก
    ฝั่งชีต: Code.gs POST midtermSave (kind raw/extra) → แท็บ Midterm_Scores; อ่านผ่าน teacherReport (s.midterm)
-   นักเรียนดูของตนเองที่ midterm-score.html
+   นักเรียนดูของตนเองที่ midterm-score.html เฉพาะห้องที่ครูเปิด (POST midtermGate; ค่าเริ่มต้น = ปิด)
    ใช้: window.TDMidterm.init({ root, state, visible, render }) แล้วเรียก .view()
    ========================================================================== */
 (function () {
@@ -130,6 +130,25 @@
       return await r.json();
     } catch (_) { return { ok: false, error: "network" }; }
   }
+  async function setGate(rooms, open) {
+    if (M.busy || !rooms.length) return;
+    const label = rooms.length > 1 ? rooms.length + " ห้อง" : "ม." + rooms[0];
+    if (open && !confirm(`เปิดให้นักเรียน ${label} เห็นคะแนนกลางภาคของตนเองใช่ไหม`)) return;
+    M.busy = "gate"; M.gateMsg = ""; C.render();
+    const tok = await window.SheetsSync.getFreshIdToken();
+    let d = { ok: false, error: "teacher_only" };
+    if (tok) {
+      try {
+        const r = await fetch(window.SheetsSync.getWebAppUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "midtermGate", idToken: tok, rooms, open }) });
+        d = await r.json();
+      } catch (_) { d = { ok: false, error: "network" }; }
+    }
+    M.busy = "";
+    if (d && d.ok && d.gate) { C.state.R.midtermGate = d.gate; M.gateMsg = open ? `✅ เปิดให้ ${esc(label)} เห็นคะแนนแล้ว` : `🔒 ปิด ${esc(label)} แล้ว`; }
+    else M.gateMsg = "⚠️ " + errText(d);
+    C.render();
+  }
   function errText(d) {
     if (d && d.error === "invalid_rows") return "ยังไม่ได้บันทึก: " + (d.errors || []).slice(0, 5).map((e) => `รหัส ${esc(e.id)} ${ROW_ERR[e.error] || ""}`).join(", ");
     return "บันทึกไม่สำเร็จ " + (ERR[d && d.error] || "สคริปต์ของชีตหลักอาจยังเป็นรุ่นเก่า (วาง Code.gs แล้ว Deploy → New version)");
@@ -142,7 +161,7 @@
     M.busy = "";
     if (d && d.ok && d.saved) {
       items.forEach((x) => { x.s.midterm = Object.assign({}, x.s.midterm, { raw: x.raw, rawAt: d.at }); });
-      M.upMsg = `✅ บันทึกคะแนนข้อสอบ ${d.saved} คนแล้ว นักเรียนเห็นคะแนนที่หาร 2 แล้ว`; M.bad = false;
+      M.upMsg = `✅ บันทึกคะแนนข้อสอบ ${d.saved} คนแล้ว`; M.bad = false;
       M.parsed = null; M.sheets = null; M.file = null;
     } else { M.fileError = errText(d); }
     C.render();
@@ -232,12 +251,25 @@
           <td><b data-mt-total>${totalText(s, d)}</b></td></tr>`; }).join("") || `<tr><td colspan="7" class="td-mut">ไม่พบนักเรียน</td></tr>`}</tbody></table></div>
       <div class="aa-actions mt-bar"><span data-mt-bar>${saveBar()}</span><span role="status" class="${M.bad ? "aa-bad" : ""}" data-mt-msg>${M.msg}</span></div></section>`;
   }
+  function viewGate() {
+    const gate = C.state.R.midtermGate, rooms = C.state.rooms;
+    if (!gate) return `<section class="td-card"><h2>👁️ การมองเห็นของนักเรียน</h2><p><span class="td-chip td-chip-bad">🔒 ปิดทุกห้อง</span></p>
+      <p>ปุ่มเปิดให้นักเรียนเห็นจะใช้ได้หลังวาง Code.gs ชุดใหม่ แล้ว Deploy → Manage deployments → New version</p></section>`;
+    const on = rooms.filter((r) => gate[r]), off = rooms.filter((r) => !gate[r]), dis = M.busy ? "disabled" : "";
+    return `<section class="td-card"><h2>👁️ การมองเห็นของนักเรียน</h2>
+      <p>ห้องที่ปิดอยู่ นักเรียนจะไม่เห็นคะแนน ครูกรอกและแก้คะแนนได้ตามปกติ</p>
+      <div class="aa-rooms">${rooms.map((r) => `<span class="aa-room ${gate[r] ? "on" : ""}">ม.${esc(r)} <small>${gate[r] ? "✅ เปิดอยู่" : "🔒 ปิดอยู่"}</small>
+        <button type="button" class="td-link" data-mt-gate="${esc(r)}" data-mt-open="${gate[r] ? "" : "1"}" aria-label="${gate[r] ? "ปิด" : "เปิด"} ม.${esc(r)}" ${dis}>${gate[r] ? "ปิด" : "เปิดให้เห็น"}</button></span>`).join("")}</div>
+      <div class="aa-actions"><button type="button" class="btn btn-outline btn-sm" data-mt="gate-on" ${off.length && !M.busy ? "" : "disabled"}>เปิดทุกห้อง</button>
+        <button type="button" class="btn btn-outline btn-sm" data-mt="gate-off" ${on.length && !M.busy ? "" : "disabled"}>ปิดทุกห้อง</button>
+        <span role="status">${M.busy === "gate" ? "⏳ กำลังบันทึก..." : M.gateMsg || ""}</span></div></section>`;
+  }
   function view() {
     if (!C.state.R.hasMidterm) return `<section class="td-card"><div class="callout"><b>ยังใช้คะแนนกลางภาคไม่ได้</b> สคริปต์ของชีตหลัก (data-CT-M4) ยังเป็นรุ่นเก่า กรุณาวาง Code.gs ชุดใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`;
     return `<section class="td-card mt-formula"><h2>📝 คะแนนกลางภาค 20 คะแนน</h2>
       <p><b>ข้อสอบ 32 ÷ 2 = 16</b> + <b>คะแนนเพิ่มที่ครูกรอก 4</b> = <b>20</b></p>
-      <p class="td-mut">คะแนนที่บันทึกแล้ว นักเรียนเห็นทันทีหลังเข้าสู่ระบบ เห็นเฉพาะของตนเอง และไม่เห็นคะแนนดิบเต็ม 32</p></section>
-      ${viewUpload()}${viewEntry()}`;
+      <p class="td-mut">นักเรียนเห็นคะแนนเมื่อครูเปิดห้องแล้วเท่านั้น เห็นเฉพาะของตนเอง และไม่เห็นคะแนนดิบเต็ม 32</p></section>
+      ${viewGate()}${viewUpload()}${viewEntry()}`;
   }
 
   function init(ctx) {
@@ -245,11 +277,15 @@
     C.root.addEventListener("click", (e) => {
       const rm = e.target.closest("[data-mt-room]");
       if (rm) { C.state.room = rm.dataset.mtRoom; try { sessionStorage.setItem("td_room", C.state.room); } catch (_) {} M.msg = ""; C.render(); return; }
+      const gt = e.target.closest("[data-mt-gate]");
+      if (gt) { setGate([gt.dataset.mtGate], gt.dataset.mtOpen === "1"); return; }
       const b = e.target.closest("[data-mt]");
       if (!b) return;
       if (b.dataset.mt === "tpl") template();
       if (b.dataset.mt === "save-raw") saveRaw();
       if (b.dataset.mt === "save-extra") saveExtra();
+      if (b.dataset.mt === "gate-on") setGate(C.state.rooms.filter((r) => !C.state.R.midtermGate[r]), true);
+      if (b.dataset.mt === "gate-off") setGate(C.state.rooms.filter((r) => C.state.R.midtermGate[r]), false);
       if (b.dataset.mt === "cancel") { M.parsed = null; M.sheets = null; M.file = null; M.fileError = ""; C.render(); }
     });
     C.root.addEventListener("change", (e) => {
