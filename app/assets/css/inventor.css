@@ -99,7 +99,7 @@ body.dt-playing .bottom-nav { display: none; }
   .iv-part { grid-template-columns: minmax(0, 1fr); align-content: start; padding: .45rem .55rem .55rem; min-height: 116px; }
   .iv-part .iv-pic { width: 36px; height: 36px; }
   .iv-part b { padding-right: 0; }
-  .iv-part[aria-pressed="true"]::after { left: 2.2rem; top: 1.7rem; bottom: auto; }
+  .iv-part[aria-pressed="true"]::after { left: 3rem; top: .7rem; width: 1.35rem; height: 1.35rem; bottom: auto; }
   .iv-money { font-size: 1rem; }
   .iv-go { padding-inline: .9rem; }
   .iv-ipo > div { grid-template-columns: 4.9rem minmax(0, 1fr); }
