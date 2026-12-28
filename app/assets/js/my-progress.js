@@ -29,7 +29,7 @@
   const HOT_LEVELS = { 6: "ต่ำกว่า 7", 7: "7 เริ่มต้น", 8: "8 กำลังพัฒนา", 9: "9 สามารถ", 10: "10 เหนือความคาดหวัง" };
   const PROJECT = [["proposal", "ข้อเสนอโครงร่างโครงงาน"], ["build", "ชิ้นงาน"], ["clip", "คลิปสาธิตการทำงานของชิ้นงาน"], ["report", "รายงาน 5 บท"], ["expo", "นำเสนอในนิทรรศการ"]];
   const PROJECT_STATUS = { "": ["mp-none", "ยังไม่ส่ง"], draft: ["mp-none", "บันทึกร่างแล้ว"], submitted: ["td-c-wait", "⏳ รอครูตรวจ"], approved: ["td-chip-ok", "✓ ผ่านแล้ว"], revise: ["td-chip-warn", "✏️ ให้แก้ไข"] };
-  const GAME_NAMES = { "Crossword": ["🧩 Crossword", "../crossword/"], "นักสืบแยกปัญหา": ["🕵️ นักสืบแยกปัญหา", "detective-game.html"], "ถอดรหัสรูปแบบ": ["🔐 ถอดรหัสรูปแบบ", "pattern-game.html"] };
+  const GAME_NAMES = { "Crossword": ["🧩 Crossword", "../crossword/"], "นักสืบแยกปัญหา": ["🕵️ นักสืบแยกปัญหา", "detective-game.html"], "ถอดรหัสรูปแบบ": ["🔐 ถอดรหัสรูปแบบ", "pattern-game.html"], "พา Kamome กลับรัง": ["🧭 พา Kamome กลับรัง", "kamome-game.html"] };
   const LEAVE = ["ลาป่วย", "ลากิจ", "ลา"];
 
   /* srv: undefined = กำลังโหลด, null = โหลดไม่สำเร็จ, "signin" = ต้องยืนยันตัวตน, "old" = สคริปต์ยังไม่รองรับ, object = ข้อมูล

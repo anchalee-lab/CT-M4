@@ -113,6 +113,11 @@
       href: "pattern-game.html", icon: "🔐", g1: "#6d28d9", g2: "#1d4ed8",
       title: { th: "ถอดรหัสรูปแบบ", en: "Pattern Escape" },
       sub: { th: "หากฎ ไขประตูทีละบาน", en: "Find the rule, open the doors" }
+    },
+    {
+      href: "kamome-game.html", icon: "🧭", g1: "#0369a1", g2: "#1e3a8a",
+      title: { th: "พา Kamome กลับรัง", en: "Bring Kamome Home" },
+      sub: { th: "เรียงบล็อกคำสั่งให้สั้นที่สุด", en: "Guide the gull with few blocks" }
     }
   ];
   function learningGamesHtml(isTh) {
