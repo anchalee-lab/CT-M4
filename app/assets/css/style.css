@@ -3079,6 +3079,22 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .td-tab { border: 0; background: none; font: inherit; font-weight: 600; color: var(--text-secondary); padding: 0.55rem 0.9rem; border-radius: 10px 10px 0 0; cursor: pointer; margin-bottom: -2px; border-bottom: 3px solid transparent; }
 .td-tab:hover { background: var(--bg-subtle); }
 .td-tab.on { color: var(--brand-primary); border-bottom-color: var(--brand-primary); background: var(--bg-tint); }
+/* หมวดของแผงควบคุมครู: สี --c ตามเมนูของนักเรียน */
+.td-cats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.55rem; margin-bottom: 0.7rem; }
+.td-cat { display: flex; align-items: center; gap: 0.55rem; min-height: 60px; padding: 0.5rem 0.65rem; font: inherit; text-align: left; cursor: pointer; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-color); border-top: 4px solid var(--c); border-radius: var(--radius-md); }
+.td-cat:hover { background: color-mix(in srgb, var(--c) 8%, var(--bg-surface)); }
+.td-cat.on { background: color-mix(in srgb, var(--c) 14%, var(--bg-surface)); border-color: var(--c); box-shadow: 0 0 0 1px var(--c); }
+.td-cat-icon { font-size: 1.35rem; line-height: 1; }
+.td-cat-text { min-width: 0; line-height: 1.3; }
+.td-cat-text b, .td-cat-text small { display: block; }
+.td-cat-text small { font-size: 0.78rem; color: var(--text-secondary); }
+.td-subtabs .td-tab.on { color: var(--text-primary); border-bottom-color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+@media (max-width: 1280px) { .td-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .td-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+  .td-subtabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+  .td-subtabs .td-tab { white-space: nowrap; min-height: 44px; margin-bottom: 0; }
+}
 .td-badge { display: inline-block; min-width: 1.4em; padding: 0 0.4em; border-radius: var(--radius-full); background: #d97706; color: #fff; font-size: 0.78rem; text-align: center; }
 .td-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.7rem; margin-bottom: 1rem; }
 .td-tiles-sm { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0.6rem 0; }
