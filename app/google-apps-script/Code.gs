@@ -33,6 +33,7 @@
  *  - action="saveTeacher" (Admin only) เพิ่ม/แก้ไขบัญชีครู (ชื่อ, สิทธิ์, ห้องที่สอน, สถานะ) ตามอีเมล
  *  - action="midtermSave" (ครู/Admin แนบ idToken) บันทึกคะแนนกลางภาค ลงแท็บ Midterm_Scores (สร้างอัตโนมัติ)
  *      kind="raw" คะแนนข้อสอบเต็ม 32 จากไฟล์ (ระบบหาร 2 = 16) / kind="extra" คะแนนเพิ่มเต็ม 4 ที่ครูกรอกรายคน
+ *      round=1 → Midterm_Scores, round=2 → Midterm_Scores_2 (กลางภาคครั้งที่ 2 โครงสร้างเดียวกัน; midtermGate ก็ใช้ round)
  *  - action="midtermGate" (ครู/Admin แนบ idToken) เปิด/ปิดให้นักเรียนเห็นคะแนนกลางภาครายห้อง (ค่าเริ่มต้น = ปิด)
  *  GET ?action=midtermScore&idToken=... คะแนนกลางภาคของนักเรียนเจ้าของบัญชี Google เท่านั้น (ไม่รับอีเมลจากผู้เรียก) เฉพาะห้องที่ครูเปิด
  *  GET ?action=rosterExport&idToken=... (Admin only) รายชื่อนักเรียน+ครูทั้งหมด สำหรับดาวน์โหลดแม่แบบ
@@ -51,6 +52,7 @@ const TRY_LOG_SHEET_NAME = "Try_Logs";       // ร่องรอย "ลอง
 const SIM_LOG_SHEET_NAME = "Sim_Lab_Logs";   // ผลห้องทดลอง Arduino จำลอง (ทุกครั้งที่ลอง)
 const GAME_LOG_SHEET_NAME = "Game_Logs";     // ผลเกมการเรียนรู้ (ทุกรอบที่เล่นจบ)
 const MIDTERM_SHEET_NAME = "Midterm_Scores"; // คะแนนกลางภาค 1 แถวต่อนักเรียน 1 คน (32 ÷ 2 + 4 = 20)
+const MIDTERM2_SHEET_NAME = "Midterm_Scores_2"; // กลางภาคครั้งที่ 2
 const VISITORS_SHEET_NAME = "Visitors";
 const CERT_SHEET_NAME = "Certificates";
 const CERT_HEADERS = ["อีเมลนักเรียน", "ชื่อโครงงาน", "วันที่นำเสนอ", "สมาชิกกลุ่ม (ถ้ามี)", "หมายเหตุ"];
@@ -1034,6 +1036,9 @@ const MIDTERM_RAW_MAX = 32, MIDTERM_EXTRA_MAX = 4;
 const MIDTERM_HEADERS = ["รหัสนักเรียน", "ชื่อ-สกุล", "ห้อง", "เลขที่", "อีเมล",
   "คะแนนข้อสอบดิบ (/32)", "คะแนนข้อสอบ (/16)", "คะแนนเพิ่ม (/4)", "รวมกลางภาค (/20)",
   "ไฟล์ที่อัปโหลด", "ผู้อัปโหลด", "เวลาอัปโหลด", "ผู้กรอกคะแนนเพิ่ม", "เวลากรอกคะแนนเพิ่ม"];
+/** ครั้งที่สอบ → แท็บชีต + ชื่อ Script Property ของการมองเห็น (ไม่ระบุ = ครั้งที่ 1) */
+const MIDTERM_ROUNDS = { "1": { sheet: MIDTERM_SHEET_NAME, gate: "MIDTERM_GATE" }, "2": { sheet: MIDTERM2_SHEET_NAME, gate: "MIDTERM_GATE_2" } };
+function midRound_(v) { return MIDTERM_ROUNDS[rStr_(v) || "1"] || null; }
 /** ช่องคะแนนในชีต → ตัวเลข หรือ null ถ้าว่าง/ไม่ใช่ตัวเลข/เกินคะแนนเต็ม */
 function midScore_(v, max) {
   const t = rStr_(v);
@@ -1042,9 +1047,9 @@ function midScore_(v, max) {
   return isFinite(n) && n >= 0 && n <= max ? Math.round(n * 100) / 100 : null;
 }
 /** { รหัส: { raw, extra, rawAt, extraAt } } */
-function midtermAll_(ss) {
+function midtermAll_(ss, round) {
   const out = {};
-  const sh = ss.getSheetByName(MIDTERM_SHEET_NAME);
+  const sh = ss.getSheetByName(round.sheet);
   if (!sh || sh.getLastRow() < 2) return out;
   sh.getRange(2, 1, sh.getLastRow() - 1, MIDTERM_HEADERS.length).getValues().forEach(function (r) {
     const id = rStr_(r[0]);
@@ -1057,7 +1062,9 @@ function midtermAll_(ss) {
 function midtermSave_(ss, who, p) {
   const kind = p.kind === "raw" || p.kind === "extra" ? p.kind : "";
   const input = Array.isArray(p.rows) ? p.rows : [];
+  const round = midRound_(p.round);
   if (!kind) return { ok: false, error: "bad_kind" };
+  if (!round) return { ok: false, error: "bad_round" };
   if (!input.length) return { ok: false, error: "no_rows" };
   if (input.length > 3000) return { ok: false, error: "too_many_rows" };
   const roster = ss.getSheetByName(ROSTER_SHEET_NAME);
@@ -1085,7 +1092,7 @@ function midtermSave_(ss, who, p) {
   if (errors.length) return { ok: false, error: "invalid_rows", errors: errors.slice(0, 100), errorCount: errors.length };
 
   const W = MIDTERM_HEADERS.length;
-  const sh = ensureSheetWithHeaders_(ss, MIDTERM_SHEET_NAME, MIDTERM_HEADERS);
+  const sh = ensureSheetWithHeaders_(ss, round.sheet, MIDTERM_HEADERS);
   const n = sh.getLastRow() - 1;
   const rows = n > 0 ? sh.getRange(2, 1, n, W).getValues() : [];
   const at = {};
@@ -1112,35 +1119,41 @@ function midtermSave_(ss, who, p) {
   SpreadsheetApp.flush();
   return { ok: true, saved: Object.keys(todo).length, at: rIso_(now) };
 }
-/* การมองเห็นของนักเรียน: Script Properties "MIDTERM_GATE" = { "4/12": { by, at } } ห้องที่ไม่มีในนี้ = ปิด (ครูสั่ง 2026-12-28) */
-function midtermGateRead_() {
-  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("MIDTERM_GATE") || "{}") || {}; } catch (_) { return {}; }
+/* การมองเห็นของนักเรียน: Script Properties "MIDTERM_GATE" / "MIDTERM_GATE_2" = { "4/12": { by, at } } ห้องที่ไม่มีในนี้ = ปิด (ครูสั่ง 2026-12-28) */
+function midtermGateRead_(round) {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(round.gate) || "{}") || {}; } catch (_) { return {}; }
 }
 /** เรียกจาก doPost ซึ่งถือ script lock อยู่แล้ว */
 function midtermGateSet_(who, p) {
+  const round = midRound_(p.round);
+  if (!round) return { ok: false, error: "bad_round" };
   const rooms = (Array.isArray(p.rooms) ? p.rooms : []).map(roomKey_).filter(String);
   if (!rooms.length) return { ok: false, error: "no_rooms" };
   if (!rooms.every(function (r) { return teacherSeesRoom_(who, r); })) return { ok: false, error: "not_your_room" };
-  const gate = midtermGateRead_();
+  const gate = midtermGateRead_(round);
   rooms.forEach(function (r) {
     if (p.open === true) gate[r] = { by: who.name || who.email, at: new Date().toISOString() };
     else delete gate[r];
   });
-  PropertiesService.getScriptProperties().setProperty("MIDTERM_GATE", JSON.stringify(gate));
+  PropertiesService.getScriptProperties().setProperty(round.gate, JSON.stringify(gate));
   return { ok: true, gate: gate };
 }
 /** คะแนนของนักเรียนเจ้าของบัญชี (ไม่ส่งคะแนนดิบเต็ม 32 ให้นักเรียน) */
 function midtermScore_(ss, email) {
   const st = findStudentByEmail_(ss, email);
   if (!st) return { ok: false, error: "not_registered" };
-  if (!midtermGateRead_()[roomKey_(st.room)]) return { ok: true, closed: true };
-  const m = midtermAll_(ss)[st.id] || { raw: null, extra: null, rawAt: "", extraAt: "" };
-  const exam = m.raw === null ? null : m.raw / 2;
-  return {
-    ok: true, student: { name: st.name, room: st.room, no: st.no },
-    midterm: { exam: exam, extra: m.extra, total: exam === null || m.extra === null ? null : exam + m.extra,
-      at: m.rawAt > m.extraAt ? m.rawAt : m.extraAt }
-  };
+  const out = { ok: true, student: { name: st.name, room: st.room, no: st.no } };
+  // ส่งเฉพาะครั้งที่ครูเปิดให้ห้องนี้เห็น: midterm = ครั้งที่ 1, midterm2 = ครั้งที่ 2
+  [["1", "midterm"], ["2", "midterm2"]].forEach(function (x) {
+    const round = MIDTERM_ROUNDS[x[0]];
+    if (!midtermGateRead_(round)[roomKey_(st.room)]) return;
+    const m = midtermAll_(ss, round)[st.id] || { raw: null, extra: null, rawAt: "", extraAt: "" };
+    const exam = m.raw === null ? null : m.raw / 2;
+    out[x[1]] = { exam: exam, extra: m.extra, total: exam === null || m.extra === null ? null : exam + m.extra,
+      at: m.rawAt > m.extraAt ? m.rawAt : m.extraAt };
+  });
+  if (!out.midterm && !out.midterm2) out.closed = true;
+  return out;
 }
 
 function prePostStatus_(ss, email) {
@@ -1370,10 +1383,11 @@ function teacherReport_(ss, who) {
   const games = gamesAll_(ss);
   out.hasGames = true;
   out.students.forEach(function (s) { if (s.email && games[s.email]) s.games = games[s.email]; });
-  const mid = midtermAll_(ss);
-  out.hasMidterm = true;
-  out.midtermGate = midtermGateRead_();
-  out.students.forEach(function (s) { if (mid[s.id]) s.midterm = mid[s.id]; });
+  const mid = midtermAll_(ss, MIDTERM_ROUNDS["1"]), mid2 = midtermAll_(ss, MIDTERM_ROUNDS["2"]);
+  out.hasMidterm = out.hasMidterm2 = true;
+  out.midtermGate = midtermGateRead_(MIDTERM_ROUNDS["1"]);
+  out.midtermGate2 = midtermGateRead_(MIDTERM_ROUNDS["2"]);
+  out.students.forEach(function (s) { if (mid[s.id]) s.midterm = mid[s.id]; if (mid2[s.id]) s.midterm2 = mid2[s.id]; });
   const rooms = {};
   out.students.forEach(function (s) { if (s.active && s.room) rooms[s.room] = 1; });
   out.rooms = Object.keys(rooms).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
