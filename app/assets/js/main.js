@@ -115,6 +115,11 @@
       sub: { th: "หากฎ ไขประตูทีละบาน", en: "Find the rule, open the doors" }
     },
     {
+      href: "flowchart-game.html", icon: "🧭", g1: "#0369a1", g2: "#15803d",
+      title: { th: "ผังงานต่อให้ครบ", en: "Flowchart Fix-up" },
+      sub: { th: "เติมสัญลักษณ์ แล้วกดรันดูผล", en: "Fill the gaps, then run it" }
+    },
+    {
       href: "debug-game.html", icon: "🐞", g1: "#b91c1c", g2: "#b45309",
       title: { th: "หาบั๊กให้เจอ", en: "Bug Hunt" },
       sub: { th: "ซ่อมโค้ดและวงจร Arduino", en: "Fix Arduino code and circuits" }
