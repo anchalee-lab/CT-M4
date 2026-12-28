@@ -25,7 +25,7 @@
     const groups = SF.FORMS[kind].groups.map(([name, items]) => {
       const from = k; k += items.length;
       const per = rows.map((r) => mean(r.a.slice(from, from + items.length)));
-      return { name, m: mean(per), sd: sd(per), items: items.map((t, i) => { const v = rows.map((r) => r.a[from + i]); return { no: from + i + 1, t, m: mean(v), sd: sd(v), dist: [5, 4, 3, 2, 1].map((L) => v.filter((x) => x === L).length) }; }) };
+      return { name, m: mean(per), sd: sd(per), items: items.map((t, i) => { const v = rows.map((r) => r.a[from + i]); return { no: from + i + 1, t, m: mean(v), sd: sd(v), r: itemTotal(rows, from + i), dist: [5, 4, 3, 2, 1].map((L) => v.filter((x) => x === L).length) }; }) };
     });
     const all = rows.map((r) => mean(r.a));
     return { groups, m: mean(all), sd: sd(all), alpha: alpha(rows) };
@@ -39,6 +39,13 @@
     let sum = 0;
     for (let i = 0; i < k; i++) sum += va(rows.map((r) => r.a[i]));
     return (k / (k - 1)) * (1 - sum / tot);
+  }
+  /** ค่าอำนาจจำแนกรายข้อ: สหสัมพันธ์เพียร์สันของคะแนนข้อกับคะแนนรวมของข้ออื่น (แสดงเมื่อมีผู้ตอบ ≥ 30 คน) */
+  function itemTotal(rows, i) {
+    if (rows.length < 30) return null;
+    const x = rows.map((r) => r.a[i]), y = rows.map((r) => r.a.reduce((p, q) => p + q, 0) - r.a[i]);
+    const mx = mean(x), my = mean(y), den = sd(x) * sd(y) * (rows.length - 1);
+    return den ? x.reduce((p, v, k) => p + (v - mx) * (y[k] - my), 0) / den : null;
   }
   const rowsNow = () => (S.kind === "teacher" ? S.d.teacher || [] : S.d.student.filter((r) => !S.room || r.room === S.room));
   const roomsOf = () => Object.keys(S.d.rooms).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -54,7 +61,8 @@
   }
   function resultsView() {
     const rows = rowsNow(), n = rows.length, x = stats(S.kind, rows);
-    const tr = (cls, a, m, s, dist) => `<tr class="${cls}">${a}${dist || `<td></td>`}<td>${f2(m)}</td><td>${f2(s)}</td><td>${level(m)}</td></tr>`;
+    const st = S.kind === "student"; // ค่าอำนาจจำแนกคำนวณเฉพาะฉบับนักเรียน (ครูมีจำนวนน้อย)
+    const tr = (cls, a, m, s, dist, r) => `<tr class="${cls}">${a}${dist || `<td></td>`}<td>${f2(m)}</td><td>${f2(s)}</td><td>${level(m)}</td>${st ? `<td>${dist ? f2(r) : ""}</td>` : ""}</tr>`;
     const bar = (d) => `<td><span class="sat-dist" role="img" aria-label="${[5, 4, 3, 2, 1].map((L, i) => `ระดับ ${L} ${d[i]} คน`).join(", ")}">${d.map((c, i) => (c ? `<span class="sat-l${5 - i}" style="flex:${c}" title="ระดับ ${5 - i}: ${c} คน">${c}</span>` : "")).join("")}</span></td>`;
     const say = (k, h) => { const L = rows.map((r) => r[k]).filter(Boolean); return `<details class="td-details"><summary>${h} (${L.length})</summary><ul>${L.map((t) => `<li>${esc(t)}</li>`).join("") || "<li>ยังไม่มีความคิดเห็น</li>"}</ul></details>`; };
     return `${gateView()}<section class="td-card"><div class="td-toolbar"><h2>ผลประเมิน</h2>
@@ -68,9 +76,10 @@
         <div class="td-tile"><div class="td-tile-label">ระดับความพึงพอใจ</div><div class="td-tile-value">${level(x.m)}</div></div>
         ${S.kind === "student" ? `<div class="td-tile"><div class="td-tile-label">ความเชื่อมั่น (α)</div><div class="td-tile-value">${f2(x.alpha)}</div><div class="td-tile-sub">${n < 30 ? "แสดงเมื่อตอบครบ 30 คน" : "ครอนบาคทั้งฉบับ"}</div></div>` : ""}</div>
       <div class="sat-legend" aria-hidden="true">${SF.LEVELS.map(([v, l]) => `<span><i class="sat-l${v}"></i>${v} ${l}</span>`).join("")}</div>
-      <div class="td-scroll"><table class="td-table mt-num sat-table"><thead><tr><th>ข้อ</th><th>รายการประเมิน</th><th>จำนวนผู้ตอบแต่ละระดับ</th><th>ค่าเฉลี่ย</th><th>S.D.</th><th>แปลผล</th></tr></thead><tbody>
-        ${x.groups.map((g) => tr("sat-g", `<th colspan="2" scope="rowgroup">${esc(g.name)}</th>`, g.m, g.sd) + g.items.map((i) => tr("", `<td>${i.no}</td><td>${esc(i.t)}</td>`, i.m, i.sd, bar(i.dist))).join("")).join("")}
+      <div class="td-scroll"><table class="td-table mt-num sat-table"><thead><tr><th>ข้อ</th><th>รายการประเมิน</th><th>จำนวนผู้ตอบแต่ละระดับ</th><th>ค่าเฉลี่ย</th><th>S.D.</th><th>แปลผล</th>${st ? "<th>อำนาจจำแนก (r)</th>" : ""}</tr></thead><tbody>
+        ${x.groups.map((g) => tr("sat-g", `<th colspan="2" scope="rowgroup">${esc(g.name)}</th>`, g.m, g.sd) + g.items.map((i) => tr("", `<td>${i.no}</td><td>${esc(i.t)}</td>`, i.m, i.sd, bar(i.dist), i.r)).join("")).join("")}
         ${tr("sat-g", `<th colspan="2" scope="row">รวมทุกด้าน</th>`, x.m, x.sd)}</tbody></table></div>
+      ${st ? `<p class="td-mut">ค่า r และ α แสดงเมื่อมีผู้ตอบตั้งแต่ 30 คน ใช้ตรวจคุณภาพเครื่องมือในรอบทดลองใช้ (เลือกดูเฉพาะห้องที่ทดลองใช้ได้)</p>` : ""}
       ${say("like", SF.FORMS[S.kind].open[0])}${say("improve", SF.FORMS[S.kind].open[1])}`}</section>`;
   }
   function download(name, rows) {
@@ -81,9 +90,10 @@
     document.body.appendChild(a); a.click(); a.remove();
   }
   function csvSummary() {
-    const rows = rowsNow(), x = stats(S.kind, rows), out = [["ข้อ", "รายการประเมิน", "ระดับ 5", "ระดับ 4", "ระดับ 3", "ระดับ 2", "ระดับ 1", "ค่าเฉลี่ย", "S.D.", "แปลผล"]];
-    x.groups.forEach((g) => { out.push(["", g.name, "", "", "", "", "", f2(g.m), f2(g.sd), level(g.m)]); g.items.forEach((i) => out.push([i.no, i.t].concat(i.dist, [f2(i.m), f2(i.sd), level(i.m)]))); });
+    const rows = rowsNow(), x = stats(S.kind, rows), out = [["ข้อ", "รายการประเมิน", "ระดับ 5", "ระดับ 4", "ระดับ 3", "ระดับ 2", "ระดับ 1", "ค่าเฉลี่ย", "S.D.", "แปลผล", "อำนาจจำแนก (r)"]];
+    x.groups.forEach((g) => { out.push(["", g.name, "", "", "", "", "", f2(g.m), f2(g.sd), level(g.m)]); g.items.forEach((i) => out.push([i.no, i.t].concat(i.dist, [f2(i.m), f2(i.sd), level(i.m), S.kind === "student" ? f2(i.r) : ""]))); });
     out.push(["", `รวมทุกด้าน (n = ${rows.length})`, "", "", "", "", "", f2(x.m), f2(x.sd), level(x.m)]);
+    if (x.alpha != null && S.kind === "student") out.push(["", "ความเชื่อมั่นทั้งฉบับ (Cronbach's alpha)", "", "", "", "", "", f2(x.alpha)]);
     download("summary", out);
   }
   function csvRaw() {
