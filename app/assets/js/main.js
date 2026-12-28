@@ -113,6 +113,11 @@
       href: "pattern-game.html", icon: "🔐", g1: "#6d28d9", g2: "#1d4ed8",
       title: { th: "ถอดรหัสรูปแบบ", en: "Pattern Escape" },
       sub: { th: "หากฎ ไขประตูทีละบาน", en: "Find the rule, open the doors" }
+    },
+    {
+      href: "flowchart-game.html", icon: "🧭", g1: "#0369a1", g2: "#15803d",
+      title: { th: "ผังงานต่อให้ครบ", en: "Flowchart Fix-up" },
+      sub: { th: "เติมสัญลักษณ์ แล้วกดรันดูผล", en: "Fill the gaps, then run it" }
     }
   ];
   function learningGamesHtml(isTh) {
