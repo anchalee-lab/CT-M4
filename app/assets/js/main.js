@@ -246,22 +246,8 @@
       return;
     }
 
-    if (isTeacherOrAdmin) {
-      const toolChildren = [
-        { href: "classroom-tools.html#timer", label: isTh ? "⏱ นาฬิกาจับเวลา" : "⏱ Timer & Stopwatch" },
-        { href: "classroom-tools.html#wheel", label: isTh ? "🎡 วงล้อสุ่มชื่อ" : "🎡 Random Wheel" },
-        { href: "classroom-tools.html#pen", label: isTh ? "✏️ ปากกา & เน้นข้อความ" : "✏️ Pen & Highlighter" },
-        { href: "teacher-dashboard.html?as=teacher", label: isTh ? "📊 กลับสู่แผงควบคุมครู" : "📊 Back to Teacher Dashboard" }
-      ];
-      menuGroups.push({
-        label: isTh ? "เครื่องมือห้องเรียน (ครู)" : "Classroom Tools (Teacher)",
-        short: isTh ? "เครื่องมือครู" : "Teacher Tools", sub: isTh ? "จับเวลา · สุ่มชื่อ · ปากกา" : "Timer · Wheel · Pen",
-        color: "#7c3aed",
-        href: "classroom-tools.html",
-        icon: "🧰",
-        children: toolChildren
-      });
-    }
+    // ครูสั่ง 2026-12-28: มุมมองนักเรียนต้องเหมือนที่นักเรียนเห็นจริง จึงไม่แสดงกลุ่ม "เครื่องมือครู" ที่นี่
+    // (ครูเข้าเครื่องมือห้องเรียนได้จากเมนูซ้ายโหมดครู และเมนูบัญชีมุมขวาบน)
 
     const chevronSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
 
