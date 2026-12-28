@@ -108,6 +108,11 @@
       href: "detective-game.html", icon: "🕵️", g1: "#1e3a8a", g2: "#0f766e",
       title: { th: "นักสืบแยกปัญหา", en: "Problem Detective" },
       sub: { th: "แยก หา ตัด เรียง แข่งกับเวลา", en: "Sort the clues against the clock" }
+    },
+    {
+      href: "pattern-game.html", icon: "🔐", g1: "#6d28d9", g2: "#1d4ed8",
+      title: { th: "ถอดรหัสรูปแบบ", en: "Pattern Escape" },
+      sub: { th: "หากฎ ไขประตูทีละบาน", en: "Find the rule, open the doors" }
     }
   ];
   function learningGamesHtml(isTh) {
