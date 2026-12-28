@@ -351,7 +351,7 @@
           ${tile("ความคืบหน้า", s.prog + "%")}${tile("คะแนนสะสม", s.score)}
           ${tile("เข้าแอป", (s.visits || 0) + " ครั้ง", s.firstSeen ? "ครั้งแรก " + fmtDate(s.firstSeen) : "")}
           ${tile("ทำแบบประเมิน", (s.attempts || 0) + " ครั้ง", (s.activeDays || 0) + " วันที่เข้าเรียน")}
-          ${s.midterm ? (() => { const x = window.TDMidterm.scoreOf(s), f = window.TDMidterm.fmt; return tile("กลางภาค", f(x.total) + "/20", `ข้อสอบ ${f(x.exam)}/16 · เพิ่ม ${f(x.extra)}/4`); })() : ""}
+          ${[["midterm", "กลางภาค ครั้งที่ 1"], ["midterm2", "กลางภาค ครั้งที่ 2"]].filter(([k]) => s[k]).map(([k, label]) => { const x = window.TDMidterm.scoreOf(s, k), f = window.TDMidterm.fmt; return tile(label, f(x.total) + "/20", `ข้อสอบ ${f(x.exam)}/16 · เพิ่ม ${f(x.extra)}/4`); }).join("")}
           ${tile("ห้องทดลองจำลอง", (s.sim ? s.sim.n : 0) + " ครั้ง", s.sim && s.sim.n ? "ผ่าน " + s.sim.pass + " ครั้ง" : "")}
         </div>
         <div class="td-grid2">
@@ -951,9 +951,9 @@
       head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ"];
       G.levels.forEach(([p]) => { head = head.concat([p + " คะแนน", p + " เต็ม", p + " โบนัส", p + " เวลา (วินาที)", p + " วิธีเล่น", p + " ผล", p + " จำนวนรอบ"]); });
       rows = list.map((s) => G.levels.reduce((r, [p]) => { const x = gameLevel(s, G, p); return r.concat(x ? [x.s, x.t, x.b, x.sec, x.mode, x.res, x.n] : ["", "", "", "", "", "", ""]); }, base(s)));
-    } else if (kind === "midterm") {
+    } else if (kind === "midterm" || kind === "midterm2") {
       head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ", "ข้อสอบดิบ (/32)", "ข้อสอบหาร 2 (/16)", "คะแนนเพิ่ม (/4)", "รวมกลางภาค (/20)"];
-      rows = list.map((s) => { const x = window.TDMidterm.scoreOf(s); return base(s).concat([x.raw, x.exam, x.extra, x.total]); });
+      rows = list.map((s) => { const x = window.TDMidterm.scoreOf(s, kind); return base(s).concat([x.raw, x.exam, x.extra, x.total]); });
     } else if (kind === "hot") {
       head = ["ห้อง", "เลขที่", "รหัส", "ชื่อ"];
       HOT_KEYS.map((k) => HOT_ADM[k].short).forEach((l) => { head = head.concat([l + " ชุด", l + " STM", l + " CTC", l + " PRB", l + " CRT", l + " วางข้อความ", l + " นาที"]); });

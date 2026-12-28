@@ -2,8 +2,8 @@
    แท็บ "คะแนนกลางภาค" ในแผงควบคุมครู — ครูสั่ง 2026-12-28
    คะแนนกลางภาค 20 = คะแนนข้อสอบ (เต็ม 32 ÷ 2 = 16) + คะแนนเพิ่มที่ครูกรอกทีละคน ทีละห้อง (4)
      1) อัปโหลดไฟล์คะแนนข้อสอบ .xlsx/.csv → จับคู่ด้วยรหัสนักเรียน (หรือห้อง+เลขที่) → ตรวจตัวอย่าง → ยืนยัน
-     2) กรอกคะแนนเพิ่มในตารางของห้อง → บันทึก
-   ฝั่งชีต: Code.gs POST midtermSave (kind raw/extra) → แท็บ Midterm_Scores; อ่านผ่าน teacherReport (s.midterm)
+     2) คะแนนเพิ่ม: อัปโหลดไฟล์แบบเดียวกัน หรือกรอกในตารางของห้อง → บันทึก
+   ฝั่งชีต: Code.gs POST midtermSave (kind raw/extra) → แท็บ Midterm_Scores / Midterm_Scores_2; อ่านผ่าน teacherReport (s.midterm / s.midterm2)
    นักเรียนดูของตนเองที่ midterm-score.html เฉพาะห้องที่ครูเปิด (POST midtermGate; ค่าเริ่มต้น = ปิด)
    ใช้: window.TDMidterm.init({ root, state, visible, render }) แล้วเรียก .view()
    ========================================================================== */
@@ -16,7 +16,25 @@
   const text = (v) => (v == null ? "" : String(v).trim());
 
   let C = null; // { root, state, visible, render }
-  const M = { draft: {}, busy: "", msg: "", bad: false, file: null, sheets: null, col: "", parsed: null, fileError: "", upMsg: "" };
+  const newM = () => ({ draft: {}, busy: "", msg: "", bad: false });
+  // การอัปโหลดของแต่ละส่วน: raw = คะแนนข้อสอบ (32), extra = คะแนนเพิ่ม (4)
+  const upload = (kind, max, title, head, rules, avoid) => ({ kind, max, title, head, rules, avoid, file: null, sheets: null, col: "", parsed: null, fileError: "", upMsg: "" });
+  const newUP = (no) => ({
+    raw: upload("raw", RAW_MAX, "คะแนนข้อสอบ", `คะแนนกลางภาค ครั้งที่ ${no} (เต็ม 32)`, [/32|ดิบ|raw/i, /กลางภาค|midterm/i, /คะแนน|score/i], /เพิ่ม|เต็ม\s*4|\/\s*4|ส่วนที่\s*2/),
+    extra: upload("extra", EXTRA_MAX, "คะแนนเพิ่ม", `คะแนนเพิ่ม ครั้งที่ ${no} (เต็ม 4)`, [/เพิ่ม|เต็ม\s*4|\/\s*4|ส่วนที่\s*2|extra/i, /คะแนน|score/i], /32|ดิบ|raw/i)
+  });
+  /* กลางภาค 2 ครั้ง โครงสร้างเดียวกัน แยกแท็บชีต แยกการมองเห็น และแยกตัวเลขที่พิมพ์ค้าง
+     key = ชื่อฟิลด์คะแนนใน teacherReport; M/UP/R ชี้ไปครั้งที่เลือกอยู่ (สลับไม่ได้ระหว่างบันทึก) */
+  const ROUNDS = [
+    { no: 1, key: "midterm", gate: "midtermGate", has: "hasMidterm", M: newM(), UP: newUP(1) },
+    { no: 2, key: "midterm2", gate: "midtermGate2", has: "hasMidterm2", M: newM(), UP: newUP(2) }
+  ];
+  let R = ROUNDS[0], M = R.M, UP = R.UP;
+  function setRound(no) {
+    if (M.busy) return;
+    R = ROUNDS.find((x) => x.no === no) || ROUNDS[0]; M = R.M; UP = R.UP;
+    C.render();
+  }
 
   /** ข้อความ → คะแนน (ทศนิยมไม่เกิน 2 ตำแหน่ง) หรือ null ถ้าไม่ใช่ตัวเลขในช่วง 0–max */
   function toScore(v, max) {
@@ -25,8 +43,8 @@
     const n = Math.round(Number(t) * 100) / 100;
     return n <= max ? n : null;
   }
-  const scoreOf = (s) => {
-    const m = s.midterm || {};
+  const scoreOf = (s, key) => {
+    const m = s[key || R.key] || {};
     const raw = m.raw == null ? null : m.raw, extra = m.extra == null ? null : m.extra;
     return { raw, exam: raw == null ? null : raw / 2, extra, total: raw == null || extra == null ? null : raw / 2 + extra };
   };
@@ -46,10 +64,10 @@
     }
     return null;
   }
-  function pickColumn(names) {
-    const rules = [/32|ดิบ|raw/i, /กลางภาค|midterm/i, /คะแนน|score/i];
-    for (const re of rules) { const hit = names.find((n) => re.test(n)); if (hit) return hit; }
-    return names[0] || "";
+  function pickColumn(U, names) {
+    const fit = names.filter((n) => !U.avoid.test(n)), pool = fit.length ? fit : names;
+    for (const re of U.rules) { const hit = pool.find((n) => re.test(n)); if (hit) return hit; }
+    return pool[0] || "";
   }
   function roomCell(v) {
     if (v && typeof v === "object" && "date" in v) { // Excel เปลี่ยน 4/12 เป็นวันที่
@@ -58,18 +76,18 @@
     }
     return roomKey(v);
   }
-  function parse() {
-    const heads = M.sheets.map((sh) => ({ sh, h: headerOf(sh.rows) })).filter((x) => x.h && x.h.scores.length);
+  function parse(U) {
+    const heads = U.sheets.map((sh) => ({ sh, h: headerOf(sh.rows) })).filter((x) => x.h && x.h.scores.length);
     if (!heads.length) throw new Error("ไม่พบหัวคอลัมน์ \"รหัสนักเรียน\" (หรือ \"ห้อง\" กับ \"เลขที่\") และคอลัมน์คะแนน กรุณาใช้แม่แบบจากหน้านี้");
     const names = [];
     heads.forEach((x) => x.h.scores.forEach((o) => { if (!names.includes(o.x)) names.push(o.x); }));
-    if (!names.includes(M.col)) M.col = pickColumn(names);
+    if (!names.includes(U.col)) U.col = pickColumn(U, names);
     const byId = {}, bySeat = {};
     C.state.students.forEach((s) => { byId[s.id] = s; bySeat[s.roomKey + "#" + s.no] = s; });
     const rows = [], problems = [], seen = {};
     let blank = 0;
     heads.forEach(({ sh, h }) => {
-      const col = h.scores.find((o) => o.x === M.col);
+      const col = h.scores.find((o) => o.x === U.col);
       if (!col) return;
       for (let i = h.row + 1; i < sh.rows.length; i++) {
         const r = sh.rows[i] || [];
@@ -81,41 +99,41 @@
         const s = id ? byId[id] : bySeat[room + "#" + no];
         const where = (heads.length > 1 ? sh.name + " " : "") + "แถว " + (i + 1);
         const who = s ? `ม.${s.roomKey} เลขที่ ${s.no} ${s.name}` : id ? "รหัส " + id : `ม.${room} เลขที่ ${no}`;
-        const raw = toScore(v, RAW_MAX);
+        const score = toScore(v, U.max);
         if (!s) problems.push([where, who, "ไม่พบนักเรียนคนนี้ในห้องที่ครูดูแล"]);
-        else if (raw == null) problems.push([where, who, `"${v}" ไม่ใช่คะแนน 0–${RAW_MAX} (ขาดสอบให้เว้นว่าง)`]);
+        else if (score == null) problems.push([where, who, `"${v}" ไม่ใช่คะแนน 0–${U.max} (ยังไม่มีคะแนนให้เว้นว่าง)`]);
         else if (seen[s.id]) { problems.push([where, who, "ซ้ำกับ " + seen[s.id].where + " จึงไม่ใช้ทั้งสองแถว"]); seen[s.id].dup = true; }
-        else { seen[s.id] = { s, raw, where }; rows.push(seen[s.id]); }
+        else { seen[s.id] = { s, score, where }; rows.push(seen[s.id]); }
       }
     });
     const ok = rows.filter((x) => !x.dup);
-    M.parsed = { names, rows: ok, problems, blank };
-    if (!ok.length && !problems.length) M.fileError = "คอลัมน์ \"" + M.col + "\" ยังไม่มีคะแนน";
+    U.parsed = { names, rows: ok, problems, blank };
+    if (!ok.length && !problems.length) U.fileError = "คอลัมน์ \"" + U.col + "\" ยังไม่มีคะแนน";
   }
-  function reparse() {
-    M.fileError = ""; M.parsed = null;
-    try { parse(); } catch (e) { M.fileError = String((e && e.message) || e); }
+  function reparse(U) {
+    U.fileError = ""; U.parsed = null;
+    try { parse(U); } catch (e) { U.fileError = String((e && e.message) || e); }
     C.render();
   }
-  async function onFile(file) {
+  async function onFile(U, file) {
     if (!file) return;
-    M.file = file; M.sheets = null; M.parsed = null; M.col = ""; M.fileError = ""; M.upMsg = "";
-    if (file.size > 5 * 1048576) { M.fileError = "ไฟล์ใหญ่เกิน 5 MB"; C.render(); return; }
-    try { M.sheets = await window.XlsxLite.read(file); } catch (e) {
+    U.file = file; U.sheets = null; U.parsed = null; U.col = ""; U.fileError = ""; U.upMsg = "";
+    if (file.size > 5 * 1048576) { U.fileError = "ไฟล์ใหญ่เกิน 5 MB"; C.render(); return; }
+    try { U.sheets = await window.XlsxLite.read(file); } catch (e) {
       const m = String((e && e.message) || e);
-      M.fileError = m === "old_xls" ? "ไฟล์ .xls รุ่นเก่ายังไม่รองรับ กรุณาบันทึกเป็น .xlsx"
+      U.fileError = m === "old_xls" ? "ไฟล์ .xls รุ่นเก่ายังไม่รองรับ กรุณาบันทึกเป็น .xlsx"
         : m === "browser_no_decompress" ? "เบราว์เซอร์นี้อ่าน .xlsx ไม่ได้ กรุณาอัปเดตเบราว์เซอร์ หรือบันทึกเป็น CSV UTF-8"
         : "อ่านไฟล์ไม่ได้ กรุณาใช้ไฟล์ .xlsx หรือ .csv";
       C.render(); return;
     }
-    reparse();
+    reparse(U);
   }
-  function template() {
+  function template(U) {
     const rooms = C.state.room ? [C.state.room] : C.state.rooms;
-    const rows = [["รหัสนักเรียน", "ห้อง", "เลขที่", "ชื่อ-สกุล", "คะแนนกลางภาค (เต็ม 32)"]];
-    rooms.forEach((rm) => roomList(rm).forEach((s) => rows.push([s.id, s.roomKey, String(s.no), s.name, scoreOf(s).raw])));
-    const blob = window.XlsxLite.write([{ name: "คะแนนกลางภาค", rows, cols: [14, 9, 8, 32, 26], textCols: [0, 1, 2], header: true }]);
-    window.XlsxLite.download(blob, `CT-M4_midterm_${C.state.room ? "M" + C.state.room.replace("/", "-") : rooms.length + "rooms"}.xlsx`);
+    const rows = [["รหัสนักเรียน", "ห้อง", "เลขที่", "ชื่อ-สกุล", U.head]];
+    rooms.forEach((rm) => roomList(rm).forEach((s) => rows.push([s.id, s.roomKey, String(s.no), s.name, scoreOf(s)[U.kind]])));
+    const blob = window.XlsxLite.write([{ name: U.title, rows, cols: [14, 9, 8, 32, 26], textCols: [0, 1, 2], header: true }]);
+    window.XlsxLite.download(blob, `CT-M4_midterm${R.no}_${U.kind === "raw" ? "exam32" : "extra4"}_${C.state.room ? "M" + C.state.room.replace("/", "-") : rooms.length + "rooms"}.xlsx`);
   }
 
   /* ---------- บันทึก ---------- */
@@ -126,26 +144,26 @@
     if (!tok) return { ok: false, error: "teacher_only" };
     try {
       const r = await fetch(window.SheetsSync.getWebAppUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "midtermSave", idToken: tok, kind, rows, fileName: kind === "raw" && M.file ? M.file.name : "" }) });
+        body: JSON.stringify({ action: "midtermSave", round: R.no, idToken: tok, kind, rows, fileName: kind === "raw" && UP.raw.file ? UP.raw.file.name : "" }) });
       return await r.json();
     } catch (_) { return { ok: false, error: "network" }; }
   }
   async function setGate(rooms, open) {
     if (M.busy || !rooms.length) return;
     const label = rooms.length > 1 ? rooms.length + " ห้อง" : "ม." + rooms[0];
-    if (open && !confirm(`เปิดให้นักเรียน ${label} เห็นคะแนนกลางภาคของตนเองใช่ไหม`)) return;
+    if (open && !confirm(`เปิดให้นักเรียน ${label} เห็นคะแนนกลางภาค ครั้งที่ ${R.no} ของตนเองใช่ไหม`)) return;
     M.busy = "gate"; M.gateMsg = ""; C.render();
     const tok = await window.SheetsSync.getFreshIdToken();
     let d = { ok: false, error: "teacher_only" };
     if (tok) {
       try {
         const r = await fetch(window.SheetsSync.getWebAppUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "midtermGate", idToken: tok, rooms, open }) });
+          body: JSON.stringify({ action: "midtermGate", round: R.no, idToken: tok, rooms, open }) });
         d = await r.json();
       } catch (_) { d = { ok: false, error: "network" }; }
     }
     M.busy = "";
-    if (d && d.ok && d.gate) { C.state.R.midtermGate = d.gate; M.gateMsg = open ? `✅ เปิดให้ ${esc(label)} เห็นคะแนนแล้ว` : `🔒 ปิด ${esc(label)} แล้ว`; }
+    if (d && d.ok && d.gate) { C.state.R[R.gate] = d.gate; M.gateMsg = open ? `✅ เปิดให้ ${esc(label)} เห็นคะแนนแล้ว` : `🔒 ปิด ${esc(label)} แล้ว`; }
     else M.gateMsg = "⚠️ " + errText(d);
     C.render();
   }
@@ -153,17 +171,20 @@
     if (d && d.error === "invalid_rows") return "ยังไม่ได้บันทึก: " + (d.errors || []).slice(0, 5).map((e) => `รหัส ${esc(e.id)} ${ROW_ERR[e.error] || ""}`).join(", ");
     return "บันทึกไม่สำเร็จ " + (ERR[d && d.error] || "สคริปต์ของชีตหลักอาจยังเป็นรุ่นเก่า (วาง Code.gs แล้ว Deploy → New version)");
   }
-  async function saveRaw() {
-    if (M.busy || !M.parsed) return;
-    const items = M.parsed.rows;
-    M.busy = "raw"; M.upMsg = ""; C.render();
-    const d = await send("raw", items.map((x) => ({ id: x.s.id, v: x.raw })));
+  async function saveUpload(U) {
+    if (M.busy || !U.parsed) return;
+    const items = U.parsed.rows;
+    M.busy = "up-" + U.kind; U.upMsg = ""; U.fileError = ""; C.render();
+    const d = await send(U.kind, items.map((x) => ({ id: x.s.id, v: x.score })));
     M.busy = "";
     if (d && d.ok && d.saved) {
-      items.forEach((x) => { x.s.midterm = Object.assign({}, x.s.midterm, { raw: x.raw, rawAt: d.at }); });
-      M.upMsg = `✅ บันทึกคะแนนข้อสอบ ${d.saved} คนแล้ว`; M.bad = false;
-      M.parsed = null; M.sheets = null; M.file = null;
-    } else { M.fileError = errText(d); }
+      items.forEach((x) => {
+        x.s[R.key] = Object.assign({}, x.s[R.key], { [U.kind]: x.score, [U.kind + "At"]: d.at });
+        if (U.kind === "extra") delete M.draft[x.s.id]; // คะแนนจากไฟล์แทนตัวเลขที่พิมพ์ค้างไว้
+      });
+      U.upMsg = `✅ บันทึก${U.title} ครั้งที่ ${R.no} จำนวน ${d.saved} คนแล้ว`;
+      U.parsed = null; U.sheets = null; U.file = null;
+    } else { U.fileError = errText(d); }
     C.render();
   }
   async function saveExtra() {
@@ -180,7 +201,7 @@
       const byId = {};
       C.state.students.forEach((s) => { byId[s.id] = s; });
       ids.forEach((id) => {
-        if (byId[id]) byId[id].midterm = Object.assign({}, byId[id].midterm, { extra: toScore(sent[id], EXTRA_MAX), extraAt: d.at });
+        if (byId[id]) byId[id][R.key] = Object.assign({}, byId[id][R.key], { extra: toScore(sent[id], EXTRA_MAX), extraAt: d.at });
         if (M.draft[id] === sent[id]) delete M.draft[id];
       });
       M.msg = `✅ บันทึกคะแนนเพิ่ม ${d.saved} คนแล้ว`; M.bad = false;
@@ -192,36 +213,39 @@
   function roomList(rm) {
     return C.state.students.filter((s) => s.roomKey === rm).sort((a, b) => (Number(a.no) || 999) - (Number(b.no) || 999));
   }
-  function viewPreview() {
-    const p = M.parsed;
-    const changed = p.rows.filter((x) => { const o = scoreOf(x.s).raw; return o != null && o !== x.raw; }).length;
+  function viewPreview(U) {
+    const p = U.parsed;
+    const changed = p.rows.filter((x) => { const o = scoreOf(x.s)[U.kind]; return o != null && o !== x.score; }).length;
     const rooms = {};
     p.rows.forEach((x) => { rooms[x.s.roomKey] = (rooms[x.s.roomKey] || 0) + 1; });
     return `<div class="aa-preview td-card">
       <h3>ตรวจก่อนบันทึก</h3>
-      <p>ไฟล์ <b>${esc(M.file.name)}</b> · ใช้คะแนนจากคอลัมน์ ${p.names.length > 1
-        ? `<select data-mt-col>${p.names.map((n) => `<option ${n === M.col ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>` : `<b>${esc(M.col)}</b>`}</p>
+      <p>ไฟล์ <b>${esc(U.file.name)}</b> · ใช้คะแนนจากคอลัมน์ ${p.names.length > 1
+        ? `<select data-mt-col="${U.kind}">${p.names.map((n) => `<option ${n === U.col ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>` : `<b>${esc(U.col)}</b>`}</p>
       <p>พร้อมบันทึก <b>${p.rows.length}</b> คน ${Object.keys(rooms).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map((r) => `<span class="td-chip td-chip-ok">ม.${esc(r)}: ${rooms[r]}/${roomList(r).length} คน</span>`).join(" ")}
         ${changed ? `<span class="td-chip td-chip-warn">แก้คะแนนเดิม ${changed} คน</span>` : ""} ${p.blank ? `<span class="td-mut">· ช่องว่าง ${p.blank} คน (ไม่บันทึก)</span>` : ""}</p>
       ${p.problems.length ? `<div class="callout aa-err" role="alert"><b>มี ${p.problems.length} แถวที่จะไม่ถูกบันทึก</b></div>
         <div class="td-scroll mt-short"><table class="td-table td-small"><thead><tr><th>แถว</th><th>นักเรียน</th><th>ปัญหา</th></tr></thead><tbody>
         ${p.problems.map((x) => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="aa-bad">${esc(x[2])}</td></tr>`).join("")}</tbody></table></div>` : ""}
-      ${p.rows.length ? `<div class="td-scroll mt-short"><table class="td-table td-small mt-num"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ-สกุล</th><th>คะแนนดิบ (/32)</th><th>นักเรียนจะเห็น (/16)</th></tr></thead><tbody>
-        ${p.rows.map((x) => { const o = scoreOf(x.s).raw; return `<tr><td>${esc(x.s.roomKey)}</td><td>${esc(x.s.no)}</td><td>${esc(x.s.name)}</td><td>${o != null && o !== x.raw ? `<s class="td-mut">${fmt(o)}</s> ` : ""}${fmt(x.raw)}</td><td><b>${fmt(x.raw / 2)}</b></td></tr>`; }).join("")}</tbody></table></div>` : ""}
-      <div class="aa-actions"><button type="button" class="btn btn-primary" data-mt="save-raw" ${M.busy || !p.rows.length ? "disabled" : ""}>${M.busy === "raw" ? "⏳ กำลังบันทึก..." : `✅ ยืนยันบันทึก ${p.rows.length} คน`}</button>
-        <button type="button" class="btn btn-outline" data-mt="cancel" ${M.busy ? "disabled" : ""}>ยกเลิก</button></div></div>`;
+      ${p.rows.length ? `<div class="td-scroll mt-short"><table class="td-table td-small mt-num"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ-สกุล</th>${U.kind === "raw" ? "<th>คะแนนดิบ (/32)</th><th>หาร 2 (/16)</th>" : "<th>คะแนนเพิ่ม (/4)</th><th>รวม (/20)</th>"}</tr></thead><tbody>
+        ${p.rows.map((x) => { const now = scoreOf(x.s), o = now[U.kind]; return `<tr><td>${esc(x.s.roomKey)}</td><td>${esc(x.s.no)}</td><td>${esc(x.s.name)}</td><td>${o != null && o !== x.score ? `<s class="td-mut">${fmt(o)}</s> ` : ""}${fmt(x.score)}</td><td><b>${fmt(U.kind === "raw" ? x.score / 2 : now.exam == null ? null : now.exam + x.score)}</b></td></tr>`; }).join("")}</tbody></table></div>` : ""}
+      <div class="aa-actions"><button type="button" class="btn btn-primary" data-mt="save-up" data-kind="${U.kind}" ${M.busy || !p.rows.length ? "disabled" : ""}>${M.busy === "up-" + U.kind ? "⏳ กำลังบันทึก..." : `✅ ยืนยันบันทึก ครั้งที่ ${R.no} (${p.rows.length} คน)`}</button>
+        <button type="button" class="btn btn-outline" data-mt="cancel" data-kind="${U.kind}" ${M.busy ? "disabled" : ""}>ยกเลิก</button></div></div>`;
+  }
+  function uploadBox(U) {
+    const rm = C.state.room;
+    return `<div class="aa-actions"><button type="button" class="btn btn-outline" data-mt="tpl" data-kind="${U.kind}">⬇️ แม่แบบ${U.title} ${rm ? "ม." + esc(rm) : "ทุกห้อง"} (.xlsx)</button></div>
+      <label class="aa-drop" data-mt-drop="${U.kind}"><input type="file" data-mt-file="${U.kind}" accept=".xlsx,.csv" class="mt-file">
+        <span class="aa-drop-icon" aria-hidden="true">📤</span><b>${U.file ? esc(U.file.name) : `เลือกไฟล์${U.title} (เต็ม ${U.max}) หรือลากไฟล์มาวางที่นี่`}</b>
+        <span class="td-mut">.xlsx หรือ .csv ที่มีคอลัมน์รหัสนักเรียน (หรือห้องกับเลขที่) และคะแนน</span></label>
+      ${U.fileError ? `<div class="callout aa-err" role="alert">${U.sheets ? U.fileError : esc(U.fileError)}</div>` : ""}
+      ${U.upMsg ? `<div class="callout aa-ok" role="status">${U.upMsg}</div>` : ""}
+      ${U.parsed && (U.parsed.rows.length || U.parsed.problems.length || U.parsed.names.length > 1) ? viewPreview(U) : ""}`;
   }
   function viewUpload() {
-    const rm = C.state.room;
-    return `<section class="td-card"><h2>1) อัปโหลดคะแนนข้อสอบกลางภาค <small class="td-mut">(เต็ม 32)</small></h2>
+    return `<section class="td-card"><h2>ส่วนที่ 1 คะแนนข้อสอบกลางภาค ครั้งที่ ${R.no} <small class="td-mut">(เต็ม 32)</small></h2>
       <p>ใส่คะแนนดิบเต็ม 32 ระบบหาร 2 ให้เอง · 1 ไฟล์ใส่ได้หลายห้อง · อัปโหลดซ้ำได้ คะแนนใหม่จะแทนคะแนนเดิม</p>
-      <div class="aa-actions"><button type="button" class="btn btn-outline" data-mt="tpl">⬇️ แม่แบบพร้อมรายชื่อ ${rm ? "ม." + esc(rm) : "ทุกห้อง"} (.xlsx)</button></div>
-      <label class="aa-drop" data-mt-drop><input type="file" data-mt-file accept=".xlsx,.csv" class="mt-file">
-        <span class="aa-drop-icon" aria-hidden="true">📤</span><b>${M.file ? esc(M.file.name) : "เลือกไฟล์คะแนน หรือลากไฟล์มาวางที่นี่"}</b>
-        <span class="td-mut">.xlsx หรือ .csv ที่มีคอลัมน์รหัสนักเรียน (หรือห้องกับเลขที่) และคะแนน</span></label>
-      ${M.fileError ? `<div class="callout aa-err" role="alert">${M.sheets ? M.fileError : esc(M.fileError)}</div>` : ""}
-      ${M.upMsg ? `<div class="callout aa-ok" role="status">${M.upMsg}</div>` : ""}
-      ${M.parsed && (M.parsed.rows.length || M.parsed.problems.length || M.parsed.names.length > 1) ? viewPreview() : ""}</section>`;
+      ${uploadBox(UP.raw)}</section>`;
   }
   function totalText(s, typed) {
     const x = scoreOf(s), ex = typed == null ? x.extra : toScore(typed, EXTRA_MAX);
@@ -237,7 +261,9 @@
       const L = roomList(rm), a = L.filter((s) => scoreOf(s).raw != null).length, b = L.filter((s) => scoreOf(s).extra != null).length;
       return `<button type="button" class="aa-room ${st.room === rm ? "on" : ""}" data-mt-room="${esc(rm)}" aria-pressed="${st.room === rm}">ม.${esc(rm)} <small>ข้อสอบ ${a}/${L.length} · เพิ่ม ${b}/${L.length}</small></button>`;
     }).join("")}</div>`;
-    const head = `<div class="td-toolbar"><h2>2) กรอกคะแนนเพิ่มรายคน <small class="td-mut">(เต็ม 4)</small></h2>${st.room ? `<button type="button" class="btn btn-outline btn-sm" data-csv="midterm">⬇️ CSV</button>` : ""}</div>`;
+    const head = `<div class="td-toolbar"><h2>ส่วนที่ 2 คะแนนเพิ่ม ครั้งที่ ${R.no} <small class="td-mut">(เต็ม 4)</small></h2>${st.room ? `<button type="button" class="btn btn-outline btn-sm" data-csv="${R.key}">⬇️ CSV</button>` : ""}</div>
+      <p>อัปโหลดเป็นไฟล์ หรือพิมพ์ทีละคนในตารางด้านล่าง ใช้สลับกันได้ คะแนนที่บันทึกหลังสุดจะแทนคะแนนเดิม</p>${uploadBox(UP.extra)}
+      <h3>พิมพ์คะแนนทีละคน</h3>`;
     if (!st.room) return `<section class="td-card">${head}<p>เลือกห้องที่จะกรอกคะแนน</p>${chips}</section>`;
     const list = C.visible();
     const tot = list.map((s) => scoreOf(s).total).filter((x) => x != null);
@@ -252,11 +278,11 @@
       <div class="aa-actions mt-bar"><span data-mt-bar>${saveBar()}</span><span role="status" class="${M.bad ? "aa-bad" : ""}" data-mt-msg>${M.msg}</span></div></section>`;
   }
   function viewGate() {
-    const gate = C.state.R.midtermGate, rooms = C.state.rooms;
-    if (!gate) return `<section class="td-card"><h2>👁️ การมองเห็นของนักเรียน</h2><p><span class="td-chip td-chip-bad">🔒 ปิดทุกห้อง</span></p>
+    const gate = C.state.R[R.gate], rooms = C.state.rooms;
+    if (!gate) return `<section class="td-card"><h2>👁️ การมองเห็นของนักเรียน ครั้งที่ ${R.no}</h2><p><span class="td-chip td-chip-bad">🔒 ปิดทุกห้อง</span></p>
       <p>ปุ่มเปิดให้นักเรียนเห็นจะใช้ได้หลังวาง Code.gs ชุดใหม่ แล้ว Deploy → Manage deployments → New version</p></section>`;
     const on = rooms.filter((r) => gate[r]), off = rooms.filter((r) => !gate[r]), dis = M.busy ? "disabled" : "";
-    return `<section class="td-card"><h2>👁️ การมองเห็นของนักเรียน</h2>
+    return `<section class="td-card"><h2>👁️ การมองเห็นของนักเรียน ครั้งที่ ${R.no}</h2>
       <p>ห้องที่ปิดอยู่ นักเรียนจะไม่เห็นคะแนน ครูกรอกและแก้คะแนนได้ตามปกติ</p>
       <div class="aa-rooms">${rooms.map((r) => `<span class="aa-room ${gate[r] ? "on" : ""}">ม.${esc(r)} <small>${gate[r] ? "✅ เปิดอยู่" : "🔒 ปิดอยู่"}</small>
         <button type="button" class="td-link" data-mt-gate="${esc(r)}" data-mt-open="${gate[r] ? "" : "1"}" aria-label="${gate[r] ? "ปิด" : "เปิด"} ม.${esc(r)}" ${dis}>${gate[r] ? "ปิด" : "เปิดให้เห็น"}</button></span>`).join("")}</div>
@@ -265,8 +291,9 @@
         <span role="status">${M.busy === "gate" ? "⏳ กำลังบันทึก..." : M.gateMsg || ""}</span></div></section>`;
   }
   function view() {
-    if (!C.state.R.hasMidterm) return `<section class="td-card"><div class="callout"><b>ยังใช้คะแนนกลางภาคไม่ได้</b> สคริปต์ของชีตหลัก (data-CT-M4) ยังเป็นรุ่นเก่า กรุณาวาง Code.gs ชุดใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`;
-    return `<section class="td-card mt-formula"><h2>📝 คะแนนกลางภาค 20 คะแนน</h2>
+    const tabs = `<div class="mt-rounds" role="group" aria-label="เลือกครั้งที่สอบกลางภาค">${ROUNDS.map((x) => `<button type="button" class="btn ${x === R ? "btn-primary" : "btn-outline"}" data-mt-round="${x.no}" aria-pressed="${x === R}" ${M.busy ? "disabled" : ""}>กลางภาค ครั้งที่ ${x.no}${Object.keys(x.M.draft).length ? " · ยังไม่บันทึก" : ""}</button>`).join("")}</div>`;
+    if (!C.state.R[R.has]) return `${tabs}<section class="td-card"><div class="callout"><b>ยังใช้คะแนนกลางภาค ครั้งที่ ${R.no} ไม่ได้</b> สคริปต์ของชีตหลัก (data-CT-M4) ยังเป็นรุ่นเก่า กรุณาวาง Code.gs ชุดใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`;
+    return `${tabs}<section class="td-card mt-formula"><h2>📝 คะแนนกลางภาค ครั้งที่ ${R.no} (20 คะแนน)</h2>
       <p><b>ข้อสอบ 32 ÷ 2 = 16</b> + <b>คะแนนเพิ่มที่ครูกรอก 4</b> = <b>20</b></p>
       <p class="td-mut">นักเรียนเห็นคะแนนเมื่อครูเปิดห้องแล้วเท่านั้น เห็นเฉพาะของตนเอง และไม่เห็นคะแนนดิบเต็ม 32</p></section>
       ${viewGate()}${viewUpload()}${viewEntry()}`;
@@ -277,20 +304,23 @@
     C.root.addEventListener("click", (e) => {
       const rm = e.target.closest("[data-mt-room]");
       if (rm) { C.state.room = rm.dataset.mtRoom; try { sessionStorage.setItem("td_room", C.state.room); } catch (_) {} M.msg = ""; C.render(); return; }
+      const rd = e.target.closest("[data-mt-round]");
+      if (rd) { setRound(Number(rd.dataset.mtRound)); return; }
       const gt = e.target.closest("[data-mt-gate]");
       if (gt) { setGate([gt.dataset.mtGate], gt.dataset.mtOpen === "1"); return; }
       const b = e.target.closest("[data-mt]");
       if (!b) return;
-      if (b.dataset.mt === "tpl") template();
-      if (b.dataset.mt === "save-raw") saveRaw();
+      const U = UP[b.dataset.kind];
+      if (b.dataset.mt === "tpl") template(U);
+      if (b.dataset.mt === "save-up") saveUpload(U);
       if (b.dataset.mt === "save-extra") saveExtra();
-      if (b.dataset.mt === "gate-on") setGate(C.state.rooms.filter((r) => !C.state.R.midtermGate[r]), true);
-      if (b.dataset.mt === "gate-off") setGate(C.state.rooms.filter((r) => C.state.R.midtermGate[r]), false);
-      if (b.dataset.mt === "cancel") { M.parsed = null; M.sheets = null; M.file = null; M.fileError = ""; C.render(); }
+      if (b.dataset.mt === "gate-on") setGate(C.state.rooms.filter((r) => !C.state.R[R.gate][r]), true);
+      if (b.dataset.mt === "gate-off") setGate(C.state.rooms.filter((r) => C.state.R[R.gate][r]), false);
+      if (b.dataset.mt === "cancel") { U.parsed = null; U.sheets = null; U.file = null; U.fileError = ""; C.render(); }
     });
     C.root.addEventListener("change", (e) => {
-      if (e.target.matches("[data-mt-file]")) onFile(e.target.files[0]);
-      if (e.target.matches("[data-mt-col]")) { M.col = e.target.value; reparse(); }
+      if (e.target.matches("[data-mt-file]")) onFile(UP[e.target.dataset.mtFile], e.target.files[0]);
+      if (e.target.matches("[data-mt-col]")) { const U = UP[e.target.dataset.mtCol]; U.col = e.target.value; reparse(U); }
     });
     C.root.addEventListener("input", (e) => {
       const id = e.target.dataset && e.target.dataset.mtExtra;
@@ -316,9 +346,9 @@
       if (!z) return;
       e.preventDefault();
       z.classList.toggle("over", ev === "dragover");
-      if (ev === "drop" && e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]);
+      if (ev === "drop" && e.dataTransfer.files[0]) onFile(UP[z.dataset.mtDrop], e.dataTransfer.files[0]);
     }));
-    window.addEventListener("beforeunload", (e) => { if (dirtyIds().length) { e.preventDefault(); e.returnValue = ""; } });
+    window.addEventListener("beforeunload", (e) => { if (ROUNDS.some((x) => Object.keys(x.M.draft).length)) { e.preventDefault(); e.returnValue = ""; } });
   }
 
   window.TDMidterm = { init, view, scoreOf, fmt };
