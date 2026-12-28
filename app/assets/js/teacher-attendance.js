@@ -1,15 +1,16 @@
 /* ==========================================================================
    แท็บ "เช็คชื่อเข้าเรียน" ในแผงควบคุมครู — ครูสั่ง 2026-12-28
-   เลือกห้อง + วันที่ → กดสถานะรายคน (มา สาย ลาป่วย ลากิจ ขาด) → บันทึกทั้งห้อง
+   เลือกห้อง + วันที่ → กดสถานะรายคน (มา สาย กิจกรรม ลาป่วย ลากิจ ขาด) → บันทึกทั้งห้อง
    ฝั่งชีต: Code.gs GET attendance / POST attendanceSave, attendanceDelete
    → ไฟล์ Google Sheet แยก "CT-M4 เช็คชื่อเข้าเรียน" (สร้างอัตโนมัติในบัญชีเจ้าของสคริปต์)
    ใช้: window.TDAttendance.init({ root, state, visible, render }) แล้วเรียก .view()
    ========================================================================== */
 (function () {
   "use strict";
-  const STATUS = [["มา", "P"], ["สาย", "L"], ["ลาป่วย", "S"], ["ลากิจ", "B"], ["ขาด", "A"]];
-  const MARK = { "มา": "/", "สาย": "ส", "ลาป่วย": "ป", "ลากิจ": "ล", "ขาด": "ข" };
+  const STATUS = [["มา", "P"], ["สาย", "L"], ["กิจกรรม", "E"], ["ลาป่วย", "S"], ["ลากิจ", "B"], ["ลา", "V"], ["ขาด", "A"]];
+  const MARK = { "มา": "/", "สาย": "ส", "กิจกรรม": "ก", "ลาป่วย": "ป", "ลากิจ": "ล", "ลา": "ลา", "ขาด": "ข" };
   const CLS = STATUS.reduce((o, [s, c]) => { o[s] = c; return o; }, {});
+  const PRESENT = ["มา", "สาย", "กิจกรรม"]; // นับเป็นเวลาเรียน (กิจกรรม = ร่วมกิจกรรมของโรงเรียน)
   const MIN_RATE = 80;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const today = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); // วันที่ตามเวลาไทย
@@ -18,7 +19,7 @@
 
   let C = null; // { root, state, visible, render }
   // draft เก็บแยกตาม "ห้อง|วันที่" จึงไม่หายเมื่อสลับห้องหรือวันก่อนบันทึก
-  const S = { date: today(), src: null, days: {}, recs: {}, url: "", loading: "", error: "", any: false, draft: {}, busy: "", msg: "", bad: false };
+  const S = { date: today(), src: null, days: {}, recs: {}, url: "", loading: "", error: "", any: false, draft: {}, busy: "", msg: "", bad: false, imp: { src: "" } };
   const key = () => C.state.room + "|" + S.date;
 
   /* ---------- ข้อมูล ---------- */
@@ -38,6 +39,10 @@
     if (!Object.keys(box).length) delete S.draft[k];
     S.msg = "";
   }
+  /** สคริปต์รุ่นก่อนยังไม่รู้จัก "กิจกรรม" จึงซ่อนปุ่มไว้จนกว่าจะวาง Code.gs ใหม่ */
+  const hasEvent = () => (C.state.R.attendanceStatus || []).indexOf("กิจกรรม") >= 0;
+  /** "ลา" (ไม่ระบุประเภท) มาจากระบบเดิมเท่านั้น จึงแสดงเฉพาะเมื่อมีข้อมูลนี้ (used) */
+  const choices = (used) => STATUS.filter(([s]) => (s === "กิจกรรม" ? hasEvent() : s !== "ลา" || used));
   const isDirty = () => !!S.draft[key()];
 
   const ERR = {
@@ -117,7 +122,7 @@
     list.forEach((s) => { const v = current(s.id).s; if (v) n[v] = (n[v] || 0) + 1; else left++; });
     const canSave = !S.busy && !left && isDirty();
     return `<button type="button" class="btn btn-primary" data-at="save" ${canSave ? "" : "disabled"}>${S.busy === "save" ? "⏳ กำลังบันทึก..." : "💾 บันทึกเช็คชื่อ"}</button>
-      <span class="at-counts">${STATUS.map(([s, c]) => `<span class="at-n at-${c}">${s} <b>${n[s] || 0}</b></span>`).join("")}${left ? `<span class="at-n">ยังไม่เช็ค <b>${left}</b></span>` : ""}</span>`;
+      <span class="at-counts">${choices(n["ลา"]).map(([s, c]) => `<span class="at-n at-${c}">${s} <b>${n[s] || 0}</b></span>`).join("")}${left ? `<span class="at-n">ยังไม่เช็ค <b>${left}</b></span>` : ""}</span>`;
   }
   function viewEntry() {
     const st = C.state, room = st.room;
@@ -134,38 +139,39 @@
     const list = C.visible().slice().sort((a, b) => (Number(a.no) || 999) - (Number(b.no) || 999)), meta = dayMeta(), dis = S.busy ? "disabled" : "";
     return `<section class="td-card">${head}
       <div class="aa-actions"><button type="button" class="btn btn-outline btn-sm" data-at="rest" ${dis}>คนที่ยังไม่เช็ค = มา ทั้งหมด</button>
-        <span class="td-mut">กดปุ่มนี้ก่อน แล้วแก้เฉพาะคนที่สาย ลา หรือขาด</span></div>
-      ${meta ? `<p class="td-mut">บันทึกล่าสุดโดย ${esc(meta.by)} เวลา ${esc(meta.at.slice(11, 16))} น. (${shortDate(meta.at.slice(0, 10))}) แก้แล้วบันทึกซ้ำได้ <button type="button" class="td-link" data-at="delete" ${dis}>ลบผลของวันที่ ${shortDate(S.date)}</button></p>` : ""}
+        <span class="td-mut">กดปุ่มนี้ก่อน แล้วแก้เฉพาะคนที่สาย ${hasEvent() ? "ไปกิจกรรม " : ""}ลา หรือขาด</span></div>
+      ${hasEvent() ? "" : `<div class="callout">ปุ่ม <b>กิจกรรม</b> จะขึ้นหลังวาง Code.gs ชุดใหม่ แล้ว Deploy → Manage deployments → New version</div>`}
+      ${meta ? `<p class="td-mut">บันทึกล่าสุดโดย ${esc(meta.by)} ${/T00:00:00/.test(meta.at) ? "" : `เวลา ${esc(meta.at.slice(11, 16))} น. `}(${shortDate(meta.at.slice(0, 10))}) แก้แล้วบันทึกซ้ำได้ <button type="button" class="td-link" data-at="delete" ${dis}>ลบผลของวันที่ ${shortDate(S.date)}</button></p>` : ""}
       <div class="at-list">${list.map((s) => { const v = current(s.id);
         return `<div class="at-row" role="group" aria-label="เลขที่ ${esc(s.no)} ${esc(s.name)}">
           <span class="at-no">${esc(s.no)}</span><span class="at-name">${esc(s.name)} <small class="td-mut">${esc(s.id)}</small></span>
-          <span class="at-opts">${STATUS.map(([t, c]) => `<label class="at-opt at-${c}"><input type="radio" name="at-${esc(s.id)}" data-at-id="${esc(s.id)}" value="${t}" ${v.s === t ? "checked" : ""} ${dis}><span>${t}</span></label>`).join("")}</span>
+          <span class="at-opts">${choices(v.s === "ลา" || (saved(s.id) || {}).s === "ลา").map(([t, c]) => `<label class="at-opt at-${c}"><input type="radio" name="at-${esc(s.id)}" data-at-id="${esc(s.id)}" value="${t}" ${v.s === t ? "checked" : ""} ${dis}><span>${t}</span></label>`).join("")}</span>
           <input class="at-note" data-at-note="${esc(s.id)}" value="${esc(v.note)}" maxlength="200" placeholder="หมายเหตุ" aria-label="หมายเหตุของ ${esc(s.name)}" ${dis}></div>`; }).join("") || `<p class="td-mut">ไม่พบนักเรียน</p>`}</div>
       <div class="aa-actions mt-bar"><span data-at-bar class="at-bar">${barHtml()}</span><span role="status" class="${S.bad ? "aa-bad" : ""}" data-at-msg>${esc(S.msg)}</span></div></section>`;
   }
-  /** สรุปรายคนของห้อง: ร้อยละ = (มา + สาย) ÷ จำนวนวันที่มีผลเช็คชื่อของคนนั้น */
+  /** สรุปรายคนของห้อง: ร้อยละ = (มา + สาย + กิจกรรม) ÷ จำนวนวันที่มีผลเช็คชื่อของคนนั้น */
   function summary(room) {
     const rec = S.recs[room] || {}, dates = Object.keys(rec).sort();
     const rows = roomList(room).map((s) => {
       const n = {}; let all = 0;
       dates.forEach((d) => { const r = rec[d][s.id]; if (r) { n[r.s] = (n[r.s] || 0) + 1; all++; } });
-      return { s, n, all, rate: all ? Math.round(((n["มา"] || 0) + (n["สาย"] || 0)) / all * 1000) / 10 : null };
+      return { s, n, all, rate: all ? Math.round(PRESENT.reduce((a, s) => a + (n[s] || 0), 0) / all * 1000) / 10 : null };
     });
-    return { rec, dates, rows };
+    return { rec, dates, rows, cols: choices(rows.some((r) => r.n["ลา"])) };
   }
   function viewSummary() {
     const room = C.state.room;
     if (!room || !S.recs[room]) return "";
-    const { rec, dates, rows } = summary(room);
+    const { rec, dates, rows, cols } = summary(room);
     if (!dates.length) return "";
     const low = rows.filter((r) => r.rate != null && r.rate < MIN_RATE).length;
     return `<section class="td-card"><div class="td-toolbar"><h2>📋 สรุปการเข้าเรียน ม.${esc(room)} <small class="td-mut">(เช็คแล้ว ${dates.length} วัน)</small></h2>
       <button type="button" class="btn btn-outline btn-sm" data-csv="attendance">⬇️ CSV</button></div>
-      <p class="td-mut">ร้อยละนับ มา + สาย ต่อจำนวนวันที่เช็คชื่อ · กดวันที่เพื่อเปิดแก้ไข${low ? ` · <span class="td-chip td-chip-bad">ต่ำกว่า ${MIN_RATE}% ${low} คน</span>` : ""}</p>
-      <p class="at-legend">${STATUS.map(([s, c]) => `<span class="at-m at-${c}">${MARK[s]}</span> ${s}`).join(" &nbsp; ")}</p>
-      <div class="td-scroll" tabindex="0" role="region" aria-label="ตารางสรุปการเข้าเรียน"><table class="td-table td-small mt-num at-sum"><thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th><th>เข้าเรียน</th>${STATUS.map(([s]) => `<th>${s}</th>`).join("")}
+      <p class="td-mut">ร้อยละนับ มา + สาย + กิจกรรม ต่อจำนวนวันที่เช็คชื่อ · กดวันที่เพื่อเปิดแก้ไข${low ? ` · <span class="td-chip td-chip-bad">ต่ำกว่า ${MIN_RATE}% ${low} คน</span>` : ""}</p>
+      <p class="at-legend">${cols.map(([s, c]) => `<span class="at-m at-${c}">${MARK[s]}</span> ${s === "ลา" ? "ลา (ไม่ระบุประเภท)" : s}`).join(" &nbsp; ")}</p>
+      <div class="td-scroll" tabindex="0" role="region" aria-label="ตารางสรุปการเข้าเรียน"><table class="td-table td-small mt-num at-sum"><thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th><th>เข้าเรียน</th>${cols.map(([s]) => `<th>${s}</th>`).join("")}
         ${dates.map((d) => `<th><button type="button" class="td-link" data-at-open="${d}">${shortDate(d)}</button></th>`).join("")}</tr></thead><tbody>
-      ${rows.map((r) => `<tr><td>${esc(r.s.no)}</td><td class="at-nw">${esc(r.s.name)}</td><td>${r.rate == null ? "–" : `<span class="${r.rate < MIN_RATE ? "td-chip td-chip-bad" : ""}">${r.rate}%</span>`}</td>${STATUS.map(([s]) => `<td>${r.n[s] || 0}</td>`).join("")}
+      ${rows.map((r) => `<tr><td>${esc(r.s.no)}</td><td class="at-nw">${esc(r.s.name)}</td><td>${r.rate == null ? "–" : `<span class="${r.rate < MIN_RATE ? "td-chip td-chip-bad" : ""}">${r.rate}%</span>`}</td>${cols.map(([s]) => `<td>${r.n[s] || 0}</td>`).join("")}
         ${dates.map((d) => { const x = rec[d][r.s.id]; return `<td>${x ? `<span class="at-m at-${CLS[x.s]}" title="${esc(x.s + (x.note ? " · " + x.note : ""))}">${MARK[x.s]}</span>` : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div></section>`;
   }
   function view() {
@@ -176,14 +182,57 @@
       S.any = true; S.loading = room || "*";
       setTimeout(() => load(room), 0);
     }
-    return viewEntry() + viewSummary();
+    return viewEntry() + viewSummary() + viewImport();
+  }
+  /* ---------- นำเข้าจากระบบเช็คชื่อเดิม (ทำซ้ำได้ ไม่ทับวันที่เช็คในระบบใหม่แล้ว) ---------- */
+  const IMP_ERR = {
+    bad_link: "ลิงก์ไม่ถูกต้อง กรุณาวางลิงก์ Google Sheet ของระบบเดิม",
+    source_denied: "เปิดชีตเดิมไม่ได้ บัญชีที่ Deploy สคริปต์ต้องมีสิทธิ์เปิดชีตนั้น",
+    source_empty: "ไม่พบข้อมูลในแท็บ Attendance", source_columns: "แท็บ Attendance ไม่มีคอลัมน์ date, room, student_id, status",
+    nothing_new: "ไม่มีข้อมูลใหม่ให้นำเข้า"
+  };
+  async function runImport(dryRun) {
+    if (S.busy) return;
+    const src = S.imp.src;
+    S.busy = "import"; S.imp = { src, plan: dryRun ? null : S.imp.plan }; C.render();
+    const d = await post({ action: "attendanceImport", source: src, dryRun });
+    S.busy = "";
+    if (!d.ok) S.imp = { src, msg: "⚠️ " + (IMP_ERR[d.error] || errText(d)), bad: true };
+    else if (dryRun) S.imp = { src, plan: d };
+    else {
+      S.imp = { src, msg: `✅ นำเข้า ${d.saved} รายการ จาก ${d.days} คาบแล้ว` };
+      S.days = {}; S.recs = {}; S.any = false; S.url = d.url || S.url;
+    }
+    C.render();
+  }
+  function viewImport() {
+    if ((C.state.R.attendanceStatus || []).indexOf("ลา") < 0) return "";
+    const m = S.imp, p = m.plan, dis = S.busy ? "disabled" : "";
+    const why = (g) => {
+      const other = Object.keys(g.other).map((r) => `ม.${esc(r)} ${g.other[r]} คน`).join(", ");
+      const t = [];
+      if (g.skip === "exists") t.push("มีผลเช็คชื่อในระบบใหม่แล้ว จึงไม่ทับ");
+      if (g.skip === "wrong_room") t.push(`<b>บันทึกผิดห้อง</b> รายชื่อเป็นของ ${other} จึงไม่นำเข้า`);
+      else if (other) t.push(`ไม่นำเข้ารายชื่อของห้องอื่น: ${other}`);
+      if (g.bad.length) t.push("ไม่นำเข้า: " + g.bad.map((b) => esc(b.id) + " " + ({ not_in_roster: "ไม่อยู่ในรายชื่อ", bad_status: "สถานะ " + esc(b.s), duplicate: "ซ้ำ" }[b.error] || "")).join(", "));
+      if (g.left.length) t.push("รวมนักเรียนที่ไม่อยู่ในรายชื่อปัจจุบัน: " + g.left.map(esc).join(", "));
+      return t.join("<br>");
+    };
+    return `<section class="td-card"><details ${p || m.msg || S.busy === "import" ? "open" : ""}><summary><b>📥 นำเข้าข้อมูลจากระบบเช็คชื่อเดิม</b></summary>
+      <p>วางลิงก์ Google Sheet ของระบบเดิม แล้วกดตรวจก่อน ระบบจะเพิ่มเฉพาะวันที่ยังไม่ได้เช็คในระบบใหม่ และไม่แก้ไขชีตเดิม</p>
+      <div class="aa-actions at-date"><input type="url" class="at-src" data-at-src value="${esc(m.src)}" placeholder="https://docs.google.com/spreadsheets/d/..." aria-label="ลิงก์ชีตระบบเดิม" ${dis}>
+        <button type="button" class="btn btn-outline btn-sm" data-at="import-check" ${dis}>${S.busy === "import" ? "⏳ กำลังทำงาน..." : "ตรวจข้อมูลเดิม"}</button></div>
+      ${m.msg ? `<div class="callout ${m.bad ? "aa-err" : "aa-ok"}" role="status">${esc(m.msg)}</div>` : ""}
+      ${p ? `<div class="td-scroll mt-short"><table class="td-table td-small mt-num"><thead><tr><th>ห้อง</th><th>วันที่</th><th>จะนำเข้า</th><th>หมายเหตุ</th></tr></thead><tbody>
+        ${p.groups.map((g) => `<tr><td>ม.${esc(g.room)}</td><td class="at-nw">${shortDate(g.date)}</td><td>${g.skip ? "–" : g.n + " คน"}</td><td>${why(g)}</td></tr>`).join("")}</tbody></table></div>
+        <div class="aa-actions"><button type="button" class="btn btn-primary" data-at="import-go" ${p.rows && !S.busy ? "" : "disabled"}>✅ ยืนยันนำเข้า ${p.rows} รายการ</button></div>` : ""}</details></section>`;
   }
   /** ใช้กับปุ่ม CSV ของแผงควบคุมครู */
   function table() {
-    const { rec, dates, rows } = summary(C.state.room);
+    const { rec, dates, rows, cols } = summary(C.state.room);
     return {
-      head: ["ห้อง", "เลขที่", "รหัส", "ชื่อ"].concat(STATUS.map((x) => x[0]), ["เข้าเรียน (%)"], dates),
-      rows: rows.map((r) => [C.state.room, r.s.no, r.s.id, r.s.name].concat(STATUS.map(([s]) => r.n[s] || 0), [r.rate], dates.map((d) => (rec[d][r.s.id] ? rec[d][r.s.id].s : ""))))
+      head: ["ห้อง", "เลขที่", "รหัส", "ชื่อ"].concat(cols.map((x) => x[0]), ["เข้าเรียน (%)"], dates),
+      rows: rows.map((r) => [C.state.room, r.s.no, r.s.id, r.s.name].concat(cols.map(([s]) => r.n[s] || 0), [r.rate], dates.map((d) => (rec[d][r.s.id] ? rec[d][r.s.id].s : ""))))
     };
   }
 
@@ -205,6 +254,8 @@
       if (a === "save") save();
       if (a === "delete") removeDay();
       if (a === "retry") { S.error = ""; S.any = false; C.render(); }
+      if (a === "import-check") runImport(true);
+      if (a === "import-go") runImport(false);
       if (a === "today") { S.date = today(); S.msg = ""; C.render(); }
       if (a === "rest") { roomList(C.state.room).forEach((s) => { if (!current(s.id).s) edit(s.id, { s: "มา" }); }); C.render(); }
     });
@@ -217,6 +268,7 @@
       if (e.target.matches("[data-at-id]")) { edit(e.target.dataset.atId, { s: e.target.value }); refreshBar(); }
     });
     C.root.addEventListener("input", (e) => {
+      if (e.target.matches("[data-at-src]")) S.imp = { src: e.target.value };
       if (e.target.matches("[data-at-note]")) { edit(e.target.dataset.atNote, { note: e.target.value.trim() }); refreshBar(); }
     });
     window.addEventListener("beforeunload", (e) => { if (Object.keys(S.draft).length) { e.preventDefault(); e.returnValue = ""; } });

@@ -42,10 +42,23 @@
   const P_STATUS = { "": ["ยังไม่ส่ง", "none"], draft: ["ร่าง", "draft"], submitted: ["รอตรวจ", "wait"], approved: ["ผ่าน", "ok"], revise: ["ให้แก้ไข", "fix"] };
   const GRADE_MAX = 10;
   const REVISE_MAX = 2;
-  const TABS = [
-    ["overview", "📈 ภาพรวม"], ["students", "👤 รายบุคคล"], ["attendance", "✅ เช็คชื่อ"], ["unit1", "🧠 หน่วยที่ 1"],
-    ["unit2", "🤖 หน่วยที่ 2"], ["unit3", "🚀 หน่วยที่ 3 รายกลุ่ม"], ["midterm", "📝 กลางภาค"], ["hot", "🧩 การคิดขั้นสูง"], ["games", "🎮 เกม"], ["queue", "📥 ภาระงาน · รอตรวจ"]
+  /* หมวดของแผงควบคุม เรียงและใช้สี/ไอคอนตามเมนูของนักเรียน (ครูสั่ง 2026-12-28)
+     เพิ่ม/ย้ายแท็บที่นี่ แล้วปรับ teacherGroups ใน main.js ให้ตรงกัน · รหัสแท็บ (#...) ใช้เป็นลิงก์ อย่าเปลี่ยน */
+  const TAB_GROUPS = [
+    { icon: "🏫", title: "ชั้นเรียน", sub: "ภาพรวม · เช็คชื่อ", color: "#1e3a8a",
+      tabs: [["overview", "📈 ภาพรวม"], ["students", "👤 รายบุคคล"], ["attendance", "✅ เช็คชื่อ"]] },
+    { icon: "🧠", title: "หน่วยที่ 1", sub: "แนวคิดเชิงคำนวณ", color: UNITS.unit1.color,
+      tabs: [["unit1", "📖 บทเรียน 1.1–1.8"], ["unit1-test", "📝 ก่อนเรียน–หลังเรียน"], ["hot", "🧩 การคิดขั้นสูง"]] },
+    { icon: "🤖", title: "หน่วยที่ 2", sub: "อัลกอริทึม & สมองกลฝังตัว", color: UNITS.unit2.color,
+      tabs: [["unit2", "📖 บทเรียน 2.1–2.3"], ["unit2-act", "🔧 กิจกรรม 2.4 สมองกลฝังตัว"], ["unit2-test", "📝 ก่อนเรียน–หลังเรียน"]] },
+    { icon: "🚀", title: "หน่วยที่ 3", sub: "พัฒนาโครงงาน", color: UNITS.unit3.color,
+      tabs: [["unit3", "👥 โครงงานกลุ่ม"], ["unit3-step", "📖 แบบประเมินรายขั้น"], ["hot3", "🧩 การคิดขั้นสูง"]] },
+    { icon: "🎮", title: "เกมการเรียนรู้", sub: "Crossword · นักสืบ", color: "#db2777",
+      tabs: [["games", "🎮 คะแนนเกม"]] },
+    { icon: "📥", title: "ตรวจงาน", sub: "งานรอตรวจ · กลางภาค", color: "#7c3aed",
+      tabs: [["queue", "📥 งานรอตรวจ"], ["midterm", "📝 คะแนนกลางภาค"]] }
   ];
+  const TABS = [].concat(...TAB_GROUPS.map((g) => g.tabs));
   /* เกมการเรียนรู้: key = ชื่อเกมในแท็บ Game_Logs, ด่านจับคู่ด้วยคำขึ้นต้น เช่น "ตอนที่ 1" (เกมใหม่เพิ่มที่นี่) */
   const GAMES = [
     { key: "Crossword", id: "crossword", title: "🧩 เกม Crossword", color: "#c2410c",
@@ -439,10 +452,16 @@
 
   function viewUnit1() {
     return `<section class="td-card"><div class="td-toolbar"><h2 style="color:${UNITS.unit1.color}">🧠 ${UNITS.unit1.title} · คะแนนรายหัวข้อ</h2>
-      <button type="button" class="btn btn-outline btn-sm" data-csv="unit1">⬇️ CSV</button></div>${LEGEND}${unitMatrix("unit1")}</section>${prePostCard("unit1")}`;
+      <button type="button" class="btn btn-outline btn-sm" data-csv="unit1">⬇️ CSV</button></div>${LEGEND}${unitMatrix("unit1")}</section>`;
   }
 
   function viewUnit2() {
+    return `<section class="td-card"><div class="td-toolbar"><h2 style="color:${UNITS.unit2.color}">🤖 ${UNITS.unit2.title} · บทเรียน 2.1–2.3</h2>
+      <button type="button" class="btn btn-outline btn-sm" data-csv="unit2">⬇️ CSV</button></div>${LEGEND}
+      ${unitMatrix("unit2", { head: "<th>ห้องทดลองจำลอง</th>", row: (s) => `<td class="td-c">${s.sim && s.sim.n ? `${s.sim.pass}/${s.sim.n}` : "–"}</td>`, foot: (L) => `<td class="td-foot"><small>ลองแล้ว ${L.filter((s) => s.sim && s.sim.n).length} คน</small></td>` })}</section>`;
+  }
+
+  function viewUnit2Acts() {
     const list = visible();
     const actHead = ACTS.map(([a]) => `<th title="${esc(ACTS.find((x) => x[0] === a)[1])}">${a}</th>`).join("");
     const actFoot = ACTS.map(([a]) => {
@@ -450,17 +469,14 @@
       const gr = list.filter((s) => s.acts[a] && s.acts[a].grade && s.acts[a].grade.score !== "").length;
       return `<td class="td-foot"><b>${pct(sub, list.length)}%</b> ส่ง<br><small>ส่ง ${sub} · ตรวจ ${gr}</small></td>`;
     }).join("");
-    return `<section class="td-card"><div class="td-toolbar"><h2 style="color:${UNITS.unit2.color}">🤖 ${UNITS.unit2.title} · บทเรียน 2.1–2.3</h2>
-      <button type="button" class="btn btn-outline btn-sm" data-csv="unit2">⬇️ CSV</button></div>${LEGEND}
-      ${unitMatrix("unit2", { head: "<th>ห้องทดลองจำลอง</th>", row: (s) => `<td class="td-c">${s.sim && s.sim.n ? `${s.sim.pass}/${s.sim.n}` : "–"}</td>`, foot: (L) => `<td class="td-foot"><small>ลองแล้ว ${L.filter((s) => s.sim && s.sim.n).length} คน</small></td>` })}</section>
-      <section class="td-card"><div class="td-toolbar"><h2 style="color:${UNITS.unit2.color}">2.4 ระบบสมองกลฝังตัว · การส่งและการตรวจกิจกรรม</h2>
+    return `<section class="td-card"><div class="td-toolbar"><h2 style="color:${UNITS.unit2.color}">2.4 ระบบสมองกลฝังตัว · การส่งและการตรวจกิจกรรม</h2>
         <button type="button" class="btn btn-outline btn-sm" data-csv="acts">⬇️ CSV</button></div>
       <p class="td-legend"><span class="td-c td-c-ok">8/10</span> ตรวจแล้ว <span class="td-c td-c-wait">ส่งแล้ว</span> รอตรวจ <span class="td-c td-c-none">–</span> ยังไม่ส่ง · กดที่ช่องเพื่อเปิดคำตอบ ดูคลิป/รูปวงจร และให้คะแนน (เต็ม ${GRADE_MAX})</p>
       <div class="td-scroll"><table class="td-table td-matrix">
         <thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ-สกุล</th>${actHead}<th>ส่งแล้ว</th></tr></thead>
         <tbody>${list.map((s) => `<tr><td>${esc(s.room)}</td><td>${esc(s.no)}</td><td class="td-name"><button type="button" class="td-link" data-open="${esc(s.id)}">${esc(s.name)}</button></td>${ACTS.map(([a]) => actCell(s, a)).join("")}<td><b>${s.actN}/${ACTS.length}</b></td></tr>`).join("")}</tbody>
         <tfoot><tr><td colspan="3" class="td-foot">สรุป (${list.length} คน)</td>${actFoot}<td></td></tr></tfoot>
-      </table></div></section>${prePostCard("unit2")}`;
+      </table></div></section>`;
   }
 
   /* ---------- แท็บ: เกมการเรียนรู้ ---------- */
@@ -506,7 +522,11 @@
   const hotOf = (s, k) => { const a = HOT_ADM[k]; return (a && s.hot && s.hot[a.u] && s.hot[a.u][a.kind]) || null; };
   const hotGraded = (x) => !!(x && x.lv && x.lv.some((v) => v != null && v !== ""));
   function hotGateOpen(room, k) { const a = HOT_ADM[k], g = (state.R && state.R.hotGate) || {}; return !!(a && g[a.u] && g[a.u][a.kind] && g[a.u][a.kind][room]); }
+  /* แต่ละหน่วยเปิด/ปิดและให้ระดับเฉพาะครั้งที่นักเรียนทำในหน่วยนั้น · สรุปของหน่วยที่ 3 เทียบครบทั้ง 3 ครั้ง */
+  const hotKeysOf = (tab) => (tab === "hot3" ? ["post3"] : ["pre", "post"]);
   function viewHot() {
+    const keys = hotKeysOf(state.tab);
+    const sumKeys = state.tab === "hot3" ? HOT_KEYS : keys;
     const { DIMS, LEVELS } = HT();
     const rooms = ((state.R && state.R.rooms) || []).map(normRoom);
     const all = state.students;
@@ -520,18 +540,18 @@
           <button type="button" class="btn btn-sm ${on ? "btn-outline" : "btn-primary"}" data-hotgate="${esc(rm)}|${kind}|${on ? 0 : 1}" ${busy ? "disabled" : ""}>${busy ? "กำลังบันทึก…" : on ? "ปิด" : "เปิด"}</button>
           <small class="td-mut">ส่งแล้ว ${sent}/${L.length}</small></td>`;
       };
-      return `<tr><td><b>ม.${esc(rm)}</b></td>${HOT_KEYS.map(cell).join("")}</tr>`;
+      return `<tr><td><b>ม.${esc(rm)}</b></td>${keys.map(cell).join("")}</tr>`;
     }).join("");
     const list = visible();
     const pct = (arr) => (arr.length ? Math.round(arr.filter((v) => v >= 8).length / arr.length * 100) : null);
     const med = (arr) => { if (!arr.length) return null; const a = arr.slice().sort((x, y) => x - y); const m = Math.floor(a.length / 2); return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
     const lvTxt = (v) => (v == null ? "–" : v >= 10 ? "10" : v <= 6 ? "<7" : String(v));
     const tiles = DIMS.map((d, i) => {
-      const v = HOT_KEYS.map((k) => list.map((s) => hotOf(s, k)).filter(hotGraded).map((x) => Number(x.lv[i])).filter((n) => n >= 6));
+      const v = sumKeys.map((k) => list.map((s) => hotOf(s, k)).filter(hotGraded).map((x) => Number(x.lv[i])).filter((n) => n >= 6));
       const arrow = (fn) => v.map((a) => { const r = fn(a); return r == null ? "–" : r; }).join(" → ");
       return `<div class="td-tile"><div class="td-tile-label">${d.code} ${d.name}</div>
         <div class="td-tile-value">${arrow((a) => (pct(a) == null ? null : pct(a) + "%"))}</div>
-        <div class="td-tile-sub">ระดับ 8 ขึ้นไป (ก่อนเรียน → หลังหน่วยที่ 1 → หลังหน่วยที่ 3) · มัธยฐาน ${arrow((a) => (med(a) == null ? null : lvTxt(med(a))))} · ประเมินแล้ว ${v.map((a) => a.length).join("/")} คน</div></div>`;
+        <div class="td-tile-sub">ระดับ 8 ขึ้นไป (${sumKeys.map((k) => HOT_ADM[k].short).join(" → ")}) · มัธยฐาน ${arrow((a) => (med(a) == null ? null : lvTxt(med(a))))} · ประเมินแล้ว ${v.map((a) => a.length).join("/")} คน</div></div>`;
     }).join("");
     const cell = (s, k) => {
       const x = hotOf(s, k);
@@ -540,19 +560,19 @@
       return `<td><small class="td-mut">ชุด ${esc(x.set)}</small> ${lv ? `<b>${lv}</b>` : `<span class="td-c td-c-wait">รอประเมิน</span>`}${x.pastes ? ` <span title="วางข้อความ ${x.pastes} ครั้ง">📋${x.pastes}</span>` : ""}
         <button type="button" class="btn btn-outline btn-sm" data-hotgrade="${esc(s.id)}|${k}">${lv ? "แก้ระดับ" : "ประเมิน"}</button></td>`;
     };
-    const wait = list.filter((s) => HOT_KEYS.some((k) => hotOf(s, k) && !hotGraded(hotOf(s, k)))).length;
+    const wait = list.filter((s) => keys.some((k) => hotOf(s, k) && !hotGraded(hotOf(s, k)))).length;
     return `<section class="td-card"><div class="td-toolbar"><h2 style="color:#7c3aed">🧩 แบบวัดสมรรถนะการคิดขั้นสูง · เปิด/ปิดรายห้อง</h2>
         <a class="btn btn-outline btn-sm" href="unit1-0-hot-pre.html">ดูตัวอย่างแบบวัด</a></div>
       <p class="td-mut">นักเรียนจะเห็นเมนูและทำแบบวัดได้เฉพาะห้องที่ครูเปิด ให้ทำพร้อมกันในคาบ แล้วกดปิดเมื่อหมดเวลา (นักเรียนที่เปิดหน้าค้างไว้ยังกดส่งได้) · เลขที่คี่ทำชุด ก ก่อนเรียน / ชุด ข หลังเรียนทั้ง 2 ครั้ง เลขที่คู่สลับกัน</p>
-      <div class="td-scroll"><table class="td-table"><thead><tr><th>ห้อง</th>${HOT_KEYS.map((k) => `<th>${HOT_ADM[k].label}</th>`).join("")}</tr></thead><tbody>${gateRows || `<tr><td colspan="4" class="td-mut">ไม่พบห้องเรียน</td></tr>`}</tbody></table></div></section>
+      <div class="td-scroll"><table class="td-table"><thead><tr><th>ห้อง</th>${keys.map((k) => `<th>${HOT_ADM[k].label}</th>`).join("")}</tr></thead><tbody>${gateRows || `<tr><td colspan="4" class="td-mut">ไม่พบห้องเรียน</td></tr>`}</tbody></table></div></section>
       <section class="td-card"><div class="td-toolbar"><h2 style="color:#7c3aed">📊 สรุปผลรายด้าน${state.room ? " · ม." + esc(state.room) : " · ทุกห้อง"}</h2>
         <button type="button" class="btn btn-outline btn-sm" data-csv="hot">⬇️ CSV</button></div>
         <div class="td-tiles td-tiles-sm">${tiles}</div>
         <p class="td-mut" style="font-size:.82rem">เกณฑ์ที่ตั้งไว้: ร้อยละ 70 ของนักเรียนได้ระดับ 8 ขึ้นไปในแต่ละด้านหลังจบหน่วยที่ 3 · ข้อมูลเป็นระดับขั้น เทียบก่อน–หลังด้วย Wilcoxon signed-rank (ไม่ใช้ t-test) · คำตอบและระดับเก็บในแท็บ HOT_Tests</p></section>
       <section class="td-card"><div class="td-toolbar"><h2 style="color:#7c3aed">✍️ อ่านคำตอบและให้ระดับ</h2>${wait ? `<span class="td-badge">${wait} รอประเมิน</span>` : ""}</div>
         <p class="td-legend">ระดับเรียงตาม STM · CTC · PRB · CRT (ข้อ 1–4) · &lt;7 = ต่ำกว่าระดับ 7 · 📋 = จำนวนครั้งที่วางข้อความยาว</p>
-        <div class="td-scroll"><table class="td-table"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ-สกุล</th>${HOT_KEYS.map((k) => `<th>${HOT_ADM[k].short}</th>`).join("")}</tr></thead>
-        <tbody>${list.map((s) => `<tr><td>${esc(s.room)}</td><td>${esc(s.no)}</td><td>${esc(s.name)}</td>${HOT_KEYS.map((k) => cell(s, k)).join("")}</tr>`).join("") || `<tr><td colspan="6" class="td-mut">ไม่พบนักเรียน</td></tr>`}</tbody></table></div></section>
+        <div class="td-scroll"><table class="td-table"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ-สกุล</th>${keys.map((k) => `<th>${HOT_ADM[k].short}</th>`).join("")}</tr></thead>
+        <tbody>${list.map((s) => `<tr><td>${esc(s.room)}</td><td>${esc(s.no)}</td><td>${esc(s.name)}</td>${keys.map((k) => cell(s, k)).join("")}</tr>`).join("") || `<tr><td colspan="6" class="td-mut">ไม่พบนักเรียน</td></tr>`}</tbody></table></div></section>
       ${state.hotg ? viewHotGrade() : ""}`;
     void LEVELS;
   }
@@ -594,7 +614,7 @@
     const x = hotOf(s, k); x.lv = lv; x.note = note; x.by = d.by; x.gradedAt = d.at;
     if (next) {
       const L = visible(); const order = [];
-      L.forEach((st) => HOT_KEYS.forEach((kk) => { const y = hotOf(st, kk); if (y && !hotGraded(y)) order.push([st.id, kk]); }));
+      L.forEach((st) => hotKeysOf(state.tab).forEach((kk) => { const y = hotOf(st, kk); if (y && !hotGraded(y)) order.push([st.id, kk]); }));
       state.hotg = order[0] || null;
     } else state.hotg = null;
     render();
@@ -638,8 +658,11 @@
         <button type="button" class="btn btn-outline btn-sm" data-csv="groups">⬇️ CSV</button></div>
       <div class="td-scroll"><table class="td-table td-small"><thead><tr><th>งานส่งของกลุ่ม</th><th>ผ่าน</th><th>รอตรวจ</th><th>ให้แก้ไข</th><th>ร่าง</th><th>ยังไม่ส่ง</th></tr></thead><tbody>${itemSum}</tbody></table></div>
       ${ungrouped.length ? `<div class="callout td-callout"><b>ยังไม่มีกลุ่ม ${ungrouped.length} คน:</b> ${ungrouped.slice(0, 80).map((s) => esc((state.room ? "" : s.room + " ") + "เลขที่ " + s.no + " " + s.name)).join(", ")}</div>` : ""}
-      <div class="td-groups">${cards || `<p class="td-mut">ยังไม่มีกลุ่มโครงงาน</p>`}</div></section>
-      <section class="td-card"><div class="td-toolbar"><h2 style="color:${UNITS.unit3.color}">แบบประเมินรายบุคคลหน่วยที่ 3</h2>
+      <div class="td-groups">${cards || `<p class="td-mut">ยังไม่มีกลุ่มโครงงาน</p>`}</div></section>`;
+  }
+
+  function viewUnit3Steps() {
+    return `<section class="td-card"><div class="td-toolbar"><h2 style="color:${UNITS.unit3.color}">🚀 แบบประเมินรายบุคคลหน่วยที่ 3</h2>
         <button type="button" class="btn btn-outline btn-sm" data-csv="unit3">⬇️ CSV</button></div>${LEGEND}
         ${unitMatrix("unit3", { head: "<th>กลุ่ม</th>", row: (s) => `<td>${s.group ? esc(s.group.code) : "–"}</td>`, foot: () => "<td></td>" })}</section>`;
   }
@@ -986,8 +1009,11 @@
     }
     if (state.error === "old_code") { root.innerHTML = `<section class="td-card"><div class="callout"><b>สคริปต์ของชีตหลัก (data-CT-M4) ยังเป็นรุ่นเก่า</b> ยังไม่มีคำสั่ง teacherReport — กรุณาวางโค้ด <code>app/google-apps-script/Code.gs</code> รุ่นใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`; return; }
     if (state.error) { root.innerHTML = `<section class="td-card"><div class="callout">${state.error}</div><button class="btn btn-outline" data-reload="1" type="button">ลองใหม่</button></section>`; return; }
-    const views = { overview: viewOverview, students: viewStudents, attendance: window.TDAttendance.view, unit1: viewUnit1, unit2: viewUnit2, unit3: viewUnit3, midterm: window.TDMidterm.view, hot: viewHot, games: viewGames, queue: viewQueue };
+    const views = { overview: viewOverview, students: viewStudents, attendance: window.TDAttendance.view, unit1: viewUnit1, "unit1-test": () => prePostCard("unit1"), unit2: viewUnit2, "unit2-act": viewUnit2Acts, "unit2-test": () => prePostCard("unit2"), unit3: viewUnit3, "unit3-step": viewUnit3Steps, midterm: window.TDMidterm.view, hot: viewHot, hot3: viewHot, games: viewGames, queue: viewQueue };
     const q = queueCounts();
+    window.CTStaffNav.sync(q.total);
+    const cur = TAB_GROUPS.find((g) => g.tabs.some((t) => t[0] === state.tab));
+    const badge = (tabs) => (q.total && tabs.some((t) => t[0] === "queue") ? ` <span class="td-badge">${q.total}</span>` : "");
     const open = state.open && state.students.find((s) => s.id === state.open);
     root.innerHTML = `
       ${state.warn.map((w) => `<div class="callout td-callout" role="alert">⚠️ ${w}</div>`).join("")}
@@ -999,7 +1025,9 @@
         ${state.R.teacher && state.R.teacher.rooms && state.R.teacher.rooms.length && state.R.teacher.role !== "admin" ? `<span class="td-mut" title="กำหนดในแท็บ Teachers คอลัมน์ rooms">👩‍🏫 แสดงเฉพาะห้องที่ครูสอน</span>` : ""}
         <span class="td-mut td-upd">ข้อมูล ณ ${fmtDate(state.R.generatedAt, true)} <button type="button" class="td-link" data-reload="1">⟳ โหลดใหม่</button></span>
       </div>
-      <nav class="td-tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" class="td-tab ${state.tab === k ? "on" : ""}" aria-selected="${state.tab === k}" data-tab="${k}">${l}${k === "queue" && q.total ? ` <span class="td-badge">${q.total}</span>` : ""}</button>`).join("")}</nav>
+      <nav class="td-cats" aria-label="หมวดของแผงควบคุม">${TAB_GROUPS.map((g) => `<button type="button" class="td-cat ${g === cur ? "on" : ""}" ${g === cur ? 'aria-current="true"' : ""} data-tab="${g.tabs[0][0]}" style="--c:${g.color}">
+        <span class="td-cat-icon" aria-hidden="true">${g.icon}</span><span class="td-cat-text"><b>${g.title}${badge(g.tabs)}</b><small>${g.sub}</small></span></button>`).join("")}</nav>
+      ${cur.tabs.length > 1 ? `<div class="td-tabs td-subtabs" role="tablist" aria-label="${cur.title}" style="--c:${cur.color}">${cur.tabs.map((t) => `<button type="button" role="tab" class="td-tab ${state.tab === t[0] ? "on" : ""}" aria-selected="${state.tab === t[0]}" data-tab="${t[0]}">${t[1]}${badge([t])}</button>`).join("")}</div>` : ""}
       <div class="td-view">${views[state.tab]()}</div>
       ${open ? viewStudentDetail(open) : ""}
       ${state.grade ? viewGrade() : ""}`;
@@ -1009,7 +1037,7 @@
     if (!TABS.some((t) => t[0] === k)) k = "overview";
     state.tab = k;
     if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k);
-    document.querySelectorAll(".sidebar-sublink").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "teacher-dashboard.html#" + k));
+    window.CTStaffNav.sync();
     render();
   }
   window.addEventListener("hashchange", () => setTab((location.hash || "").slice(1)));

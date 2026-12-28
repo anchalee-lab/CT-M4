@@ -245,6 +245,7 @@
       renderStaffSidebar(viewMode, isAdmin, isTh, curFile, curHash);
       return;
     }
+    delete leftSidebarEl.dataset.staff;
 
     // ครูสั่ง 2026-12-28: มุมมองนักเรียนต้องเหมือนที่นักเรียนเห็นจริง จึงไม่แสดงกลุ่ม "เครื่องมือครู" ที่นี่
     // (ครูเข้าเครื่องมือห้องเรียนได้จากเมนูซ้ายโหมดครู และเมนูบัญชีมุมขวาบน)
@@ -424,22 +425,61 @@
 
   /* แถบเมนูซ้ายสำหรับโหมดครู / ผู้ดูแลระบบ (ครูสั่ง 2026-12-18: แยกหน้าจอนักเรียน ครู admin ให้ชัดเจน) */
   function renderStaffSidebar(mode, isAdmin, isTh, curFile, curHash) {
+    leftSidebarEl.dataset.staff = mode;
     const chevronSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
     const teacherGroups = [
+      // หมวดตรงกับ TAB_GROUPS ใน teacher-dashboard.js และเรียง/ใช้สีตามเมนูของนักเรียน (ครูสั่ง 2026-12-28)
       {
-        short: "แผงควบคุมครู", sub: "รายงานการเรียนของนักเรียน", color: "#1e3a8a", icon: "📊",
-        href: "teacher-dashboard.html",
+        short: "ชั้นเรียน", sub: "ภาพรวม · รายบุคคล · เช็คชื่อ", color: "#1e3a8a", icon: "🏫",
+        href: "teacher-dashboard.html#overview",
         children: [
-          { href: "teacher-dashboard.html#overview", label: "ภาพรวมการเข้าร่วมกิจกรรม" },
-          { href: "teacher-dashboard.html#students", label: "รายบุคคล" },
-          { href: "teacher-dashboard.html#attendance", label: "✅ เช็คชื่อเข้าเรียนรายวัน" },
-          { href: "teacher-dashboard.html#unit1", label: "หน่วยที่ 1 คะแนนรายหัวข้อ" },
-          { href: "teacher-dashboard.html#hot", label: "🧩 แบบวัดการคิดขั้นสูง · เปิด/ปิด + ให้ระดับ" },
-          { href: "teacher-dashboard.html#unit2", label: "หน่วยที่ 2 คะแนน + ตรวจกิจกรรม" },
-          { href: "teacher-dashboard.html#unit3", label: "หน่วยที่ 3 งานรายกลุ่ม" },
-          { href: "teacher-dashboard.html#midterm", label: "📝 คะแนนกลางภาค · อัปโหลด + กรอกเพิ่ม" },
-          { href: "teacher-dashboard.html#games", label: "🎮 คะแนนเกมการเรียนรู้" },
-          { href: "teacher-dashboard.html#queue", label: "ภาระงาน · งานรอตรวจ" }
+          { href: "teacher-dashboard.html#overview", label: "📈 ภาพรวมการเข้าร่วมกิจกรรม" },
+          { href: "teacher-dashboard.html#students", label: "👤 รายบุคคล" },
+          { href: "teacher-dashboard.html#attendance", label: "✅ เช็คชื่อเข้าเรียนรายวัน" }
+        ]
+      },
+      {
+        short: "หน่วยที่ 1", sub: "แนวคิดเชิงคำนวณ", color: "#2563eb", icon: "🧠",
+        href: "teacher-dashboard.html#unit1",
+        children: [
+          { href: "teacher-dashboard.html#unit1", label: "📖 คะแนนบทเรียน 1.1–1.8" },
+          { href: "teacher-dashboard.html#unit1-test", label: "📝 แบบทดสอบก่อนเรียน–หลังเรียน" },
+          { href: "teacher-dashboard.html#hot", label: "🧩 แบบวัดการคิดขั้นสูง · เปิด/ปิด + ให้ระดับ" }
+        ]
+      },
+      {
+        short: "หน่วยที่ 2", sub: "อัลกอริทึม & สมองกลฝังตัว", color: "#059669", icon: "🤖",
+        href: "teacher-dashboard.html#unit2",
+        children: [
+          { href: "teacher-dashboard.html#unit2", label: "📖 คะแนนบทเรียน 2.1–2.3" },
+          { href: "teacher-dashboard.html#unit2-act", label: "🔧 กิจกรรม 2.4 ระบบสมองกลฝังตัว" },
+          { href: "teacher-dashboard.html#unit2-test", label: "📝 แบบทดสอบก่อนเรียน–หลังเรียน" }
+        ]
+      },
+      {
+        short: "หน่วยที่ 3", sub: "พัฒนาโครงงาน", color: "#d97706", icon: "🚀",
+        href: "teacher-dashboard.html#unit3",
+        children: [
+          { href: "teacher-dashboard.html#unit3", label: "👥 โครงงานกลุ่ม" },
+          { href: "project-review.html", label: "📝 ตรวจข้อเสนอโครงร่าง" },
+          { href: "project-team.html", label: "🔎 ความคืบหน้าและตรวจงานกลุ่ม" },
+          { href: "teacher-dashboard.html#unit3-step", label: "📖 แบบประเมินรายขั้น" },
+          { href: "teacher-dashboard.html#hot3", label: "🧩 แบบวัดการคิดขั้นสูง (หลังจบหน่วย)" }
+        ]
+      },
+      {
+        short: "เกมการเรียนรู้", sub: "Crossword · นักสืบแยกปัญหา", color: "#db2777", icon: "🎮",
+        href: "teacher-dashboard.html#games",
+        children: [
+          { href: "teacher-dashboard.html#games", label: "🎮 คะแนนเกม" }
+        ]
+      },
+      {
+        short: "ตรวจงาน", sub: "งานรอตรวจ · กลางภาค", color: "#7c3aed", icon: "📥",
+        href: "teacher-dashboard.html#queue",
+        children: [
+          { href: "teacher-dashboard.html#queue", label: "📥 งานรอตรวจ" },
+          { href: "teacher-dashboard.html#midterm", label: "📝 คะแนนกลางภาค · อัปโหลด + กรอกเพิ่ม" }
         ]
       },
       {
@@ -460,15 +500,7 @@
         ]
       },
       {
-        short: "ตรวจงานหน่วยที่ 3", sub: "โครงงานกลุ่ม", color: "#d97706", icon: "🚀",
-        href: "project-review.html",
-        children: [
-          { href: "project-review.html", label: "📝 ตรวจข้อเสนอโครงร่าง" },
-          { href: "project-team.html", label: "👥 ความคืบหน้าและตรวจงานกลุ่ม" }
-        ]
-      },
-      {
-        short: "เครื่องมือห้องเรียน", sub: "จับเวลา · สุ่มชื่อ · ปากกา", color: "#7c3aed", icon: "🧰",
+        short: "เครื่องมือห้องเรียน", sub: "จับเวลา · สุ่มชื่อ · ปากกา", color: "#475569", icon: "🧰",
         href: "classroom-tools.html",
         children: [
           { href: "classroom-tools.html#timer", label: "⏱ นาฬิกาจับเวลา" },
@@ -508,10 +540,12 @@
     const groups = mode === "admin" ? adminGroups : teacherGroups;
     const isAct = (href) => {
       const [f, h] = href.split("#");
-      return curFile === f && (!h || curHash === "#" + h);
+      return curFile === f && (!h || (curHash || (f === "teacher-dashboard.html" ? "#overview" : "")) === "#" + h);
     };
     const groupsHtml = groups.map((g, idx) => {
-      const current = curFile === g.href.split("#")[0] || g.children.some((c) => c.href.split("#")[0] === curFile);
+      // แผงควบคุมครูมีหลายหมวดในไฟล์เดียว จึงเปิดเฉพาะหมวดของแท็บปัจจุบัน
+      const current = curFile === "teacher-dashboard.html" ? g.children.some((c) => isAct(c.href))
+        : curFile === g.href.split("#")[0] || g.children.some((c) => c.href.split("#")[0] === curFile);
       return `
         <li class="sidebar-group sb-card ${current ? "expanded is-current" : ""}" data-group-idx="${idx}" style="--c:${g.color}">
           <div class="sidebar-group-row">
@@ -543,7 +577,40 @@
       });
     });
     leftSidebarEl.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeLeftSidebar));
+    syncStaffSidebar();
   }
+
+  /** หน้าครู/admin บนจอคอมใช้เมนูซ้ายอย่างเดียว (แท็บด้านบนซ่อนใน style.css ครูสั่ง 2026-12-28)
+      จึงต้องเน้นลิงก์ของแท็บปัจจุบันเสมอ · queue = จำนวนงานรอตรวจที่แสดงในเมนู */
+  const TAB_PAGES = ["teacher-dashboard.html", "admin-dashboard.html", "teacher-assessment.html", "teacher-satisfaction.html"];
+  let staffQueue = 0;
+  function syncStaffSidebar(queue) {
+    if (typeof queue === "number") staffQueue = queue;
+    if (!leftSidebarEl || !leftSidebarEl.dataset.staff) return;
+    const file = getCurrentFileName();
+    const links = [...leftSidebarEl.querySelectorAll(".sidebar-sublink")];
+    const badge = staffQueue ? ` <span class="td-badge">${staffQueue}</span>` : "";
+    links.forEach((a) => {
+      if (a.getAttribute("href") !== "teacher-dashboard.html#queue") return;
+      [a, a.closest(".sidebar-group").querySelector(".sb-title")].forEach((el) => {
+        el.querySelectorAll(".td-badge").forEach((b) => b.remove());
+        el.insertAdjacentHTML("beforeend", badge);
+      });
+    });
+    const here = links.find((a) => a.getAttribute("href") === file + window.location.hash)
+      || (TAB_PAGES.includes(file) ? links.find((a) => a.getAttribute("href").startsWith(file + "#")) : null);
+    if (!here || here.classList.contains("active")) return;
+    links.forEach((a) => a.classList.toggle("active", a === here));
+    const li = here.closest(".sidebar-group");
+    leftSidebarEl.querySelectorAll(".sidebar-group").forEach((g) => {
+      g.classList.toggle("is-current", g === li);
+      g.classList.toggle("expanded", g === li);
+      g.querySelector(".sidebar-toggle-sub").setAttribute("aria-expanded", g === li ? "true" : "false");
+    });
+    here.scrollIntoView({ block: "nearest" });
+  }
+  window.CTStaffNav = { sync: syncStaffSidebar };
+  window.addEventListener("hashchange", () => syncStaffSidebar());
 
   /* โหมดของครู: ?as=teacher|admin|student ในลิงก์ใช้สลับโหมด
      หน้าของครู (STAFF_PAGES) ใช้โหมดครู/admin; หน้าบทเรียนใช้โหมดนักเรียน; หน้าหลักในโหมดครูพาไปแผงควบคุม */
