@@ -101,6 +101,7 @@
     "unit2-3-flowchart.html": ["สี่เหลี่ยมข้าวหลามตัดคือการตัดสินใจ ต้องมีทางออก 2 ทางเสมอ: ใช่ / ไม่ใช่"],
     "unit2-4-embedded-systems.html": ["ก่อนต่อวงจรจริง ลองเล่นห้องทดลองจำลองก่อน จะได้รู้ว่าเงื่อนไขของเราถูกไหม"],
     "detective-game.html": ["ถ้าลังเลว่าจะตัดการ์ดไหน ลองถามว่า \"ถ้าไม่รู้เรื่องนี้ ยังแก้คดีได้ไหม\""],
+    "pattern-game.html": ["ได้กฎแล้วอย่าเพิ่งเชื่อคู่แรก ลองใช้กฎนั้นกับทุกตัวในลำดับก่อน"],
     "arduino-lab.html": ["สังเกตค่าที่อยู่ตรงขอบพอดี เช่น 500 กับ < หรือ <= ให้ผลต่างกันนะ"],
     "unit2-4-1-automatic-lighting.html": ["ค่า LDR ยิ่งมืดยิ่งน้อย ดังนั้นไฟควรติดเมื่อค่าแสง \"น้อยกว่า\" ค่าที่ตั้งไว้"],
     "unit3-step1-identify-problem.html": ["ขอบเขตที่ดีทำให้โครงงานเสร็จทันเวลา อย่าตั้งเป้าใหญ่เกินกว่าที่ทำได้"],
@@ -108,6 +109,7 @@
     "unit3-step5-test-improve.html": ["ทดสอบหลาย ๆ กรณี รวมถึงกรณีขอบ แล้วจดผลลงตาราง จะเขียนบทที่ 4 ได้ง่ายขึ้นมาก"],
     "unit3-1-problem-scope.html": ["ขอบเขตที่ดีทำให้โครงงานเสร็จทันเวลา อย่าตั้งเป้าใหญ่เกินกว่าที่ทำได้ใน 6 สัปดาห์"],
     "unit3-4-testing-report.html": ["ทดสอบหลาย ๆ กรณี รวมถึงกรณีขอบ แล้วจดผลลงตาราง จะเขียนบทที่ 4 ได้ง่ายขึ้นมาก"],
+    "my-progress.html": ["ดูช่อง “สิ่งที่ควรทำต่อ” ก่อน แล้วเริ่มจากข้อแรกได้เลย"],
     "gallery.html": ["ดูผลงานรุ่นพี่และเพื่อน ๆ แล้วลองคิดว่าจะต่อยอดให้ดีขึ้นได้อย่างไร"],
     "certificate.html": ["เกียรติบัตรจะขึ้นเมื่อครูบันทึกว่าเรานำเสนอโครงงานแล้ว"]
   };
@@ -217,7 +219,7 @@
       `<button type="button" class="bn-item" id="bn-menu"><span class="bn-icon" aria-hidden="true">📚</span><span>บทเรียน</span></button>` +
       item("index.html#quest", "🗺️", "ภารกิจ", file === "index.html" && location.hash === "#quest") +
       item("arduino-lab.html", "🔬", "ทดลอง", file === "arduino-lab.html") +
-      item(st || t ? "index.html#learning-records" : "login.html", st || t ? "👤" : "🔑", st || t ? "ของฉัน" : "เข้าระบบ", file === "login.html");
+      item(st ? "my-progress.html" : t ? "index.html#learning-records" : "login.html", st || t ? "👤" : "🔑", st || t ? "ของฉัน" : "เข้าระบบ", file === "login.html" || file === "my-progress.html");
     document.body.appendChild(nav);
     document.body.classList.add("has-bottom-nav");
     nav.querySelector("#bn-menu").addEventListener("click", () => {

@@ -3661,3 +3661,28 @@ html:not([data-theme="dark"]) .code-block > code > .kw { color: #0369a1; }
   .at-opt { flex: 1 1 30%; }
   .at-opt span { min-width: 0; min-height: 2.75rem; padding: 0 .2rem; }
 }
+
+/* ลำดับการเรียน: กิจกรรมที่ยังไม่เปิด (learning-path.js) และแท็บของครู (teacher-path.js) */
+body.ct-path-locked main,
+body.ct-path-locked .unit-hero { display: none !important; }
+.ct-gate-card h2 { font-size: 1.35rem; margin: 0 0 0.6rem; border: 0; padding: 0; }
+.ct-gate-card .ct-path-note { margin: 1rem 0 0; font-size: 0.9rem; }
+#ct-path-quiz { min-height: 0; padding: 1rem 0; }
+.ct-locked { opacity: 0.68; }
+/* .qn::before เป็นเส้นเชื่อมของแผนที่ภารกิจ จึงใส่กุญแจที่ชื่อด่านแทน */
+.ct-locked:not(.qn)::before, .qn.ct-locked .qn-title::before { content: "🔒 "; font-size: 0.85em; }
+.tp-table td:nth-child(2) { white-space: nowrap; }
+.tp-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0.6rem; margin-top: 0.6rem; }
+.tp-room { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.5rem 0.8rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+.tp-seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-full); overflow: hidden; }
+.tp-seg button { border: 0; background: var(--bg-surface); color: var(--text-secondary); font: inherit; font-size: 0.88rem; padding: 0.4rem 0.75rem; cursor: pointer; white-space: nowrap; }
+.tp-seg button.on { background: var(--brand-primary); color: var(--text-on-brand, #fff); font-weight: 600; cursor: default; }
+.tp-roomrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.8rem 0; }
+.tp-chip { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0.1rem 0.2rem 0.1rem 0; padding: 0.12rem 0.35rem 0.12rem 0.65rem; border-radius: var(--radius-full); background: var(--success-bg); color: var(--success-text); font-size: 0.85rem; font-weight: 600; }
+.tp-chip button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; min-width: 1.6rem; min-height: 1.6rem; }
+.tp-modal { width: min(640px, 94vw); }
+.tp-modal h4 { margin: 1rem 0 0.2rem; }
+.tp-list { list-style: none; margin: 0; padding: 0; }
+.tp-list li { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color); }
+.tp-list li > div { flex: 1; }
+.tp-list small { display: block; color: var(--text-secondary); }

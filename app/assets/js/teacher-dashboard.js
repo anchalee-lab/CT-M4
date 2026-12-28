@@ -46,7 +46,7 @@
      เพิ่ม/ย้ายแท็บที่นี่ แล้วปรับ teacherGroups ใน main.js ให้ตรงกัน · รหัสแท็บ (#...) ใช้เป็นลิงก์ อย่าเปลี่ยน */
   const TAB_GROUPS = [
     { icon: "🏫", title: "ชั้นเรียน", sub: "ภาพรวม · เช็คชื่อ", color: "#1e3a8a",
-      tabs: [["overview", "📈 ภาพรวม"], ["students", "👤 รายบุคคล"], ["attendance", "✅ เช็คชื่อ"], ["attendance-report", "📊 รายงานการเข้าเรียน"]] },
+      tabs: [["overview", "📈 ภาพรวม"], ["students", "👤 รายบุคคล"], ["attendance", "✅ เช็คชื่อ"], ["attendance-report", "📊 รายงานการเข้าเรียน"], ["path", "🔓 ลำดับการเรียน"]] },
     { icon: "🧠", title: "หน่วยที่ 1", sub: "แนวคิดเชิงคำนวณ", color: UNITS.unit1.color,
       tabs: [["unit1", "📖 บทเรียน 1.1–1.8"], ["unit1-test", "📝 ก่อนเรียน–หลังเรียน"], ["hot", "🧩 การคิดขั้นสูง"]] },
     { icon: "🤖", title: "หน่วยที่ 2", sub: "อัลกอริทึม & สมองกลฝังตัว", color: UNITS.unit2.color,
@@ -66,7 +66,10 @@
       note: "เล่นเป็นคู่หรือทีม ใช้คะแนนรวมของทีม คะแนนที่นักเรียนเติมเองดูได้ในรายบุคคล (คำว่า “เอง”)" },
     { key: "นักสืบแยกปัญหา", id: "detective", title: "🕵️ เกมนักสืบแยกปัญหา", color: "#0f766e",
       levels: [["คดีที่ 1", "ของหายล้นโต๊ะ"], ["คดีที่ 2", "คิวห้องสมุดไม่ขยับ"], ["คดีที่ 3", "ค่าไฟพุ่งไม่ทราบสาเหตุ"],
-        ["คดีที่ 4", "พื้นลื่นปริศนา"], ["คดีที่ 5", "ชิ้นส่วนที่หายไปจากกล่อง"], ["คดีที่ 6", "ตารางกีฬาสีชนกัน"]], note: "" }
+        ["คดีที่ 4", "พื้นลื่นปริศนา"], ["คดีที่ 5", "ชิ้นส่วนที่หายไปจากกล่อง"], ["คดีที่ 6", "ตารางกีฬาสีชนกัน"]], note: "" },
+    { key: "ถอดรหัสรูปแบบ", id: "pattern", title: "🔐 เกมถอดรหัสรูปแบบ", color: "#6d28d9",
+      levels: [["ห้องที่ 1", "ห้องศิลปะ"], ["ห้องที่ 2", "ห้องคณิตศาสตร์"], ["ห้องที่ 3", "ห้องกิจการนักเรียน"], ["ห้องที่ 4", "ห้องระบบสมองกล"], ["ห้องที่ 5", "ห้องนิรภัย"]],
+      note: "โจทย์สุ่มใหม่ทุกรอบ" }
   ];
   const ALL_ITEM_IDS = [].concat(UNITS.unit1.items, UNITS.unit2.items, UNITS.unit3.items).map((x) => x[0]);
 
@@ -1009,7 +1012,7 @@
     }
     if (state.error === "old_code") { root.innerHTML = `<section class="td-card"><div class="callout"><b>สคริปต์ของชีตหลัก (data-CT-M4) ยังเป็นรุ่นเก่า</b> ยังไม่มีคำสั่ง teacherReport — กรุณาวางโค้ด <code>app/google-apps-script/Code.gs</code> รุ่นใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`; return; }
     if (state.error) { root.innerHTML = `<section class="td-card"><div class="callout">${state.error}</div><button class="btn btn-outline" data-reload="1" type="button">ลองใหม่</button></section>`; return; }
-    const views = { overview: viewOverview, students: viewStudents, attendance: window.TDAttendance.view, "attendance-report": window.TDAttendanceReport.view, unit1: viewUnit1, "unit1-test": () => prePostCard("unit1"), unit2: viewUnit2, "unit2-act": viewUnit2Acts, "unit2-test": () => prePostCard("unit2"), unit3: viewUnit3, "unit3-step": viewUnit3Steps, midterm: window.TDMidterm.view, hot: viewHot, hot3: viewHot, games: viewGames, queue: viewQueue };
+    const views = { overview: viewOverview, students: viewStudents, attendance: window.TDAttendance.view, "attendance-report": window.TDAttendanceReport.view, path: window.TDPath.view, unit1: viewUnit1, "unit1-test": () => prePostCard("unit1"), unit2: viewUnit2, "unit2-act": viewUnit2Acts, "unit2-test": () => prePostCard("unit2"), unit3: viewUnit3, "unit3-step": viewUnit3Steps, midterm: window.TDMidterm.view, hot: viewHot, hot3: viewHot, games: viewGames, queue: viewQueue };
     const q = queueCounts();
     window.CTStaffNav.sync(q.total);
     const cur = TAB_GROUPS.find((g) => g.tabs.some((t) => t[0] === state.tab));
@@ -1094,6 +1097,7 @@
   window.TDAttendance.init({ root, state, visible, render });
   window.TDAttendanceReport.init({ root, state, visible, render });
   window.TDMidterm.init({ root, state, visible, render });
+  window.TDPath.init({ root, state, visible, render });
   state.tab = TABS.some((t) => t[0] === (location.hash || "").slice(1)) ? location.hash.slice(1) : "overview";
   load();
 })();

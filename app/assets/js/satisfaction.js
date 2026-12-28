@@ -34,7 +34,7 @@
     const d = await SS.apiGet("satisStatus", { idToken: tok });
     if (d && d.ok && d.done) { root.innerHTML = SF.THANKS; return; }
     if (d && d.ok && d.form === "student" && d.open) { SF.mount(root, "student", { submit }); return; }
-    if (d && d.ok) { card("<h2>🔒 ครูยังไม่เปิดแบบประเมิน</h2><p>เมื่อครูเปิดแล้วจะทำแบบประเมินได้ที่หน้านี้</p>"); return; } // รวมสคริปต์รุ่นเก่าที่ยังไม่มีคำสั่งนี้
+    if (d && d.ok) { card("<h2>🔒 ยังไม่เปิดแบบประเมิน</h2><p>เมื่อเปิดแล้วจะทำแบบประเมินได้ที่หน้านี้</p>"); return; } // รวมสคริปต์รุ่นเก่าที่ยังไม่มีคำสั่งนี้
     if (d && d.error === "login_required") { SS.setStudentToken(null); askSignIn(); return; }
     card(`<div class="callout">${d && d.error === "not_registered" ? "ไม่พบบัญชีนี้ในรายชื่อนักเรียน กรุณาแจ้งครูผู้สอน" : "โหลดไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่"}</div><button type="button" class="btn btn-outline" id="sat-retry">ลองใหม่</button>`);
     document.getElementById("sat-retry").addEventListener("click", load);
