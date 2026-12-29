@@ -162,7 +162,7 @@
   function render() {
     if (state.loading) { root.innerHTML = `<section class="td-card"><p>⏳ กำลังรวบรวมสถิติจากชีต...</p></section>`; return; }
     if (state.error === "login") { root.innerHTML = `<section class="td-card"><div class="callout">หน้านี้สำหรับผู้ดูแลระบบ กรุณา <a href="login.html?next=admin-dashboard.html">ลงชื่อเข้าใช้</a></div></section>`; return; }
-    if (state.error === "not_admin") { root.innerHTML = `<section class="td-card"><div class="callout">บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ (role ในแท็บ Teachers ต้องเป็น admin) · <a href="teacher-dashboard.html?as=teacher">ไปแผงควบคุมครู</a></div></section>`; return; }
+    if (state.error === "not_admin") { root.innerHTML = `<section class="td-card"><div class="callout">บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ (role ในแท็บ Teachers ต้องเป็น admin) · <a href="teacher-dashboard.html?as=teacher">ไปหน้าการจัดการสำหรับครู</a></div></section>`; return; }
     if (state.error === "reauth") {
       root.innerHTML = `<section class="td-card"><h2>🔑 กรุณาลงชื่อเข้าใช้อีกครั้ง</h2><p>การลงชื่อเข้าใช้มีอายุ 1 ชั่วโมง กดปุ่มด้านล่างเพื่อต่ออายุ</p><div id="ad-reauth"></div></section>`;
       window.SheetsSync.renderReauthButton(document.getElementById("ad-reauth"), () => load());

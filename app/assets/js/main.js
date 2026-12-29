@@ -575,7 +575,7 @@
       return curFile === f && (!h || (curHash || (f === "teacher-dashboard.html" ? "#overview" : "")) === "#" + h);
     };
     const groupsHtml = groups.map((g, idx) => {
-      // แผงควบคุมครูมีหลายหมวดในไฟล์เดียว จึงเปิดเฉพาะหมวดของแท็บปัจจุบัน
+      // การจัดการสำหรับครูมีหลายหมวดในไฟล์เดียว จึงเปิดเฉพาะหมวดของแท็บปัจจุบัน
       const current = curFile === "teacher-dashboard.html" ? g.children.some((c) => isAct(c.href))
         : curFile === g.href.split("#")[0] || g.children.some((c) => c.href.split("#")[0] === curFile);
       return `
@@ -1129,7 +1129,7 @@
 
     const teacherTools = teacher
       ? `<div class="ct-account-sep">${isTh ? "สลับมุมมอง" : "Switch view"}</div>
-         <a class="ct-account-item" href="teacher-dashboard.html?as=teacher">📊 ${isTh ? "แผงควบคุมครู" : "Teacher dashboard"}</a>
+         <a class="ct-account-item" href="teacher-dashboard.html?as=teacher">📊 ${isTh ? "การจัดการสำหรับครู" : "Teacher dashboard"}</a>
          ${teacher.role === "admin" ? `<a class="ct-account-item" href="admin-dashboard.html?as=admin">🛡️ ${isTh ? "แผงผู้ดูแลระบบ" : "Admin dashboard"}</a>` : ""}
          <a class="ct-account-item" href="index.html?as=student">👁️ ${isTh ? "ดูหน้าจอแบบนักเรียน" : "View as student"}</a>
          <div class="ct-account-sep">${isTh ? "สำหรับครูผู้สอน" : "Teacher tools"}</div>

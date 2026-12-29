@@ -3043,7 +3043,7 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .pt-crit tr.fix td { background: color-mix(in srgb, #ef4444 7%, transparent); }
 
 /* ==========================================================================
-   โหมดครู / ผู้ดูแลระบบ / มุมมองนักเรียน + แผงควบคุมครูและ admin (2026-12-18)
+   โหมดครู / ผู้ดูแลระบบ / มุมมองนักเรียน + การจัดการสำหรับครูและ admin (2026-12-18)
    ========================================================================== */
 .ct-mode-bar { position: sticky; top: var(--nav-height); z-index: 40; color: #fff; font-size: 0.9rem; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12); }
 .ct-mode-bar.ct-mode-teacher { background: linear-gradient(90deg, #0b1f4d, #1e3a8a); }
@@ -3079,7 +3079,7 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .td-tab { border: 0; background: none; font: inherit; font-weight: 600; color: var(--text-secondary); padding: 0.55rem 0.9rem; border-radius: 10px 10px 0 0; cursor: pointer; margin-bottom: -2px; border-bottom: 3px solid transparent; }
 .td-tab:hover { background: var(--bg-subtle); }
 .td-tab.on { color: var(--brand-primary); border-bottom-color: var(--brand-primary); background: var(--bg-tint); }
-/* หมวดของแผงควบคุมครู: สี --c ตามเมนูของนักเรียน */
+/* หมวดของการจัดการสำหรับครู: สี --c ตามเมนูของนักเรียน */
 .td-cats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.55rem; margin-bottom: 0.7rem; }
 .td-cat { display: flex; align-items: center; gap: 0.55rem; min-height: 60px; padding: 0.5rem 0.65rem; font: inherit; text-align: left; cursor: pointer; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-color); border-top: 4px solid var(--c); border-radius: var(--radius-md); }
 .td-cat:hover { background: color-mix(in srgb, var(--c) 8%, var(--bg-surface)); }
@@ -3603,7 +3603,7 @@ html:not([data-theme="dark"]) .code-block > code > .kw { color: #0369a1; }
 [data-theme="dark"] .lab-tab.active .lt-count { background: rgba(255, 255, 255, .35); }
 .mt-rounds { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
 
-/* ===== เช็คชื่อเข้าเรียน (แผงควบคุมครู) ===== */
+/* ===== เช็คชื่อเข้าเรียน (การจัดการสำหรับครู) ===== */
 .at-P { --at: #047857; } .at-L { --at: #b45309; } .at-E { --at: #0e7490; } .at-S { --at: #1d4ed8; } .at-B { --at: #6d28d9; } .at-V { --at: #475569; } .at-A { --at: #b91c1c; }
 .at-date { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
 .at-date input, .at-note { font: inherit; padding: .35rem .5rem; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-surface); color: var(--text-primary); }
