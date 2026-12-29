@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<title>ครอสเวิร์ดวิทยาการคำนวณ</title>
+<title>ครอสเวิร์ดคำศัพท์</title>
 <meta name="claude:search" content="Crossword game in Thai for a grade 10 computing science class, with three parts: computational thinking, microcontrollers and sensors, and the engineering design process. Players fill English words from Thai clues alone, in pairs, in teams or as a whole class, with a timer, hints and a score. Yellow poster look with a small robot and big letter tiles.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
@@ -29,6 +29,7 @@ label{display:block;font-weight:600;margin-bottom:4px}
 .seg{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .seg button{padding:8px 4px}
 .seg button[aria-pressed=true]{background:var(--coral);color:var(--ink)}
+.cats{display:flex;flex-wrap:wrap;gap:8px}.cats button{min-height:44px;padding:6px 14px;font-size:15px;border-radius:99px}.cats button[aria-pressed=true]{background:var(--ink);color:#fff}
 .parts{display:grid;gap:8px}
 .parts button{text-align:start;font:400 16px/1.4 Sarabun,sans-serif}.parts button[aria-pressed=true]{background:var(--sky);font-weight:600}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}
@@ -144,7 +145,7 @@ dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
 <body>
 <main id="home">
   <div>
-    <h1>ครอสเวิร์ด<br>วิทยาการคำนวณ</h1>
+    <h1>ครอสเวิร์ด<br>คำศัพท์</h1>
     <p style="font-size:18px;margin-top:6px">ชั้นมัธยมศึกษาปีที่ 4</p>
     <svg class="art" viewBox="0 0 460 340" role="img" aria-label="หุ่นยนต์ถือแผ่นตัวอักษรคำว่า LOOP และ CODE ไขว้กัน">
       <ellipse cx="230" cy="322" rx="200" ry="13" fill="#e0ac00"/>
@@ -161,7 +162,8 @@ dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
     </svg>
   </div>
   <div class="panel">
-    <div class="parts" id="parts" role="group" aria-label="เลือกตอน"></div>
+    <div class="cats" id="cats" role="group" aria-label="เลือกหมวดคำศัพท์"></div>
+    <div class="parts" id="parts" role="group" aria-label="เลือกชุดคำ"></div>
     <div class="seg" id="modes" role="group" aria-label="วิธีเล่น">
       <button data-m="solo">เล่นเดี่ยว</button><button data-m="pair">เล่นเป็นคู่</button><button data-m="team">เล่นเป็นทีม</button><button data-m="class" aria-describedby="classNote" disabled>เล่นทั้งห้อง</button>
     </div>
@@ -221,6 +223,7 @@ dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
 
 <dialog id="help"><h2>วิธีเล่น</h2><ul>
   <li>อ่านคำใบ้ภาษาไทย แล้วเติมคำตอบเป็นภาษาอังกฤษ ช่องละ 1 ตัวอักษร</li>
+  <li>เลือกหมวดที่สนใจ แล้วเลือกชุดคำก่อนเริ่มเล่น ถ้าเล่นคู่หรือทีม คนสร้างห้องเป็นคนเลือกชุดคำ</li>
   <li>แตะช่องเดิมซ้ำเพื่อสลับระหว่างแนวนอนกับแนวตั้ง</li>
   <li><b>เล่นเป็นคู่ (2 คน)</b> จับคู่กับเพื่อน 1 คน ใช้คนละเครื่อง คนหนึ่งสร้างห้องแล้วบอกรหัสให้เพื่อน ทั้งสองคนช่วยกันเติมตารางเดียวกัน และได้คะแนนร่วมกัน เช่น คนหนึ่งทำแนวนอน อีกคนทำแนวตั้ง</li>
   <li><b>เล่นเป็นทีม (ไม่เกิน 6 คน)</b> หัวหน้าทีมสร้างห้อง ตั้งชื่อทีม แล้วบอกรหัสให้สมาชิก ทุกคนใช้เครื่องของตัวเอง แบ่งคำใบ้กันแล้วเติมตารางเดียวกัน จบเกมแล้วนำคะแนนและเวลาไปเทียบกับทีมอื่น</li>
@@ -2622,7 +2625,100 @@ const PARTS = { 1: { name: "แนวคิดเชิงคำนวณ", word
   ["PLANNING",11,5,0,"การวางแผน","การกำหนดลำดับงาน เวลา และผู้รับผิดชอบไว้ล่วงหน้า"],
   ["PROBLEM",0,8,0,"ปัญหา","สถานการณ์หรือความต้องการที่ต้องหาทางแก้ไข เป็นจุดเริ่มต้นของกระบวนการ"],
   ["DESIGN",1,0,0,"การออกแบบ","การถ่ายทอดแนวคิดเป็นภาพร่าง แผนภาพ หรือแบบจำลอง ก่อนลงมือสร้าง"],
-  ["SEARCH",4,0,0,"การค้นหา","การสืบเสาะหาแนวคิดที่เกี่ยวข้องจากหนังสือ อินเทอร์เน็ต หรือผู้เชี่ยวชาญ"]] } };
+  ["SEARCH",4,0,0,"การค้นหา","การสืบเสาะหาแนวคิดที่เกี่ยวข้องจากหนังสือ อินเทอร์เน็ต หรือผู้เชี่ยวชาญ"]] },
+11: { cat: "สัตว์และธรรมชาติ", name: "สัตว์น่ารู้", words: [
+  ["BUTTERFLY",3,4,1,"ผีเสื้อ","แมลงปีกสวยที่เคยเป็นหนอนและดักแด้มาก่อน"],
+  ["PENGUIN",7,3,0,"เพนกวิน","นกที่บินไม่ได้แต่ว่ายน้ำเก่ง ส่วนใหญ่อยู่ในซีกโลกใต้"],
+  ["SQUIRREL",4,8,1,"กระรอก","สัตว์ฟันแทะหางเป็นพวง ชอบปีนต้นไม้และเก็บถั่ว"],
+  ["EAGLE",5,6,1,"นกอินทรี","นกนักล่าขนาดใหญ่ สายตาคมมาก ใช้กรงเล็บจับเหยื่อ"],
+  ["TURTLE",5,1,0,"เต่า","สัตว์เลื้อยคลานที่มีกระดองหุ้มตัว หลายชนิดขึ้นมาวางไข่บนหาด"],
+  ["GIRAFFE",9,0,0,"ยีราฟ","สัตว์ที่สูงที่สุดในโลก คอยาว กินใบไม้บนยอดต้น"],
+  ["DOLPHIN",11,6,0,"โลมา","สัตว์เลี้ยงลูกด้วยนมในทะเลที่ฉลาด ส่งเสียงความถี่สูงเพื่อหาทิศทางและสื่อสาร"],
+  ["ELEPHANT",5,12,1,"ช้าง","สัตว์บกที่ตัวใหญ่ที่สุดในโลก มีงวง และเป็นสัตว์ประจำชาติไทย"],
+  ["OCTOPUS",0,2,1,"หมึกยักษ์","สัตว์ทะเลไม่มีกระดูกสันหลัง มี 8 แขนและหัวใจ 3 ดวง"],
+  ["CROCODILE",1,2,0,"จระเข้","สัตว์เลื้อยคลานขนาดใหญ่ในแม่น้ำ มีฟันแหลมและแรงกัดมหาศาล"]] },
+12: { cat: "สัตว์และธรรมชาติ", name: "ธรรมชาติรอบโลก", words: [
+  ["EARTHQUAKE",0,4,1,"แผ่นดินไหว","การสั่นสะเทือนของพื้นดินเมื่อแผ่นเปลือกโลกขยับตัว"],
+  ["DESERT",0,3,0,"ทะเลทราย","พื้นที่แห้งแล้งที่ฝนตกน้อยมาก เช่น ซาฮารา"],
+  ["RAINBOW",0,7,1,"รุ้งกินน้ำ","แถบโค้งหลายสีบนท้องฟ้า เกิดจากแสงแดดผ่านละอองน้ำ"],
+  ["LIGHTNING",3,0,0,"ฟ้าแลบ","แสงวาบบนท้องฟ้าจากการปล่อยประจุไฟฟ้า มักเห็นก่อนได้ยินเสียงฟ้าร้อง"],
+  ["VOLCANO",1,0,1,"ภูเขาไฟ","ภูเขาที่พ่นลาวา เถ้าถ่าน และแก๊สออกมาได้"],
+  ["WATERFALL",9,1,0,"น้ำตก","สายน้ำที่ไหลตกจากหน้าผาสูง เช่น ไนแอการา"],
+  ["FOREST",5,6,0,"ป่าไม้","พื้นที่กว้างที่มีต้นไม้หนาแน่น เป็นบ้านของสัตว์ป่า"],
+  ["RECYCLE",4,9,1,"นำกลับมาใช้ใหม่","การแปรรูปของที่ใช้แล้ว เช่น ขวดพลาสติก ให้เป็นวัสดุใหม่"],
+  ["CLIMATE",0,11,1,"ภูมิอากาศ","ลักษณะอากาศโดยเฉลี่ยของพื้นที่หนึ่งในช่วงเวลายาวนานหลายสิบปี"],
+  ["ISLAND",6,2,1,"เกาะ","แผ่นดินที่มีน้ำล้อมรอบทุกด้าน เช่น ภูเก็ต"]] },
+21: { cat: "อาหาร", name: "วัตถุดิบและของกิน", words: [
+  ["VEGETABLE",4,3,1,"ผัก","คำเรียกรวมของพืชที่เรานำมากิน เช่น คะน้า แคร์รอต กะหล่ำปลี"],
+  ["CHEESE",5,0,0,"ชีส","อาหารที่ทำจากนม มักโรยหน้าพิซซ่าแล้วยืดได้"],
+  ["SHRIMP",4,1,1,"กุ้ง","สัตว์น้ำมีเปลือก เป็นวัตถุดิบหลักของต้มยำชนิดหนึ่งที่ดังไปทั่วโลก"],
+  ["PEANUT",9,1,0,"ถั่วลิสง","ถั่วที่ฝักอยู่ใต้ดิน ใช้ทำเนยทาขนมปัง หลายคนแพ้อาหารชนิดนี้"],
+  ["PINEAPPLE",7,0,0,"สับปะรด","ผลไม้รสเปรี้ยวอมหวาน เปลือกมีตารอบผล มีใบแหลมอยู่ด้านบน"],
+  ["GARLIC",11,0,0,"กระเทียม","เครื่องเทศเป็นกลีบ กลิ่นแรง นิยมเจียวโรยหน้าอาหาร"],
+  ["HONEY",4,8,1,"น้ำผึ้ง","ของเหลวรสหวานที่ผึ้งสร้างจากน้ำหวานของดอกไม้"],
+  ["NOODLE",0,5,1,"ก๋วยเตี๋ยว","อาหารเส้นที่ทำจากแป้ง กินแบบน้ำหรือแห้งก็ได้"],
+  ["MUSHROOM",2,0,0,"เห็ด","ไม่ใช่พืชและไม่ใช่สัตว์ แต่เป็นราชนิดหนึ่ง หลายชนิดกินได้ บางชนิดมีพิษ"],
+  ["COCONUT",0,1,0,"มะพร้าว","ผลไม้เปลือกแข็ง ข้างในมีน้ำและเนื้อสีขาว ใช้คั้นกะทิ"]] },
+22: { cat: "อาหาร", name: "ในครัวและร้านอาหาร", words: [
+  ["REFRIGERATOR",7,0,0,"ตู้เย็น","เครื่องใช้ไฟฟ้าที่เก็บอาหารให้เย็นและอยู่ได้นาน"],
+  ["BOIL",6,10,1,"ต้ม","การทำอาหารในน้ำที่ร้อนถึง 100 องศาเซลเซียส"],
+  ["KNIFE",5,4,1,"มีด","อุปกรณ์มีคมสำหรับหั่นและสับ ตัวอักษรแรกไม่ออกเสียง"],
+  ["DESSERT",9,0,0,"ของหวาน","จานที่กินปิดท้ายมื้อ เช่น เค้กหรือไอศกรีม ระวังสะกดสลับกับทะเลทราย"],
+  ["INGREDIENT",0,6,1,"ส่วนผสม","ของแต่ละอย่างที่ใส่ลงไปเพื่อทำอาหาร เช่น ไข่ แป้ง น้ำตาล"],
+  ["BREAKFAST",2,2,1,"อาหารเช้า","มื้อแรกของวัน"],
+  ["RECIPE",3,6,0,"สูตรอาหาร","รายการส่วนผสมและขั้นตอนการทำอาหารหนึ่งจาน"],
+  ["MENU",1,4,0,"รายการอาหาร","สิ่งที่พนักงานนำมาให้เลือกว่าจะสั่งอะไร พร้อมราคา"],
+  ["SPICY",1,9,1,"เผ็ด","รสชาติที่เกิดจากพริก เช่น ส้มตำใส่พริกหลายเม็ด"],
+  ["WAITER",2,0,1,"พนักงานเสิร์ฟ","คนที่รับออร์เดอร์และนำอาหารมาที่โต๊ะ (ผู้ชาย)"]] },
+31: { cat: "กีฬา", name: "ชนิดกีฬา", words: [
+  ["MARATHON",5,0,0,"มาราธอน","การวิ่งแข่งระยะทาง 42.195 กิโลเมตร"],
+  ["TENNIS",2,7,1,"เทนนิส","กีฬาใช้แร็กเกตตีลูกสีเหลืองอมเขียว มีรายการดังชื่อวิมเบิลดัน"],
+  ["FOOTBALL",2,4,1,"ฟุตบอล","กีฬาทีมละ 11 คน ใช้เท้าเป็นหลัก มีการแข่งขันระดับโลกทุก 4 ปี"],
+  ["VOLLEYBALL",3,3,0,"วอลเลย์บอล","กีฬาทีมละ 6 คน ใช้มือตบลูกข้ามตาข่ายสูง"],
+  ["BADMINTON",2,10,1,"แบดมินตัน","กีฬาที่ใช้ไม้ตีลูกขนไก่ข้ามตาข่าย"],
+  ["BOXING",10,6,0,"มวย","กีฬาต่อสู้บนเวที นักกีฬาสวมนวมทั้งสองมือ"],
+  ["ARCHERY",4,2,1,"ยิงธนู","กีฬาที่เล็งลูกศรไปยังเป้าวงกลม"],
+  ["GYMNASTICS",3,0,1,"ยิมนาสติก","กีฬาที่แสดงความยืดหยุ่นและการทรงตัว เช่น ตีลังกา บาร์คู่"],
+  ["SWIMMING",12,0,0,"ว่ายน้ำ","กีฬาทางน้ำ มีท่าฟรีสไตล์ กรรเชียง กบ และผีเสื้อ"],
+  ["CYCLING",0,12,1,"ปั่นจักรยาน","กีฬาบนสองล้อที่ใช้แรงขาปั่น มีรายการดังคือตูร์เดอฟร็องส์"]] },
+32: { cat: "กีฬา", name: "สนามและการแข่งขัน", words: [
+  ["WHISTLE",6,0,0,"นกหวีด","อุปกรณ์ชิ้นเล็กที่ใช้เป่าให้เริ่มหรือหยุดการแข่งขัน"],
+  ["SCORE",6,3,1,"คะแนน","ตัวเลขที่บอกว่าใครกำลังนำหรือตาม"],
+  ["COACH",8,2,0,"ผู้ฝึกสอน","คนที่วางแผนฝึกซ้อมและกำหนดแท็กติกให้ทีม"],
+  ["REFEREE",10,0,0,"กรรมการผู้ตัดสิน","คนที่ควบคุมการแข่งขันให้เป็นไปตามกติกา เช่น แจกใบแดงในฟุตบอล"],
+  ["TROPHY",2,1,1,"ถ้วยรางวัล","รางวัลทรงถ้วยที่ทีมชนะชูฉลองกัน"],
+  ["STADIUM",2,0,0,"สนามกีฬา","สถานที่ขนาดใหญ่ที่มีอัฒจันทร์ล้อมรอบ ใช้จัดการแข่งขัน"],
+  ["MEDAL",0,3,1,"เหรียญรางวัล","รางวัลคล้องคอ มีทอง เงิน และทองแดง"],
+  ["GOALKEEPER",4,0,0,"ผู้รักษาประตู","ผู้เล่นฟุตบอลที่ใช้มือจับลูกได้ในเขตโทษ"],
+  ["TEAMWORK",3,8,1,"การทำงานเป็นทีม","การร่วมมือกันของสมาชิกเพื่อไปถึงเป้าหมายเดียวกัน"],
+  ["CHAMPION",0,0,0,"แชมป์","ผู้ชนะเลิศของรายการแข่งขัน"]] },
+41: { cat: "ท่องเที่ยว", name: "เตรียมตัวเดินทาง", words: [
+  ["RESERVATION",7,2,0,"การจองล่วงหน้า","การขอเก็บห้องพักหรือที่นั่งไว้ให้เราก่อนไปถึง"],
+  ["TRAIN",3,12,1,"รถไฟ","พาหนะที่มีหลายตู้ต่อกันและวิ่งบนราง"],
+  ["PASSPORT",3,5,0,"หนังสือเดินทาง","เอกสารเล่มเล็กที่ต้องใช้เมื่อเดินทางออกนอกประเทศ"],
+  ["DEPARTURE",0,6,1,"การออกเดินทาง","คำบนป้ายสนามบินที่บอกเที่ยวบินขาออก ตรงข้ามกับ arrival"],
+  ["DESTINATION",1,8,1,"จุดหมายปลายทาง","สถานที่ที่เรากำลังเดินทางไปให้ถึง"],
+  ["HOTEL",10,7,0,"โรงแรม","ที่พักแบบจ่ายเงินรายคืน จัดระดับด้วยจำนวนดาว"],
+  ["TICKET",6,10,1,"ตั๋ว","สิ่งที่ต้องซื้อก่อนขึ้นรถไฟหรือเข้าชมภาพยนตร์"],
+  ["AIRPORT",5,2,1,"สนามบิน","สถานที่ขึ้นและลงของเครื่องบิน เช่น สุวรรณภูมิ"],
+  ["MAP",5,1,0,"แผนที่","ภาพย่อของพื้นที่ที่ช่วยบอกทาง"],
+  ["LUGGAGE",1,0,0,"กระเป๋าเดินทาง","สัมภาระที่ใส่เสื้อผ้าและของใช้ระหว่างเดินทาง เป็นคำนามนับไม่ได้"]] },
+42: { cat: "ท่องเที่ยว", name: "สถานที่และกิจกรรม", words: [
+  ["PHOTOGRAPH",2,1,0,"ภาพถ่าย","ภาพที่ได้จากการกดชัตเตอร์กล้อง"],
+  ["TEMPLE",2,4,1,"วัด","สถานที่ทางศาสนา ในไทยมีหลายหมื่นแห่ง เช่น วัดพระแก้ว"],
+  ["MUSEUM",4,4,0,"พิพิธภัณฑ์","สถานที่เก็บและจัดแสดงของเก่า งานศิลปะ หรือความรู้"],
+  ["MARKET",0,7,1,"ตลาด","แหล่งรวมร้านขายของ บางแห่งอยู่บนเรือ เช่น ดำเนินสะดวก"],
+  ["SOUVENIR",7,0,0,"ของที่ระลึก","ของที่ซื้อกลับมาเพื่อจดจำการเดินทางหรือฝากเพื่อน"],
+  ["CAMPING",0,5,0,"ตั้งแคมป์","การนอนเต็นท์ท่ามกลางธรรมชาติ"],
+  ["TOURIST",5,2,1,"นักท่องเที่ยว","คนที่เดินทางไปเที่ยวชมสถานที่ต่างๆ"],
+  ["MOUNTAIN",4,9,1,"ภูเขา","พื้นดินที่สูงขึ้นไปมาก เช่น ดอยอินทนนท์"],
+  ["FESTIVAL",5,0,1,"เทศกาล","งานเฉลิมฉลองตามโอกาส เช่น สงกรานต์ ลอยกระทง"],
+  ["BEACH",9,7,0,"ชายหาด","พื้นทรายริมทะเล เหมาะกับเดินเล่นและก่อปราสาททราย"]] }
+};
+const CT = "วิทยาการคำนวณ", catOf = (n) => PARTS[n].cat || CT;
+const CATS = [...new Set([1, ...Object.keys(PARTS)].map(catOf))];
+const shortName = (n) => (PARTS[n].cat ? PARTS[n].name : `ตอนที่ ${n}`);
+const fullName = (n) => (PARTS[n].cat ? `${PARTS[n].cat}: ${PARTS[n].name}` : `ตอนที่ ${n} ${PARTS[n].name}`); // ชื่อที่ส่งให้ครูด้วย หน้าครูจับคู่ด้วยคำขึ้นต้น "ตอนที่ n"
 const COLORS = ["#ff5a3c","#0b7bd6","#0f9d58","#b03fc4","#c97a00","#00979c"];
 const DIR = ["แนวนอน","แนวตั้ง"], MODE = { solo: "เล่นเดี่ยว", pair: "เล่นเป็นคู่", team: "เล่นเป็นทีม", class: "เล่นทั้งห้อง" }, LIMIT = { pair: 2, team: 6, class: 60 };
 const $ = (id) => document.getElementById(id);
@@ -2762,20 +2858,20 @@ function render() {
   if (!g) { account(); show("home"); return; }
   if (g.phase === "lobby") {
     show("lobby");
-    $("lobbyTitle").textContent = `${title()} · ตอนที่ ${partNo} ${part.name}`; $("code").textContent = room;
+    $("lobbyTitle").textContent = `${title()} · ${fullName(partNo)}`; $("code").textContent = room;
     $("count").textContent = `เข้าห้องแล้ว ${players.length} คน จากไม่เกิน ${LIMIT[g.mode]} คน`;
     $("who").replaceChildren(...players.map((p) => { const li = document.createElement("li"); li.textContent = p.name + (p.id === my ? " (ฉัน)" : ""); return li; }));
     $("start").disabled = !live; $("start").hidden = !boss();
     $("startNote").textContent = boss() ? "กดเริ่มแล้วเวลาจะเดินพร้อมกันทุกเครื่อง เพื่อนที่มาทีหลังยังเข้าห้องได้" : "รอครูกดเริ่มเกม";
     if (players.length > seen) replay($("count"), "bump"); seen = players.length;
   } else if (g.phase === "play") {
-    const first = $("play").hidden; if (first) $("prog").classList.remove("bump"); show("play"); $("playTitle").textContent = `ตอนที่ ${partNo} · ${title()}`;
+    const first = $("play").hidden; if (first) $("prog").classList.remove("bump"); show("play"); $("playTitle").textContent = `${shortName(partNo)} · ${title()}`;
     $("quitText").textContent = room ? `ออกแล้วกลับเข้าห้องเดิมได้ด้วยรหัส ${room}` : "ถ้าออก ตารางที่เติมไว้จะหายไป";
     $("moreRoom").textContent = room ? `รหัสห้อง ${room} มีผู้เล่น ${players.map((p) => p.name).join(", ")}` : "";
     draw(); if (first) { fit(); $("grid").focus({ preventScroll: true }); }
   } else {
     show("end"); scrollTo(0, 0);
-    $("endWho").textContent = `${title()} · ตอนที่ ${partNo} ${part.name}`;
+    $("endWho").textContent = `${title()} · ${fullName(partNo)}`;
     $("endTitle").textContent = g.solved ? "ครบทุกคำแล้ว เก่งมาก!" : `ตอบถูก ${words.filter(right).length} จาก ${words.length} คำ`;
     const t = tally(), fast = bonus(); $("eScore").textContent = t.total + fast; $("eSum").textContent = `คำศัพท์ ${t.total} จาก ${words.length * FULL} คะแนน + โบนัสเวลา ${fast} คะแนน` + (g.solved ? "" : " (โบนัสได้เมื่อเติมถูกครบทุกคำ)"); $("eachBox").hidden = !room; people($("each"), room ? t.list : [], true); $("eTime").textContent = mmss(g.end - g.start); $("eHint").textContent = g.hints; report(t, fast);
     $("ans").replaceChildren(...words.map((w) => { const li = document.createElement("li"), i = document.createElement("i"), b = document.createElement("b"), p = document.createElement("p"); i.textContent = right(w) ? "ถูก" : "ยังไม่ถูก"; i.style.color = right(w) ? "#12713c" : "#a52610"; b.textContent = `${w.a} ${w.th}`; p.textContent = w.clue; li.append(i, b, p); return li; }));
@@ -2805,7 +2901,7 @@ function report(t, fast) { // เรียกเมื่อแสดงหน�
   const mark = (done) => { const m = memo("cw-logged"); if (done) m[id] = 1; else delete m[id]; store("cw-logged", JSON.stringify(Object.fromEntries(Object.entries(m).slice(-30)))); };
   mark(true); out.textContent = "กำลังส่งคะแนนให้ครู";
   window.SheetsSync.logGame({
-    game: "Crossword", level: `ตอนที่ ${partNo} ${part.name}`, mode: MODE[g.mode], attempt: n,
+    game: "Crossword", level: fullName(partNo), mode: MODE[g.mode], attempt: n,
     result: `ถูก ${words.filter(right).length}/${words.length} คำ ช่วย ${g.hints}` + (room ? ` เอง ${mine}` : ""),
     score: t.total, max: words.length * FULL, bonus: fast, seconds: Math.round((g.end - g.start) / 1000)
   }).then((r) => {
@@ -2893,13 +2989,16 @@ const INFO = {
   team: "เล่นทีมละไม่เกิน 6 คน ใช้คนละเครื่อง หัวหน้าทีมสร้างห้องแล้วบอกรหัสให้สมาชิก แบ่งคำใบ้กันแล้วเติมตารางเดียวกัน จบแล้วเทียบคะแนนและเวลากับทีมอื่น",
   class: "ครูสร้างห้องแล้วฉาย QR code ให้นักเรียนเข้ามาช่วยกันเติมตารางเดียว ไม่เกิน 60 คน" };
 const lockClass = () => { const t = ONLINE && CLASS_OPEN && !!store("cw-key"); document.querySelector("[data-m=class]").disabled = !t; $("classNote").hidden = t; $("teacher").hidden = !ONLINE || !CLASS_OPEN || t; $("classSoon").hidden = CLASS_OPEN; };
-const HOME = ["parts", "modes", "modeInfo", "classNote", "teacher", "netBox", "joinLabel", "join"];
+const HOME = ["cats", "parts", "modes", "modeInfo", "classNote", "teacher", "netBox", "joinLabel", "join"];
 let invited = "";
 const setMode = (m) => { mode = m; $("teamLabel").textContent = m === "class" ? "ชื่อห้องเรียน เช่น ม.4/1" : "ชื่อทีม (สำหรับคนสร้างห้อง)"; document.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m)); $("soloBox").hidden = m !== "solo"; $("netBox").hidden = m === "solo" || !ONLINE; $("offline").hidden = ONLINE; $("joinBox").hidden = !ONLINE; $("modeInfo").textContent = INFO[m]; fail(); };
 $("teacher").onclick = () => { $("key").value = ""; invalid("key", ""); $("teach").showModal(); };
 $("keyOk").onclick = () => { const v = $("key").value.trim(); if (!invalid("key", v ? "" : "ใส่รหัสครูก่อนนะ")) return; store("cw-key", v); $("teach").close(); lockClass(); setMode("class"); };
 $("key").onkeydown = (e) => { if (e.key === "Enter") $("keyOk").click(); };
-const setPick = (n) => { pick = PARTS[n] ? +n : 1; store("cw-part", String(pick)); $("parts").innerHTML = Object.entries(PARTS).map(([k, p]) => `<button data-part="${k}" aria-pressed="${+k === pick}">ตอนที่ ${k} ${p.name} (${p.words.length} คำ)</button>`).join(""); };
+const setPick = (n) => { pick = PARTS[n] ? +n : 1; store("cw-part", String(pick)); const now = catOf(pick);
+  $("cats").innerHTML = CATS.map((c) => `<button data-cat="${c}" aria-pressed="${c === now}">${c}</button>`).join("");
+  $("parts").innerHTML = Object.entries(PARTS).filter(([k]) => catOf(k) === now).map(([k, p]) => `<button data-part="${k}" aria-pressed="${+k === pick}">${p.cat ? p.name : fullName(k)} (${p.words.length} คำ)</button>`).join(""); };
+$("cats").onclick = (e) => { const c = e.target.closest("[data-cat]")?.dataset.cat; if (!c || c === catOf(pick)) return; setPick(Object.keys(PARTS).find((k) => catOf(k) === c)); $("cats").querySelector("[aria-pressed=true]").focus({ preventScroll: true }); };
 $("parts").onclick = (e) => { const b = e.target.closest("[data-part]"); if (b) { setPick(b.dataset.part); $("parts").querySelector("[aria-pressed=true]").focus({ preventScroll: true }); } };
 $("modes").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b) setMode(b.dataset.m); };
 $("solo").onclick = () => { if (!named()) return; room = null; skew = 0; g = newGame(pick, "solo", ""); setPart(pick); took({ t: "start" }, Date.now()); };
