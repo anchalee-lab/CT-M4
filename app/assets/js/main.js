@@ -543,7 +543,7 @@
     ];
     const adminGroups = [
       {
-        short: "แผงผู้ดูแลระบบ", sub: "การเข้าใช้ · ปริมาณข้อมูล", color: "#be123c", icon: "🛡️",
+        short: "การจัดการสำหรับผู้ดูแลระบบ", sub: "การเข้าใช้ · ปริมาณข้อมูล", color: "#be123c", icon: "🛡️",
         href: "admin-dashboard.html",
         children: [
           { href: "admin-dashboard.html#usage", label: "ปริมาณการเข้าใช้งาน" },
@@ -668,7 +668,7 @@
     else if (file === "classroom-tools.html" && mode === "student") mode = "teacher";
     else if (!STAFF_PAGES.includes(file) && file !== "index.html" && file !== "project-team.html" && mode !== "student") mode = "student";
     SS.setViewMode(mode);
-    // ครูสั่ง 2026-12-19: โหมดผู้ดูแลระบบไม่ใช้เครื่องมือห้องเรียน (จัดการบัญชีย้ายไปแผงผู้ดูแลระบบ)
+    // ครูสั่ง 2026-12-19: โหมดผู้ดูแลระบบไม่ใช้เครื่องมือห้องเรียน (จัดการบัญชีย้ายไปการจัดการสำหรับผู้ดูแลระบบ)
     if (file === "classroom-tools.html" && (mode === "admin" || (window.location.hash === "#admin" && t.role === "admin"))) {
       window.location.replace("admin-dashboard.html?as=admin#roster");
       return;
@@ -1130,7 +1130,7 @@
     const teacherTools = teacher
       ? `<div class="ct-account-sep">${isTh ? "สลับมุมมอง" : "Switch view"}</div>
          <a class="ct-account-item" href="teacher-dashboard.html?as=teacher">📊 ${isTh ? "การจัดการสำหรับครู" : "Teacher dashboard"}</a>
-         ${teacher.role === "admin" ? `<a class="ct-account-item" href="admin-dashboard.html?as=admin">🛡️ ${isTh ? "แผงผู้ดูแลระบบ" : "Admin dashboard"}</a>` : ""}
+         ${teacher.role === "admin" ? `<a class="ct-account-item" href="admin-dashboard.html?as=admin">🛡️ ${isTh ? "การจัดการสำหรับผู้ดูแลระบบ" : "Admin dashboard"}</a>` : ""}
          <a class="ct-account-item" href="index.html?as=student">👁️ ${isTh ? "ดูหน้าจอแบบนักเรียน" : "View as student"}</a>
          <div class="ct-account-sep">${isTh ? "สำหรับครูผู้สอน" : "Teacher tools"}</div>
          ${hasStudent ? `<button type="button" class="ct-account-item" data-act="sync">☁️ ${isTh ? "ส่งขึ้น Google Sheet" : "Sync to Google Sheet"}</button>` : ""}

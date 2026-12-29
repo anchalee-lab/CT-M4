@@ -3213,7 +3213,7 @@ html:not([data-theme="dark"]) .unit-hero .breadcrumb a { color: #0369a1; }
 .rv-note.ok { background: rgba(22,163,74,.1); }
 .rv-muted { opacity: .7; }
 
-/* ===== แผงผู้ดูแลระบบ: นำเข้ารายชื่อนักเรียน / บัญชีครู (2026-12-19) ===== */
+/* ===== การจัดการสำหรับผู้ดูแลระบบ: นำเข้ารายชื่อนักเรียน / บัญชีครู (2026-12-19) ===== */
 .aa-rooms { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.4rem 0; }
 .aa-room { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.7rem; border: 1px solid var(--border-strong); border-radius: var(--radius-full); cursor: pointer; font-weight: 600; background: var(--bg-surface); }
 .aa-room small { font-weight: 400; color: var(--text-secondary); }
