@@ -1,5 +1,5 @@
 /* ==========================================================================
-   แท็บ "เช็คชื่อเข้าเรียน" ในแผงควบคุมครู — ครูสั่ง 2026-12-28
+   แท็บ "เช็คชื่อเข้าเรียน" ในการจัดการสำหรับครู — ครูสั่ง 2026-12-28
    เลือกห้อง + วันที่ → กดสถานะรายคน (มา สาย กิจกรรม ลาป่วย ลากิจ ขาด) → บันทึกทั้งห้อง
    ฝั่งชีต: Code.gs GET attendance / POST attendanceSave, attendanceDelete
    → ไฟล์ Google Sheet แยก "CT-M4 เช็คชื่อเข้าเรียน" (สร้างอัตโนมัติในบัญชีเจ้าของสคริปต์)
@@ -254,7 +254,7 @@
         ${p.groups.map((g) => `<tr><td>ม.${esc(g.room)}</td><td class="at-nw">${shortDate(g.date)}</td><td>${g.skip ? "–" : g.n + " คน"}</td><td>${why(g)}</td></tr>`).join("")}</tbody></table></div>
         <div class="aa-actions"><button type="button" class="btn btn-primary" data-at="import-go" ${p.rows && !S.busy ? "" : "disabled"}>✅ ยืนยันนำเข้า ${p.rows} รายการ</button></div>` : ""}</details></section>`;
   }
-  /** ใช้กับปุ่ม CSV ของแผงควบคุมครู */
+  /** ใช้กับปุ่ม CSV ของการจัดการสำหรับครู */
   function table() {
     const { rec, dates, rows, cols } = summary(C.state.room);
     return {

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   แผงควบคุมครู (teacher-dashboard.html) — ครูสั่ง 2026-12-18
+   การจัดการสำหรับครู (teacher-dashboard.html) — ครูสั่ง 2026-12-18
    รายงานการเข้าร่วมกิจกรรม (ภาพรวม/รายบุคคล), คะแนนรายหน่วย, ภาระงานและการตรวจงาน,
    หน่วยที่ 3 รายกลุ่ม
    แหล่งข้อมูล (อ่านอย่างเดียว ยกเว้นการบันทึกผลตรวจกิจกรรมหน่วยที่ 2):
@@ -1040,7 +1040,7 @@
         ${state.R.teacher && state.R.teacher.rooms && state.R.teacher.rooms.length && state.R.teacher.role !== "admin" ? `<span class="td-mut" title="กำหนดในแท็บ Teachers คอลัมน์ rooms">👩‍🏫 แสดงเฉพาะห้องที่ครูสอน</span>` : ""}
         <span class="td-mut td-upd">ข้อมูล ณ ${fmtDate(state.R.generatedAt, true)} <button type="button" class="td-link" data-reload="1">⟳ โหลดใหม่</button></span>
       </div>
-      <nav class="td-cats" aria-label="หมวดของแผงควบคุม">${TAB_GROUPS.map((g) => `<button type="button" class="td-cat ${g === cur ? "on" : ""}" ${g === cur ? 'aria-current="true"' : ""} data-tab="${g.tabs[0][0]}" style="--c:${g.color}">
+      <nav class="td-cats" aria-label="หมวดของการจัดการสำหรับครู">${TAB_GROUPS.map((g) => `<button type="button" class="td-cat ${g === cur ? "on" : ""}" ${g === cur ? 'aria-current="true"' : ""} data-tab="${g.tabs[0][0]}" style="--c:${g.color}">
         <span class="td-cat-icon" aria-hidden="true">${g.icon}</span><span class="td-cat-text"><b>${g.title}${badge(g.tabs)}</b><small>${g.sub}</small></span></button>`).join("")}</nav>
       ${cur.tabs.length > 1 ? `<div class="td-tabs td-subtabs" role="tablist" aria-label="${cur.title}" style="--c:${cur.color}">${cur.tabs.map((t) => `<button type="button" role="tab" class="td-tab ${state.tab === t[0] ? "on" : ""}" aria-selected="${state.tab === t[0]}" data-tab="${t[0]}">${t[1]}${badge([t])}</button>`).join("")}</div>` : ""}
       <div class="td-view">${views[state.tab]()}</div>

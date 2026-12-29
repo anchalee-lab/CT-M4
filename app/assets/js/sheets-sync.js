@@ -317,7 +317,7 @@
   }
 
   /* ---------- โหมดการแสดงผลของครู (ครูสั่ง 2026-12-18) ----------
-     "teacher" = แผงควบคุมครู, "admin" = แผงผู้ดูแลระบบ (เฉพาะ role admin), "student" = ดูหน้าจอแบบนักเรียน */
+     "teacher" = การจัดการสำหรับครู, "admin" = การจัดการสำหรับผู้ดูแลระบบ (เฉพาะ role admin), "student" = ดูหน้าจอแบบนักเรียน */
   const VIEW_MODE_KEY = "ct_m4_view_mode";
   function getViewMode() {
     const t = getTeacherSession();
