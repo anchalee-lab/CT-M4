@@ -92,6 +92,51 @@
     document.querySelectorAll("[data-retake]").forEach((el) => { el.hidden = !retakeOpen(); });
   }
   window.CTRetake = { open: retakeOpen, url: MIDTERM_RETAKE_URL };
+
+  /* ---------- ระหว่างสอบ: ล็อกเนื้อหาในแอปบนเครื่องที่ใช้สอบ (ครูสั่ง 2026-12-30) ----------
+     เริ่มเมื่อกด "เริ่มสอบ" ใน midterm-exam.html ปลดเมื่อครูปิดลิงก์ของห้อง หรือครบ 3 ชั่วโมง
+     ผูกกับเครื่อง ไม่ผูกกับบัญชี จึงออกจากระบบเพื่อเปิดบทเรียนไม่ได้ */
+  const EXAM_KEY = "ct_m4_exam_v1", EXAM_MAX_MS = 3 * 3600000;
+  const EXAM_PAGES = ["midterm-exam.html", "midterm-score.html", "login.html"];
+  function examGet() {
+    try {
+      const r = JSON.parse(localStorage.getItem(EXAM_KEY) || "null"), age = r ? Date.now() - r.t : -1;
+      return r && r.room && age >= 0 && age < EXAM_MAX_MS ? r : null;
+    } catch (_) { return null; }
+  }
+  function examSet(r) {
+    try { if (r) localStorage.setItem(EXAM_KEY, JSON.stringify(r)); else localStorage.removeItem(EXAM_KEY); } catch (_) {}
+  }
+  function applyExamLock() {
+    const teacher = window.SheetsSync && window.SheetsSync.getTeacherSession && window.SheetsSync.getTeacherSession();
+    const on = !teacher && !!examGet() && !EXAM_PAGES.includes(getCurrentFileName());
+    document.body.classList.toggle("ct-exam-locked", on);
+    let el = document.getElementById("ct-exam-gate");
+    if (!on) { if (el) el.remove(); return; }
+    if (el) return;
+    const isTh = currentLang === "th";
+    el = document.createElement("section");
+    el.id = "ct-exam-gate"; el.className = "ct-login-gate";
+    el.innerHTML = `<div class="ct-gate-card"><div class="ct-gate-icon" aria-hidden="true">🔒</div>
+      <h1>${isTh ? "อยู่ระหว่างสอบ" : "Exam in progress"}</h1>
+      <p>${isTh ? "บทเรียนและกิจกรรมทั้งหมดปิดไว้จนกว่าครูจะปิดการสอบของห้อง" : "Lessons stay closed until your teacher ends the exam."}</p>
+      <div class="ct-gate-actions"><a href="midterm-exam.html" class="btn btn-primary">${isTh ? "กลับไปหน้าสอบ" : "Back to the exam"}</a>
+      <button type="button" class="btn btn-outline" data-exam-check>${isTh ? "ครูปิดการสอบแล้ว ตรวจสอบอีกครั้ง" : "Check again"}</button></div></div>`;
+    el.querySelector("[data-exam-check]").addEventListener("click", checkExamClosed);
+    const header = document.querySelector(".site-header");
+    if (header) header.insertAdjacentElement("afterend", el); else document.body.prepend(el);
+  }
+  /** ถามระบบว่าครูปิดลิงก์ของห้องที่สอบแล้วหรือยัง (ติดต่อไม่ได้ = ล็อกต่อ) */
+  async function checkExamClosed() {
+    const r = examGet();
+    if (!r || !window.SheetsSync || !window.SheetsSync.apiGet) { applyExamLock(); return; }
+    const d = await window.SheetsSync.apiGet("hotGate", { room: r.room });
+    if (d && d.ok && d.units && !(d.units.mtretake1 && d.units.mtretake1.pre)) examSet(null);
+    applyExamLock();
+  }
+  window.CTExam = { get: examGet, set: examSet, check: checkExamClosed };
+  window.addEventListener("storage", (e) => { if (e.key === EXAM_KEY || !e.key) applyExamLock(); }); // แท็บบทเรียนที่เปิดค้างไว้ก่อนสอบ
+  window.addEventListener("pageshow", () => { if (document.body) applyExamLock(); });
   let gateCheckedAt = 0;
   document.addEventListener("visibilitychange", () => { // กลับมาที่หน้าเดิมหลังครูเปิด/ปิด
     if (document.visibilityState === "visible" && isStudentLoggedIn() && Date.now() - gateCheckedAt > 30000) window.CTHotGate.refresh();
@@ -421,9 +466,9 @@
           <span class="sb-feature-icon" aria-hidden="true">📝</span>
           <span class="sb-text"><span class="sb-title">${isTh ? "คะแนนกลางภาคของฉัน" : "My Midterm Score"}</span><span class="sb-sub">${isTh ? "เห็นเฉพาะคะแนนของตนเอง" : "Only you can see it"}</span></span>
         </a>` : ""}
-        ${isStudentLoggedIn() ? `<a href="${MIDTERM_RETAKE_URL}" data-retake ${retakeOpen() ? "" : "hidden"} target="_blank" rel="noopener" class="sb-feature" style="--g1:#b45309;--g2:#dc2626">
+        ${isStudentLoggedIn() ? `<a href="midterm-exam.html" data-retake ${retakeOpen() ? "" : "hidden"} class="sb-feature ${curFile === "midterm-exam.html" ? "active" : ""}" style="--g1:#b45309;--g2:#dc2626">
           <span class="sb-feature-icon" aria-hidden="true">✍️</span>
-          <span class="sb-text"><span class="sb-title">${isTh ? "สอบปรับคะแนนกลางภาค ครั้งที่ 1" : "Midterm 1 Score-Improvement Test"}</span><span class="sb-sub">${isTh ? "เปิด Google Form ในแท็บใหม่ ↗" : "Opens Google Form in a new tab ↗"}</span></span>
+          <span class="sb-text"><span class="sb-title">${isTh ? "สอบปรับคะแนนกลางภาค ครั้งที่ 1" : "Midterm 1 Score-Improvement Test"}</span><span class="sb-sub">${isTh ? "ระหว่างสอบ บทเรียนจะถูกปิด" : "Lessons are locked during the exam"}</span></span>
         </a>` : ""}
         ${isStudentLoggedIn() ? `<a href="satisfaction.html" data-satis ${hotGateOpen("satis|open") || curFile === "satisfaction.html" ? "" : "hidden"} class="sb-feature ${curFile === "satisfaction.html" ? "active" : ""}" style="--g1:#be185d;--g2:#7c3aed">
           <span class="sb-feature-icon" aria-hidden="true">💬</span>
@@ -792,6 +837,7 @@
 
     renderLeftSidebar();
     refreshHotGate();
+    if (document.body.classList.contains("ct-exam-locked") || (examGet() && !EXAM_PAGES.includes(getCurrentFileName()))) checkExamClosed();
     renderStudentBar();
     renderChecklist();
     renderInlineChecklistQuiz();
@@ -1035,7 +1081,7 @@
 
   // ครูสั่ง 2026-12-19: ผู้อื่นเปิดดูได้ทุกหน้า แต่ทำกิจกรรม/ตอบคำถามไม่ได้ (โหมดเยี่ยมชม)
   // ยกเว้นหน้าที่เป็นงานส่วนตัวของนักเรียน ยังต้องเข้าสู่ระบบก่อนเหมือนเดิม
-  const PRIVATE_PAGES = ["project-team.html", "activity-revise.html", "midterm-score.html", "my-progress.html", "satisfaction.html"];
+  const PRIVATE_PAGES = ["project-team.html", "activity-revise.html", "midterm-score.html", "midterm-exam.html", "my-progress.html", "satisfaction.html"];
   function applyViewOnly(on) {
     let bar = document.getElementById("ct-vo-banner");
     if (!on) { if (bar) bar.remove(); return; }
@@ -1101,6 +1147,7 @@
 
   function renderStudentBar() {
     applyLoginGate();
+    applyExamLock();
     renderModeBar();
     const controls = document.querySelector(".site-header .nav-controls");
     if (!controls) return;

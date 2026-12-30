@@ -194,6 +194,15 @@
     } else rtMsg = "⚠️ บันทึกไม่สำเร็จ " + (ERR[d ? d.error : "network"] || "กรุณาลองใหม่");
     C.render();
   }
+  function examLogHtml() {
+    if (!C.state.R.hasExamLog) return `<p class="td-mut">รายชื่อผู้เข้าสอบและจำนวนครั้งที่ออกจากหน้าสอบ จะแสดงหลังวาง Code.gs ชุดใหม่ แล้ว Deploy → New version</p>`;
+    const L = C.visible().filter((s) => s.exam), tm = (x) => (x ? new Date(x).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "–");
+    if (!L.length) return `<p class="td-mut">ยังไม่มีนักเรียนเข้าสอบ${C.state.room ? "ในห้องนี้" : ""}</p>`;
+    return `<h3>ผู้เข้าสอบ (${L.length} คน)</h3><div class="td-scroll mt-short"><table class="td-table td-small mt-num"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ-สกุล</th><th>เริ่มสอบ</th><th>ออกจากหน้าสอบ</th><th>เวลาที่ออกไปรวม</th><th>สถานะ</th></tr></thead><tbody>
+      ${L.map((s) => { const x = s.exam; return `<tr><td>${esc(s.roomKey)}</td><td>${esc(s.no)}</td><td>${esc(s.name)}</td><td>${tm(x.start)}${x.n > 1 ? ` <small class="td-mut">(เข้า ${x.n} รอบ)</small>` : ""}</td>
+        <td>${x.leaves ? `<span class="td-chip td-chip-warn">${x.leaves} ครั้ง</span>` : "0"}</td><td>${Math.floor(x.away / 60)}:${String(x.away % 60).padStart(2, "0")} นาที</td><td>${esc(x.state)}${x.ext ? ` <span class="td-chip td-chip-warn">เปิดในแท็บใหม่ ตรวจจับไม่ได้</span>` : ""}</td></tr>`; }).join("")}</tbody></table></div>
+      <p class="td-mut">รีเฟรชหน้านี้เพื่อดูข้อมูลล่าสุด การออกจากหน้าสอบอาจเกิดจากการแจ้งเตือนหรือหน้าจอดับ ควรสอบถามนักเรียนก่อนตัดสิน</p>`;
+  }
   function viewRetake() {
     if (R.no !== 1) return "";
     const g = retakeGate(), rooms = C.state.rooms, dis = M.busy ? "disabled" : "";
@@ -204,7 +213,9 @@
         <button type="button" class="td-link" data-mt-retake="${esc(r)}" data-mt-open="${g[r] ? "" : "1"}" aria-label="${g[r] ? "ปิด" : "เปิด"}ลิงก์สอบ ม.${esc(r)}" ${dis}>${g[r] ? "ปิด" : "เปิดลิงก์"}</button></span>`).join("")}</div>
       <div class="aa-actions"><button type="button" class="btn btn-outline btn-sm" data-mt="retake-on" ${on.length < rooms.length && !M.busy ? "" : "disabled"}>เปิดทุกห้อง</button>
         <button type="button" class="btn btn-outline btn-sm" data-mt="retake-off" ${on.length && !M.busy ? "" : "disabled"}>ปิดทุกห้อง</button>
-        <span role="status">${M.busy === "retake" ? "⏳ กำลังบันทึก..." : rtMsg}</span></div></section>`;
+        <span role="status">${M.busy === "retake" ? "⏳ กำลังบันทึก..." : rtMsg}</span></div>
+      <p class="td-mut">🔒 เมื่อนักเรียนเริ่มสอบ บทเรียนในแอปบนเครื่องนั้นจะปิดจนกว่าครูจะ<b>ปิด</b>ลิงก์ของห้อง (ไม่เกิน 3 ชั่วโมง) เมื่อสอบเสร็จทุกคนแล้วอย่าลืมกดปิด</p>
+      ${examLogHtml()}</section>`;
   }
   function errText(d) {
     if (d && d.error === "invalid_rows") return "ยังไม่ได้บันทึก: " + (d.errors || []).slice(0, 5).map((e) => `รหัส ${esc(e.id)} ${ROW_ERR[e.error] || ""}`).join(", ");

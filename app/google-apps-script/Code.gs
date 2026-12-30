@@ -357,6 +357,11 @@ function doPost(e) {
       return jsonResponse_(appendGameLog_(ss, payload));
     }
 
+    // 0.92) บันทึกการสอบปรับคะแนน (เข้าสอบ / ออกจากหน้าสอบ / สอบเสร็จ)
+    if (payload.action === "examLog") {
+      return jsonResponse_(examLog_(ss, payload));
+    }
+
     // 0.95) คะแนนกลางภาค (ครูอัปโหลดคะแนนข้อสอบ / กรอกคะแนนเพิ่ม)
     if (payload.action === "midtermSave") {
       const g = verifyGoogleIdToken_(payload.idToken);
@@ -908,6 +913,38 @@ function appendGameLog_(ss, payload) {
 
 /* คะแนนเกมของแต่ละคนสำหรับหน้าครู: { อีเมล: { เกม: { ด่าน: { n, last, s, t, b, sec, mode, res } } } }
    s/t/b/sec/mode/res = รอบที่ได้คะแนนรวม (ความถูกต้อง + โบนัส) สูงสุด, n = จำนวนรอบ, last = เล่นล่าสุด */
+/* ---------- บันทึกการสอบปรับคะแนน (Exam_Logs) — ครูสั่ง 2026-12-30 ----------
+   1 แถวต่อการเข้าสอบ 1 ครั้ง (รหัส + รอบ) ตัวเลขเป็นยอดสะสมจากหน้าสอบ และไม่ลดลง */
+const EXAM_LOG_SHEET_NAME = "Exam_Logs";
+const EXAM_LOG_HEADERS = ["เริ่มสอบ", "รหัสนักเรียน", "ชื่อ-สกุล", "ห้อง", "เลขที่", "อีเมล", "รอบ", "ออกจากหน้าสอบ (ครั้ง)", "เวลาที่ออกไปรวม (วินาที)", "เปิดฟอร์มในแท็บใหม่", "สถานะ", "อัปเดตล่าสุด"];
+/** เรียกจาก doPost ซึ่งถือ script lock อยู่แล้ว */
+function examLog_(ss, p) {
+  const st = findStudentByEmail_(ss, p.email);
+  const session = String(p.session || "").replace(/[^0-9]/g, "").slice(0, 15);
+  if (!st || !session) return { ok: false, error: st ? "bad_session" : "not_registered" };
+  const num = function (v) { return Math.max(0, Math.min(99999, Math.round(Number(v) || 0))); };
+  const sh = ensureSheetWithHeaders_(ss, EXAM_LOG_SHEET_NAME, EXAM_LOG_HEADERS), W = EXAM_LOG_HEADERS.length;
+  const n = sh.getLastRow() - 1, rows = n > 0 ? sh.getRange(2, 1, n, W).getValues() : [];
+  let i = rows.length - 1;
+  while (i >= 0 && !(rStr_(rows[i][1]) === st.id && rStr_(rows[i][6]) === session)) i--;
+  const now = new Date(), old = i >= 0 ? rows[i] : [now, "", "", "", "", "", "", 0, 0, "", "", ""];
+  const row = [old[0], st.id, st.name, st.room, st.no, st.email, session, Math.max(num(old[7]), num(p.leaves)), Math.max(num(old[8]), num(p.away)),
+    p.external || rStr_(old[9]) ? "ใช่" : "", p.state === "end" ? "สอบเสร็จ" : p.state === "away" ? "ออกจากหน้าสอบ" : "กำลังสอบ", now];
+  const at = i >= 0 ? i + 2 : sh.getLastRow() + 1;
+  sh.getRange(at, 2, 1, 6).setNumberFormat("@"); // กันชีตเปลี่ยนห้อง 4/12 เป็นวันที่
+  sh.getRange(at, 1, 1, W).setValues([row]);
+  return { ok: true };
+}
+/** { อีเมล: รอบล่าสุด + จำนวนรอบ } */
+function examAll_(ss) {
+  const out = {}, sh = ss.getSheetByName(EXAM_LOG_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, EXAM_LOG_HEADERS.length).getValues().forEach(function (r) {
+    const em = rStr_(r[5]).toLowerCase();
+    if (em) out[em] = { n: ((out[em] || {}).n || 0) + 1, start: rIso_(r[0]), leaves: Number(r[7]) || 0, away: Number(r[8]) || 0, ext: !!rStr_(r[9]), state: rStr_(r[10]), at: rIso_(r[11]) };
+  });
+  return out;
+}
 function gamesAll_(ss) {
   const out = {};
   const sh = ss.getSheetByName(GAME_LOG_SHEET_NAME);
@@ -1953,6 +1990,9 @@ function teacherReport_(ss, who) {
   out.hasGames = true;
   out.students.forEach(function (s) { if (s.email && games[s.email]) s.games = games[s.email]; });
   const mid = midtermAll_(ss, MIDTERM_ROUNDS["1"]), mid2 = midtermAll_(ss, MIDTERM_ROUNDS["2"]);
+  const exams = examAll_(ss);
+  out.hasExamLog = true;
+  out.students.forEach(function (s) { if (s.email && exams[s.email]) s.exam = exams[s.email]; });
   out.hasMidterm = out.hasMidterm2 = out.midtermClearRaw = true; // midtermClearRaw: ลบคะแนนข้อสอบให้ว่างได้
   out.midtermGate = midtermGateRead_(MIDTERM_ROUNDS["1"]);
   out.midtermGate2 = midtermGateRead_(MIDTERM_ROUNDS["2"]);
