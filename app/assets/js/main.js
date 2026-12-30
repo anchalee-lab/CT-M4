@@ -12,6 +12,10 @@
     lang: "ct_m4_lang"
   };
 
+  // ลิงก์สอบปรับคะแนนกลางภาค ครั้งที่ 1 (เมนูซ้าย + midterm-score.html) เปลี่ยนลิงก์แก้ที่นี่ที่เดียว
+  const MIDTERM_RETAKE_URL = "https://forms.gle/TC1gkoz39R8bcRv97";
+  window.CT_MIDTERM_RETAKE_URL = MIDTERM_RETAKE_URL;
+
   let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || "th";
   if (!window.SITE_I18N || !window.SITE_I18N[currentLang]) {
     currentLang = "th";
@@ -400,6 +404,10 @@
         ${isLoggedIn() ? `<a href="midterm-score.html" class="sb-feature ${curFile === "midterm-score.html" ? "active" : ""}" style="--g1:#1e3a8a;--g2:#0ea5e9">
           <span class="sb-feature-icon" aria-hidden="true">📝</span>
           <span class="sb-text"><span class="sb-title">${isTh ? "คะแนนกลางภาคของฉัน" : "My Midterm Score"}</span><span class="sb-sub">${isTh ? "เห็นเฉพาะคะแนนของตนเอง" : "Only you can see it"}</span></span>
+        </a>` : ""}
+        ${isStudentLoggedIn() ? `<a href="${MIDTERM_RETAKE_URL}" target="_blank" rel="noopener" class="sb-feature" style="--g1:#b45309;--g2:#dc2626">
+          <span class="sb-feature-icon" aria-hidden="true">✍️</span>
+          <span class="sb-text"><span class="sb-title">${isTh ? "สอบปรับคะแนนกลางภาค ครั้งที่ 1" : "Midterm 1 Score-Improvement Test"}</span><span class="sb-sub">${isTh ? "เปิด Google Form ในแท็บใหม่ ↗" : "Opens Google Form in a new tab ↗"}</span></span>
         </a>` : ""}
         ${isStudentLoggedIn() ? `<a href="satisfaction.html" data-satis ${hotGateOpen("satis|open") || curFile === "satisfaction.html" ? "" : "hidden"} class="sb-feature ${curFile === "satisfaction.html" ? "active" : ""}" style="--g1:#be185d;--g2:#7c3aed">
           <span class="sb-feature-icon" aria-hidden="true">💬</span>
