@@ -2,6 +2,7 @@
    แท็บ "ลำดับการเรียน" ในการจัดการสำหรับครู — ครูสั่ง 2026-12-28
    - หน่วยที่ 1 และ 3 ทำทีละกิจกรรม · หน่วยที่ 2 ครูเลือกรายห้องว่าให้ข้ามได้หรือไม่
    - อนุญาตเป็นกรณีได้ทั้งรายคนและรายห้อง
+   - 2026-12-30 ครูสั่ง: ทุกกิจกรรมครูปลดล็อกได้ ไม่ต้องทำตามลำดับ → สวิตช์รายห้อง (สิทธิ์ *) และตารางกิจกรรม × ห้อง
    กติกาอยู่ใน learning-path.js (CTPath.compute) ใช้ร่วมกับหน้านักเรียน
    ฝั่งชีต: Code.gs POST pathGrant → แท็บ Lesson_Grants / teacherReport.pathGrants
    ใช้: window.TDPath.init({ root, state, visible, render }) แล้วเรียก .view()
@@ -12,7 +13,7 @@
   const UNIT_NAMES = { unit1: "หน่วยที่ 1", unit2: "หน่วยที่ 2", unit3: "หน่วยที่ 3" };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let C = null;
-  const S = { modal: null, busy: false, msg: "", bad: false }; // modal = { scope: "room"|"student", id }
+  const S = { modal: null, busy: false, msg: "", bad: false, openUnits: {} }; // modal = { scope: "room"|"student", id }
   const label = (k) => (k === ALL ? "ทุกกิจกรรม" : k === SKIP2 ? "หน่วยที่ 2 ข้ามได้" : (P.byKey(k) || { title: k }).title);
   const grants = (scope, id) => ((C.state.R.pathGrants[scope === "room" ? "rooms" : "students"] || {})[id]) || {};
 
@@ -34,9 +35,16 @@
   };
   function redraw() {
     const box = C.root.querySelector(".td-modal"), top = box ? box.scrollTop : 0;
+    const y = window.scrollY, xs = [...C.root.querySelectorAll(".tp-unit .td-scroll")].map((el) => el.scrollLeft);
+    const f = document.activeElement && document.activeElement.dataset ? document.activeElement.getAttribute("aria-label") : "";
     C.render();
     const now = C.root.querySelector(".td-modal");
     if (now) now.scrollTop = top;
+    C.root.querySelectorAll(".tp-unit .td-scroll").forEach((el, i) => { el.scrollLeft = xs[i] || 0; });
+    if (window.scrollY !== y) window.scrollTo({ top: y, behavior: "instant" });
+    if (f) S.focus = f;
+    const back = !S.busy && S.focus && [...C.root.querySelectorAll(".tp-cell")].find((el) => el.getAttribute("aria-label") === S.focus);
+    if (back) { back.focus({ preventScroll: true }); S.focus = ""; }
   }
   async function set(scope, targets, key, open) {
     if (S.busy) return;
@@ -64,17 +72,53 @@
     `<span class="tp-chip">${esc(label(k))} <button type="button" data-tp-set="${esc([scope, id, k, 0].join("|"))}" aria-label="ยกเลิกการอนุญาต ${esc(label(k))}" title="ยกเลิก" ${dis()}>✕</button></span>`).join("");
   const status = () => `<p role="status" class="${S.bad ? "aa-bad" : "td-mut"}">${esc(S.msg)}</p>`;
 
+  /* ---------- ปลดล็อกทุกกิจกรรม รายห้อง ---------- */
+  const roomsShown = () => (C.state.room ? [C.state.room] : C.state.rooms);
+  const seg = (r, key, on, text) => {
+    const now = Boolean(grants("room", r)[key]);
+    return `<button type="button" class="${now === on ? "on" : ""}" aria-pressed="${now === on}" data-tp-set="${esc(["room", r, key, on ? 1 : 0].join("|"))}" ${S.busy || now === on ? "disabled" : ""}>${text}</button>`;
+  };
+  function allCard() {
+    const rooms = roomsShown();
+    const all = (on, text) => btn("room", rooms.join(","), ALL, on, text, "btn-outline");
+    return `<section class="td-card" id="tp-all"><div class="td-toolbar"><h2>🔓 ปลดล็อกทุกกิจกรรม</h2>
+        ${rooms.length > 1 ? `<span class="aa-actions">${all(true, "ปลดล็อกทุกห้อง")}${all(false, "ตามลำดับทุกห้อง")}</span>` : ""}</div>
+      <p class="td-mut">ปลดล็อก = นักเรียนทั้งห้องเลือกทำกิจกรรมใดก่อนก็ได้ทั้ง 3 หน่วย เปลี่ยนกลับเป็นตามลำดับได้ทุกเมื่อ งานที่ทำไว้แล้วไม่หาย</p>
+      <div class="tp-rooms">${rooms.map((r) => `<div class="tp-room" role="group" aria-label="ม.${esc(r)}"><b>ม.${esc(r)}</b><span class="tp-seg">${seg(r, ALL, false, "🔒 ตามลำดับ")}${seg(r, ALL, true, "🔓 ปลดล็อก")}</span></div>`).join("")}</div></section>`;
+  }
+
+  /* ---------- ปลดล็อกทีละกิจกรรม: กิจกรรม × ห้อง ---------- */
+  function matrixCard() {
+    const rooms = roomsShown();
+    const cell = (n, r) => {
+      const g = grants("room", r), viaAll = Boolean(g[ALL]);
+      // หน่วยที่ 2 ข้ามได้ ยังล็อกครั้งที่ 2 ไว้จนกว่าจะส่งครั้งที่ 1
+      const via = viaAll || (Boolean(g[SKIP2]) && n.unit === "unit2" && !/#2$/.test(n.key));
+      const on = Boolean(g[n.key]);
+      if (via) return `<td><span role="img" aria-label="ปลดล็อกแล้วจากการตั้งค่าของห้อง" title="${viaAll ? "ปลดล็อกทุกกิจกรรมแล้ว" : "หน่วยที่ 2 ข้ามได้"}">🔓</span></td>`;
+      return `<td><button type="button" class="tp-cell ${on ? "on" : ""}" aria-pressed="${on}" aria-label="ปลดล็อก ${esc(n.title)} ม.${esc(r)}" data-tp-set="${esc(["room", r, n.key, on ? 0 : 1].join("|"))}" ${dis()}>${on ? "🔓 เปิด" : "🔒 ล็อก"}</button></td>`;
+    };
+    const unit = (u) => {
+      const list = P.SEQ.filter((n) => n.unit === u && n.i > 0);
+      const count = list.reduce((t, n) => t + rooms.filter((r) => grants("room", r)[n.key]).length, 0);
+      return `<details class="tp-unit" data-tp-unit="${u}" ${S.openUnits[u] ? "open" : ""}><summary><b>${UNIT_NAMES[u]}</b> <span class="td-mut">${list.length} กิจกรรม${count ? ` · ปลดล็อกอยู่ ${count} รายการ` : ""}</span></summary>
+        <div class="td-scroll" tabindex="0" role="region" aria-label="ปลดล็อกทีละกิจกรรม ${UNIT_NAMES[u]}"><table class="td-table tp-matrix"><thead><tr><th>กิจกรรม</th>${rooms.map((r) => `<th>ม.${esc(r)}</th>`).join("")}</tr></thead>
+        <tbody>${list.map((n) => `<tr><th scope="row">${esc(n.title)}</th>${rooms.map((r) => cell(n, r)).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+    };
+    return `<section class="td-card" id="tp-matrix"><h2>🗂️ ปลดล็อกทีละกิจกรรม</h2>
+      <p class="td-mut">กดที่ช่องเพื่อสลับ · 🔒 ล็อก = เปิดเองเมื่อทำกิจกรรมก่อนหน้าเสร็จ · 🔓 เปิด = ทำได้ทันที</p>
+      ${["unit1", "unit2", "unit3"].map(unit).join("")}</section>`;
+  }
+
   /* ---------- หน่วยที่ 2: ข้ามได้หรือไม่ รายห้อง ---------- */
   function unit2Card() {
-    const rooms = C.state.room ? [C.state.room] : C.state.rooms;
+    const rooms = roomsShown();
     const all = (on, text) => btn("room", rooms.join(","), SKIP2, on, text, "btn-outline");
     return `<section class="td-card"><div class="td-toolbar"><h2>🤖 หน่วยที่ 2: ให้ข้ามกิจกรรมได้หรือไม่</h2>
         ${rooms.length > 1 ? `<span class="aa-actions">${all(true, "ข้ามได้ทุกห้อง")}${all(false, "ตามลำดับทุกห้อง")}</span>` : ""}</div>
       <p class="td-mut">ข้ามได้ = เปิดทุกกิจกรรมของหน่วยที่ 2 แต่ยังต้องส่งงานครั้งที่ 1 ก่อนทำครั้งที่ 2 ของเรื่องเดียวกัน</p>
       <div class="tp-rooms">${rooms.map((r) => {
-        const skip = Boolean(grants("room", r)[SKIP2]);
-        const opt = (on, text) => `<button type="button" class="${skip === on ? "on" : ""}" aria-pressed="${skip === on}" data-tp-set="${esc(["room", r, SKIP2, on ? 1 : 0].join("|"))}" ${S.busy || skip === on ? "disabled" : ""}>${text}</button>`;
-        return `<div class="tp-room" role="group" aria-label="ม.${esc(r)}"><b>ม.${esc(r)}</b><span class="tp-seg">${opt(false, "🔒 ตามลำดับ")}${opt(true, "🔓 ข้ามได้")}</span></div>`;
+        return `<div class="tp-room" role="group" aria-label="ม.${esc(r)}"><b>ม.${esc(r)}</b>${grants("room", r)[ALL] ? '<span class="td-chip td-chip-ok">🔓 ปลดล็อกทุกกิจกรรมแล้ว</span>' : `<span class="tp-seg">${seg(r, SKIP2, false, "🔒 ตามลำดับ")}${seg(r, SKIP2, true, "🔓 ข้ามได้")}</span>`}</div>`;
       }).join("")}</div></section>`;
   }
 
@@ -82,7 +126,7 @@
   function studentsCard() {
     const room = C.state.room;
     const pick = `<div class="aa-rooms">${C.state.rooms.map((r) => `<button type="button" class="aa-room ${room === r ? "on" : ""}" data-tp-room="${esc(r)}" aria-pressed="${room === r}">ม.${esc(r)}</button>`).join("")}</div>`;
-    const head = `<h2>🔓 อนุญาตเป็นกรณี</h2><p class="td-mut">ตามปกติกิจกรรมถัดไปเปิดเองเมื่อทำกิจกรรมก่อนหน้าเสร็จ ใช้ส่วนนี้เมื่อต้องการให้นักเรียนบางคนหรือทั้งห้องทำก่อนลำดับ</p>${pick}`;
+    const head = `<h2>👤 อนุญาตเป็นรายคน</h2><p class="td-mut">ตามปกติกิจกรรมถัดไปเปิดเองเมื่อทำกิจกรรมก่อนหน้าเสร็จ ใช้ส่วนนี้เมื่อต้องการให้นักเรียนบางคนทำก่อนลำดับ</p>${pick}`;
     if (!room) return `<section class="td-card">${head}<p>เลือกห้องเพื่อดูว่านักเรียนแต่ละคนทำถึงไหน</p></section>`;
     const roomChips = chips("room", room);
     const rows = C.visible().map((s) => {
@@ -126,7 +170,7 @@
 
   function view() {
     if (!C.state.R.pathGrants) return `<section class="td-card"><div class="callout"><b>ยังไม่เริ่มใช้ระบบลำดับการเรียน</b> นักเรียนยังเปิดได้ทุกกิจกรรมตามเดิม ระบบจะเริ่มทำงานเมื่อวาง <code>Code.gs</code> ชุดใหม่ในสคริปต์ของชีตหลัก (data-CT-M4) แล้ว Deploy → Manage deployments → New version</div></section>`;
-    return `${S.msg && !S.modal ? status() : ""}${unit2Card()}${studentsCard()}${modalHtml()}`;
+    return `${S.msg && !S.modal ? status() : ""}${allCard()}${matrixCard()}${unit2Card()}${studentsCard()}${modalHtml()}`;
   }
 
   function init(ctx) {
@@ -147,6 +191,7 @@
         S.msg = ""; C.render();
       }
     });
+    C.root.addEventListener("toggle", (e) => { const u = e.target.dataset && e.target.dataset.tpUnit; if (u) S.openUnits[u] = e.target.open; }, true);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.modal) { S.modal = null; C.render(); } });
   }
   window.TDPath = { init, view };
