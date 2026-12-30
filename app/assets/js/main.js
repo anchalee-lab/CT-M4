@@ -12,6 +12,9 @@
     lang: "ct_m4_lang"
   };
 
+  // ลิงก์สอบปรับคะแนนกลางภาค ครั้งที่ 1 (เมนูซ้าย + midterm-score.html) เปลี่ยนลิงก์แก้ที่นี่ที่เดียว
+  const MIDTERM_RETAKE_URL = "https://forms.gle/TC1gkoz39R8bcRv97";
+
   let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || "th";
   if (!window.SITE_I18N || !window.SITE_I18N[currentLang]) {
     currentLang = "th";
@@ -78,11 +81,26 @@
     return !!c.units[u][k];
   }
   let hotGateFetched = false;
+  /* ลิงก์สอบปรับคะแนนกลางภาค ครั้งที่ 1: เห็นเฉพาะห้องที่ครูเปิด (ครูสั่ง 2026-12-30)
+     ใช้ hotGate เดิม unit "mtretake1" kind "pre" จึงไม่ต้องแก้ Code.gs; ไม่ใช้ค่าที่จำไว้ในเครื่อง ต้องได้คำตอบจากระบบก่อนจึงแสดง */
+  let retakeRoom = "";
+  function retakeOpen() {
+    const st = window.StudentStore && window.StudentStore.getActiveStudent();
+    return isStudentLoggedIn() && !!retakeRoom && st.room === retakeRoom;
+  }
+  function showRetakeLinks() {
+    document.querySelectorAll("[data-retake]").forEach((el) => { el.hidden = !retakeOpen(); });
+  }
+  window.CTRetake = { open: retakeOpen, url: MIDTERM_RETAKE_URL };
+  let gateCheckedAt = 0;
+  document.addEventListener("visibilitychange", () => { // กลับมาที่หน้าเดิมหลังครูเปิด/ปิด
+    if (document.visibilityState === "visible" && isStudentLoggedIn() && Date.now() - gateCheckedAt > 30000) window.CTHotGate.refresh();
+  });
   async function refreshHotGate() {
     if (hotGateFetched || !window.SheetsSync || !window.SheetsSync.apiGet) return;
     const st = window.StudentStore && window.StudentStore.getActiveStudent && window.StudentStore.getActiveStudent();
     if (!st || !st.room || (window.StudentStore.GUEST_ID && st.id === window.StudentStore.GUEST_ID)) return;
-    hotGateFetched = true;
+    hotGateFetched = true; gateCheckedAt = Date.now();
     const d = await window.SheetsSync.apiGet("hotGate", { room: st.room });
     if (!d || !d.ok) return;
     try { localStorage.setItem(HOT_GATE_KEY, JSON.stringify({ room: st.room, units: d.units || {}, t: Date.now() })); } catch (_) {}
@@ -92,6 +110,8 @@
     });
     const satisLink = document.querySelector("[data-satis]"); // แบบประเมินความพึงพอใจ: เห็นเมนูเมื่อครูเปิดห้อง
     if (satisLink) satisLink.hidden = !hotGateOpen("satis|open") && !satisLink.classList.contains("active");
+    retakeRoom = d.units && d.units.mtretake1 && d.units.mtretake1.pre ? st.room : "";
+    showRetakeLinks();
     window.dispatchEvent(new CustomEvent("ct:hotgate", { detail: d.units || {} }));
   }
   window.CTHotGate = { open: hotGateOpen, refresh: () => { hotGateFetched = false; return refreshHotGate(); } };
@@ -400,6 +420,10 @@
         ${isLoggedIn() ? `<a href="midterm-score.html" class="sb-feature ${curFile === "midterm-score.html" ? "active" : ""}" style="--g1:#1e3a8a;--g2:#0ea5e9">
           <span class="sb-feature-icon" aria-hidden="true">📝</span>
           <span class="sb-text"><span class="sb-title">${isTh ? "คะแนนกลางภาคของฉัน" : "My Midterm Score"}</span><span class="sb-sub">${isTh ? "เห็นเฉพาะคะแนนของตนเอง" : "Only you can see it"}</span></span>
+        </a>` : ""}
+        ${isStudentLoggedIn() ? `<a href="${MIDTERM_RETAKE_URL}" data-retake ${retakeOpen() ? "" : "hidden"} target="_blank" rel="noopener" class="sb-feature" style="--g1:#b45309;--g2:#dc2626">
+          <span class="sb-feature-icon" aria-hidden="true">✍️</span>
+          <span class="sb-text"><span class="sb-title">${isTh ? "สอบปรับคะแนนกลางภาค ครั้งที่ 1" : "Midterm 1 Score-Improvement Test"}</span><span class="sb-sub">${isTh ? "เปิด Google Form ในแท็บใหม่ ↗" : "Opens Google Form in a new tab ↗"}</span></span>
         </a>` : ""}
         ${isStudentLoggedIn() ? `<a href="satisfaction.html" data-satis ${hotGateOpen("satis|open") || curFile === "satisfaction.html" ? "" : "hidden"} class="sb-feature ${curFile === "satisfaction.html" ? "active" : ""}" style="--g1:#be185d;--g2:#7c3aed">
           <span class="sb-feature-icon" aria-hidden="true">💬</span>
