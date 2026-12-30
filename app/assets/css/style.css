@@ -3677,6 +3677,14 @@ body.ct-path-locked .unit-hero { display: none !important; }
 .tp-seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-full); overflow: hidden; }
 .tp-seg button { border: 0; background: var(--bg-surface); color: var(--text-secondary); font: inherit; font-size: 0.88rem; padding: 0.4rem 0.75rem; cursor: pointer; white-space: nowrap; }
 .tp-seg button.on { background: var(--brand-primary); color: var(--text-on-brand, #fff); font-weight: 600; cursor: default; }
+.tp-unit { border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-top: 0.6rem; }
+.tp-unit summary { cursor: pointer; padding: 0.7rem 0.9rem; }
+.tp-matrix tbody th { text-align: left; font-weight: 500; min-width: 210px; }
+.tp-matrix td, .tp-matrix thead th:not(:first-child) { text-align: center; }
+.tp-matrix td, .tp-matrix th { padding-inline: 0.4rem; }
+.tp-cell { border: 1px solid var(--border-strong); border-radius: var(--radius-full); background: var(--bg-surface); color: var(--text-secondary); font: inherit; font-size: 0.82rem; padding: 0.3rem 0.5rem; min-height: 2.2rem; cursor: pointer; white-space: nowrap; }
+.tp-cell.on { border-color: #0f766e; background: color-mix(in srgb, #0f766e 14%, var(--bg-surface)); color: var(--text-primary); font-weight: 600; }
+.tp-cell:disabled { cursor: wait; opacity: 0.7; }
 .tp-roomrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.8rem 0; }
 .tp-chip { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0.1rem 0.2rem 0.1rem 0; padding: 0.12rem 0.35rem 0.12rem 0.65rem; border-radius: var(--radius-full); background: var(--success-bg); color: var(--success-text); font-size: 0.85rem; font-weight: 600; }
 .tp-chip button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; min-width: 1.6rem; min-height: 1.6rem; }
