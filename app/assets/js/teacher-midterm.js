@@ -167,6 +167,37 @@
     else M.gateMsg = "⚠️ " + errText(d);
     C.render();
   }
+  /* ---------- ลิงก์สอบปรับคะแนน ครั้งที่ 1: เปิด/ปิดรายห้อง (ครูสั่ง 2026-12-30) ----------
+     ใช้ hotGateSet เดิม (unit mtretake1, kind pre) ค่าเริ่มต้น = ปิดทุกห้อง */
+  let rtMsg = "";
+  const retakeGate = () => ((C.state.R.hotGate || {}).mtretake1 || {}).pre || {};
+  async function setRetake(rooms, open) {
+    if (M.busy || !rooms.length) return;
+    const label = rooms.length > 1 ? rooms.length + " ห้อง" : "ม." + rooms[0];
+    if (open && !confirm(`เปิดลิงก์สอบปรับคะแนนกลางภาค ครั้งที่ 1 ให้ ${label} ใช่ไหม`)) return;
+    M.busy = "retake"; rtMsg = ""; C.render();
+    const tok = await window.SheetsSync.getFreshIdToken();
+    const d = tok ? await window.SheetsSync.apiGet("hotGateSet", { idToken: tok, unit: "mtretake1", kind: "pre", rooms: rooms.join(","), open: open ? "1" : "0" }) : { ok: false, error: "teacher_only" };
+    M.busy = "";
+    if (d && d.ok && d.gate) {
+      C.state.R.hotGate = d.gate;
+      const g = retakeGate(), miss = rooms.filter((r) => !!g[r] !== open);
+      rtMsg = miss.length ? `⚠️ ยังไม่ได้เปลี่ยน ม.${esc(miss.join(", "))} (ไม่ใช่ห้องที่ครูสอน)` : open ? `✅ เปิดลิงก์ให้ ${esc(label)} แล้ว` : `🔒 ปิดลิงก์ ${esc(label)} แล้ว`;
+    } else rtMsg = "⚠️ บันทึกไม่สำเร็จ " + (ERR[d ? d.error : "network"] || "กรุณาลองใหม่");
+    C.render();
+  }
+  function viewRetake() {
+    if (R.no !== 1) return "";
+    const g = retakeGate(), rooms = C.state.rooms, dis = M.busy ? "disabled" : "";
+    const on = rooms.filter((r) => g[r]);
+    return `<section class="td-card" id="mt-retake"><h2>✍️ ลิงก์สอบปรับคะแนน ครั้งที่ 1</h2>
+      <p>นักเรียนเห็นลิงก์เฉพาะห้องที่เปิดอยู่ ทั้งในเมนูซ้ายและหน้าคะแนนกลางภาค ${window.CTRetake ? `· <a href="${esc(window.CTRetake.url)}" target="_blank" rel="noopener">ดูแบบทดสอบ ↗</a>` : ""}</p>
+      <div class="aa-rooms">${rooms.map((r) => `<span class="aa-room ${g[r] ? "on" : ""}">ม.${esc(r)} <small>${g[r] ? "✅ เปิดอยู่" : "🔒 ปิดอยู่"}</small>
+        <button type="button" class="td-link" data-mt-retake="${esc(r)}" data-mt-open="${g[r] ? "" : "1"}" aria-label="${g[r] ? "ปิด" : "เปิด"}ลิงก์สอบ ม.${esc(r)}" ${dis}>${g[r] ? "ปิด" : "เปิดลิงก์"}</button></span>`).join("")}</div>
+      <div class="aa-actions"><button type="button" class="btn btn-outline btn-sm" data-mt="retake-on" ${on.length < rooms.length && !M.busy ? "" : "disabled"}>เปิดทุกห้อง</button>
+        <button type="button" class="btn btn-outline btn-sm" data-mt="retake-off" ${on.length && !M.busy ? "" : "disabled"}>ปิดทุกห้อง</button>
+        <span role="status">${M.busy === "retake" ? "⏳ กำลังบันทึก..." : rtMsg}</span></div></section>`;
+  }
   function errText(d) {
     if (d && d.error === "invalid_rows") return "ยังไม่ได้บันทึก: " + (d.errors || []).slice(0, 5).map((e) => `รหัส ${esc(e.id)} ${ROW_ERR[e.error] || ""}`).join(", ");
     return "บันทึกไม่สำเร็จ " + (ERR[d && d.error] || "สคริปต์ของชีตหลักอาจยังเป็นรุ่นเก่า (วาง Code.gs แล้ว Deploy → New version)");
@@ -296,7 +327,7 @@
     return `${tabs}<section class="td-card mt-formula"><h2>📝 คะแนนกลางภาค ครั้งที่ ${R.no} (20 คะแนน)</h2>
       <p><b>ข้อสอบ 32 ÷ 2 = 16</b> + <b>คะแนนเพิ่มที่ครูกรอก 4</b> = <b>20</b></p>
       <p class="td-mut">นักเรียนเห็นคะแนนเมื่อครูเปิดห้องแล้วเท่านั้น เห็นเฉพาะของตนเอง และไม่เห็นคะแนนดิบเต็ม 32</p></section>
-      ${viewGate()}${viewUpload()}${viewEntry()}`;
+      ${viewGate()}${viewRetake()}${viewUpload()}${viewEntry()}`;
   }
 
   function init(ctx) {
@@ -308,6 +339,8 @@
       if (rd) { setRound(Number(rd.dataset.mtRound)); return; }
       const gt = e.target.closest("[data-mt-gate]");
       if (gt) { setGate([gt.dataset.mtGate], gt.dataset.mtOpen === "1"); return; }
+      const rt = e.target.closest("[data-mt-retake]");
+      if (rt) { setRetake([rt.dataset.mtRetake], rt.dataset.mtOpen === "1"); return; }
       const b = e.target.closest("[data-mt]");
       if (!b) return;
       const U = UP[b.dataset.kind];
@@ -316,6 +349,8 @@
       if (b.dataset.mt === "save-extra") saveExtra();
       if (b.dataset.mt === "gate-on") setGate(C.state.rooms.filter((r) => !C.state.R[R.gate][r]), true);
       if (b.dataset.mt === "gate-off") setGate(C.state.rooms.filter((r) => C.state.R[R.gate][r]), false);
+      if (b.dataset.mt === "retake-on") setRetake(C.state.rooms.filter((r) => !retakeGate()[r]), true);
+      if (b.dataset.mt === "retake-off") setRetake(C.state.rooms.filter((r) => retakeGate()[r]), false);
       if (b.dataset.mt === "cancel") { U.parsed = null; U.sheets = null; U.file = null; U.fileError = ""; C.render(); }
     });
     C.root.addEventListener("change", (e) => {

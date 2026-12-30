@@ -38,18 +38,19 @@
     });
     if (!ok) document.getElementById("ms-note").textContent = "โหลดปุ่ม Google ไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้า";
   }
-  /** ลิงก์สอบปรับคะแนนครั้งที่ 1 (ครูสั่ง 2026-12-30): แสดงแม้ครูยังไม่เปิดให้ดูคะแนน */
+  /** ลิงก์สอบปรับคะแนนครั้งที่ 1 (ครูสั่ง 2026-12-30): เห็นเฉพาะห้องที่ครูเปิด แยกจากการเปิดให้ดูคะแนน */
   function showRetake() {
-    const box = document.getElementById("ms-retake");
-    if (!box || !window.CT_MIDTERM_RETAKE_URL) return;
-    box.innerHTML = `<section class="td-card"><h2>✍️ สอบปรับคะแนนกลางภาค ครั้งที่ 1</h2>
+    const box = document.getElementById("ms-retake"), RT = window.CTRetake;
+    if (!box || !RT) return;
+    box.innerHTML = RT.open() ? `<section class="td-card"><h2>✍️ สอบปรับคะแนนกลางภาค ครั้งที่ 1</h2>
       <p>ทำข้อสอบใน Google Form ด้วยบัญชีโรงเรียนของตนเอง</p>
-      <a class="btn btn-primary" href="${esc(window.CT_MIDTERM_RETAKE_URL)}" target="_blank" rel="noopener">เข้าสอบปรับคะแนน ↗</a></section>`;
+      <a class="btn btn-primary" href="${esc(RT.url)}" target="_blank" rel="noopener">เข้าสอบปรับคะแนน ↗</a></section>` : "";
   }
+  window.addEventListener("ct:hotgate", showRetake);
   async function load() {
     const st = window.StudentStore.getActiveStudent();
     const tok = SS.getStudentToken();
-    if (SS.getTeacherSession() || (st && st.id !== window.StudentStore.GUEST_ID && st.email)) showRetake();
+    showRetake();
     if (!tok && SS.getTeacherSession()) {
       show({ name: "เด็กชายตัวอย่าง ใจดี", room: "4/12", no: "1" }, { exam: 12.5, extra: 3.5, total: 16, at: "" }, { exam: 14, extra: 4, total: 18, at: "" }, true);
       return;

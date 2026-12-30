@@ -2796,7 +2796,7 @@ a.qn:hover .qn-dot { transform: scale(1.1); }
 }
 .sb-label-2 { margin-top: 0.9rem; }
 .sb-features { display: grid; grid-template-columns: 1fr; gap: 0.45rem; padding: 0 0.1rem; }
-[data-satis][hidden] { display: none; }
+[data-satis][hidden], [data-retake][hidden] { display: none; }
 .sb-feature {
   position: relative;
   display: flex; align-items: center; gap: 0.65rem;
