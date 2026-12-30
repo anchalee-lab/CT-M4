@@ -43,8 +43,8 @@
     const box = document.getElementById("ms-retake"), RT = window.CTRetake;
     if (!box || !RT) return;
     box.innerHTML = RT.open() ? `<section class="td-card"><h2>✍️ สอบปรับคะแนนกลางภาค ครั้งที่ 1</h2>
-      <p>ทำข้อสอบใน Google Form ด้วยบัญชีโรงเรียนของตนเอง</p>
-      <a class="btn btn-primary" href="${esc(RT.url)}" target="_blank" rel="noopener">เข้าสอบปรับคะแนน ↗</a></section>` : "";
+      <p>ทำข้อสอบในหน้าสอบของแอป ระหว่างสอบบทเรียนทั้งหมดจะถูกปิด</p>
+      <a class="btn btn-primary" href="midterm-exam.html">เข้าสอบปรับคะแนน</a></section>` : "";
   }
   window.addEventListener("ct:hotgate", showRetake);
   async function load() {

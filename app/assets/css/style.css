@@ -3686,3 +3686,16 @@ body.ct-path-locked .unit-hero { display: none !important; }
 .tp-list li { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color); }
 .tp-list li > div { flex: 1; }
 .tp-list small { display: block; color: var(--text-secondary); }
+
+/* ---------- หน้าสอบปรับคะแนน + ล็อกบทเรียนระหว่างสอบ ---------- */
+body.ct-exam-locked main, body.ct-exam-locked .unit-hero, body.ct-exam-locked .hero, body.ct-exam-locked .left-sidebar, body.ct-exam-locked .chatbot-root,
+body.ct-exam-locked .bottom-nav, body.ct-exam-locked .bit-buddy, body.ct-exam-locked .nav-links,
+body.ct-exam-locked > section:not(#ct-exam-gate) { display: none !important; }
+body.ex-on { overflow: hidden; }
+.ex-stage { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; background: var(--bg-surface); }
+.ex-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; padding: .5rem .9rem; border-bottom: 1px solid var(--border-color); }
+.ex-bar span { color: var(--warning-text); font-weight: 600; margin-right: auto; }
+.ex-frame { flex: 1; width: 100%; border: 0; background: #fff; }
+.ex-cover { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 1rem; background: var(--bg-surface); }
+.ex-cover[hidden] { display: none; }
+.ex-rules { margin: .4rem 0 1.2rem; padding-left: 1.3rem; display: grid; gap: .5rem; }

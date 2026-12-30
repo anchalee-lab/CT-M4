@@ -445,6 +445,16 @@
   }
 
   /** เรียก GET action ทั่วไปของ Code.gs แล้วคืน JSON (null ถ้าเชื่อมต่อไม่ได้) */
+  /** บันทึกการสอบ (เข้าสอบ/ออกจากหน้าสอบ/สอบเสร็จ) ส่งยอดสะสมทุกครั้ง ครั้งที่ส่งไม่ถึงจึงถูกแทนด้วยครั้งถัดไป */
+  function sendExamLog(info) {
+    const url = getWebAppUrl();
+    if (!url || !url.startsWith("https://script.google.com/")) return;
+    try {
+      fetch(url, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({ action: "examLog" }, info)) }).catch(() => {});
+    } catch (_) {}
+  }
+
   async function apiGet(action, params) {
     const url = getWebAppUrl();
     if (!url || !url.startsWith("https://script.google.com/")) return null;
@@ -482,6 +492,7 @@
     getTeacherSession,
     setTeacherSession,
     setStudentToken,
+    sendExamLog,
     getStudentToken,
     getFreshIdToken,
     renderReauthButton,
