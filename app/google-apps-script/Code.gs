@@ -1234,7 +1234,7 @@ function midtermSave_(ss, who, p) {
   const errors = [], todo = {};
   input.forEach(function (x) {
     const id = rStr_(x && x.id), t = rStr_(x && x.v), st = byId[id];
-    const clear = t === "" && kind === "extra"; // ลบคะแนนเพิ่มที่กรอกผิดได้
+    const clear = t === ""; // ลบคะแนนที่กรอกผิดได้ทั้งสองส่วน (ครูสั่ง 2026-12-30)
     const v = clear ? "" : midScore_(t, max);
     let bad = "";
     if (!st || !st.active) bad = "not_in_roster";
@@ -1953,7 +1953,7 @@ function teacherReport_(ss, who) {
   out.hasGames = true;
   out.students.forEach(function (s) { if (s.email && games[s.email]) s.games = games[s.email]; });
   const mid = midtermAll_(ss, MIDTERM_ROUNDS["1"]), mid2 = midtermAll_(ss, MIDTERM_ROUNDS["2"]);
-  out.hasMidterm = out.hasMidterm2 = true;
+  out.hasMidterm = out.hasMidterm2 = out.midtermClearRaw = true; // midtermClearRaw: ลบคะแนนข้อสอบให้ว่างได้
   out.midtermGate = midtermGateRead_(MIDTERM_ROUNDS["1"]);
   out.midtermGate2 = midtermGateRead_(MIDTERM_ROUNDS["2"]);
   out.students.forEach(function (s) { if (mid[s.id]) s.midterm = mid[s.id]; if (mid2[s.id]) s.midterm2 = mid2[s.id]; });

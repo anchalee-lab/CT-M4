@@ -2,7 +2,8 @@
    แท็บ "คะแนนกลางภาค" ในการจัดการสำหรับครู — ครูสั่ง 2026-12-28
    คะแนนกลางภาค 20 = คะแนนข้อสอบ (เต็ม 32 ÷ 2 = 16) + คะแนนเพิ่มที่ครูกรอกทีละคน ทีละห้อง (4)
      1) อัปโหลดไฟล์คะแนนข้อสอบ .xlsx/.csv → จับคู่ด้วยรหัสนักเรียน (หรือห้อง+เลขที่) → ตรวจตัวอย่าง → ยืนยัน
-     2) คะแนนเพิ่ม: อัปโหลดไฟล์แบบเดียวกัน หรือกรอกในตารางของห้อง → บันทึก
+     2) คะแนนเพิ่ม: อัปโหลดไฟล์แบบเดียวกัน
+     3) ตารางรายบุคคล: เพิ่ม/แก้/ลบได้ทุกช่อง (ดิบ /32, หาร 2 /16, เพิ่ม /4) ทั้งสองครั้ง (ครูสั่ง 2026-12-30) รวม /20 คำนวณให้เสมอ
    ฝั่งชีต: Code.gs POST midtermSave (kind raw/extra) → แท็บ Midterm_Scores / Midterm_Scores_2; อ่านผ่าน teacherReport (s.midterm / s.midterm2)
    นักเรียนดูของตนเองที่ midterm-score.html เฉพาะห้องที่ครูเปิด (POST midtermGate; ค่าเริ่มต้น = ปิด)
    ใช้: window.TDMidterm.init({ root, state, visible, render }) แล้วเรียก .view()
@@ -16,7 +17,9 @@
   const text = (v) => (v == null ? "" : String(v).trim());
 
   let C = null; // { root, state, visible, render }
-  const newM = () => ({ draft: {}, busy: "", msg: "", bad: false });
+  /* draft: "raw:รหัส" / "extra:รหัส" → ข้อความที่พิมพ์ค้าง ("" = ลบคะแนน, BAD = ช่อง /16 ไม่ถูกต้อง ข้อความอยู่ใน exam[รหัส]) */
+  const BAD = "!";
+  const newM = () => ({ draft: {}, exam: {}, busy: "", msg: "", bad: false });
   // การอัปโหลดของแต่ละส่วน: raw = คะแนนข้อสอบ (32), extra = คะแนนเพิ่ม (4)
   const upload = (kind, max, title, head, rules, avoid) => ({ kind, max, title, head, rules, avoid, file: null, sheets: null, col: "", parsed: null, fileError: "", upMsg: "" });
   const newUP = (no) => ({
@@ -48,8 +51,13 @@
     const raw = m.raw == null ? null : m.raw, extra = m.extra == null ? null : m.extra;
     return { raw, exam: raw == null ? null : raw / 2, extra, total: raw == null || extra == null ? null : raw / 2 + extra };
   };
-  const draftOf = (s) => (s.id in M.draft ? M.draft[s.id] : null);
-  const dirtyIds = () => Object.keys(M.draft);
+  const KINDS = ["raw", "extra"], MAX = { raw: RAW_MAX, extra: EXTRA_MAX };
+  const draftOf = (s, kind) => (kind + ":" + s.id in M.draft ? M.draft[kind + ":" + s.id] : null);
+  const dirty = (kind) => Object.keys(M.draft).filter((k) => k.startsWith(kind + ":")).map((k) => k.slice(kind.length + 1));
+  const dirtyPeople = () => new Set(KINDS.reduce((a, k) => a.concat(dirty(k)), [])).size;
+  /** ข้อความในช่อง: ที่พิมพ์ค้าง หรือคะแนนที่บันทึกไว้ */
+  const cellText = (s, kind) => { const d = draftOf(s, kind), o = scoreOf(s)[kind]; return d != null ? d : o == null ? "" : fmt(o); };
+  const badCell = (v, max) => text(v) !== "" && toScore(v, max) == null;
 
   /* ---------- อ่านไฟล์คะแนน ---------- */
   const ID_RE = /รหัส|student_?id|^id$/i, ROOM_RE = /ห้อง|room|class/i, NO_RE = /เลขที่|^no\.?$|number/i, NAME_RE = /ชื่อ|สกุล|คำนำหน้า|name|อีเมล|e-?mail/i;
@@ -139,12 +147,12 @@
   /* ---------- บันทึก ---------- */
   const ERR = { teacher_only: "การลงชื่อเข้าใช้หมดอายุ กรุณาลงชื่อเข้าใช้อีกครั้ง", network: "ส่งข้อมูลไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่" };
   const ROW_ERR = { not_in_roster: "ไม่อยู่ในรายชื่อ", not_your_room: "ไม่ใช่ห้องที่ครูสอน", bad_score: "คะแนนไม่ถูกต้อง", duplicate: "ซ้ำ" };
-  async function send(kind, rows) {
+  async function send(kind, rows, fileName) {
     const tok = await window.SheetsSync.getFreshIdToken();
     if (!tok) return { ok: false, error: "teacher_only" };
     try {
       const r = await fetch(window.SheetsSync.getWebAppUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "midtermSave", round: R.no, idToken: tok, kind, rows, fileName: kind === "raw" && UP.raw.file ? UP.raw.file.name : "" }) });
+        body: JSON.stringify({ action: "midtermSave", round: R.no, idToken: tok, kind, rows, fileName: fileName || "" }) });
       return await r.json();
     } catch (_) { return { ok: false, error: "network" }; }
   }
@@ -206,38 +214,49 @@
     if (M.busy || !U.parsed) return;
     const items = U.parsed.rows;
     M.busy = "up-" + U.kind; U.upMsg = ""; U.fileError = ""; C.render();
-    const d = await send(U.kind, items.map((x) => ({ id: x.s.id, v: x.score })));
+    const d = await send(U.kind, items.map((x) => ({ id: x.s.id, v: x.score })), U.file ? U.file.name : "");
     M.busy = "";
     if (d && d.ok && d.saved) {
       items.forEach((x) => {
         x.s[R.key] = Object.assign({}, x.s[R.key], { [U.kind]: x.score, [U.kind + "At"]: d.at });
-        if (U.kind === "extra") delete M.draft[x.s.id]; // คะแนนจากไฟล์แทนตัวเลขที่พิมพ์ค้างไว้
+        delete M.draft[U.kind + ":" + x.s.id]; if (U.kind === "raw") delete M.exam[x.s.id]; // คะแนนจากไฟล์แทนตัวเลขที่พิมพ์ค้างไว้
       });
       U.upMsg = `✅ บันทึก${U.title} ครั้งที่ ${R.no} จำนวน ${d.saved} คนแล้ว`;
       U.parsed = null; U.sheets = null; U.file = null;
     } else { U.fileError = errText(d); }
     C.render();
   }
-  async function saveExtra() {
+  async function saveTable() {
     if (M.busy) return;
-    const ids = dirtyIds();
-    const wrong = ids.filter((id) => text(M.draft[id]) !== "" && toScore(M.draft[id], EXTRA_MAX) == null);
-    if (wrong.length) { M.msg = `⚠️ คะแนนเพิ่มต้องเป็นตัวเลข 0–${EXTRA_MAX} (ยังไม่ถูกต้อง ${wrong.length} คน)`; M.bad = true; C.render(); return; }
-    if (!ids.length) return;
-    const sent = Object.assign({}, M.draft);
-    M.busy = "extra"; M.msg = ""; C.render();
-    const d = await send("extra", ids.map((id) => ({ id, v: text(sent[id]) })));
-    M.busy = "";
-    if (d && d.ok && d.saved) {
-      const byId = {};
-      C.state.students.forEach((s) => { byId[s.id] = s; });
+    const byId = {};
+    C.state.students.forEach((s) => { byId[s.id] = s; });
+    const say = (msg, bad) => { M.msg = msg; M.bad = !!bad; C.render(); };
+    const who = (ids) => ids.slice(0, 3).map((id) => (byId[id] ? esc(byId[id].name) : esc(id))).join(", ") + (ids.length > 3 ? ` และอีก ${ids.length - 3} คน` : "");
+    const todo = KINDS.map((kind) => ({ kind, ids: dirty(kind) })).filter((x) => x.ids.length);
+    if (!todo.length) return;
+    for (const { kind, ids } of todo) {
+      const wrong = ids.filter((id) => badCell(M.draft[kind + ":" + id], MAX[kind]));
+      if (wrong.length) { say(`⚠️ ${kind === "raw" ? "คะแนนข้อสอบต้องเป็น 0–32 (หรือ 0–16 ในช่องหาร 2)" : "คะแนนเพิ่มต้องเป็น 0–4"}: ${who(wrong)}`, true); return; }
+    }
+    const clears = todo.map(({ kind, ids }) => ({ kind, ids: ids.filter((id) => text(M.draft[kind + ":" + id]) === "") })).filter((x) => x.ids.length);
+    if (clears.some((x) => x.kind === "raw") && !C.state.R.midtermClearRaw) {
+      say(`⚠️ การลบคะแนนข้อสอบให้ว่างต้องวาง Code.gs ชุดใหม่ แล้ว Deploy → New version ก่อน (การเพิ่มและแก้ตัวเลขใช้ได้ตามปกติ): ${who(clears.find((x) => x.kind === "raw").ids)}`, true); return;
+    }
+    if (clears.length && !confirm("ลบคะแนนให้เป็นช่องว่างใช่ไหม\n" + clears.map((x) => `${x.kind === "raw" ? "คะแนนข้อสอบ" : "คะแนนเพิ่ม"} ${x.ids.length} คน`).join("\n"))) return;
+    M.busy = "table"; M.msg = ""; C.render();
+    const done = [];
+    let fail = "";
+    for (const { kind, ids } of todo) {
+      const d = await send(kind, ids.map((id) => ({ id, v: text(M.draft[kind + ":" + id]) })), kind === "raw" ? "แก้ไขรายบุคคล" : "");
+      if (!(d && d.ok && d.saved)) { fail = errText(d); break; }
       ids.forEach((id) => {
-        if (byId[id]) byId[id][R.key] = Object.assign({}, byId[id][R.key], { extra: toScore(sent[id], EXTRA_MAX), extraAt: d.at });
-        if (M.draft[id] === sent[id]) delete M.draft[id];
+        if (byId[id]) byId[id][R.key] = Object.assign({}, byId[id][R.key], { [kind]: toScore(M.draft[kind + ":" + id], MAX[kind]), [kind + "At"]: d.at });
+        delete M.draft[kind + ":" + id]; if (kind === "raw") delete M.exam[id];
       });
-      M.msg = `✅ บันทึกคะแนนเพิ่ม ${d.saved} คนแล้ว`; M.bad = false;
-    } else { M.msg = errText(d); M.bad = true; }
-    C.render();
+      done.push(`${kind === "raw" ? "คะแนนข้อสอบ" : "คะแนนเพิ่ม"} ${d.saved} คน`);
+    }
+    M.busy = "";
+    say((done.length ? `✅ บันทึก${done.join(" และ ")}แล้ว` : "") + (fail ? (done.length ? " · ส่วนที่เหลือ" : "") + fail : ""), !!fail);
   }
 
   /* ---------- หน้าจอ ---------- */
@@ -278,35 +297,70 @@
       <p>ใส่คะแนนดิบเต็ม 32 ระบบหาร 2 ให้เอง · 1 ไฟล์ใส่ได้หลายห้อง · อัปโหลดซ้ำได้ คะแนนใหม่จะแทนคะแนนเดิม</p>
       ${uploadBox(UP.raw)}</section>`;
   }
-  function totalText(s, typed) {
-    const x = scoreOf(s), ex = typed == null ? x.extra : toScore(typed, EXTRA_MAX);
-    return x.exam == null || ex == null ? "–" : fmt(x.exam + ex);
+  function totalText(s) {
+    const raw = toScore(cellText(s, "raw"), RAW_MAX), ex = toScore(cellText(s, "extra"), EXTRA_MAX);
+    return raw == null || ex == null ? "–" : fmt(raw / 2 + ex);
+  }
+  function examText(s) {
+    if (s.id in M.exam) return M.exam[s.id];
+    const raw = toScore(cellText(s, "raw"), RAW_MAX);
+    return raw == null ? "" : fmt(raw / 2);
   }
   function saveBar() {
-    const n = dirtyIds().length;
-    return `<button type="button" class="btn btn-primary" data-mt="save-extra" ${n && !M.busy ? "" : "disabled"}>${M.busy === "extra" ? "⏳ กำลังบันทึก..." : `💾 บันทึกคะแนนเพิ่ม${n ? ` (${n} คน)` : ""}`}</button>`;
+    const n = dirtyPeople();
+    return `<button type="button" class="btn btn-primary" data-mt="save-table" ${n && !M.busy ? "" : "disabled"}>${M.busy === "table" ? "⏳ กำลังบันทึก..." : `💾 บันทึกคะแนน${n ? ` (${n} คน)` : ""}`}</button>
+      <button type="button" class="btn btn-outline" data-mt="undo-table" ${n && !M.busy ? "" : "disabled"}>ยกเลิกที่แก้</button>`;
   }
-  function viewEntry() {
-    const st = C.state;
+  function viewExtraUpload() {
+    return `<section class="td-card"><h2>ส่วนที่ 2 คะแนนเพิ่ม ครั้งที่ ${R.no} <small class="td-mut">(เต็ม 4)</small></h2>
+      <p>อัปโหลดเป็นไฟล์ หรือพิมพ์ทีละคนในตารางรายบุคคลด้านล่าง คะแนนที่บันทึกหลังสุดจะแทนคะแนนเดิม</p>${uploadBox(UP.extra)}</section>`;
+  }
+  function viewTable() {
+    const st = C.state, q = text(st.q);
     const chips = `<div class="aa-rooms">${st.rooms.map((rm) => {
       const L = roomList(rm), a = L.filter((s) => scoreOf(s).raw != null).length, b = L.filter((s) => scoreOf(s).extra != null).length;
       return `<button type="button" class="aa-room ${st.room === rm ? "on" : ""}" data-mt-room="${esc(rm)}" aria-pressed="${st.room === rm}">ม.${esc(rm)} <small>ข้อสอบ ${a}/${L.length} · เพิ่ม ${b}/${L.length}</small></button>`;
     }).join("")}</div>`;
-    const head = `<div class="td-toolbar"><h2>ส่วนที่ 2 คะแนนเพิ่ม ครั้งที่ ${R.no} <small class="td-mut">(เต็ม 4)</small></h2>${st.room ? `<button type="button" class="btn btn-outline btn-sm" data-csv="${R.key}">⬇️ CSV</button>` : ""}</div>
-      <p>อัปโหลดเป็นไฟล์ หรือพิมพ์ทีละคนในตารางด้านล่าง ใช้สลับกันได้ คะแนนที่บันทึกหลังสุดจะแทนคะแนนเดิม</p>${uploadBox(UP.extra)}
-      <h3>พิมพ์คะแนนทีละคน</h3>`;
-    if (!st.room) return `<section class="td-card">${head}<p>เลือกห้องที่จะกรอกคะแนน</p>${chips}</section>`;
+    const head = `<div class="td-toolbar"><h2>✏️ แก้คะแนนรายบุคคล ครั้งที่ ${R.no}</h2>${st.room ? `<button type="button" class="btn btn-outline btn-sm" data-csv="${R.key}">⬇️ CSV</button>` : ""}</div>
+      <p>เพิ่ม แก้ หรือลบคะแนนได้ทุกช่องและทุกเวลา สำหรับคนที่นำเข้าไม่สำเร็จหรือมาสอบภายหลัง</p>`;
+    const foot = `<div class="aa-actions mt-bar"><span data-mt-bar>${saveBar()}</span><span role="status" class="${M.bad ? "aa-bad" : ""}" data-mt-msg>${M.msg}</span></div></section>`;
+    if (!st.room && !q) return `<section class="td-card" id="mt-table">${head}<p>เลือกห้อง หรือพิมพ์ชื่อ/รหัสนักเรียนในช่องค้นหาด้านบน</p>${chips}${dirtyPeople() || M.msg ? foot : "</section>"}`;
     const list = C.visible();
     const tot = list.map((s) => scoreOf(s).total).filter((x) => x != null);
-    return `<section class="td-card">${head}${chips}
-      <p class="td-mut">พิมพ์คะแนน 0–4 แล้วกด Enter เพื่อไปคนถัดไป (ใส่ทศนิยมได้ เช่น 3.5) เสร็จแล้วกดบันทึก${tot.length ? ` · เฉลี่ยรวมของห้อง ${fmt(tot.reduce((a, b) => a + b, 0) / tot.length)}/20 (${tot.length} คน)` : ""}</p>
-      <div class="td-scroll"><table class="td-table mt-num"><thead><tr><th>เลขที่</th><th>รหัส</th><th>ชื่อ-สกุล</th><th>ข้อสอบดิบ (/32)</th><th>หาร 2 (/16)</th><th>คะแนนเพิ่ม (/4)</th><th>รวม (/20)</th></tr></thead><tbody>
-      ${list.map((s) => { const x = scoreOf(s), d = draftOf(s); const val = d == null ? (x.extra == null ? "" : fmt(x.extra)) : d;
-        const bad = text(val) !== "" && toScore(val, EXTRA_MAX) == null;
-        return `<tr><td>${esc(s.no)}</td><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${fmt(x.raw)}</td><td>${fmt(x.exam)}</td>
-          <td><input class="mt-in ${d != null ? "mt-dirty" : ""}" data-mt-extra="${esc(s.id)}" inputmode="decimal" autocomplete="off" maxlength="5" value="${esc(val)}" aria-label="คะแนนเพิ่มของ ${esc(s.name)}" ${bad ? 'aria-invalid="true"' : ""} ${M.busy === "extra" ? "disabled" : ""}></td>
-          <td><b data-mt-total>${totalText(s, d)}</b></td></tr>`; }).join("") || `<tr><td colspan="7" class="td-mut">ไม่พบนักเรียน</td></tr>`}</tbody></table></div>
-      <div class="aa-actions mt-bar"><span data-mt-bar>${saveBar()}</span><span role="status" class="${M.bad ? "aa-bad" : ""}" data-mt-msg>${M.msg}</span></div></section>`;
+    const dis = M.busy ? "disabled" : "";
+    const input = (s, kind, val, bad, on, label) => `<td><input class="mt-in ${on ? "mt-dirty" : ""}" data-mt-cell="${kind}" data-mt-id="${esc(s.id)}" inputmode="decimal" autocomplete="off" maxlength="5" value="${esc(val)}" aria-label="${label}ของ ${esc(s.name)}" ${bad ? 'aria-invalid="true"' : ""} ${dis}></td>`;
+    return `<section class="td-card" id="mt-table">${head}${chips}
+      <p class="td-mut">พิมพ์คะแนนแล้วกด Enter เพื่อไปคนถัดไป (ใส่ทศนิยมได้) ช่องดิบกับช่องหาร 2 คำนวณถึงกันเอง ลบตัวเลขให้ว่าง = ลบคะแนน เสร็จแล้วกดบันทึก${tot.length ? ` · เฉลี่ยรวม ${fmt(tot.reduce((a, b) => a + b, 0) / tot.length)}/20 (${tot.length} คน)` : ""}</p>
+      <div class="td-scroll"><table class="td-table mt-num"><thead><tr>${st.room ? "" : "<th>ห้อง</th>"}<th>เลขที่</th><th>รหัส</th><th>ชื่อ-สกุล</th><th>ข้อสอบดิบ (/32)</th><th>หาร 2 (/16)</th><th>คะแนนเพิ่ม (/4)</th><th>รวม (/20)</th></tr></thead><tbody>
+      ${list.map((s) => { const raw = cellText(s, "raw"), ex = cellText(s, "extra"), rd = draftOf(s, "raw") != null, badEx = s.id in M.exam;
+        return `<tr data-mt-row="${esc(s.id)}">${st.room ? "" : `<td>${esc(s.roomKey)}</td>`}<td>${esc(s.no)}</td><td>${esc(s.id)}</td><td>${esc(s.name)}</td>
+          ${input(s, "raw", raw === BAD ? "" : raw, !badEx && badCell(raw, RAW_MAX), rd, "คะแนนดิบ")}${input(s, "exam", examText(s), badEx, rd, "คะแนนข้อสอบหาร 2 ")}
+          ${input(s, "extra", ex, badCell(ex, EXTRA_MAX), draftOf(s, "extra") != null, "คะแนนเพิ่ม")}<td><b data-mt-total>${totalText(s)}</b></td></tr>`; }).join("") || `<tr><td colspan="8" class="td-mut">ไม่พบนักเรียน</td></tr>`}</tbody></table></div>
+      ${foot}`;
+  }
+  /** พิมพ์ในตาราง: จำค่าที่ค้าง แล้วปรับช่องที่คำนวณถึงกันในแถวเดียวกันโดยไม่วาดใหม่ */
+  function onCell(el) {
+    const id = el.dataset.mtId, cell = el.dataset.mtCell, kind = cell === "extra" ? "extra" : "raw";
+    const s = C.state.students.find((x) => x.id === id), v = text(el.value), key = kind + ":" + id, old = scoreOf(s)[kind];
+    let next = v;
+    if (kind === "raw") {
+      delete M.exam[id];
+      if (cell === "exam" && v !== "") {
+        const e = toScore(v, RAW_MAX / 2);
+        if (e == null) { M.exam[id] = v; next = BAD; } else next = fmt(e * 2);
+      }
+    }
+    if (next === (old == null ? "" : fmt(old))) delete M.draft[key]; else M.draft[key] = next;
+    const row = el.closest("tr"), get = (k) => row.querySelector(`[data-mt-cell="${k}"]`);
+    if (cell === "raw") get("exam").value = examText(s);
+    if (cell === "exam") get("raw").value = next === BAD ? "" : next;
+    const mark = (k, on, bad) => { const x = get(k); x.classList.toggle("mt-dirty", on); if (bad) x.setAttribute("aria-invalid", "true"); else x.removeAttribute("aria-invalid"); };
+    const rd = draftOf(s, "raw") != null, badEx = id in M.exam;
+    mark("raw", rd, !badEx && badCell(cellText(s, "raw"), RAW_MAX)); mark("exam", rd, badEx);
+    mark("extra", draftOf(s, "extra") != null, badCell(cellText(s, "extra"), EXTRA_MAX));
+    row.querySelector("[data-mt-total]").textContent = totalText(s);
+    C.root.querySelector("[data-mt-bar]").innerHTML = saveBar();
+    M.msg = ""; M.bad = false; C.root.querySelector("[data-mt-msg]").textContent = "";
   }
   function viewGate() {
     const gate = C.state.R[R.gate], rooms = C.state.rooms;
@@ -325,9 +379,10 @@
     const tabs = `<div class="mt-rounds" role="group" aria-label="เลือกครั้งที่สอบกลางภาค">${ROUNDS.map((x) => `<button type="button" class="btn ${x === R ? "btn-primary" : "btn-outline"}" data-mt-round="${x.no}" aria-pressed="${x === R}" ${M.busy ? "disabled" : ""}>กลางภาค ครั้งที่ ${x.no}${Object.keys(x.M.draft).length ? " · ยังไม่บันทึก" : ""}</button>`).join("")}</div>`;
     if (!C.state.R[R.has]) return `${tabs}<section class="td-card"><div class="callout"><b>ยังใช้คะแนนกลางภาค ครั้งที่ ${R.no} ไม่ได้</b> สคริปต์ของชีตหลัก (data-CT-M4) ยังเป็นรุ่นเก่า กรุณาวาง Code.gs ชุดใหม่ แล้ว Deploy → Manage deployments → New version</div></section>`;
     return `${tabs}<section class="td-card mt-formula"><h2>📝 คะแนนกลางภาค ครั้งที่ ${R.no} (20 คะแนน)</h2>
+      <p><a href="#mt-table" data-mt="to-table">✏️ แก้คะแนนรายบุคคล ↓</a></p>
       <p><b>ข้อสอบ 32 ÷ 2 = 16</b> + <b>คะแนนเพิ่มที่ครูกรอก 4</b> = <b>20</b></p>
       <p class="td-mut">นักเรียนเห็นคะแนนเมื่อครูเปิดห้องแล้วเท่านั้น เห็นเฉพาะของตนเอง และไม่เห็นคะแนนดิบเต็ม 32</p></section>
-      ${viewGate()}${viewRetake()}${viewUpload()}${viewEntry()}`;
+      ${viewGate()}${viewRetake()}${viewUpload()}${viewExtraUpload()}${viewTable()}`;
   }
 
   function init(ctx) {
@@ -346,7 +401,9 @@
       const U = UP[b.dataset.kind];
       if (b.dataset.mt === "tpl") template(U);
       if (b.dataset.mt === "save-up") saveUpload(U);
-      if (b.dataset.mt === "save-extra") saveExtra();
+      if (b.dataset.mt === "save-table") saveTable();
+      if (b.dataset.mt === "undo-table") { M.draft = {}; M.exam = {}; M.msg = ""; C.render(); }
+      if (b.dataset.mt === "to-table") { e.preventDefault(); document.getElementById("mt-table").scrollIntoView({ behavior: "smooth" }); }
       if (b.dataset.mt === "gate-on") setGate(C.state.rooms.filter((r) => !C.state.R[R.gate][r]), true);
       if (b.dataset.mt === "gate-off") setGate(C.state.rooms.filter((r) => C.state.R[R.gate][r]), false);
       if (b.dataset.mt === "retake-on") setRetake(C.state.rooms.filter((r) => !retakeGate()[r]), true);
@@ -358,21 +415,12 @@
       if (e.target.matches("[data-mt-col]")) { const U = UP[e.target.dataset.mtCol]; U.col = e.target.value; reparse(U); }
     });
     C.root.addEventListener("input", (e) => {
-      const id = e.target.dataset && e.target.dataset.mtExtra;
-      if (!id) return;
-      const s = C.state.students.find((x) => x.id === id), v = text(e.target.value), old = scoreOf(s).extra;
-      if (v === (old == null ? "" : fmt(old))) delete M.draft[id]; else M.draft[id] = v;
-      const bad = v !== "" && toScore(v, EXTRA_MAX) == null;
-      e.target.classList.toggle("mt-dirty", id in M.draft);
-      if (bad) e.target.setAttribute("aria-invalid", "true"); else e.target.removeAttribute("aria-invalid");
-      e.target.closest("tr").querySelector("[data-mt-total]").textContent = totalText(s, v);
-      C.root.querySelector("[data-mt-bar]").innerHTML = saveBar();
-      M.msg = ""; M.bad = false; C.root.querySelector("[data-mt-msg]").textContent = "";
+      if (e.target.matches("[data-mt-cell]")) onCell(e.target);
     });
     C.root.addEventListener("keydown", (e) => {
-      if (!e.target.matches("[data-mt-extra]") || !["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+      if (!e.target.matches("[data-mt-cell]") || !["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
       e.preventDefault();
-      const all = Array.from(C.root.querySelectorAll("[data-mt-extra]"));
+      const all = Array.from(C.root.querySelectorAll(`[data-mt-cell="${e.target.dataset.mtCell}"]`));
       const nx = all[all.indexOf(e.target) + (e.key === "ArrowUp" ? -1 : 1)];
       if (nx) { nx.focus(); nx.select(); }
     });
